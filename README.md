@@ -83,7 +83,11 @@ pm2 save
 ## Pistes d'évolution (cf. ta spec initiale)
 
 - Afficher la bonne reponse apres chaque question
-- Import/export JSON/CSV des quiz depuis l'interface (pas encore d'UI d'admin, édition directe du JSON pour l'instant)
+- UI d'admin, édition directe des slides question
+- Configuration d'un avatar
+- Theme fond d'ecran et musique
+- Optimisation du temps de reponse entre user et server
+-
 - Si tout le monde a fini de repondre alors directement passer suivant
 - Afficher la reponse apres la reponse apres chaque question
 - Mettre des petit message si un joueur cumule les bonnes reponse ou l'ecart entre deux joueurs comme kahoot
@@ -96,8 +100,9 @@ pm2 save
   - Sondage
   - Echelle entre x et x
   - Question ouverte
-  - Diapo simple sans question
+  - Diapo simple sans question presentation (Texte, media, integration video)
 - Configurer nombre de point par question (aucun, simple, double)
+- Insertion de media en direct avec bibliotheque de media (gif, image libre de droit, image en tout genre, video)
 - Reponse simple ou multiple
 - Configurer le temps par question
 - Questions avec image/audio (le format JSON le permettrait facilement en ajoutant un champ `media`)
@@ -105,15 +110,19 @@ pm2 save
 - QR code généré automatiquement pour rejoindre plus vite depuis mobile
 - Possibilite de random sur question ou sur quiz complet (question ou ordre reponse)
 - Ameliorer interface pour resemble plus a kahoot
-  - Interface centrer pour la question + les reponses
-  - Buton next en haut a droit
-  - Animation pour le classement final 3 2 1
-  - Afficher le nombre de joueur qui ont fini
-  - Animation du classement entre les question avec montee et descente
-  - Affichage des reponses apres chaque question (pour la suite)
-  - Mettre d'abord la question le temps de lire et ensuite afficher la questions + reponses possible
+  - Presentation ecran principal :
+    - Interface centrer pour la question + les reponses
+    - Buton next en haut a droit
+    - Animation pour le classement final 3 2 1
+    - Afficher le nombre de joueur qui ont fini
+    - Animation du classement entre les question avec montee et descente
+    - Affichage des reponses apres chaque question (pour la suite)
+    - Mettre d'abord la question le temps de lire et ensuite afficher la questions + reponses possible
   - Uniquement pour l'admin:
     - Interface pour ajouter/modifier un quiz (type powerpoint)
     - Voir historique
     - Ajout des quiz dans une base de donnée
-    -
+  - Utilisateur
+    - Interface epurer pour telephone
+    - Indication si reussit ou echoue apres la question
+    - 
