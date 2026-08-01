@@ -1,0 +1,61 @@
+{
+  "id": "hellfest",
+  "title": "Hellfest",
+  "questions": [
+    {
+      "question": "Dans quelle ville se déroule le Hellfest ?",
+      "options": [
+        "Nantes",
+        "Clisson",
+        "Angers",
+        "Cholet"
+      ],
+      "correctAnswer": 1,
+      "timeLimit": 15
+    },
+    {
+      "question": "Quel style musical est principalement représenté au Hellfest ?",
+      "options": [
+        "Jazz",
+        "Metal",
+        "Rap",
+        "Électro"
+      ],
+      "correctAnswer": 1,
+      "timeLimit": 15
+    },
+    {
+      "question": "Quel est le symbole emblématique du Hellfest ?",
+      "options": [
+        "Une guitare",
+        "Une tête de mort",
+        "Un dragon",
+        "Une flamme"
+      ],
+      "correctAnswer": 1,
+      "timeLimit": 15
+    },
+    {
+      "question": "En quelle année la première édition du Hellfest a-t-elle eu lieu ?",
+      "options": [
+        "2002",
+        "2004",
+        "2006",
+        "2008"
+      ],
+      "correctAnswer": 2,
+      "timeLimit": 15
+    },
+    {
+      "question": "Environ combien de festivaliers le Hellfest accueille-t-il chaque année ?",
+      "options": [
+        "30 000",
+        "60 000",
+        "240 000",
+        "1 million"
+      ],
+      "correctAnswer": 2,
+      "timeLimit": 15
+    }
+  ]
+}

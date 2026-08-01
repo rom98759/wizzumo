@@ -1,0 +1,61 @@
+{
+  "id": "interceltique-lorient",
+  "title": "Festival Interceltique de Lorient",
+  "questions": [
+    {
+      "question": "Dans quelle ville se déroule le Festival Interceltique ?",
+      "options": [
+        "Brest",
+        "Rennes",
+        "Lorient",
+        "Quimper"
+      ],
+      "correctAnswer": 2,
+      "timeLimit": 15
+    },
+    {
+      "question": "Quel pays n'est PAS considéré comme une nation celte ?",
+      "options": [
+        "Irlande",
+        "Galice",
+        "Italie",
+        "Écosse"
+      ],
+      "correctAnswer": 2,
+      "timeLimit": 15
+    },
+    {
+      "question": "Quel instrument est emblématique des musiques celtiques ?",
+      "options": [
+        "Saxophone",
+        "Cornemuse",
+        "Trompette",
+        "Accordéon"
+      ],
+      "correctAnswer": 1,
+      "timeLimit": 15
+    },
+    {
+      "question": "En quelle année a été créé le Festival Interceltique de Lorient ?",
+      "options": [
+        "1971",
+        "1985",
+        "1962",
+        "1990"
+      ],
+      "correctAnswer": 0,
+      "timeLimit": 15
+    },
+    {
+      "question": "Combien de nations celtes sont traditionnellement représentées au festival ?",
+      "options": [
+        "5",
+        "6",
+        "8",
+        "10"
+      ],
+      "correctAnswer": 2,
+      "timeLimit": 15
+    }
+  ]
+}

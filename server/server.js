@@ -9,12 +9,27 @@ const server = http.createServer(app);
 const io = new Server(server);
 
 const PORT = process.env.PORT || 3000;
-const QUIZ_FILE = path.join(__dirname, '..', 'data', 'quizzes.json');
+const QUIZ_DIR = path.join(__dirname, '..', 'data', 'quizzes');
 
 // ---- Chargement des quiz ----
 function loadQuizzes() {
-  const raw = fs.readFileSync(QUIZ_FILE, 'utf-8');
-  return JSON.parse(raw);
+  const quizzes = [];
+
+  const files = fs.readdirSync(QUIZ_DIR)
+    .filter(file => file.endsWith('.json'));
+
+  for (const file of files) {
+    const filePath = path.join(QUIZ_DIR, file);
+    const data = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
+
+    if (Array.isArray(data)) {
+      quizzes.push(...data);
+    } else {
+      quizzes.push(data);
+    }
+  }
+
+  return quizzes;
 }
 
 // ---- Etat en mémoire ----

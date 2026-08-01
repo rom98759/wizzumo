@@ -1,0 +1,61 @@
+{
+  "id": "woodstock",
+  "title": "Woodstock",
+  "questions": [
+    {
+      "question": "En quelle année a eu lieu le premier festival Woodstock ?",
+      "options": [
+        "1967",
+        "1968",
+        "1969",
+        "1970"
+      ],
+      "correctAnswer": 2,
+      "timeLimit": 15
+    },
+    {
+      "question": "Dans quel État américain s'est déroulé Woodstock 1969 ?",
+      "options": [
+        "Californie",
+        "Texas",
+        "État de New York",
+        "Floride"
+      ],
+      "correctAnswer": 2,
+      "timeLimit": 15
+    },
+    {
+      "question": "Combien de personnes environ ont assisté à Woodstock 1969 ?",
+      "options": [
+        "50 000",
+        "150 000",
+        "400 000",
+        "1 million"
+      ],
+      "correctAnswer": 2,
+      "timeLimit": 15
+    },
+    {
+      "question": "Quel guitariste est célèbre pour son interprétation de l'hymne américain à Woodstock ?",
+      "options": [
+        "Eric Clapton",
+        "Jimi Hendrix",
+        "Carlos Santana",
+        "Jimmy Page"
+      ],
+      "correctAnswer": 1,
+      "timeLimit": 15
+    },
+    {
+      "question": "Quel slogan est souvent associé à Woodstock ?",
+      "options": [
+        "Peace, Love & Music",
+        "Rock Forever",
+        "Live Loud",
+        "Music Never Stops"
+      ],
+      "correctAnswer": 0,
+      "timeLimit": 15
+    }
+  ]
+}
