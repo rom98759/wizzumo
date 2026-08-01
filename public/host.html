@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kahoot Local — Hôte</title>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<div id="screen-setup" class="card">
+  <h1>🎮 Kahoot Local</h1>
+  <p class="muted">Choisis un quiz pour créer une partie</p>
+  <select id="quizSelect"></select>
+  <button id="createRoomBtn">Créer la partie</button>
+  <p class="error-msg" id="setupError"></p>
+</div>
+
+<div id="screen-lobby" class="card" style="display:none;">
+  <h2 id="lobbyTitle"></h2>
+  <p class="muted">Les joueurs se connectent sur cet ordinateur, sur <b>http://&lt;IP de ce PC&gt;:3000</b>, puis entrent ce code :</p>
+  <div class="room-code" id="roomCode">----</div>
+  <p class="muted"><span id="playerCount">0</span> joueur(s) connecté(s)</p>
+  <div class="player-list" id="playerList"></div>
+  <button id="startGameBtn" disabled>Démarrer la partie</button>
+</div>
+
+<div id="screen-question" style="display:none; width:100%; max-width:900px;">
+  <p class="muted">Question <span id="qIndex"></span>/<span id="qTotal"></span></p>
+  <div class="question-box" id="qText"></div>
+  <div class="timer-bar-bg"><div class="timer-bar" id="timerBar"></div></div>
+  <p class="big-count"><span id="answerCount">0</span>/<span id="totalPlayers">0</span> ont répondu</p>
+  <div class="answers-grid" id="hostAnswersGrid"></div>
+  <button id="skipTimerBtn" style="max-width:300px; margin: 20px auto;">Révéler maintenant</button>
+</div>
+
+<div id="screen-reveal" class="card" style="display:none;">
+  <h2>Classement</h2>
+  <div class="leaderboard" id="leaderboard"></div>
+  <button id="nextQuestionBtn">Question suivante</button>
+</div>
+
+<div id="screen-end" class="card" style="display:none;">
+  <h2>🏆 Résultats finaux</h2>
+  <div class="leaderboard" id="finalLeaderboard"></div>
+  <button onclick="location.reload()">Nouvelle partie</button>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/js/host.js"></script>
+</body>
+</html>

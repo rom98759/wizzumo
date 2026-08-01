@@ -1,0 +1,14 @@
+{
+  "name": "kahoot-local",
+  "version": "1.0.0",
+  "description": "Clone de Kahoot 100% local / hors ligne, jouable en LAN",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "socket.io": "^4.7.5"
+  },
+  "license": "MIT"
+}
