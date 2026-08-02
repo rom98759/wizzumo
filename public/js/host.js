@@ -41,6 +41,16 @@ fetch('/api/quizzes')
     select.innerHTML = quizzes.map(q =>
       `<option value="${q.id}">${escapeHtml(q.title)} (${q.questionCount} questions)</option>`
     ).join('');
+
+    // --- Lancement rapide depuis l'admin (?quiz=<id>&autostart=1) ---
+    const params = new URLSearchParams(window.location.search);
+    const quizId = params.get('quiz');
+    if (quizId && quizzes.some(q => q.id === quizId)) {
+      select.value = quizId;
+      if (params.get('autostart') === '1') {
+        document.getElementById('createRoomBtn').click();
+      }
+    }
   });
 
 // --- Créer une partie ---

@@ -4,20 +4,22 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Kahoot Local — clone de Kahoot 100% hors ligne / LAN. Backend Node.js (Express + Socket.IO), frontend HTML/CSS/JS vanilla, pas de framework front, pas de build step.
+Kahoot Local — clone de Kahoot 100% hors ligne / LAN. Backend Node.js (Express + Socket.IO). Frontend : host/joueur restent en HTML/CSS/JS vanilla (pas de framework, pas de build step) ; l'admin (`/admin/`) est une SPA React buildée avec Vite (voir `admin-app/`).
 
 ## Commands
 
 ```bash
-npm install     # installe express, socket.io, qrcode
+npm install     # installe express, socket.io, qrcode, react + tooling Vite de l'admin
 npm start       # lance le serveur (node server/server.js) sur le port 3000
+npm run build   # build la SPA admin (admin-app/) vers public/admin/ — à relancer avant tout commit touchant admin-app/
+npm run dev:admin  # serveur Vite avec HMR pour l'admin (proxy /api et /css vers localhost:3000 — lancer `npm start` en parallèle)
 ```
 
-Il n'y a ni tests, ni linter, ni étape de build configurés dans ce projet.
+Il n'y a ni tests, ni linter configurés dans ce projet. Pas d'étape de build pour host/joueur ; l'admin nécessite `npm run build` (voir ci-dessus).
 
 Pour tester manuellement après une modif : `npm start`, puis ouvrir dans des onglets/navigateurs séparés :
 - `http://localhost:3000/host.html` — écran hôte
-- `http://localhost:3000/admin.html` — gestion des quiz + historique
+- `http://localhost:3000/admin/` — gestion des quiz + historique (SPA React)
 - `http://localhost:3000/` — écran joueur
 
 ## Architecture
@@ -33,14 +35,15 @@ Toute la logique de jeu vit en mémoire côté serveur (pas de DB) ; seuls les q
   - routes HTTP : `GET /api/quizzes`, `GET/POST/PUT/DELETE /api/quizzes/:id` (CRUD complet, via `quizStore`), `GET /api/history` (via `historyStore`)
   - au démarrage d'une room, génère un QR code (lib `qrcode`) pointant vers l'IP LAN de la machine pour rejoindre depuis mobile
 
-- `server/quizStore.js` — CRUD des quiz sur `data/quizzes/*.json` (un fichier par quiz, id = nom de fichier). `normalizeQuiz`/`normalizeQuestion` appliquent des valeurs par défaut et **restent rétro-compatibles avec l'ancien format** (`correctAnswer` (number) est converti en `correctAnswers` (array)) — donc pas besoin de migrer les anciens fichiers de quiz. Types de question gérés : `quiz` (2-6 réponses, simple ou multiple via `allowMultiple`), `true_false`, `poll` (pas de bonne réponse), `content` (diapo sans question, texte/média, avancée manuelle par l'hôte).
+- `server/quizStore.js` — CRUD des quiz sur `data/quizzes/*.json` (un fichier par quiz, id = nom de fichier). `normalizeQuiz`/`normalizeQuestion` appliquent des valeurs par défaut et **restent rétro-compatibles avec l'ancien format** (`correctAnswer` (number) est converti en `correctAnswers` (array), `theme` absent devient `"classic"`) — donc pas besoin de migrer les anciens fichiers de quiz. Types de question gérés : `quiz` (2-6 réponses, simple ou multiple via `allowMultiple`), `true_false`, `poll` (pas de bonne réponse), `content` (diapo sans question, texte/média, avancée manuelle par l'hôte).
 
 - `server/historyStore.js` — ajoute une entrée dans `data/history.json` à la fin de chaque partie (`endGame`), garde les 100 dernières. Pas de DB.
 
-- `public/` — statique servi par Express, trois pages autonomes partageant le pattern `screens{}` / `showScreen(name)` et un `startTimerBar(seconds)` pour l'animation du timer :
-  - `host.html` + `js/host.js` — création de partie (avec QR code), lobby, déroulé question/reveal, podium animé 3-2-1
-  - `index.html` + `js/player.js` — rejoindre par code + pseudo + avatar (emoji), répondre, voir son score/streak
-  - `admin.html` + `js/admin.js` — CRUD visuel des quiz (tous types de questions, points, temps de lecture/réponse, mélange) et consultation de l'historique des parties, via l'API `/api/quizzes` et `/api/history`
+- `public/` — statique servi par Express :
+  - `host.html` + `js/host.js` et `index.html` + `js/player.js` — vanilla JS, partagent le pattern `screens{}` / `showScreen(name)` et un `startTimerBar(seconds)` pour l'animation du timer. `host.js` = création de partie (avec QR code), lobby, déroulé question/reveal, podium animé 3-2-1. `player.js` = rejoindre par code + pseudo + avatar (emoji), répondre, voir son score/streak.
+  - `admin/` — build de la SPA React (`admin-app/`, voir ci-dessous), servi tel quel par `express.static` (pas de route dédiée dans `server.js`). **Ne pas éditer directement** (fichiers générés, écrasés à chaque `npm run build`).
+
+- `admin-app/` — source de la SPA admin (React + Vite, buildée vers `public/admin/` par `npm run build`) : CRUD visuel des quiz et consultation de l'historique, via l'API `/api/quizzes` et `/api/history`. Éditeur de quiz en 3 colonnes façon diaporama : `SlideList` (liste des questions réordonnable par drag-and-drop `@dnd-kit` ou boutons ▲▼, accessible clavier) / `SlideCenterPanel` (texte, média, options selon le type) / `SettingsPanel` (type, timing, points, mélange). État de l'éditeur géré par un reducer (`hooks/useQuizEditorState.js`) plutôt qu'une mutation directe d'objet. Thème du quiz choisi parmi des presets fixes (`src/themes.js`, pas de configuration libre) — stocké dans `quiz.theme`, pas encore consommé par host/player (prévu pour une prochaine étape de réécriture).
 
 - `data/quizzes/*.json` — un fichier par quiz. Format (nouveau) :
   ```json
@@ -48,6 +51,7 @@ Toute la logique de jeu vit en mémoire côté serveur (pas de DB) ; seuls les q
     "id": "mon-quiz",
     "title": "Mon quiz perso",
     "shuffleQuestions": false,
+    "theme": "classic",
     "questions": [
       {
         "type": "quiz",

@@ -29,7 +29,7 @@ Le serveur démarre sur le port `3000` et affiche les URLs utiles dans la consol
 
 ## Gérer les quiz (interface admin)
 
-Va sur `http://localhost:3000/admin.html` pour créer, éditer ou supprimer des quiz visuellement — plus besoin d'éditer le JSON à la main (mais tu peux toujours le faire, voir plus bas).
+Va sur `http://localhost:3000/admin/` pour créer, éditer ou supprimer des quiz visuellement — plus besoin d'éditer le JSON à la main (mais tu peux toujours le faire, voir plus bas). L'éditeur de questions est présenté en diaporama (liste des questions à gauche, réordonnable par glisser-déposer, édition au centre, réglages à droite), avec un choix de thème visuel par quiz (presets, pas encore appliqués à l'écran hôte/joueur).
 
 Types de questions disponibles :
 - **Quiz** : 2 à 6 réponses, une seule bonne réponse ou plusieurs (case "Autoriser plusieurs bonnes réponses")
@@ -77,9 +77,11 @@ kahoot-local/
 │   ├── quizStore.js       # CRUD des quiz (data/quizzes/*.json)
 │   └── historyStore.js    # Historique des parties (data/history.json)
 ├── public/
-│   ├── host.html / index.html / admin.html
-│   ├── js/host.js / player.js / admin.js
+│   ├── host.html / index.html   # vanilla JS
+│   ├── js/host.js / player.js
+│   ├── admin/                    # build de admin-app/ (généré, ne pas éditer)
 │   └── css/style.css
+├── admin-app/              # source de la SPA admin (React + Vite) — `npm run build` la génère dans public/admin/
 ├── data/
 │   ├── quizzes/            # Un fichier JSON par quiz
 │   └── history.json        # Historique des parties
@@ -110,8 +112,71 @@ pm2 save
 
 ## Pistes encore ouvertes
 
-- Thèmes visuels et musique d'ambiance personnalisables
+- Appliquer le thème choisi dans l'admin à l'écran hôte/joueur (fond, couleurs), et ajouter la musique d'ambiance
+- Réécriture de l'écran hôte et de l'écran joueur en React (l'admin est fait, voir ci-dessus)
 - Vidéo intégrée et bibliothèque de médias (GIF, images libres de droit) en direct
 - Types de question supplémentaires : curseur, échelle, question ouverte, puzzle
 - Mode Team Battle / Rapid Fire / Mystery Mode
 - Base de données (SQLite) au lieu de fichiers JSON, pour un historique plus riche
+- M'informer quand il manque la bonne reponse dans edition (thunbail en rouge par exemple)
+- Auto save dans interface admin edition (avec toast en bas discret pour informer)
+- Si je save enregistrer il me sort de mon mode modifier
+- Personaliser avatar (personnage, tenue, ... juste la tete)
+- Refonte de l'host complete
+- Afficher image et question sur host + contour autour de question + reponse.
+- Afficher le theme sur host + admin preview.
+- Ajouter sur admin un preview des slides.
+- Garder sur chaque page si deconnexion ou autre revenir sur la meme page (exemple en plein jeu revenir au meme endroit ou pendant edition admin revenir sur meme slide au meme endroit)
+- Ajouter d'autres types de question
+- Deconnexion des user si host couper
+-
+
+
+
+
+## AVANT PISTE amelioration :
+
+- Afficher la bonne reponse apres chaque question
+- UI d'admin, édition directe des slides question
+- Configuration d'un avatar
+- Theme fond d'ecran et musique
+- Optimisation du temps de reponse entre user et server
+-
+- Si tout le monde a fini de repondre alors directement passer suivant
+- Afficher la reponse apres la reponse apres chaque question
+- Mettre des petit message si un joueur cumule les bonnes reponse ou l'ecart entre deux joueurs comme kahoot
+- Modes de jeu additionnels (Team Battle, Rapid Fire, Mystery Mode)
+- Diffrentes type de questions :
+  - Quiz simple (2 a 6 reponses )
+  - Vrai / faux
+  - Curseur
+  - Puzzle
+  - Sondage
+  - Echelle entre x et x
+  - Question ouverte
+  - Diapo simple sans question presentation (Texte, media, integration video)
+- Configurer nombre de point par question (aucun, simple, double)
+- Insertion de media en direct avec bibliotheque de media (gif, image libre de droit, image en tout genre, video)
+- Reponse simple ou multiple
+- Configurer le temps par question
+- Questions avec image/audio (le format JSON le permettrait facilement en ajoutant un champ `media`)
+- Persistance SQLite pour un historique de parties multi-sessions
+- QR code généré automatiquement pour rejoindre plus vite depuis mobile
+- Possibilite de random sur question ou sur quiz complet (question ou ordre reponse)
+- Ameliorer interface pour resemble plus a kahoot
+  - Presentation ecran principal :
+    - Interface centrer pour la question + les reponses
+    - Buton next en haut a droit
+    - Animation pour le classement final 3 2 1
+    - Afficher le nombre de joueur qui ont fini
+    - Animation du classement entre les question avec montee et descente
+    - Affichage des reponses apres chaque question (pour la suite)
+    - Mettre d'abord la question le temps de lire et ensuite afficher la questions + reponses possible
+  - Uniquement pour l'admin:
+    - Interface pour ajouter/modifier un quiz (type powerpoint)
+    - Voir historique
+    - Ajout des quiz dans une base de donnée
+  - Utilisateur
+    - Interface epurer pour telephone
+    - Indication si reussit ou echoue apres la question
+    -

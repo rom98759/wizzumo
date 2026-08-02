@@ -413,6 +413,6 @@ server.listen(PORT, '0.0.0.0', () => {
   const ip = getLocalIp();
   console.log(`✅ Kahoot local lancé sur le port ${PORT}`);
   console.log(`   Hôte    : http://localhost:${PORT}/host.html`);
-  console.log(`   Admin   : http://localhost:${PORT}/admin.html`);
+  console.log(`   Admin   : http://localhost:${PORT}/admin/`);
   console.log(`   Joueurs : http://${ip}:${PORT}/`);
 });

@@ -76,6 +76,7 @@ function normalizeQuiz(quiz) {
     id: quiz.id,
     title: quiz.title || 'Quiz sans titre',
     shuffleQuestions: !!quiz.shuffleQuestions,
+    theme: typeof quiz.theme === 'string' && quiz.theme ? quiz.theme : 'classic',
     questions: (quiz.questions || []).map(normalizeQuestion)
   };
 }

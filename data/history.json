@@ -1,1 +1,14 @@
-[]
+[
+  {
+    "quizTitle": "Coachella",
+    "quizId": "coachella",
+    "leaderboard": [
+      {
+        "name": "TestBug",
+        "avatar": "🙂",
+        "score": 0
+      }
+    ],
+    "playedAt": "2026-08-02T16:27:59.800Z"
+  }
+]

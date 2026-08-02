@@ -1,287 +1,146 @@
 {
   "id": "coachella",
   "title": "Coachella",
+  "shuffleQuestions": false,
+  "theme": "sombre",
   "questions": [
     {
+      "type": "quiz",
       "question": "Dans quel État américain se déroule Coachella ?",
+      "media": {
+        "type": "image",
+        "url": "https://images.unsplash.com/photo-1779896411972-c22cd599a169?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDF8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+      },
+      "timeLimit": 15,
+      "readTime": 0,
+      "points": 1,
+      "shuffleAnswers": false,
       "options": [
-        "Texas",
-        "Nevada",
-        "Californie",
-        "Arizona"
+        "Vrai",
+        "Faux"
       ],
-      "correctAnswer": 2,
-      "timeLimit": 15
+      "correctAnswers": [
+        0
+      ],
+      "allowMultiple": false
     },
     {
+      "type": "quiz",
+      "question": "Dans quel État américain se déroule Coachella ?",
+      "media": {
+        "type": "image",
+        "url": "https://images.unsplash.com/photo-1779896411972-c22cd599a169?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDF8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+      },
+      "timeLimit": 15,
+      "readTime": 3,
+      "points": 1,
+      "shuffleAnswers": false,
+      "options": [
+        "Vrai",
+        "Faux"
+      ],
+      "correctAnswers": [
+        0
+      ],
+      "allowMultiple": false
+    },
+    {
+      "type": "quiz",
       "question": "Quelle ville est la plus proche du festival Coachella ?",
+      "media": null,
+      "timeLimit": 15,
+      "readTime": 3,
+      "points": 1,
+      "shuffleAnswers": false,
       "options": [
         "Los Angeles",
         "Indio",
         "San Diego",
         "Las Vegas"
       ],
-      "correctAnswer": 1,
-      "timeLimit": 15
+      "correctAnswers": [
+        1
+      ],
+      "allowMultiple": false
     },
     {
+      "type": "quiz",
       "question": "Depuis quelle année Coachella existe-t-il ?",
+      "media": null,
+      "timeLimit": 15,
+      "readTime": 3,
+      "points": 1,
+      "shuffleAnswers": false,
       "options": [
         "1995",
         "1999",
         "2003",
         "2008"
       ],
-      "correctAnswer": 1,
-      "timeLimit": 15
+      "correctAnswers": [
+        1
+      ],
+      "allowMultiple": false
     },
     {
+      "type": "quiz",
       "question": "Quel élément est devenu emblématique de Coachella ?",
+      "media": {
+        "type": "image",
+        "url": "https://plus.unsplash.com/premium_photo-1780314588766-e5a0719599db?q=80&w=688&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+      },
+      "timeLimit": 15,
+      "readTime": 3,
+      "points": 1,
+      "shuffleAnswers": false,
       "options": [
         "La grande roue",
         "Le château gonflable",
         "Le phare",
-        "La pyramide"
+        "La pyramide",
+        "Réponse E",
+        "Réponse F"
       ],
-      "correctAnswer": 0,
-      "timeLimit": 15
+      "correctAnswers": [
+        0
+      ],
+      "allowMultiple": true
     },
     {
+      "type": "quiz",
       "question": "Quel style de programmation caractérise le mieux Coachella ?",
+      "media": null,
+      "timeLimit": 15,
+      "readTime": 3,
+      "points": 1,
+      "shuffleAnswers": false,
       "options": [
         "Uniquement du rock",
         "Uniquement de la musique classique",
         "Un mélange de pop, rock, rap et électro",
         "Uniquement du jazz"
       ],
-      "correctAnswer": 2,
-      "timeLimit": 15
+      "correctAnswers": [
+        2
+      ],
+      "allowMultiple": false
     },
     {
-      "id": "festivals-anecdotes",
-      "title": "Festivals - Anecdotes, artistes et culture",
-      "questions": [
-        {
-          "question": "Quel guitariste a clôturé Woodstock 1969 avec une version légendaire de l'hymne américain ?",
-          "options": [
-            "Carlos Santana",
-            "Jimi Hendrix",
-            "Eric Clapton",
-            "Pete Townshend"
-          ],
-          "correctAnswer": 1,
-          "timeLimit": 15
-        },
-        {
-          "question": "Pourquoi Woodstock 1969 est-il devenu un festival gratuit ?",
-          "options": [
-            "Les billets étaient faux",
-            "Les barrières ont été retirées face à l'affluence",
-            "Les artistes ont refusé d'être payés",
-            "Une panne informatique"
-          ],
-          "correctAnswer": 1,
-          "timeLimit": 20
-        },
-        {
-          "question": "Quel artiste latino a vu sa carrière exploser après sa prestation à Woodstock ?",
-          "options": [
-            "Shakira",
-            "Carlos Santana",
-            "Ricky Martin",
-            "Maná"
-          ],
-          "correctAnswer": 1,
-          "timeLimit": 15
-        },
-        {
-          "question": "Quel est le surnom donné au grand défilé du Festival Interceltique de Lorient ?",
-          "options": [
-            "Le Défilé des Nations Celtes",
-            "La Grande Parade",
-            "Le Bagad Show",
-            "Le Celtic Tour"
-          ],
-          "correctAnswer": 1,
-          "timeLimit": 15
-        },
-        {
-          "question": "Quelle formation musicale bretonne est incontournable au Festival Interceltique ?",
-          "options": [
-            "Le Bagad",
-            "Le Big Band",
-            "L'Orchestre Symphonique",
-            "La Fanfare Romaine"
-          ],
-          "correctAnswer": 0,
-          "timeLimit": 15
-        },
-        {
-          "question": "Quel instrument accompagne souvent la cornemuse dans les bagadoù ?",
-          "options": [
-            "La batterie écossaise",
-            "Le biniou",
-            "Le violoncelle",
-            "Le banjo"
-          ],
-          "correctAnswer": 1,
-          "timeLimit": 15
-        },
-        {
-          "question": "Quelle boisson est brassée spécialement pour le Hellfest ?",
-          "options": [
-            "Hell Cola",
-            "Hellfest Beer",
-            "Metal Lager",
-            "Clisson Ale"
-          ],
-          "correctAnswer": 1,
-          "timeLimit": 15
-        },
-        {
-          "question": "Quel groupe est devenu l'un des symboles du Hellfest grâce à plusieurs prestations mémorables ?",
-          "options": [
-            "Metallica",
-            "Iron Maiden",
-            "Gojira",
-            "Linkin Park"
-          ],
-          "correctAnswer": 2,
-          "timeLimit": 15
-        },
-        {
-          "question": "Comment les festivaliers surnomment-ils souvent le Hellfest ?",
-          "options": [
-            "Le paradis des métalleux",
-            "Le temple du métal",
-            "La cité du rock",
-            "Le royaume du hard"
-          ],
-          "correctAnswer": 1,
-          "timeLimit": 15
-        },
-        {
-          "question": "Quel élément est devenu incontournable dans les photos de Coachella ?",
-          "options": [
-            "La grande roue",
-            "Le volcan",
-            "Le château",
-            "Le pont suspendu"
-          ],
-          "correctAnswer": 0,
-          "timeLimit": 15
-        },
-        {
-          "question": "Coachella est particulièrement connu pour...",
-          "options": [
-            "Ses costumes médiévaux",
-            "Son influence sur les tendances de mode",
-            "Ses concours de cuisine",
-            "Ses courses automobiles"
-          ],
-          "correctAnswer": 1,
-          "timeLimit": 15
-        },
-        {
-          "question": "Quel artiste est devenu célèbre après son hologramme à Coachella en 2012 ?",
-          "options": [
-            "Elvis Presley",
-            "Tupac Shakur",
-            "Michael Jackson",
-            "David Bowie"
-          ],
-          "correctAnswer": 1,
-          "timeLimit": 20
-        },
-        {
-          "question": "Quel festival est surnommé « les trois jours de paix et de musique » ?",
-          "options": [
-            "Hellfest",
-            "Coachella",
-            "Woodstock",
-            "Interceltique de Lorient"
-          ],
-          "correctAnswer": 2,
-          "timeLimit": 15
-        },
-        {
-          "question": "Lequel de ces festivals est le plus ancien ?",
-          "options": [
-            "Hellfest",
-            "Coachella",
-            "Festival Interceltique de Lorient",
-            "Woodstock"
-          ],
-          "correctAnswer": 2,
-          "timeLimit": 20
-        },
-        {
-          "question": "Quel festival est réputé pour voir de nombreux festivaliers porter des kilts ?",
-          "options": [
-            "Woodstock",
-            "Coachella",
-            "Hellfest",
-            "Festival Interceltique de Lorient"
-          ],
-          "correctAnswer": 3,
-          "timeLimit": 15
-        },
-        {
-          "question": "Au Hellfest, quel geste est traditionnellement utilisé pour saluer les artistes ?",
-          "options": [
-            "Les mains en forme de cœur",
-            "Le signe des cornes (devil horns)",
-            "Le salut militaire",
-            "Le pouce levé"
-          ],
-          "correctAnswer": 1,
-          "timeLimit": 15
-        },
-        {
-          "question": "Quel festival est célèbre pour son ambiance hippie ?",
-          "options": [
-            "Hellfest",
-            "Coachella",
-            "Woodstock",
-            "Interceltique de Lorient"
-          ],
-          "correctAnswer": 2,
-          "timeLimit": 15
-        },
-        {
-          "question": "Quel festival met particulièrement en avant les cultures de Bretagne, d'Irlande, d'Écosse et du Pays de Galles ?",
-          "options": [
-            "Coachella",
-            "Hellfest",
-            "Festival Interceltique de Lorient",
-            "Woodstock"
-          ],
-          "correctAnswer": 2,
-          "timeLimit": 15
-        },
-        {
-          "question": "Quel festival est souvent considéré comme le plus grand festival de metal de France ?",
-          "options": [
-            "Eurockéennes",
-            "Hellfest",
-            "Vieilles Charrues",
-            "Solidays"
-          ],
-          "correctAnswer": 1,
-          "timeLimit": 15
-        },
-        {
-          "question": "Lequel de ces festivals est organisé sur deux week-ends avec une programmation similaire ?",
-          "options": [
-            "Hellfest",
-            "Woodstock",
-            "Coachella",
-            "Festival Interceltique de Lorient"
-          ],
-          "correctAnswer": 2,
-          "timeLimit": 15
-        }
-      ]
+      "type": "quiz",
+      "question": "",
+      "media": null,
+      "timeLimit": 20,
+      "readTime": 3,
+      "points": 1,
+      "shuffleAnswers": false,
+      "options": [
+        "Réponse A",
+        "Réponse B"
+      ],
+      "correctAnswers": [
+        0
+      ],
+      "allowMultiple": false
     }
   ]
 }
