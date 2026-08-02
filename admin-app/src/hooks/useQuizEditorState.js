@@ -17,10 +17,13 @@ function reducer(state, action) {
 
   switch (action.type) {
     case 'LOAD_QUIZ':
-      return { quiz: action.quiz, selectedIndex: 0 };
+      return { quiz: action.quiz, selectedIndex: clampSelected(action.selectedIndex ?? 0, action.quiz.questions.length) };
 
     case 'RESET_NEW_QUIZ':
       return newQuizState();
+
+    case 'SET_QUIZ_ID':
+      return { ...state, quiz: { ...quiz, id: action.id } };
 
     case 'SET_TITLE':
       return { ...state, quiz: { ...quiz, title: action.value } };

@@ -8,10 +8,10 @@ export default function SlidePreview({ question }) {
 
   return (
     <div className="slide-preview-frame" style={{ width: THUMB_LOGICAL_WIDTH, height: THUMB_LOGICAL_HEIGHT }}>
+      <div className="question-box">{question.question || '(sans titre)'}</div>
       {question.media && question.media.url && (
         <img className="question-media" src={question.media.url} alt="" />
       )}
-      <div className="question-box">{question.question || '(sans titre)'}</div>
       {isContent ? (
         <div className="preview-body">{question.body}</div>
       ) : (

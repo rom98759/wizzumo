@@ -82,10 +82,6 @@ export default function SlideCanvas({ question, index, dispatch }) {
       </div>
 
       <div className="slide-canvas">
-        {question.media && question.media.url && (
-          <img className="question-media" src={question.media.url} alt="" />
-        )}
-
         <AutoGrowTextarea
           className="canvas-question-input"
           value={question.question}
@@ -94,6 +90,10 @@ export default function SlideCanvas({ question, index, dispatch }) {
           maxLength={QUESTION_MAX_LENGTH}
           onChange={(e) => setField('question', e.target.value)}
         />
+
+        {question.media && question.media.url && (
+          <img className="question-media" src={question.media.url} alt="" />
+        )}
 
         {vis.showBody && (
           <AutoGrowTextarea
