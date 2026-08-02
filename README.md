@@ -15,64 +15,78 @@ npm install
 npm start
 ```
 
-Le serveur démarre sur le port `3000` et affiche l'adresse IP à utiliser dans la console.
+Le serveur démarre sur le port `3000` et affiche les URLs utiles dans la console (hôte, admin, joueurs).
 
 ## Utilisation
 
 1. **Sur le PC hôte** (celui qui projette/partage l'écran) : ouvre `http://localhost:3000/host.html`
-2. Trouve l'IP locale du PC hôte si besoin :
-   ```bash
-   ip a | grep "inet " | grep -v 127.0.0.1
-   ```
-3. **Sur les téléphones/PC des joueurs**, connectés au même réseau WiFi : ouvre `http://<IP-DU-PC-HOTE>:3000`
-4. L'hôte choisit un quiz, clique sur "Créer la partie" → un code à 4 chiffres apparaît
-5. Les joueurs entrent le code + leur pseudo
-6. L'hôte clique sur "Démarrer la partie"
-7. Les questions s'enchaînent avec un timer, scoring basé sur la rapidité (500 à 1000 points par bonne réponse)
+2. L'hôte choisit un quiz, clique sur "Créer la partie" → un code à 4 chiffres + un QR code apparaissent
+3. **Sur les téléphones**, connectés au même réseau WiFi : scanne le QR code, ou ouvre `http://<IP-DU-PC-HOTE>:3000` et entre le code + un pseudo + un avatar
+4. L'hôte clique sur "Démarrer la partie"
+5. Chaque question s'affiche d'abord seule quelques secondes (temps de lecture), puis les réponses s'ouvrent avec un timer. Si tout le monde a répondu, on passe directement à la correction sans attendre la fin du timer
+6. Scoring type Kahoot (500 à 1000 points selon la vitesse, x2 si la question est en points "double"), avec séries de bonnes réponses (streak) et écart affiché entre les deux premiers
+7. Podium animé 3-2-1 à la fin de la partie
 
-## Ajouter tes propres quiz
+## Gérer les quiz (interface admin)
 
-Édite `data/quizzes.json`, ou ajoute un nouvel objet dans le tableau, au format :
+Va sur `http://localhost:3000/admin.html` pour créer, éditer ou supprimer des quiz visuellement — plus besoin d'éditer le JSON à la main (mais tu peux toujours le faire, voir plus bas).
+
+Types de questions disponibles :
+- **Quiz** : 2 à 6 réponses, une seule bonne réponse ou plusieurs (case "Autoriser plusieurs bonnes réponses")
+- **Vrai / Faux**
+- **Sondage** : pas de bonne réponse, juste une répartition des votes affichée à l'hôte
+- **Diapo de contenu** : pas de question, juste du texte/une image affichés (intro, transition, etc.), l'hôte passe à la suite manuellement
+
+Pour chaque question tu peux configurer : temps de lecture, temps de réponse, points (aucun/simple/double), mélange des réponses, image (URL).
+
+L'onglet **Historique** de l'admin liste les parties jouées (quiz, date, podium).
+
+## Éditer les quiz en JSON directement (optionnel)
+
+Chaque quiz est un fichier dans `data/quizzes/<id>.json` :
 
 ```json
 {
   "id": "mon-quiz",
   "title": "Mon quiz perso",
+  "shuffleQuestions": false,
   "questions": [
     {
+      "type": "quiz",
       "question": "Ma question ?",
       "options": ["Réponse A", "Réponse B", "Réponse C", "Réponse D"],
-      "correctAnswer": 0,
-      "timeLimit": 15
+      "correctAnswers": [0],
+      "allowMultiple": false,
+      "timeLimit": 15,
+      "readTime": 3,
+      "points": 1,
+      "shuffleAnswers": true
     }
   ]
 }
 ```
 
-- `correctAnswer` est l'index (0 à 3) de la bonne réponse dans `options`.
-- `timeLimit` est en secondes.
-
-Redémarre le serveur (ou recharge `/host.html`, la liste des quiz est rechargée à chaque création de partie) après modification.
+Redémarre le serveur après modification manuelle (l'admin, lui, recharge automatiquement).
 
 ## Architecture
 
 ```
 kahoot-local/
 ├── server/
-│   └── server.js        # Express + Socket.IO + logique de jeu (rooms, timer, scoring)
+│   ├── server.js         # Express + Socket.IO + moteur de jeu
+│   ├── quizStore.js       # CRUD des quiz (data/quizzes/*.json)
+│   └── historyStore.js    # Historique des parties (data/history.json)
 ├── public/
-│   ├── host.html / index.html
-│   ├── js/host.js / player.js
+│   ├── host.html / index.html / admin.html
+│   ├── js/host.js / player.js / admin.js
 │   └── css/style.css
 ├── data/
-│   └── quizzes
-│       └── quizzes.json # Mes quizzes
+│   ├── quizzes/            # Un fichier JSON par quiz
+│   └── history.json        # Historique des parties
 └── package.json
 ```
 
-## Déploiement sur ton VPS / usage permanent (optionnel)
-
-Si tu veux le garder tournant en local en permanence (par exemple sur ta ThinkPad ou un Raspberry Pi sur ton réseau domestique), tu peux le lancer avec `pm2` :
+## Déploiement permanent (optionnel)
 
 ```bash
 npm install -g pm2
@@ -80,49 +94,24 @@ pm2 start server/server.js --name kahoot-local
 pm2 save
 ```
 
-## Pistes d'évolution (cf. ta spec initiale)
+## Ce qui a été ajouté dans cette version
 
-- Afficher la bonne reponse apres chaque question
-- UI d'admin, édition directe des slides question
-- Configuration d'un avatar
-- Theme fond d'ecran et musique
-- Optimisation du temps de reponse entre user et server
--
-- Si tout le monde a fini de repondre alors directement passer suivant
-- Afficher la reponse apres la reponse apres chaque question
-- Mettre des petit message si un joueur cumule les bonnes reponse ou l'ecart entre deux joueurs comme kahoot
-- Modes de jeu additionnels (Team Battle, Rapid Fire, Mystery Mode)
-- Diffrentes type de questions :
-  - Quiz simple (2 a 6 reponses )
-  - Vrai / faux
-  - Curseur
-  - Puzzle
-  - Sondage
-  - Echelle entre x et x
-  - Question ouverte
-  - Diapo simple sans question presentation (Texte, media, integration video)
-- Configurer nombre de point par question (aucun, simple, double)
-- Insertion de media en direct avec bibliotheque de media (gif, image libre de droit, image en tout genre, video)
-- Reponse simple ou multiple
-- Configurer le temps par question
-- Questions avec image/audio (le format JSON le permettrait facilement en ajoutant un champ `media`)
-- Persistance SQLite pour un historique de parties multi-sessions
-- QR code généré automatiquement pour rejoindre plus vite depuis mobile
-- Possibilite de random sur question ou sur quiz complet (question ou ordre reponse)
-- Ameliorer interface pour resemble plus a kahoot
-  - Presentation ecran principal :
-    - Interface centrer pour la question + les reponses
-    - Buton next en haut a droit
-    - Animation pour le classement final 3 2 1
-    - Afficher le nombre de joueur qui ont fini
-    - Animation du classement entre les question avec montee et descente
-    - Affichage des reponses apres chaque question (pour la suite)
-    - Mettre d'abord la question le temps de lire et ensuite afficher la questions + reponses possible
-  - Uniquement pour l'admin:
-    - Interface pour ajouter/modifier un quiz (type powerpoint)
-    - Voir historique
-    - Ajout des quiz dans une base de donnée
-  - Utilisateur
-    - Interface epurer pour telephone
-    - Indication si reussit ou echoue apres la question
-    - 
+- Types de questions : Quiz, Vrai/Faux, Sondage, Diapo de contenu
+- Réponses simples ou multiples, points configurables (aucun/simple/double)
+- Auto-passage quand tout le monde a répondu
+- Séries de bonnes réponses (streak) + écart de points affiché
+- Podium animé 3-2-1, flèches de progression au classement
+- Question affichée seule avant les réponses (temps de lecture)
+- Mélange aléatoire des questions et/ou des réponses
+- QR code pour rejoindre
+- Avatars (emoji)
+- Interface d'admin complète (créer/éditer/supprimer des quiz, tous types de questions)
+- Historique des parties
+
+## Pistes encore ouvertes
+
+- Thèmes visuels et musique d'ambiance personnalisables
+- Vidéo intégrée et bibliothèque de médias (GIF, images libres de droit) en direct
+- Types de question supplémentaires : curseur, échelle, question ouverte, puzzle
+- Mode Team Battle / Rapid Fire / Mystery Mode
+- Base de données (SQLite) au lieu de fichiers JSON, pour un historique plus riche

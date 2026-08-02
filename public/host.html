@@ -13,35 +13,65 @@
   <p class="muted">Choisis un quiz pour créer une partie</p>
   <select id="quizSelect"></select>
   <button id="createRoomBtn">Créer la partie</button>
+  <p class="muted"><a href="/admin.html" style="color:var(--gray)">✏️ Gérer / créer des quiz</a></p>
   <p class="error-msg" id="setupError"></p>
 </div>
 
 <div id="screen-lobby" class="card" style="display:none;">
   <h2 id="lobbyTitle"></h2>
-  <p class="muted">Les joueurs se connectent sur cet ordinateur, sur <b>http://&lt;IP de ce PC&gt;:3000</b>, puis entrent ce code :</p>
   <div class="room-code" id="roomCode">----</div>
+  <div class="qr-box" id="qrBox" style="display:none;"><img id="qrImg" alt="QR code"></div>
+  <p class="muted" id="joinUrlText"></p>
   <p class="muted"><span id="playerCount">0</span> joueur(s) connecté(s)</p>
   <div class="player-list" id="playerList"></div>
   <button id="startGameBtn" disabled>Démarrer la partie</button>
 </div>
 
+<!-- Diapo de contenu (pas de question) -->
+<div id="screen-content" class="card" style="display:none;">
+  <div class="top-bar">
+    <span class="muted">Diapo <span id="cIndex"></span>/<span id="cTotal"></span></span>
+    <button class="next-btn-top" id="contentNextBtn">Suivant ▶</button>
+  </div>
+  <h2 id="cTitle"></h2>
+  <img id="cMedia" class="question-media" style="display:none;">
+  <p id="cBody" class="muted"></p>
+</div>
+
+<!-- Lecture de la question avant ouverture des réponses -->
+<div id="screen-reading" style="display:none; width:100%; max-width:900px;">
+  <p class="muted">Question <span id="rIndex"></span>/<span id="rTotal"></span></p>
+  <div class="question-box" id="rText"></div>
+  <img id="rMedia" class="question-media" style="display:none;">
+</div>
+
 <div id="screen-question" style="display:none; width:100%; max-width:900px;">
-  <p class="muted">Question <span id="qIndex"></span>/<span id="qTotal"></span></p>
+  <div class="top-bar">
+    <p class="muted">Question <span id="qIndex"></span>/<span id="qTotal"></span></p>
+    <button class="next-btn-top" id="skipTimerBtn">Révéler ▶</button>
+  </div>
   <div class="question-box" id="qText"></div>
   <div class="timer-bar-bg"><div class="timer-bar" id="timerBar"></div></div>
   <p class="big-count"><span id="answerCount">0</span>/<span id="totalPlayers">0</span> ont répondu</p>
   <div class="answers-grid" id="hostAnswersGrid"></div>
-  <button id="skipTimerBtn" style="max-width:300px; margin: 20px auto;">Révéler maintenant</button>
 </div>
 
 <div id="screen-reveal" class="card" style="display:none;">
-  <h2>Classement</h2>
+  <h2 id="revealTitle">Classement</h2>
+  <p class="gap-msg" id="gapMsg"></p>
   <div class="leaderboard" id="leaderboard"></div>
-  <button id="nextQuestionBtn">Question suivante</button>
+  <button id="nextQuestionBtn">Question suivante ▶</button>
+</div>
+
+<div id="screen-poll" class="card" style="display:none;">
+  <h2>Résultats du sondage</h2>
+  <div id="pollResults"></div>
+  <button id="nextFromPollBtn">Question suivante ▶</button>
 </div>
 
 <div id="screen-end" class="card" style="display:none;">
   <h2>🏆 Résultats finaux</h2>
+  <div class="podium" id="podium"></div>
   <div class="leaderboard" id="finalLeaderboard"></div>
   <button onclick="location.reload()">Nouvelle partie</button>
 </div>

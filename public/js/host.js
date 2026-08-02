@@ -1,22 +1,31 @@
 const socket = io();
 
 let roomCode = null;
-let currentTimeLimit = 0;
 let timerInterval = null;
 
 const screens = {
   setup: document.getElementById('screen-setup'),
   lobby: document.getElementById('screen-lobby'),
+  content: document.getElementById('screen-content'),
+  reading: document.getElementById('screen-reading'),
   question: document.getElementById('screen-question'),
   reveal: document.getElementById('screen-reveal'),
+  poll: document.getElementById('screen-poll'),
   end: document.getElementById('screen-end'),
 };
 
 function showScreen(name) {
   Object.values(screens).forEach(s => s.style.display = 'none');
-  screens[name].style.display = name === 'question' ? 'block' : 'flex';
+  const isBlockLayout = name === 'question' || name === 'reading' || name === 'content';
+  screens[name].style.display = isBlockLayout ? 'block' : 'flex';
   screens[name].style.flexDirection = 'column';
   screens[name].style.alignItems = 'center';
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
 }
 
 // --- Charger la liste des quiz ---
@@ -24,14 +33,20 @@ fetch('/api/quizzes')
   .then(r => r.json())
   .then(quizzes => {
     const select = document.getElementById('quizSelect');
+    if (quizzes.length === 0) {
+      select.innerHTML = `<option value="">Aucun quiz — crée-en un dans l'admin</option>`;
+      document.getElementById('createRoomBtn').disabled = true;
+      return;
+    }
     select.innerHTML = quizzes.map(q =>
-      `<option value="${q.id}">${q.title} (${q.questionCount} questions)</option>`
+      `<option value="${q.id}">${escapeHtml(q.title)} (${q.questionCount} questions)</option>`
     ).join('');
   });
 
 // --- Créer une partie ---
 document.getElementById('createRoomBtn').addEventListener('click', () => {
   const quizId = document.getElementById('quizSelect').value;
+  if (!quizId) return;
   socket.emit('host:createRoom', { quizId }, (res) => {
     if (res.error) {
       document.getElementById('setupError').textContent = res.error;
@@ -40,6 +55,11 @@ document.getElementById('createRoomBtn').addEventListener('click', () => {
     roomCode = res.code;
     document.getElementById('roomCode').textContent = res.code;
     document.getElementById('lobbyTitle').textContent = res.title;
+    if (res.qrDataUrl) {
+      document.getElementById('qrImg').src = res.qrDataUrl;
+      document.getElementById('qrBox').style.display = 'inline-block';
+    }
+    document.getElementById('joinUrlText').textContent = `Rejoindre sur ${res.joinUrl} avec le code ${res.code}`;
     showScreen('lobby');
   });
 });
@@ -47,7 +67,7 @@ document.getElementById('createRoomBtn').addEventListener('click', () => {
 socket.on('host:playersUpdate', (players) => {
   document.getElementById('playerCount').textContent = players.length;
   document.getElementById('playerList').innerHTML = players
-    .map(p => `<div class="player-chip">${escapeHtml(p.name)}</div>`).join('');
+    .map(p => `<div class="player-chip">${p.avatar || ''} ${escapeHtml(p.name)}</div>`).join('');
   document.getElementById('startGameBtn').disabled = players.length === 0;
 });
 
@@ -55,28 +75,61 @@ document.getElementById('startGameBtn').addEventListener('click', () => {
   socket.emit('host:startGame', { code: roomCode });
 });
 
-document.getElementById('nextQuestionBtn').addEventListener('click', () => {
-  socket.emit('host:nextQuestion', { code: roomCode });
+['nextQuestionBtn', 'nextFromPollBtn', 'contentNextBtn'].forEach(id => {
+  document.getElementById(id).addEventListener('click', () => {
+    socket.emit('host:nextQuestion', { code: roomCode });
+  });
 });
 
 document.getElementById('skipTimerBtn').addEventListener('click', () => {
   socket.emit('host:skipTimer', { code: roomCode });
 });
 
-// --- Question ---
-socket.on('game:question', (q) => {
+// --- Diapo de contenu ---
+socket.on('game:content', (c) => {
+  showScreen('content');
+  document.getElementById('cIndex').textContent = c.index + 1;
+  document.getElementById('cTotal').textContent = c.total;
+  document.getElementById('cTitle').textContent = c.question;
+  document.getElementById('cBody').textContent = c.body || '';
+  const media = document.getElementById('cMedia');
+  if (c.media && c.media.url) {
+    media.src = c.media.url;
+    media.style.display = 'block';
+  } else {
+    media.style.display = 'none';
+  }
+});
+
+// --- Lecture de la question (avant ouverture des réponses) ---
+socket.on('game:questionPreview', (q) => {
+  showScreen('reading');
+  document.getElementById('rIndex').textContent = q.index + 1;
+  document.getElementById('rTotal').textContent = q.total;
+  document.getElementById('rText').textContent = q.question;
+  const media = document.getElementById('rMedia');
+  if (q.media && q.media.url) {
+    media.src = q.media.url;
+    media.style.display = 'block';
+  } else {
+    media.style.display = 'none';
+  }
+});
+
+// --- Ouverture des réponses ---
+socket.on('game:answersOpen', (q) => {
   showScreen('question');
-  document.getElementById('qIndex').textContent = q.index + 1;
-  document.getElementById('qTotal').textContent = q.total;
-  document.getElementById('qText').textContent = q.question;
+  document.getElementById('qIndex').textContent = document.getElementById('rIndex').textContent;
+  document.getElementById('qTotal').textContent = document.getElementById('rTotal').textContent;
+  document.getElementById('qText').textContent = document.getElementById('rText').textContent;
   document.getElementById('answerCount').textContent = '0';
 
   const grid = document.getElementById('hostAnswersGrid');
+  grid.className = q.options.length === 2 ? 'answers-grid two-col-tf' : 'answers-grid';
   grid.innerHTML = q.options.map(opt =>
     `<div class="answer-btn">${escapeHtml(opt)}</div>`
   ).join('');
 
-  currentTimeLimit = q.timeLimit;
   startTimerBar(q.timeLimit);
 });
 
@@ -98,38 +151,76 @@ function startTimerBar(seconds) {
   }, 100);
 }
 
-// --- Reveal ---
-socket.on('game:reveal', ({ correctAnswer, leaderboard }) => {
+function renderLeaderboard(container, leaderboard) {
+  container.innerHTML = leaderboard.map((p) => {
+    let arrow = '';
+    if (p.rankDelta > 0) arrow = `<span class="rank-delta up">▲${p.rankDelta}</span>`;
+    else if (p.rankDelta < 0) arrow = `<span class="rank-delta down">▼${Math.abs(p.rankDelta)}</span>`;
+    const streakMsg = p.streak >= 2 ? `<div class="streak-msg">🔥 ${p.streak} bonnes réponses de suite !</div>` : '';
+    return `
+      <div class="leaderboard-row ${p.rank === 1 ? 'top1' : ''}">
+        <div class="leaderboard-left">
+          <span>${p.rank}. ${p.avatar || ''} ${escapeHtml(p.name)}</span>
+          ${arrow}
+        </div>
+        <span>${p.score} pts</span>
+      </div>
+      ${streakMsg}
+    `;
+  }).join('');
+}
+
+// --- Reveal (quiz / vrai-faux) ---
+socket.on('game:reveal', ({ correctAnswers, leaderboard, scoreGap }) => {
   clearInterval(timerInterval);
   showScreen('reveal');
+  document.getElementById('revealTitle').textContent = 'Classement';
 
   const buttons = document.querySelectorAll('#hostAnswersGrid .answer-btn');
   buttons.forEach((btn, i) => {
-    btn.classList.add(i === correctAnswer ? 'correct' : 'wrong');
+    btn.classList.add(correctAnswers.includes(i) ? 'correct' : 'wrong');
   });
 
-  const list = document.getElementById('leaderboard');
-  list.innerHTML = leaderboard.map((p, i) => `
-    <div class="leaderboard-row ${i === 0 ? 'top1' : ''}">
-      <span>${i + 1}. ${escapeHtml(p.name)}</span>
-      <span>${p.score} pts</span>
-    </div>
-  `).join('');
+  const gapEl = document.getElementById('gapMsg');
+  if (scoreGap !== null && scoreGap !== undefined && leaderboard.length >= 2) {
+    gapEl.textContent = scoreGap === 0
+      ? `⚖️ Égalité parfaite entre les deux premiers !`
+      : `📊 Seulement ${scoreGap} points d'écart entre les deux premiers !`;
+  } else {
+    gapEl.textContent = '';
+  }
+
+  renderLeaderboard(document.getElementById('leaderboard'), leaderboard);
+});
+
+// --- Résultats de sondage ---
+socket.on('game:pollResults', ({ options, counts, leaderboard }) => {
+  clearInterval(timerInterval);
+  showScreen('poll');
+  const total = counts.reduce((a, b) => a + b, 0) || 1;
+  document.getElementById('pollResults').innerHTML = options.map((opt, i) => {
+    const pct = Math.round((counts[i] / total) * 100);
+    return `
+      <div class="poll-bar-row">
+        <div class="poll-bar-label"><span>${escapeHtml(opt)}</span><span>${counts[i]} (${pct}%)</span></div>
+        <div class="poll-bar-bg"><div class="poll-bar-fill" style="width:${pct}%"></div></div>
+      </div>
+    `;
+  }).join('');
 });
 
 // --- Fin de partie ---
 socket.on('game:end', ({ leaderboard }) => {
   showScreen('end');
-  document.getElementById('finalLeaderboard').innerHTML = leaderboard.map((p, i) => `
-    <div class="leaderboard-row ${i === 0 ? 'top1' : ''}">
-      <span>${i + 1}. ${escapeHtml(p.name)}</span>
-      <span>${p.score} pts</span>
+  const podiumEl = document.getElementById('podium');
+  const top3 = leaderboard.slice(0, 3);
+  podiumEl.innerHTML = top3.map(p => `
+    <div class="podium-step podium-${p.rank}">
+      <div class="avatar">${p.avatar || ''}</div>
+      <div class="name">${escapeHtml(p.name)}</div>
+      <div class="score">${p.score} pts</div>
     </div>
   `).join('');
-});
 
-function escapeHtml(str) {
-  const div = document.createElement('div');
-  div.textContent = str;
-  return div.innerHTML;
-}
+  renderLeaderboard(document.getElementById('finalLeaderboard'), leaderboard);
+});
