@@ -43,3 +43,13 @@ export function deleteQuiz(id) {
 export function getHistory() {
   return request('/api/history');
 }
+
+export function getMediaLibrary() {
+  return request('/api/media');
+}
+
+export function uploadMedia(file) {
+  const formData = new FormData();
+  formData.append('image', file);
+  return request('/api/media/upload', { method: 'POST', body: formData });
+}

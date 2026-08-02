@@ -1,6 +1,7 @@
-import { forwardRef, useLayoutEffect, useRef } from 'react';
+import { forwardRef, useLayoutEffect, useRef, useState } from 'react';
 import { fieldVisibility } from '../../utils/fieldVisibility.js';
 import { ANSWER_COLORS } from '../../utils/slideCanvas.js';
+import MediaPickerOverlay from './MediaPickerOverlay.jsx';
 
 // Textarea qui grandit avec son contenu au lieu d'afficher une scrollbar interne
 // (une scrollbar dans une slide colorée casse l'illusion d'édition directe).
@@ -46,6 +47,7 @@ export default function SlideCanvas({ question, index, dispatch }) {
   const vis = fieldVisibility(question.type);
   const tileRefs = useRef([]);
   tileRefs.current = [];
+  const [mediaOverlayOpen, setMediaOverlayOpen] = useState(false);
 
   function setField(field, value) {
     dispatch({ type: 'SET_QUESTION_FIELD', index, field, value });
@@ -72,14 +74,26 @@ export default function SlideCanvas({ question, index, dispatch }) {
   return (
     <div className="editor-center">
       <div className="canvas-toolbar">
-        <input
-          type="text"
-          className="canvas-media-input"
-          placeholder="🖼️ URL d'image (optionnel)"
-          value={(question.media && question.media.url) || ''}
-          onChange={(e) => setField('media', e.target.value ? { type: 'image', url: e.target.value } : null)}
-        />
+        <button type="button" className="small secondary" onClick={() => setMediaOverlayOpen(true)}>
+          🖼️ {question.media && question.media.url ? "Changer l'image" : 'Ajouter une image'}
+        </button>
+        {question.media && question.media.url && (
+          <button type="button" className="small secondary" onClick={() => setField('media', null)}>
+            ✕ Retirer l'image
+          </button>
+        )}
       </div>
+
+      {mediaOverlayOpen && (
+        <MediaPickerOverlay
+          currentUrl={question.media && question.media.url}
+          onSelect={(url) => {
+            setField('media', { type: 'image', url });
+            setMediaOverlayOpen(false);
+          }}
+          onClose={() => setMediaOverlayOpen(false)}
+        />
+      )}
 
       <div className="slide-canvas">
         <AutoGrowTextarea

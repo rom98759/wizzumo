@@ -3,6 +3,10 @@ const socket = io();
 let roomCode = null;
 let timerInterval = null;
 
+// Dupliqué depuis admin-app/src/themes.js : host.js reste du JS vanilla sans
+// étape de build, donc pas d'import ES module possible depuis l'admin.
+const THEME_LABELS = { classic: 'Classique', neon: 'Néon', sombre: 'Sombre' };
+
 const screens = {
   setup: document.getElementById('screen-setup'),
   lobby: document.getElementById('screen-lobby'),
@@ -65,6 +69,14 @@ document.getElementById('createRoomBtn').addEventListener('click', () => {
     roomCode = res.code;
     document.getElementById('roomCode').textContent = res.code;
     document.getElementById('lobbyTitle').textContent = res.title;
+    const themeBadge = document.getElementById('themeBadge');
+    const themeLabel = THEME_LABELS[res.theme];
+    if (themeLabel) {
+      themeBadge.textContent = `🎨 ${themeLabel}`;
+      themeBadge.style.display = 'inline-block';
+    } else {
+      themeBadge.style.display = 'none';
+    }
     if (res.qrDataUrl) {
       document.getElementById('qrImg').src = res.qrDataUrl;
       document.getElementById('qrBox').style.display = 'inline-block';

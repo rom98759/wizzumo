@@ -1,7 +1,9 @@
 const path = require('path');
 const os = require('os');
+const fs = require('fs');
 const express = require('express');
 const http = require('http');
+const multer = require('multer');
 const QRCode = require('qrcode');
 const { Server } = require('socket.io');
 
@@ -13,6 +15,8 @@ const server = http.createServer(app);
 const io = new Server(server);
 
 const PORT = process.env.PORT || 3000;
+const UPLOADS_DIR = path.join(__dirname, '..', 'public', 'uploads');
+fs.mkdirSync(UPLOADS_DIR, { recursive: true });
 
 app.use(express.json());
 app.use(express.static(path.join(__dirname, '..', 'public')));
@@ -295,6 +299,36 @@ app.get('/api/history', (req, res) => {
   res.json(historyStore.list());
 });
 
+// ---- API Admin (bibliothèque de médias) ----
+const mediaUpload = multer({
+  storage: multer.diskStorage({
+    destination: UPLOADS_DIR,
+    filename: (req, file, cb) => {
+      const ext = path.extname(file.originalname).toLowerCase();
+      cb(null, `${Date.now()}-${Math.round(Math.random() * 1e9)}${ext}`);
+    }
+  }),
+  limits: { fileSize: 8 * 1024 * 1024 },
+  fileFilter: (req, file, cb) => cb(null, /^image\//.test(file.mimetype))
+});
+
+app.post('/api/media/upload', (req, res) => {
+  mediaUpload.single('image')(req, res, (err) => {
+    if (err) return res.status(400).json({ error: "Échec de l'upload." });
+    if (!req.file) return res.status(400).json({ error: 'Fichier image invalide.' });
+    res.json({ url: `/uploads/${req.file.filename}` });
+  });
+});
+
+app.get('/api/media', (req, res) => {
+  const files = fs.readdirSync(UPLOADS_DIR)
+    .filter(f => !f.startsWith('.'))
+    .map(f => ({ name: f, mtime: fs.statSync(path.join(UPLOADS_DIR, f)).mtimeMs }))
+    .sort((a, b) => b.mtime - a.mtime)
+    .map(f => ({ url: `/uploads/${f.name}` }));
+  res.json(files);
+});
+
 // ---- Socket.IO ----
 io.on('connection', (socket) => {
 
@@ -323,10 +357,10 @@ io.on('connection', (socket) => {
 
     QRCode.toDataURL(joinUrl, { margin: 1, width: 240 })
       .then(qrDataUrl => {
-        cb({ code, title: quiz.title, questionCount: quiz.questions.length, joinUrl, qrDataUrl });
+        cb({ code, title: quiz.title, theme: quiz.theme, questionCount: quiz.questions.length, joinUrl, qrDataUrl });
       })
       .catch(() => {
-        cb({ code, title: quiz.title, questionCount: quiz.questions.length, joinUrl, qrDataUrl: null });
+        cb({ code, title: quiz.title, theme: quiz.theme, questionCount: quiz.questions.length, joinUrl, qrDataUrl: null });
       });
   });
 
