@@ -2,64 +2,68 @@
   "id": "coachella",
   "title": "Coachella",
   "shuffleQuestions": false,
-  "theme": "sombre",
+  "theme": "classic",
   "questions": [
     {
       "type": "quiz",
-      "question": "Dans quel État américain se déroule Coachella ?",
-      "media": {
-        "type": "image",
-        "url": "https://images.unsplash.com/photo-1779896411972-c22cd599a169?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDF8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
-      },
-      "timeLimit": 15,
-      "readTime": 0,
-      "points": 1,
-      "shuffleAnswers": false,
-      "options": [
-        "Vrai",
-        "Faux"
-      ],
-      "correctAnswers": [
-        0
-      ],
-      "allowMultiple": false
-    },
-    {
-      "type": "quiz",
-      "question": "Dans quel État américain se déroule Coachella ?",
-      "media": {
-        "type": "image",
-        "url": "https://images.unsplash.com/photo-1779896411972-c22cd599a169?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDF8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
-      },
-      "timeLimit": 15,
-      "readTime": 3,
-      "points": 1,
-      "shuffleAnswers": false,
-      "options": [
-        "Vrai",
-        "Faux"
-      ],
-      "correctAnswers": [
-        0
-      ],
-      "allowMultiple": false
-    },
-    {
-      "type": "quiz",
       "question": "Quelle ville est la plus proche du festival Coachella ?",
-      "media": null,
+      "media": {
+        "type": "image",
+        "url": "/uploads/1785703714901-520209395.jpg"
+      },
       "timeLimit": 15,
       "readTime": 3,
       "points": 1,
       "shuffleAnswers": false,
       "options": [
-        "Los Angeles",
+        "Los Angeles\ntyest \nyes\nyes\nye\nye\nye\nye\nyue\n",
         "Indio",
         "San Diego",
         "Las Vegas"
       ],
       "correctAnswers": [
         1
+      ],
+      "allowMultiple": false
+    },
+    {
+      "type": "quiz",
+      "question": "Dans quel État américain se déroule Coachella ?",
+      "media": {
+        "type": "image",
+        "url": "sdg"
+      },
+      "timeLimit": 15,
+      "readTime": 0,
+      "points": 1,
+      "shuffleAnswers": false,
+      "options": [
+        "SUPER MEGA LONG TEST TETS TETGS HBVKHVBKHGKHJGYIFGYIGFKHJGKJGHJKGKGKJGJKGJK",
+        "Faux",
+        "Réponse C",
+        "SUPER MEGA LONG TEST TETS TETGS HBVKHVBKHGKHJGYIFGYIGFKHJGKJGHJKGKGKJGJKGJK",
+        "Réponse E",
+        "SUPER MEGA LONG TEST TETS TETGS HBVKHVBKHGKHJGYIFGYIGFKHJGKJGHJKGKGKJGJKGJK"
+      ],
+      "correctAnswers": [
+        0
+      ],
+      "allowMultiple": false
+    },
+    {
+      "type": "quiz",
+      "question": "Dans quel État américain se déroule Coachella ?",
+      "media": null,
+      "timeLimit": 15,
+      "readTime": 3,
+      "points": 1,
+      "shuffleAnswers": false,
+      "options": [
+        "Vrai",
+        "Faux"
+      ],
+      "correctAnswers": [
+        0
       ],
       "allowMultiple": false
     },
@@ -102,7 +106,8 @@
         "Réponse F"
       ],
       "correctAnswers": [
-        0
+        0,
+        3
       ],
       "allowMultiple": true
     },

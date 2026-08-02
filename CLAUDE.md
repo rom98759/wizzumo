@@ -11,7 +11,7 @@ Kahoot Local — clone de Kahoot 100% hors ligne / LAN. Backend Node.js (Express
 ```bash
 npm install     # installe express, socket.io, qrcode, react + tooling Vite de l'admin
 npm start       # lance le serveur (node server/server.js) sur le port 3000
-npm run build   # build la SPA admin (admin-app/) vers public/admin/ — à relancer avant tout commit touchant admin-app/
+npm run build   # build la SPA admin (admin-app/) vers public/admin/ 
 npm run dev:admin  # serveur Vite avec HMR pour l'admin (proxy /api et /css vers localhost:3000 — lancer `npm start` en parallèle)
 ```
 

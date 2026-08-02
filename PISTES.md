@@ -38,6 +38,11 @@ Liste unique fusionnée des idées notées dans le README (certaines étaient ma
 - Fix : image doit etre en dessous du texte
 - Fix : si image dans la question les butons sont decaler vers le bas.
 - Deplacer le mode melanger les questions vers interface host
+- Dans interface slide avoir directement button pour ajouter une image qui ouvre overlay avec soit url, soit upload image, soit choisir dans la bibliotheque de media, soit choisir dans les images libres de droit. (voir si on peut faire un overlay avec react)
+- mode edit : afficher preview overlay live slide pour laquelle j'edite
+- fix: preview live n'est pas centre et n'est pas sur la totalité de l'ecran (il est en haut a gauche et zoom)
+- fix : si url image n'existe paa affiche quand meme vide
+- Texte avec saut de ligne a l'infini casse tout visuellement, il faut limiter le nombre de saut de ligne a 2 ou 3 max tout comme taille max de texte pour que ca reste joli et lisible. (voir si on peut faire un overlay avec react)
 
 ## Technique / infra
 
