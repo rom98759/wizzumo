@@ -1,7 +1,15 @@
-// Grille de réponses partagée. Côté host : tuiles statiques (non cliquables).
+// Symboles façon Kahoot associés aux couleurs de ANSWER_COLORS (même ordre :
+// rouge/bleu/jaune/vert/teal/rose). Le joueur ne voit que ça pendant la
+// question (pas le texte, cf. écran host) : il doit s'y référer via la couleur
+// commune aux deux écrans.
+const ANSWER_SHAPES = ['▲', '◆', '●', '■', '★', '⬢'];
+
+// Grille de réponses partagée. Côté host : tuiles statiques (non cliquables),
+// texte affiché en clair (grand écran partagé, lu par tous les joueurs).
 // Côté player : boutons cliquables, sélection gérée par le parent (single vs
-// multi-select) qui passe `selected`/`onToggle`/`disabled`.
-// phase="reveal" : surlignage correct/faux + badge de répartition si `counts` fourni.
+// multi-select) qui passe `selected`/`onToggle`/`disabled` ; en phase "open"
+// le texte est masqué au profit du symbole+couleur (le joueur regarde l'écran
+// host pour lire la réponse), comme sur le vrai Kahoot.
 export default function AnswerGrid({
   mode,
   options,
@@ -15,6 +23,7 @@ export default function AnswerGrid({
 }) {
   const isHost = mode === 'host';
   const isReveal = phase === 'reveal';
+  const showShapeOnly = !isHost && !isReveal;
   const gridClass = `answers-grid ${options.length === 2 ? 'two-col-tf' : ''}`;
 
   return (
@@ -30,7 +39,9 @@ export default function AnswerGrid({
           isWrong ? 'wrong' : ''
         ].filter(Boolean).join(' ');
 
-        const content = (
+        const content = showShapeOnly ? (
+          <span className="answer-shape" aria-hidden="true">{ANSWER_SHAPES[i % ANSWER_SHAPES.length]}</span>
+        ) : (
           <>
             {opt}
             {isReveal && counts && totalAnswers ? (
@@ -51,6 +62,7 @@ export default function AnswerGrid({
             type="button"
             className={classes}
             disabled={disabled}
+            aria-label={showShapeOnly ? opt : undefined}
             onClick={() => onToggle && onToggle(i)}
           >
             {content}

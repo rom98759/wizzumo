@@ -1,4 +1,3 @@
-// Portage de player.js:79-90.
 export default function ContentScreen({ content }) {
   return (
     <div className="card">

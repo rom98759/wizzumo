@@ -1,4 +1,3 @@
-// Port direct de updateFieldVisibility (ancien public/js/admin.js)
 export function fieldVisibility(type) {
   const isContent = type === 'content';
   const isPoll = type === 'poll';

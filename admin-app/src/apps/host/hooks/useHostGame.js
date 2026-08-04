@@ -2,11 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { createSocket } from '../../../shared/utils/socket.js';
 import { saveSession, loadSession, clearSession } from '../../../shared/utils/socketSession.js';
 
-// Portage 1:1 de la state machine de host.js : un écran courant + les données
-// associées, entièrement pilotés par les events socket.io existants (aucun
-// changement de contrat ici, voir server/server.js). La reconnexion (rejoin
-// au montage si une session existe) réutilise ces mêmes handlers : le serveur
-// rejoue le dernier événement de jeu diffusé, pas besoin de logique dédiée.
+// La reconnexion (rejoin au montage si une session existe) réutilise les
+// mêmes handlers d'events socket.io : le serveur rejoue le dernier événement
+// de jeu diffusé, pas besoin de logique de resync dédiée.
 export function useHostGame() {
   const socketRef = useRef(null);
   const playersCountRef = useRef(0);

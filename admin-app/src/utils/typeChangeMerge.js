@@ -1,5 +1,4 @@
-// Au changement de type, on garde ce qui est compatible plutôt que de tout réinitialiser
-// (contrairement à l'ancien admin.js qui remplaçait la question entière par emptyQuestion(newType)).
+// Au changement de type, on garde ce qui est compatible plutôt que de tout réinitialiser.
 export function mergeOnTypeChange(question, newType) {
   const base = { ...question, type: newType };
 

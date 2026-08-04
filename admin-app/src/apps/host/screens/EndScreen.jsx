@@ -1,6 +1,5 @@
 import Leaderboard from '../../../shared/components/Leaderboard.jsx';
 
-// Portage de host.js:235-248.
 export default function EndScreen({ end }) {
   const top3 = end.leaderboard.slice(0, 3);
 

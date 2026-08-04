@@ -1,6 +1,6 @@
 import Leaderboard from '../../../shared/components/Leaderboard.jsx';
 
-// Portage de player.js:193-205 (pas de flèches/streak sur le classement final joueur).
+// Pas de flèches de rang ni de messages de streak sur le classement final joueur.
 export default function EndScreen({ end, myId }) {
   const me = end.leaderboard.find((p) => p.id === myId);
 

@@ -22,7 +22,6 @@ fs.mkdirSync(UPLOADS_DIR, { recursive: true });
 app.use(express.json());
 app.use(express.static(path.join(__dirname, '..', 'public')));
 
-// ---- Utilitaires ----
 function getLocalIp() {
   const ifaces = os.networkInterfaces();
   for (const name of Object.keys(ifaces)) {
@@ -119,7 +118,6 @@ function currentQuestion(room) {
   return room.orderedQuestions[room.currentQuestionIndex];
 }
 
-// Présente la question courante (gère les 4 types)
 function presentQuestion(code) {
   const room = rooms[code];
   if (!room) return;
@@ -222,7 +220,6 @@ function revealAnswer(code) {
 
   const disp = room.currentDisplayed;
 
-  // --- Sondage : pas de score, juste une répartition ---
   if (disp.type === 'poll') {
     const counts = disp.options.map(() => 0);
     Object.values(room.answers).forEach(ans => {
@@ -236,7 +233,6 @@ function revealAnswer(code) {
     return;
   }
 
-  // --- Quiz / Vrai-Faux : scoring ---
   const perPlayerResult = {};
   Object.entries(room.players).forEach(([playerId]) => {
     const ans = room.answers[playerId];
@@ -317,7 +313,6 @@ function maybeAutoReveal(code) {
   }
 }
 
-// ---- API Admin (gestion des quiz) ----
 app.get('/api/quizzes', (req, res) => {
   const quizzes = quizStore.listQuizzes();
   res.json(quizzes.map(q => ({ id: q.id, title: q.title, questionCount: q.questions.length })));
@@ -348,7 +343,6 @@ app.get('/api/history', (req, res) => {
   res.json(historyStore.list());
 });
 
-// ---- API Admin (bibliothèque de médias) ----
 const mediaUpload = multer({
   storage: multer.diskStorage({
     destination: UPLOADS_DIR,
@@ -378,10 +372,7 @@ app.get('/api/media', (req, res) => {
   res.json(files);
 });
 
-// ---- Socket.IO ----
 io.on('connection', (socket) => {
-
-  // --- HOST ---
   socket.on('host:createRoom', ({ quizId }, cb) => {
     const quiz = quizStore.getQuiz(quizId);
     if (!quiz) return cb({ error: 'Quiz introuvable' });
@@ -480,7 +471,6 @@ io.on('connection', (socket) => {
     else if (room.state === 'question') revealAnswer(code);
   });
 
-  // --- PLAYER ---
   socket.on('player:join', ({ code, name, avatar }, cb) => {
     const room = rooms[code];
     if (!room) return cb({ error: "Cette partie n'existe pas." });

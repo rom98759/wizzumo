@@ -1,15 +1,22 @@
 import Leaderboard from '../../../shared/components/Leaderboard.jsx';
 
-// Écran de classement intermédiaire (nouveau, purement host-local — les
-// joueurs restent sur leur écran de résultat individuel, comme sur Kahoot).
-// Réutilise les données de `reveal` (rank/rankDelta/streak déjà calculés
-// côté serveur), pas de nouvel event socket nécessaire.
+// Réutilise les données de `reveal` (rank/streak déjà calculés côté serveur) ;
+// affichage limité au top 5, le rang/streak reste calculé sur tous les joueurs.
 export default function RankingScreen({ reveal, onNext }) {
-  const topStreaker = reveal.leaderboard.reduce(
+  const { leaderboard, scoreGap } = reveal;
+  const top5 = leaderboard.slice(0, 5);
+  const topStreaker = leaderboard.reduce(
     (best, p) => (p.streak > (best?.streak || 0) ? p : best),
     null
   );
   const showStreakBanner = topStreaker && topStreaker.streak >= 3;
+
+  let gapMsg = '';
+  if (scoreGap !== null && scoreGap !== undefined && leaderboard.length >= 2) {
+    gapMsg = scoreGap === 0
+      ? '⚖️ Égalité parfaite entre les deux premiers !'
+      : `📊 Seulement ${scoreGap} points d'écart entre les deux premiers !`;
+  }
 
   return (
     <div className="game-frame">
@@ -20,7 +27,8 @@ export default function RankingScreen({ reveal, onNext }) {
       {showStreakBanner && (
         <p className="streak-msg">🔥 {topStreaker.name} — {topStreaker.streak} bonnes réponses de suite !</p>
       )}
-      <Leaderboard entries={reveal.leaderboard} animate showStreakMessages={false} />
+      <p className="gap-msg">{gapMsg}</p>
+      <Leaderboard entries={top5} animate showStreakMessages={false} />
     </div>
   );
 }

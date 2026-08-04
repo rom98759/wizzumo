@@ -1,4 +1,3 @@
-// Portage direct de la répartition de sondage de host.js (options + counts -> barres %).
 export default function PollResults({ options, counts }) {
   const total = counts.reduce((a, b) => a + b, 0) || 1;
 

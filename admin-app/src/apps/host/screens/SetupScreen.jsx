@@ -1,7 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 
-// Portage de la sélection de quiz + du lancement rapide depuis l'admin
-// (?quiz=<id>&autostart=1), voir host.js:36-58.
 export default function SetupScreen({ error, onCreateRoom }) {
   const [quizzes, setQuizzes] = useState(null);
   const [quizId, setQuizId] = useState('');

@@ -18,7 +18,6 @@ function filePathFor(id) {
   return path.join(QUIZ_DIR, `${id}.json`);
 }
 
-// Valeurs par défaut / normalisation d'une question selon son type
 function normalizeQuestion(q) {
   const base = {
     type: q.type || 'quiz',

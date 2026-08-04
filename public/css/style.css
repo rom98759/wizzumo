@@ -207,6 +207,7 @@ a.small:hover { transform: translateY(-2px); }
 .answer-btn.wrong { opacity: 0.4; }
 .answer-btn.picked { outline: 4px solid var(--yellow); }
 .answer-count-badge { display: block; font-size: 13px; font-weight: 600; margin-top: 6px; opacity: 0.85; }
+.answer-shape { display: block; font-size: 40px; line-height: 1; }
 
 .timer-bar-bg {
   width: 100%;

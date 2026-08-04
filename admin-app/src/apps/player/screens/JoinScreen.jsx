@@ -2,7 +2,6 @@ import { useState } from 'react';
 
 const AVATARS = ['🙂', '😎', '🤖', '🦊', '🐼', '🐸', '🦁', '🐵', '🦄', '🐙', '🐯', '🐨'];
 
-// Portage de player.js:37-76.
 export default function JoinScreen({ error, onJoin }) {
   const [code, setCode] = useState('');
   const [name, setName] = useState('');

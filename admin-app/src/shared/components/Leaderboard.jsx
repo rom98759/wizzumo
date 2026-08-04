@@ -1,9 +1,7 @@
 import { Fragment } from 'react';
 
-// Classement générique : reveal, classement intermédiaire animé, et podium/liste
-// finale (host) réutilisent ce même composant (remplace renderLeaderboard de
-// host.js). `showRankDelta`/`showStreakMessages` à false pour le classement
-// final joueur, qui n'affichait ni flèches ni streak dans player.js.
+// Classement générique : reveal, classement intermédiaire animé et podium/liste
+// finale (host) réutilisent ce même composant.
 export default function Leaderboard({ entries, animate = false, showRankDelta = true, showStreakMessages = true }) {
   return (
     <div className="leaderboard">

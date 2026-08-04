@@ -1,4 +1,3 @@
-// Portage de player.js:172-185.
 export default function RevealScreen({ reveal, myId }) {
   const me = reveal.leaderboard.find((p) => p.id === myId);
   if (!me) return <div className="card" />;

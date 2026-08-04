@@ -35,13 +35,13 @@ const AutoGrowTextarea = forwardRef(function AutoGrowTextarea({ className, value
 });
 
 // Limites alignées sur celles de Kahoot pour éviter qu'un texte trop long
-// ne casse la mise en page de la slide (host.js n'a pas de wrapping prévu au-delà).
+// ne casse la mise en page de la slide.
 const QUESTION_MAX_LENGTH = 120;
 const BODY_MAX_LENGTH = 500;
 const OPTION_MAX_LENGTH = 75;
 
 // Canvas d'édition central : reproduit fidèlement la mise en page réelle du jeu
-// (host.js / style.css) avec les champs texte remplacés par des inputs éditables
+// (style.css) avec les champs texte remplacés par des inputs éditables
 // directement en place, plutôt qu'un formulaire séparé.
 export default function SlideCanvas({ question, index, dispatch }) {
   const vis = fieldVisibility(question.type);

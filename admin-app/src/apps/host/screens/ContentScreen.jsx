@@ -1,4 +1,3 @@
-// Portage de host.js:111-124 + le bloc #screen-content de host.html.
 export default function ContentScreen({ content, onNext }) {
   return (
     <div className="card">

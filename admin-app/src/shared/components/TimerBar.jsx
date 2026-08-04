@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 
-// Barre de temps qui décompte localement (comme host.js/player.js) plutôt que
-// de recevoir un tick serveur à chaque frame. `initialRemainingSec` permet de
-// reprendre en cours de route (utilisé par la reconnexion) sans changer l'API.
+// Barre de temps qui décompte localement plutôt que de recevoir un tick
+// serveur à chaque frame. `initialRemainingSec` permet de reprendre en cours
+// de route (utilisé par la reconnexion) sans changer l'API.
 export default function TimerBar({ durationSec, initialRemainingSec }) {
   const [pct, setPct] = useState(100);
   const startRef = useRef(Date.now());

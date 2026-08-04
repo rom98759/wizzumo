@@ -3,9 +3,7 @@ async function request(url, options) {
   let body = null;
   try {
     body = await res.json();
-  } catch {
-    // no JSON body
-  }
+  } catch {}
   if (!res.ok) {
     throw new Error((body && body.error) || `Erreur ${res.status}`);
   }

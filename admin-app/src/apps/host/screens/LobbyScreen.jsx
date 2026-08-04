@@ -1,8 +1,6 @@
 import { useState } from 'react';
 import { THEMES } from '../../../shared/themes.js';
 
-// Portage de host.js:61-94, + case à cocher pour surcharger le mélange des
-// questions pour cette partie (par défaut = réglage sauvegardé sur le quiz).
 export default function LobbyScreen({ roomCode, lobby, players, onStartGame }) {
   const [shuffleQuestions, setShuffleQuestions] = useState(!!lobby.shuffleQuestions);
   const themeLabel = THEMES.find((t) => t.id === lobby.theme)?.label;

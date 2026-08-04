@@ -1,10 +1,8 @@
 import TimerBar from '../../../shared/components/TimerBar.jsx';
 import AnswerGrid from '../../../shared/components/AnswerGrid.jsx';
 
-// Portage de host.js:142-156 + le bloc #screen-question de host.html.
-// L'index/total ne sont pas repris dans le payload answersOpen (voir contrat
-// socket.io) : comme host.js le faisait via le DOM (copie depuis rIndex/rText),
-// on les reprend ici depuis le dernier `reading` connu.
+// index/total ne sont pas repris dans le payload `answersOpen` : on les
+// reprend du dernier `reading` connu.
 export default function QuestionScreen({ reading, question, answerProgress, onSkipTimer }) {
   return (
     <div className="game-frame">

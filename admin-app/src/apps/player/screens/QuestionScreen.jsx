@@ -2,11 +2,11 @@ import { useState } from 'react';
 import TimerBar from '../../../shared/components/TimerBar.jsx';
 import AnswerGrid from '../../../shared/components/AnswerGrid.jsx';
 
-// Portage de player.js:99-156. Le flux single/multi-select est géré ici en
-// state local (remis à zéro à chaque nouvelle question via la key posée par
-// le parent, cf. App.jsx `questionSeq`). `question.alreadyAnswered` (posé par
-// le serveur lors d'un rejoin en pleine question) évite de rejouer le flux de
-// réponse pour un joueur qui avait déjà répondu avant de se déconnecter.
+// Le flux single/multi-select est géré ici en state local (remis à zéro à
+// chaque nouvelle question via la key `questionSeq` posée par le parent).
+// `question.alreadyAnswered` (posé par le serveur lors d'un rejoin en pleine
+// question) évite de rejouer le flux de réponse pour un joueur qui avait déjà
+// répondu avant de se déconnecter.
 export default function QuestionScreen({ reading, question, onSubmit }) {
   const [hasAnswered, setHasAnswered] = useState(!!question.alreadyAnswered);
   const [selectedIndices, setSelectedIndices] = useState([]);

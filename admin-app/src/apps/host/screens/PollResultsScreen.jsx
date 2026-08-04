@@ -1,6 +1,5 @@
 import PollResults from '../../../shared/components/PollResults.jsx';
 
-// Portage de host.js:219-232.
 export default function PollResultsScreen({ poll, onNext }) {
   return (
     <div className="card">
