@@ -5,10 +5,10 @@
   "main": "server/server.js",
   "scripts": {
     "start": "node server/server.js",
-    "build": "vite build --config admin-app/vite.config.js && vite build --config admin-app/vite.host.config.js && vite build --config admin-app/vite.player.config.js",
+    "build": "vite build --config admin-app/vite.config.js && vite build --config host-app/vite.config.js && vite build --config player-app/vite.config.js",
     "dev:admin": "vite --config admin-app/vite.config.js",
-    "dev:host": "vite --config admin-app/vite.host.config.js",
-    "dev:player": "vite --config admin-app/vite.player.config.js"
+    "dev:host": "vite --config host-app/vite.config.js",
+    "dev:player": "vite --config player-app/vite.config.js"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.1.0",
