@@ -4,14 +4,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Kahoot Local — clone de Kahoot 100% hors ligne / LAN. Backend Node.js (Express + Socket.IO). Frontend : host/joueur restent en HTML/CSS/JS vanilla (pas de framework, pas de build step) ; l'admin (`/admin/`) est une SPA React buildée avec Vite (voir `admin-app/`).
+Kahoot Local — clone de Kahoot 100% hors ligne / LAN. Backend Node.js (Express + Socket.IO). Frontend : 3 apps React buildées avec Vite, chacune dans son propre dossier à la racine (`admin-app/`, `host-app/`, `player-app/`), avec du code partagé dans `shared/`.
 
 ## Commands
 
 ```bash
 npm install     # installe express, socket.io, qrcode, react + tooling Vite de l'admin
 npm start       # lance le serveur (node server/server.js) sur le port 3000
-npm run build   # build la SPA admin (admin-app/) vers public/admin/ 
+npm run build   # build les 3 apps (admin-app/, host-app/, player-app/) vers public/ 
 npm run dev:admin  # serveur Vite avec HMR pour l'admin (proxy /api et /css vers localhost:3000 — lancer `npm start` en parallèle)
 ```
 
@@ -40,10 +40,15 @@ Toute la logique de jeu vit en mémoire côté serveur (pas de DB) ; seuls les q
 - `server/historyStore.js` — ajoute une entrée dans `data/history.json` à la fin de chaque partie (`endGame`), garde les 100 dernières. Pas de DB.
 
 - `public/` — statique servi par Express :
-  - `host.html` + `js/host.js` et `index.html` + `js/player.js` — vanilla JS, partagent le pattern `screens{}` / `showScreen(name)` et un `startTimerBar(seconds)` pour l'animation du timer. `host.js` = création de partie (avec QR code), lobby, déroulé question/reveal, podium animé 3-2-1. `player.js` = rejoindre par code + pseudo + avatar (emoji), répondre, voir son score/streak.
-  - `admin/` — build de la SPA React (`admin-app/`, voir ci-dessous), servi tel quel par `express.static` (pas de route dédiée dans `server.js`). **Ne pas éditer directement** (fichiers générés, écrasés à chaque `npm run build`).
+  - `host.html`, `index.html`, `admin/` — build output des 3 apps front (généré par `npm run build`, voir ci-dessous). **Ne pas éditer directement** (fichiers générés, écrasés à chaque build).
 
-- `admin-app/` — source de la SPA admin (React + Vite, buildée vers `public/admin/` par `npm run build`) : CRUD visuel des quiz et consultation de l'historique, via l'API `/api/quizzes` et `/api/history`. Éditeur de quiz en 3 colonnes façon diaporama : `SlideList` (liste des questions réordonnable par drag-and-drop `@dnd-kit` ou boutons ▲▼, accessible clavier) / `SlideCenterPanel` (texte, média, options selon le type) / `SettingsPanel` (type, timing, points, mélange). État de l'éditeur géré par un reducer (`hooks/useQuizEditorState.js`) plutôt qu'une mutation directe d'objet. Thème du quiz choisi parmi des presets fixes (`src/themes.js`, pas de configuration libre) — stocké dans `quiz.theme`, pas encore consommé par host/player (prévu pour une prochaine étape de réécriture).
+- `shared/` — code partagé par les 3 apps front (composants React : `AnswerGrid`, `Leaderboard`, `PollResults`, `SlidePreview`, `TimerBar` ; `themes.js` pour les presets de thème ; utilitaires socket `socket.js`/`socketSession.js`), importé via l'alias Vite `@shared/...` déclaré dans chaque `vite.config.js`.
+
+- `admin-app/` — source de la SPA admin (React + Vite, buildée vers `public/admin/`) : CRUD visuel des quiz et consultation de l'historique, via l'API `/api/quizzes` et `/api/history`. Éditeur de quiz en 3 colonnes façon diaporama : `SlideList` (liste des questions réordonnable par drag-and-drop `@dnd-kit` ou boutons ▲▼, accessible clavier) / `SlideCenterPanel` (texte, média, options selon le type) / `SettingsPanel` (type, timing, points, mélange). État de l'éditeur géré par un reducer (`hooks/useQuizEditorState.js`) plutôt qu'une mutation directe d'objet. Thème du quiz choisi parmi des presets fixes (`shared/themes.js`, pas de configuration libre) — stocké dans `quiz.theme`, pas encore consommé par host/player (prévu pour une prochaine étape).
+
+- `host-app/` — source de l'écran hôte (React + Vite, buildée vers `public/host.html` + `public/assets/host/`) : création de partie (avec QR code), lobby, déroulé question/reveal/classement, podium animé. Écrans dans `src/screens/*.jsx`, logique de connexion/reconnexion dans `src/hooks/useHostGame.js`.
+
+- `player-app/` — source de l'écran joueur (React + Vite, buildée vers `public/index.html` + `public/assets/player/`) : rejoindre par code + pseudo + avatar, répondre, voir son score/streak. Écrans dans `src/screens/*.jsx`, logique de connexion/reconnexion dans `src/hooks/usePlayerGame.js`.
 
 - `data/quizzes/*.json` — un fichier par quiz. Format (nouveau) :
   ```json

@@ -51,7 +51,7 @@ dans `admin-app/src/shared`).
 
 ## Technique / infra
 
-- [ ] **Refonte complète de l'organisation des fichiers** — la structure actuelle (`admin-app/src/apps/{host,player}`, `host-app/`, `player-app/`, `admin-app/src/shared/`, plus les anciens `public/js/*` en cours de suppression) s'est accumulée étape par étape pendant la réécriture et est un peu brouillonne. Repasser dessus pour simplifier/séparer proprement (nommage cohérent, pas de duplication de structure entre host-app/player-app/admin-app, frontière claire "app" vs "shared") avant que ça devienne du legacy difficile à toucher.
+- [x] Refonte complète de l'organisation des fichiers — `admin-app/`, `host-app/`, `player-app/` sont maintenant 3 dossiers frères autonomes à la racine (chacun avec son propre `index.html`/`host.html`, `vite.config.js`, `src/`), `shared/` est un 4e dossier frère importé via l'alias Vite `@shared/...`. Suppression du hack de build `flattenHtml` (le HTML de chaque app vit désormais directement à la racine de son app). Voir `docs/superpowers/specs/2026-08-04-frontend-restructure-design.md`.
 - [ ] Base de données (SQLite) au lieu de fichiers JSON, pour un historique plus riche
 
 ## Modes de jeu additionnels
