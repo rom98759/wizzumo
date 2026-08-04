@@ -1,4 +1,4 @@
-import Leaderboard from '../../../shared/components/Leaderboard.jsx';
+import Leaderboard from '@shared/components/Leaderboard.jsx';
 
 export default function EndScreen({ end }) {
   const top3 = end.leaderboard.slice(0, 3);

@@ -1,4 +1,4 @@
-import AnswerGrid from '../../../shared/components/AnswerGrid.jsx';
+import AnswerGrid from '@shared/components/AnswerGrid.jsx';
 
 // Résultats de LA question qui vient d'être posée : bonne réponse + % de
 // répartition par option. Le classement général (top 5 animé) est sur l'écran

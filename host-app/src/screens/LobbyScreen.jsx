@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { THEMES } from '../../../shared/themes.js';
+import { THEMES } from '@shared/themes.js';
 
 export default function LobbyScreen({ roomCode, lobby, players, onStartGame }) {
   const [shuffleQuestions, setShuffleQuestions] = useState(!!lobby.shuffleQuestions);

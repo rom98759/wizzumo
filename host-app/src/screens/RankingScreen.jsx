@@ -1,4 +1,4 @@
-import Leaderboard from '../../../shared/components/Leaderboard.jsx';
+import Leaderboard from '@shared/components/Leaderboard.jsx';
 
 // Réutilise les données de `reveal` (rank/streak déjà calculés côté serveur) ;
 // affichage limité au top 5, le rang/streak reste calculé sur tous les joueurs.

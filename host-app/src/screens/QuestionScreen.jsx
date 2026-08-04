@@ -1,5 +1,5 @@
-import TimerBar from '../../../shared/components/TimerBar.jsx';
-import AnswerGrid from '../../../shared/components/AnswerGrid.jsx';
+import TimerBar from '@shared/components/TimerBar.jsx';
+import AnswerGrid from '@shared/components/AnswerGrid.jsx';
 
 // index/total ne sont pas repris dans le payload `answersOpen` : on les
 // reprend du dernier `reading` connu.

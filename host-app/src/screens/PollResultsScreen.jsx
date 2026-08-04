@@ -1,4 +1,4 @@
-import PollResults from '../../../shared/components/PollResults.jsx';
+import PollResults from '@shared/components/PollResults.jsx';
 
 export default function PollResultsScreen({ poll, onNext }) {
   return (
