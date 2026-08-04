@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import TimerBar from '../../../shared/components/TimerBar.jsx';
-import AnswerGrid from '../../../shared/components/AnswerGrid.jsx';
+import TimerBar from '@shared/components/TimerBar.jsx';
+import AnswerGrid from '@shared/components/AnswerGrid.jsx';
 
 // Le flux single/multi-select est géré ici en state local (remis à zéro à
 // chaque nouvelle question via la key `questionSeq` posée par le parent).

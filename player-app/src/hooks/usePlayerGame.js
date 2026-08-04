@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { createSocket } from '../../../shared/utils/socket.js';
-import { saveSession, loadSession, clearSession } from '../../../shared/utils/socketSession.js';
+import { createSocket } from '@shared/utils/socket.js';
+import { saveSession, loadSession, clearSession } from '@shared/utils/socketSession.js';
 
 // La reconnexion réutilise les mêmes handlers d'events socket.io : le serveur
 // rejoue le dernier événement de jeu diffusé, pas besoin de logique de resync

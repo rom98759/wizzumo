@@ -1,4 +1,4 @@
-import Leaderboard from '../../../shared/components/Leaderboard.jsx';
+import Leaderboard from '@shared/components/Leaderboard.jsx';
 
 // Pas de flèches de rang ni de messages de streak sur le classement final joueur.
 export default function EndScreen({ end, myId }) {
