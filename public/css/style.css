@@ -33,6 +33,19 @@ body.admin-body {
   background: #14142b;
 }
 
+/* host.html / index.html (joueur) : #root est l'unique enfant direct du body
+   (flex/column/center, cf. règle body ci-dessus) — sans cette règle, #root
+   se dimensionne au contenu (align-items: center) et casse les largeurs en
+   pourcentage des écrans internes (top-bar, question-box, etc.), qui
+   attendaient d'être elles-mêmes cet enfant direct dans l'ancienne version
+   vanilla (un <div id="screen-xxx"> par écran, directement sous <body>). */
+.game-body #root {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
 h1, h2, h3 { margin: 0 0 12px; }
 
 .card {
@@ -154,6 +167,18 @@ a.small:hover { transform: translateY(-2px); }
   color: #1a1a1a;
 }
 
+/* Cadre visuel façon Kahoot : entoure le bloc question/réponses centré des
+   écrans reading/question/reveal/classement intermédiaire côté host. */
+.game-frame {
+  width: 100%;
+  max-width: 900px;
+  border: 3px solid rgba(255,255,255,0.35);
+  border-radius: 20px;
+  box-shadow: 0 0 0 6px rgba(255,255,255,0.08), 0 12px 32px rgba(0,0,0,0.35);
+  padding: 28px 32px;
+  background: rgba(255,255,255,0.05);
+}
+
 .answers-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -181,6 +206,7 @@ a.small:hover { transform: translateY(-2px); }
 .answer-btn.correct { outline: 4px solid white; }
 .answer-btn.wrong { opacity: 0.4; }
 .answer-btn.picked { outline: 4px solid var(--yellow); }
+.answer-count-badge { display: block; font-size: 13px; font-weight: 600; margin-top: 6px; opacity: 0.85; }
 
 .timer-bar-bg {
   width: 100%;
@@ -243,6 +269,15 @@ a.small:hover { transform: translateY(-2px); }
 
 .streak-msg { font-size: 13px; color: var(--yellow); font-weight: 700; margin-top: 4px; }
 .gap-msg { margin: 10px 0; font-weight: 600; color: var(--gray); }
+
+.leaderboard-row-animate {
+  opacity: 0;
+  transform: translateX(-16px);
+  animation: leaderboardRowIn 0.4s ease forwards;
+}
+@keyframes leaderboardRowIn {
+  to { opacity: 1; transform: translateX(0); }
+}
 
 /* --- Podium --- */
 .podium {
@@ -514,6 +549,16 @@ label { display: block; font-size: 13px; color: var(--gray); margin-top: 10px; }
 .slide-preview-frame .answer-btn { min-height: 120px; font-size: 24px; display: flex; align-items: center; justify-content: center; }
 .slide-preview-frame .preview-body { font-size: 22px; color: var(--gray); max-width: 700px; }
 .slide-preview-frame .question-media { height: 120px; max-width: 240px; }
+
+/* Stage plein écran (host) : centre le SlidePreview mis à l'échelle dynamique */
+.slide-preview-stage {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
 
 .slide-menu-btn {
   width: auto;

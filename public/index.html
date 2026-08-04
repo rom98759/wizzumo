@@ -2,67 +2,12 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>Kahoot Local — Rejoindre</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kahoot Local</title>
 <link rel="stylesheet" href="/css/style.css">
+  <script type="module" crossorigin src="/assets/player/index-Dy-H6yo4.js"></script>
 </head>
-<body>
-
-<div id="screen-join" class="card">
-  <h1>🎮 Rejoindre</h1>
-  <input id="codeInput" type="text" inputmode="numeric" maxlength="4" placeholder="Code de la partie (4 chiffres)">
-  <input id="nameInput" type="text" maxlength="20" placeholder="Ton pseudo">
-  <p class="muted" style="margin-top:14px;">Choisis ton avatar</p>
-  <div class="avatar-grid" id="avatarGrid"></div>
-  <button id="joinBtn">Rejoindre</button>
-  <p class="error-msg" id="joinError"></p>
-</div>
-
-<div id="screen-waiting" class="card" style="display:none;">
-  <h2 id="waitingTitle"></h2>
-  <p class="muted">En attente que l'hôte démarre la partie...</p>
-</div>
-
-<div id="screen-content" class="card" style="display:none;">
-  <h2 id="cTitle"></h2>
-  <img id="cMedia" class="question-media" style="display:none;">
-  <p id="cBody" class="muted"></p>
-  <p class="muted">L'hôte va passer à la suite...</p>
-</div>
-
-<div id="screen-reading" class="card" style="display:none;">
-  <p class="muted">Prépare-toi...</p>
-  <div class="question-box" id="rText" style="font-size:20px;"></div>
-</div>
-
-<div id="screen-question" style="display:none; width:100%; max-width:600px;">
-  <p class="muted">Question <span id="qIndex"></span>/<span id="qTotal"></span></p>
-  <div class="timer-bar-bg"><div class="timer-bar" id="timerBar"></div></div>
-  <div class="answers-grid" id="playerAnswersGrid"></div>
-  <button id="confirmMultiBtn" style="display:none; max-width:300px; margin: 16px auto;">Valider</button>
-  <p class="muted" id="answeredMsg" style="display:none; margin-top:20px;">✅ Réponse envoyée, en attente des autres...</p>
-</div>
-
-<div id="screen-reveal" class="card" style="display:none;">
-  <h2 id="revealResult"></h2>
-  <p id="revealPoints" class="muted"></p>
-  <p id="revealStreak" class="streak-msg"></p>
-  <p class="muted">Ton score total : <b id="myScore">0</b></p>
-  <p class="muted">Position actuelle : <b id="myRank">-</b></p>
-</div>
-
-<div id="screen-poll-thanks" class="card" style="display:none;">
-  <h2>🗳️ Merci pour ta réponse !</h2>
-  <p class="muted">En attente des autres joueurs...</p>
-</div>
-
-<div id="screen-end" class="card" style="display:none;">
-  <h2>🏁 Partie terminée</h2>
-  <p id="myFinalRank" class="muted"></p>
-  <div class="leaderboard" id="finalLeaderboard"></div>
-</div>
-
-<script src="/socket.io/socket.io.js"></script>
-<script src="/js/player.js"></script>
+<body class="game-body">
+<div id="root"></div>
 </body>
 </html>

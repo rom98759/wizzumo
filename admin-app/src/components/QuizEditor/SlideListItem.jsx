@@ -1,7 +1,7 @@
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import SlidePreview from './SlidePreview.jsx';
-import { THUMB_SCALE } from '../../utils/slideCanvas.js';
+import SlidePreview from '../../shared/components/SlidePreview.jsx';
+import { THUMB_SCALE } from '../../shared/utils/slideCanvas.js';
 import { hasMissingCorrectAnswer } from '../../utils/validation.js';
 
 export default function SlideListItem({ id, question, index, selected, onSelect, onOpenMenu }) {

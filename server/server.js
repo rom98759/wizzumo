@@ -1,6 +1,7 @@
 const path = require('path');
 const os = require('os');
 const fs = require('fs');
+const crypto = require('crypto');
 const express = require('express');
 const http = require('http');
 const multer = require('multer');
@@ -50,14 +51,19 @@ function sameSet(a, b) {
 
 // ---- Etat en mémoire ----
 // rooms[code] = {
-//   quiz, orderedQuestions, hostSocketId,
-//   players: { socketId: { name, avatar, score, streak, prevRank } },
+//   quiz, orderedQuestions, hostId, hostToken, hostSocketId, hostDisconnected, hostDisconnectTimer,
+//   players: { playerId: { name, avatar, score, streak, prevRank, token, socketId, disconnected, disconnectTimer } },
 //   currentQuestionIndex, state: 'lobby'|'reading'|'question'|'reveal'|'content'|'ended',
-//   answers: { socketId: { selected: [idx], answeredAt } },
+//   answers: { playerId: { selected: [idx], answeredAt } },
 //   currentDisplayed: { options, correctAnswers, type, points },
-//   questionStartedAt, timer
+//   questionStartedAt, timer,
+//   lastBroadcast: { event, payload } | null  -- dernier game:* envoyé à la room, pour la reconnexion
 // }
 const rooms = {};
+
+// Délai de grâce avant de considérer un joueur/hôte déconnecté comme parti
+// pour de bon (le temps de survivre à un refresh ou une coupure Wi-Fi brève).
+const DISCONNECT_GRACE_MS = 25000;
 
 function generateRoomCode() {
   let code;
@@ -69,7 +75,7 @@ function generateRoomCode() {
 
 function publicPlayerList(room) {
   return Object.entries(room.players).map(([id, p]) => ({
-    id, name: p.name, avatar: p.avatar, score: p.score
+    id, name: p.name, avatar: p.avatar, score: p.score, disconnected: !!p.disconnected
   }));
 }
 
@@ -78,6 +84,35 @@ function clearRoomTimer(room) {
     clearTimeout(room.timer);
     room.timer = null;
   }
+}
+
+// Rejoue le dernier événement de jeu diffusé à la room pour un socket qui
+// vient de se (re)connecter, en corrigeant le temps restant si une question
+// est en cours (le timer est piloté côté serveur via questionStartedAt).
+function replayLastBroadcast(socket, room) {
+  if (!room.lastBroadcast) return;
+  const { event, payload } = room.lastBroadcast;
+  let outgoing = payload;
+  if (event === 'game:answersOpen' && room.state === 'question') {
+    outgoing = { ...payload };
+    if (room.questionStartedAt) {
+      const elapsed = (Date.now() - room.questionStartedAt) / 1000;
+      outgoing.remainingSec = Math.max(0, payload.timeLimit - elapsed);
+    }
+    if (socket.data.playerId) {
+      outgoing.alreadyAnswered = !!room.answers[socket.data.playerId];
+    }
+    outgoing.answeredCount = activeAnswerCount(room);
+    outgoing.activeTotal = activePlayerCount(room);
+  }
+  socket.emit(event, outgoing);
+}
+
+function broadcastGame(code, event, payload) {
+  const room = rooms[code];
+  if (!room) return;
+  room.lastBroadcast = { event, payload };
+  io.to(code).emit(event, payload);
 }
 
 function currentQuestion(room) {
@@ -100,7 +135,7 @@ function presentQuestion(code) {
 
   if (q.type === 'content') {
     room.state = 'content';
-    io.to(code).emit('game:content', {
+    broadcastGame(code, 'game:content', {
       index: room.currentQuestionIndex,
       total: totalCount,
       question: q.question,
@@ -111,7 +146,7 @@ function presentQuestion(code) {
   }
 
   room.state = 'reading';
-  io.to(code).emit('game:questionPreview', {
+  broadcastGame(code, 'game:questionPreview', {
     index: room.currentQuestionIndex,
     total: totalCount,
     type: q.type,
@@ -150,7 +185,7 @@ function openAnswers(code) {
     allowMultiple: q.allowMultiple
   };
 
-  io.to(code).emit('game:answersOpen', {
+  broadcastGame(code, 'game:answersOpen', {
     type: q.type,
     options,
     timeLimit: q.timeLimit,
@@ -175,6 +210,10 @@ function computeLeaderboard(room) {
   });
 }
 
+function activePlayerCount(room) {
+  return Object.values(room.players).filter(p => !p.disconnected).length;
+}
+
 function revealAnswer(code) {
   const room = rooms[code];
   if (!room) return;
@@ -189,7 +228,7 @@ function revealAnswer(code) {
     Object.values(room.answers).forEach(ans => {
       (ans.selected || []).forEach(idx => { if (counts[idx] !== undefined) counts[idx] += 1; });
     });
-    io.to(code).emit('game:pollResults', {
+    broadcastGame(code, 'game:pollResults', {
       options: disp.options,
       counts,
       leaderboard: computeLeaderboard(room)
@@ -199,11 +238,11 @@ function revealAnswer(code) {
 
   // --- Quiz / Vrai-Faux : scoring ---
   const perPlayerResult = {};
-  Object.entries(room.players).forEach(([socketId]) => {
-    const ans = room.answers[socketId];
+  Object.entries(room.players).forEach(([playerId]) => {
+    const ans = room.answers[playerId];
     const selected = ans ? ans.selected : [];
     const isCorrect = ans && sameSet(selected, disp.correctAnswers);
-    const player = room.players[socketId];
+    const player = room.players[playerId];
 
     let points = 0;
     if (isCorrect) {
@@ -219,7 +258,7 @@ function revealAnswer(code) {
       player.streak = 0;
     }
 
-    perPlayerResult[socketId] = {
+    perPlayerResult[playerId] = {
       selected, isCorrect: !!isCorrect, points, streak: player.streak
     };
   });
@@ -234,9 +273,15 @@ function revealAnswer(code) {
     scoreGap = leaderboard[0].score - leaderboard[1].score;
   }
 
-  io.to(code).emit('game:reveal', {
+  const answerCounts = disp.options.map(() => 0);
+  Object.values(room.answers).forEach(ans => {
+    (ans.selected || []).forEach(idx => { if (answerCounts[idx] !== undefined) answerCounts[idx] += 1; });
+  });
+
+  broadcastGame(code, 'game:reveal', {
     correctAnswers: disp.correctAnswers,
     options: disp.options,
+    answerCounts,
     leaderboard,
     scoreGap
   });
@@ -249,7 +294,7 @@ function endGame(code) {
   room.state = 'ended';
 
   const leaderboard = computeLeaderboard(room);
-  io.to(code).emit('game:end', { leaderboard });
+  broadcastGame(code, 'game:end', { leaderboard });
 
   historyStore.addEntry({
     quizTitle: room.quiz.title,
@@ -258,11 +303,15 @@ function endGame(code) {
   });
 }
 
+function activeAnswerCount(room) {
+  return Object.keys(room.answers).filter(id => room.players[id] && !room.players[id].disconnected).length;
+}
+
 function maybeAutoReveal(code) {
   const room = rooms[code];
   if (!room || room.state !== 'question') return;
-  const totalPlayers = Object.keys(room.players).length;
-  const totalAnswers = Object.keys(room.answers).length;
+  const totalPlayers = activePlayerCount(room);
+  const totalAnswers = activeAnswerCount(room);
   if (totalPlayers > 0 && totalAnswers >= totalPlayers) {
     revealAnswer(code);
   }
@@ -338,37 +387,74 @@ io.on('connection', (socket) => {
     if (!quiz) return cb({ error: 'Quiz introuvable' });
 
     const code = generateRoomCode();
+    const hostId = crypto.randomUUID();
+    const hostToken = crypto.randomUUID();
     rooms[code] = {
       quiz,
       orderedQuestions: quiz.questions,
+      hostId,
+      hostToken,
       hostSocketId: socket.id,
+      hostDisconnected: false,
+      hostDisconnectTimer: null,
       players: {},
       currentQuestionIndex: -1,
       state: 'lobby',
       answers: {},
       currentDisplayed: null,
       questionStartedAt: null,
-      timer: null
+      timer: null,
+      lastBroadcast: null
     };
     socket.join(code);
+    socket.data.roomCode = code;
+    socket.data.hostId = hostId;
 
     const ip = getLocalIp();
     const joinUrl = `http://${ip}:${PORT}/`;
 
     QRCode.toDataURL(joinUrl, { margin: 1, width: 240 })
       .then(qrDataUrl => {
-        cb({ code, title: quiz.title, theme: quiz.theme, questionCount: quiz.questions.length, joinUrl, qrDataUrl });
+        cb({ code, title: quiz.title, theme: quiz.theme, shuffleQuestions: quiz.shuffleQuestions, questionCount: quiz.questions.length, joinUrl, qrDataUrl, hostId, hostToken });
       })
       .catch(() => {
-        cb({ code, title: quiz.title, theme: quiz.theme, questionCount: quiz.questions.length, joinUrl, qrDataUrl: null });
+        cb({ code, title: quiz.title, theme: quiz.theme, shuffleQuestions: quiz.shuffleQuestions, questionCount: quiz.questions.length, joinUrl, qrDataUrl: null, hostId, hostToken });
       });
   });
 
-  socket.on('host:startGame', ({ code }) => {
+  socket.on('host:rejoin', ({ code, hostId, hostToken }, cb) => {
+    const room = rooms[code];
+    if (!room) return cb({ error: "Cette partie n'existe plus." });
+    if (room.hostId !== hostId || room.hostToken !== hostToken) return cb({ error: 'Session hôte invalide.' });
+
+    if (room.hostDisconnectTimer) {
+      clearTimeout(room.hostDisconnectTimer);
+      room.hostDisconnectTimer = null;
+    }
+    room.hostDisconnected = false;
+    room.hostSocketId = socket.id;
+    socket.join(code);
+    socket.data.roomCode = code;
+    socket.data.hostId = hostId;
+
+    const ip = getLocalIp();
+    cb({
+      ok: true,
+      title: room.quiz.title,
+      theme: room.quiz.theme,
+      shuffleQuestions: room.quiz.shuffleQuestions,
+      joinUrl: `http://${ip}:${PORT}/`
+    });
+    io.to(room.hostSocketId).emit('host:playersUpdate', publicPlayerList(room));
+    replayLastBroadcast(socket, room);
+  });
+
+  socket.on('host:startGame', ({ code, shuffleQuestions }) => {
     const room = rooms[code];
     if (!room || room.hostSocketId !== socket.id) return;
 
-    room.orderedQuestions = room.quiz.shuffleQuestions
+    const shouldShuffle = typeof shuffleQuestions === 'boolean' ? shuffleQuestions : room.quiz.shuffleQuestions;
+    room.orderedQuestions = shouldShuffle
       ? shuffleArray(room.quiz.questions)
       : room.quiz.questions;
 
@@ -402,24 +488,52 @@ io.on('connection', (socket) => {
     const cleanName = String(name || '').trim().slice(0, 20) || 'Joueur';
     const cleanAvatar = String(avatar || '🙂').slice(0, 4);
 
-    room.players[socket.id] = { name: cleanName, avatar: cleanAvatar, score: 0, streak: 0, prevRank: null };
+    const playerId = crypto.randomUUID();
+    const playerToken = crypto.randomUUID();
+    room.players[playerId] = {
+      name: cleanName, avatar: cleanAvatar, score: 0, streak: 0, prevRank: null,
+      token: playerToken, socketId: socket.id, disconnected: false, disconnectTimer: null
+    };
     socket.join(code);
     socket.data.roomCode = code;
+    socket.data.playerId = playerId;
 
     io.to(room.hostSocketId).emit('host:playersUpdate', publicPlayerList(room));
+    cb({ ok: true, title: room.quiz.title, playerId, playerToken });
+  });
+
+  socket.on('player:rejoin', ({ code, playerId, playerToken }, cb) => {
+    const room = rooms[code];
+    if (!room) return cb({ error: "Cette partie n'existe plus." });
+    const player = room.players[playerId];
+    if (!player || player.token !== playerToken) return cb({ error: 'Session invalide.' });
+
+    if (player.disconnectTimer) {
+      clearTimeout(player.disconnectTimer);
+      player.disconnectTimer = null;
+    }
+    player.disconnected = false;
+    player.socketId = socket.id;
+    socket.join(code);
+    socket.data.roomCode = code;
+    socket.data.playerId = playerId;
+
     cb({ ok: true, title: room.quiz.title });
+    io.to(room.hostSocketId).emit('host:playersUpdate', publicPlayerList(room));
+    replayLastBroadcast(socket, room);
   });
 
   socket.on('player:answer', ({ code, selected }) => {
     const room = rooms[code];
-    if (!room || room.state !== 'question') return;
-    if (room.answers[socket.id]) return; // une seule réponse validée
+    const playerId = socket.data.playerId;
+    if (!room || !playerId || room.state !== 'question') return;
+    if (room.answers[playerId]) return; // une seule réponse validée
     const arr = Array.isArray(selected) ? selected : [selected];
-    room.answers[socket.id] = { selected: arr, answeredAt: Date.now() };
+    room.answers[playerId] = { selected: arr, answeredAt: Date.now() };
 
     io.to(room.hostSocketId).emit('host:answerReceived', {
-      count: Object.keys(room.answers).length,
-      total: Object.keys(room.players).length
+      count: activeAnswerCount(room),
+      total: activePlayerCount(room)
     });
 
     maybeAutoReveal(code);
@@ -427,18 +541,41 @@ io.on('connection', (socket) => {
 
   socket.on('disconnect', () => {
     const code = socket.data.roomCode;
-    if (code && rooms[code]) {
-      const room = rooms[code];
-      if (room.players[socket.id]) {
-        delete room.players[socket.id];
-        io.to(room.hostSocketId).emit('host:playersUpdate', publicPlayerList(room));
+    const room = rooms[code];
+    if (!room) return;
+
+    const { playerId, hostId } = socket.data;
+
+    // Ne marquer déconnecté que si ce socket est toujours celui enregistré
+    // pour ce joueur/hôte (évite qu'un vieux socket, déconnecté après un
+    // rejoin réussi sur un nouveau socket, n'écrase l'état "reconnecté").
+    if (playerId && room.players[playerId] && room.players[playerId].socketId === socket.id) {
+      const player = room.players[playerId];
+      player.disconnected = true;
+      io.to(room.hostSocketId).emit('host:playersUpdate', publicPlayerList(room));
+      maybeAutoReveal(code);
+
+      player.disconnectTimer = setTimeout(() => {
+        const currentRoom = rooms[code];
+        if (!currentRoom || !currentRoom.players[playerId] || !currentRoom.players[playerId].disconnected) return;
+        delete currentRoom.players[playerId];
+        io.to(currentRoom.hostSocketId).emit('host:playersUpdate', publicPlayerList(currentRoom));
         maybeAutoReveal(code);
-      }
-      if (room.hostSocketId === socket.id) {
+      }, DISCONNECT_GRACE_MS);
+    }
+
+    if (hostId && room.hostId === hostId && room.hostSocketId === socket.id) {
+      room.hostDisconnected = true;
+      room.hostDisconnectTimer = setTimeout(() => {
+        const currentRoom = rooms[code];
+        if (!currentRoom || !currentRoom.hostDisconnected) return;
         io.to(code).emit('game:hostLeft');
-        clearRoomTimer(room);
+        clearRoomTimer(currentRoom);
+        Object.values(currentRoom.players).forEach(p => {
+          if (p.disconnectTimer) clearTimeout(p.disconnectTimer);
+        });
         delete rooms[code];
-      }
+      }, DISCONNECT_GRACE_MS);
     }
   });
 });
