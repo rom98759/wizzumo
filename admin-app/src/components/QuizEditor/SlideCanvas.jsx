@@ -1,6 +1,6 @@
 import { forwardRef, useLayoutEffect, useRef, useState } from 'react';
 import { fieldVisibility } from '../../utils/fieldVisibility.js';
-import { ANSWER_COLORS } from '../../shared/utils/slideCanvas.js';
+import { ANSWER_COLORS } from '@shared/utils/slideCanvas.js';
 import MediaPickerOverlay from './MediaPickerOverlay.jsx';
 
 // Textarea qui grandit avec son contenu au lieu d'afficher une scrollbar interne

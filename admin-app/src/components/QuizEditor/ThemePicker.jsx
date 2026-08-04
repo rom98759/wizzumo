@@ -1,4 +1,4 @@
-import { THEMES } from '../../shared/themes.js';
+import { THEMES } from '@shared/themes.js';
 
 export default function ThemePicker({ themeId, onChange, compact = false }) {
   return (
