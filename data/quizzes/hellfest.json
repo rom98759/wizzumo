@@ -1,6 +1,7 @@
 {
   "id": "hellfest",
   "title": "Hellfest",
+  "theme": "sombre",
   "questions": [
     {
       "question": "Dans quelle ville se déroule le Hellfest ?",
