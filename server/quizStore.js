@@ -120,4 +120,4 @@ function deleteQuiz(id) {
   if (fs.existsSync(p)) fs.unlinkSync(p);
 }
 
-module.exports = { listQuizzes, getQuiz, saveQuiz, deleteQuiz, normalizeQuiz };
+module.exports = { listQuizzes, getQuiz, saveQuiz, deleteQuiz };

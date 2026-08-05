@@ -3,7 +3,7 @@ import { emptyQuestion } from '../utils/emptyQuestion.js';
 import { mergeOnTypeChange } from '../utils/typeChangeMerge.js';
 import { DEFAULT_THEME_ID } from '@shared/themes.js';
 
-export function newQuizState() {
+function newQuizState() {
   return { quiz: { id: null, title: '', shuffleQuestions: false, theme: DEFAULT_THEME_ID, questions: [emptyQuestion('quiz')] }, selectedIndex: 0 };
 }
 

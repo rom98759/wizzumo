@@ -1,4 +1,4 @@
-export function needsCorrectAnswer(type) {
+function needsCorrectAnswer(type) {
   return type === 'quiz' || type === 'true_false';
 }
 

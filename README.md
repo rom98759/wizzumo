@@ -77,11 +77,12 @@ kahoot-local/
 │   ├── quizStore.js       # CRUD des quiz (data/quizzes/*.json)
 │   └── historyStore.js    # Historique des parties (data/history.json)
 ├── public/
-│   ├── host.html / index.html   # vanilla JS
-│   ├── js/host.js / player.js
-│   ├── admin/                    # build de admin-app/ (généré, ne pas éditer)
+│   ├── host.html / index.html / admin/   # build output des 3 apps front (généré, ne pas éditer)
 │   └── css/style.css
 ├── admin-app/              # source de la SPA admin (React + Vite) — `npm run build` la génère dans public/admin/
+├── host-app/                # source de l'écran hôte (React + Vite) — `npm run build` la génère dans public/host.html
+├── player-app/               # source de l'écran joueur (React + Vite) — `npm run build` la génère dans public/index.html
+├── shared/                    # composants et utilitaires React partagés par les 3 apps front
 ├── data/
 │   ├── quizzes/            # Un fichier JSON par quiz
 │   └── history.json        # Historique des parties
@@ -113,7 +114,6 @@ pm2 save
 ## Pistes encore ouvertes
 
 - Appliquer le thème choisi dans l'admin à l'écran hôte/joueur (fond, couleurs), et ajouter la musique d'ambiance
-- Réécriture de l'écran hôte et de l'écran joueur en React (l'admin est fait, voir ci-dessus)
 - Vidéo intégrée et bibliothèque de médias (GIF, images libres de droit) en direct
 - Types de question supplémentaires : curseur, échelle, question ouverte, puzzle
 - Mode Team Battle / Rapid Fire / Mystery Mode

@@ -43,6 +43,7 @@ Tout ce bloc a été traité dans la réécriture React (host.html/index.html �
 - [x] Fix : image doit être en dessous du texte
 - [x] Fix : si image dans la question les boutons sont décalés vers le bas
 - [x] Texte : limite de longueur sur question/texte libre/réponses (`QUESTION_MAX_LENGTH`/`BODY_MAX_LENGTH`/`OPTION_MAX_LENGTH`) — la limite est en nombre de caractères, pas explicitement en nombre de sauts de ligne comme demandé à l'origine ; à revoir si le rendu pose encore problème en pratique
+- [ ] Fix : si l'URL d'image n'existe pas, afficher quand même un espace vide plutôt qu'une icône d'image cassée (pas de gestion `onError` sur les `<img>` actuellement)
 - [ ] Bouton ajouter une image → overlay avec URL / upload / bibliothèque de médias : fait (`MediaPickerOverlay`) ; **manque encore l'onglet "images libres de droit"**
 - [ ] Mode édition : preview overlay live plein écran de la slide en cours d'édition (n'existe pas encore — le seul "overlay" du code est `MediaPickerOverlay`)
 - [ ] Fix : si l'URL d'image n'existe pas, afficher quand même un espace vide plutôt qu'une icône d'image cassée (pas de gestion `onError` sur les `<img>` actuellement)
@@ -50,7 +51,7 @@ Tout ce bloc a été traité dans la réécriture React (host.html/index.html �
 
 ## Technique / infra
 
-- [ ] **Refonte complète de l'organisation des fichiers** — la structure actuelle (`admin-app/`, `host-app/`, `player-app/`, `shared/`, plus les anciens `public/js/*` en cours de suppression) s'est accumulée étape par étape pendant la réécriture et est un peu brouillonne. Repasser dessus pour simplifier/séparer proprement (nommage cohérent, pas de duplication de structure entre host-app/player-app/admin-app, frontière claire "app" vs "shared") avant que ça devienne du legacy difficile à toucher.
+- [x] Refonte complète de l'organisation des fichiers — `admin-app/`, `host-app/`, `player-app/` sont maintenant 3 dossiers frères autonomes à la racine (chacun avec son propre `index.html`/`host.html`, `vite.config.js`, `src/`), `shared/` est un 4e dossier frère importé via l'alias Vite `@shared/...`. Suppression du hack de build `flattenHtml` (le HTML de chaque app vit désormais directement à la racine de son app). Voir `docs/superpowers/specs/2026-08-04-frontend-restructure-design.md`.
 - [ ] Base de données (SQLite) au lieu de fichiers JSON, pour un historique plus riche
 
 ## Modes de jeu additionnels
