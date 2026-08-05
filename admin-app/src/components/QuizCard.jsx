@@ -7,9 +7,10 @@ export default function QuizCard({ quiz, onEdit }) {
     <div className="quiz-card">
       <div
         className="quiz-card-poster"
+        aria-hidden="true"
         style={{ background: `linear-gradient(135deg, ${theme.colors.primary}, ${theme.colors.accent})` }}
       >
-        {quiz.title.trim().charAt(0).toUpperCase()}
+        {[...quiz.title.trim()][0].toUpperCase()}
       </div>
       <div className="quiz-card-body">
         <div className="quiz-card-title">{quiz.title}</div>

@@ -22,6 +22,7 @@ export default function QuizListView({ onEdit, onNew }) {
         <input
           type="text"
           placeholder="Rechercher un quiz…"
+          aria-label="Rechercher un quiz"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
@@ -33,7 +34,7 @@ export default function QuizListView({ onEdit, onNew }) {
         <p className="muted">Aucun quiz ne correspond à la recherche.</p>
       )}
       <div className="quiz-grid">
-        <button className="quiz-card-new" onClick={onNew}>
+        <button type="button" className="quiz-card-new" onClick={onNew}>
           <span className="plus">+</span>
           Nouveau quiz
         </button>
