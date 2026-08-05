@@ -315,7 +315,7 @@ function maybeAutoReveal(code) {
 
 app.get('/api/quizzes', (req, res) => {
   const quizzes = quizStore.listQuizzes();
-  res.json(quizzes.map(q => ({ id: q.id, title: q.title, questionCount: q.questions.length })));
+  res.json(quizzes.map(q => ({ id: q.id, title: q.title, questionCount: q.questions.length, theme: q.theme })));
 });
 
 app.get('/api/quizzes/:id', (req, res) => {
