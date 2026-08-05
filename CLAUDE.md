@@ -15,7 +15,7 @@ npm run build   # build les 3 apps (admin-app/, host-app/, player-app/) vers pub
 npm run dev:admin  # serveur Vite avec HMR pour l'admin (proxy /api et /css vers localhost:3000 — lancer `npm start` en parallèle)
 ```
 
-Il n'y a ni tests, ni linter configurés dans ce projet. Pas d'étape de build pour host/joueur ; l'admin nécessite `npm run build` (voir ci-dessus).
+Il n'y a ni tests, ni linter configurés dans ce projet. Les 3 apps front nécessitent `npm run build` (voir ci-dessus) — `public/` ne contient que du build output.
 
 Pour tester manuellement après une modif : `npm start`, puis ouvrir dans des onglets/navigateurs séparés :
 - `http://localhost:3000/host.html` — écran hôte
@@ -42,7 +42,7 @@ Toute la logique de jeu vit en mémoire côté serveur (pas de DB) ; seuls les q
 - `public/` — statique servi par Express :
   - `host.html`, `index.html`, `admin/` — build output des 3 apps front (généré par `npm run build`, voir ci-dessous). **Ne pas éditer directement** (fichiers générés, écrasés à chaque build).
 
-- `shared/` — code partagé par les 3 apps front (composants React : `AnswerGrid`, `Leaderboard`, `PollResults`, `SlidePreview`, `TimerBar` ; `themes.js` pour les presets de thème ; utilitaires socket `socket.js`/`socketSession.js`), importé via l'alias Vite `@shared/...` déclaré dans chaque `vite.config.js`.
+- `shared/` — code partagé par les 3 apps front (composants React : `AnswerGrid`, `Leaderboard`, `PollResults`, `SlidePreview`, `TimerBar` ; `themes.js` pour les presets de thème ; utilitaires socket `socket.js`/`socketSession.js`, rendu de miniatures `slideCanvas.js`), importé via l'alias Vite `@shared/...` déclaré dans chaque `vite.config.js`.
 
 - `admin-app/` — source de la SPA admin (React + Vite, buildée vers `public/admin/`) : CRUD visuel des quiz et consultation de l'historique, via l'API `/api/quizzes` et `/api/history`. Éditeur de quiz en 3 colonnes façon diaporama : `SlideList` (liste des questions réordonnable par drag-and-drop `@dnd-kit` ou boutons ▲▼, accessible clavier) / `SlideCenterPanel` (texte, média, options selon le type) / `SettingsPanel` (type, timing, points, mélange). État de l'éditeur géré par un reducer (`hooks/useQuizEditorState.js`) plutôt qu'une mutation directe d'objet. Thème du quiz choisi parmi des presets fixes (`shared/themes.js`, pas de configuration libre) — stocké dans `quiz.theme`, pas encore consommé par host/player (prévu pour une prochaine étape).
 
