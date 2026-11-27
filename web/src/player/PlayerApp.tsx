@@ -1,9 +1,12 @@
 import { useCallback, useMemo, useState } from 'react';
+import { formatSeconds } from '../i18n/format.ts';
 import type { PlayerView } from '../../../shared/protocol.ts';
 import { t } from '../i18n/fr.ts';
 import { connect, emitAck } from '../net/client.ts';
 import { createSession } from '../net/session.ts';
 import { useRoom } from '../net/useRoom.ts';
+import { Answer } from './Answer.tsx';
+import { loadPrefs, savePrefs } from './answer.ts';
 import { Join } from './Join.tsx';
 import { Lobby } from './Lobby.tsx';
 import s from './player.module.css';
@@ -65,10 +68,24 @@ export default function PlayerApp({ initialCode }: { initialCode: string | null 
 }
 
 function PlayerScreen({ view, socket }: { view: PlayerView; socket: ReturnType<typeof connect> }) {
+  const [compact, setCompact] = useState(() => loadPrefs(localStorage).compact);
+  // Answer time per question index, measured on the phone (the server keeps its own for scoring).
+  const [sent, setSent] = useState<{ index: number; ms: number } | null>(null);
+  const toggleCompact = () => {
+    savePrefs(localStorage, { compact: !compact });
+    setCompact(!compact);
+  };
   if (view.paused) return <Status title={t.status.paused} hint={t.status.pausedHint} me={view.me} />;
   switch (view.phase) {
     case 'lobby':
-      return <Lobby view={view} socket={socket} />;
+      return <Lobby view={view} socket={socket} compact={compact} onToggleCompact={toggleCompact} />;
+    case 'answering': {
+      if (!view.answered) {
+        return <Answer key={view.progress.index} view={view} socket={socket} compact={compact} onToggleCompact={toggleCompact} onSent={(ms) => setSent({ index: view.progress.index, ms })} />;
+      }
+      const ms = sent?.index === view.progress.index ? sent.ms : null;
+      return <Status title={t.status.sent} hint={ms === null ? t.status.sentHint : `${t.answer.sentIn(formatSeconds(ms))}. ${t.status.sentHint}`} progress={view.progress} me={view.me} />;
+    }
     case 'reading':
       return <Status title={t.status.reading} progress={view.progress} me={view.me} />;
     case 'content':

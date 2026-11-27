@@ -1,0 +1,52 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import type { PublicQuestion } from '../../shared/protocol.ts';
+import { buildAnswer, loadPrefs, moveItem, savePrefs, snapSlider, toggleChoice } from '../../web/src/player/answer.ts';
+
+const media = null;
+
+test('toggleChoice replaces in single mode and toggles sorted in multi mode', () => {
+  assert.deepEqual(toggleChoice([0], 1, false), [1]);
+  assert.deepEqual(toggleChoice([2], 0, true), [0, 2]);
+  assert.deepEqual(toggleChoice([0, 2], 2, true), [0]);
+});
+
+test('snapSlider clamps, aligns on the step and removes float drift', () => {
+  assert.equal(snapSlider(1889.4, 1800, 2000, 1), 1889);
+  assert.equal(snapSlider(0.30000000000000004, 0, 1, 0.1), 0.3);
+  assert.equal(snapSlider(5000, 1800, 2000, 1), 2000);
+  assert.equal(snapSlider(-3, 0, 10, 0.5), 0);
+});
+
+test('moveItem swaps with the neighbour and ignores the edges', () => {
+  assert.deepEqual(moveItem([0, 1, 2], 0, -1), [0, 1, 2]);
+  assert.deepEqual(moveItem([0, 1, 2], 0, 1), [1, 0, 2]);
+  assert.deepEqual(moveItem([0, 1, 2], 2, 1), [0, 1, 2]);
+});
+
+test('buildAnswer gives the server shape for every scored type', () => {
+  const quiz = { type: 'quiz', question: 'q', media, options: ['a', 'b'], multi: true } as PublicQuestion;
+  assert.equal(buildAnswer(quiz, { choices: [] }), null);
+  assert.deepEqual(buildAnswer(quiz, { choices: [1] }), { choices: [1] });
+  const poll = { type: 'poll', question: 'q', media, options: ['a', 'b'], multi: false } as PublicQuestion;
+  assert.deepEqual(buildAnswer(poll, { choices: [0] }), { choices: [0] });
+  const tf = { type: 'true_false', question: 'q', media } as PublicQuestion;
+  assert.deepEqual(buildAnswer(tf, { choices: [1] }), { choices: [1] });
+  const slider = { type: 'slider', question: 'q', media, min: 0, max: 10, step: 1, unit: '' } as PublicQuestion;
+  assert.deepEqual(buildAnswer(slider, { value: 4.6 }), { value: 5 });
+  const open = { type: 'open', question: 'q', media, maxLength: 40 } as PublicQuestion;
+  assert.equal(buildAnswer(open, { text: '   ' }), null);
+  assert.deepEqual(buildAnswer(open, { text: ' Paris ' }), { text: 'Paris' });
+  const order = { type: 'order', question: 'q', media, items: ['x', 'y', 'z'] } as PublicQuestion;
+  assert.deepEqual(buildAnswer(order, { order: [2, 0, 1] }), { order: [2, 0, 1] });
+});
+
+test('prefs default to text shown and survive corrupted storage', () => {
+  const m = new Map<string, string>();
+  const st = { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v) };
+  assert.deepEqual(loadPrefs(st), { compact: false });
+  savePrefs(st, { compact: true });
+  assert.deepEqual(loadPrefs(st), { compact: true });
+  m.set('kl:pref:compact', '{nope');
+  assert.deepEqual(loadPrefs(st), { compact: false });
+});

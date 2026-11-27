@@ -9,7 +9,7 @@ import s from './player.module.css';
 
 type LobbyView = Extract<PlayerView, { phase: 'lobby' }>;
 
-export function Lobby({ view, socket }: { view: LobbyView; socket: KClient }) {
+export function Lobby({ view, socket, compact, onToggleCompact }: { view: LobbyView; socket: KClient; compact: boolean; onToggleCompact: () => void }) {
   const [teamName, setTeamName] = useState('');
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
@@ -33,6 +33,10 @@ export function Lobby({ view, socket }: { view: LobbyView; socket: KClient }) {
         <h1 className={s.title}>{t.lobby.inGame}</h1>
         <p className={s.hint}>{t.lobby.watchScreen} <span className="num">{t.lobby.players(view.playerCount)}</span></p>
       </div>
+      <label className={s.pref}>
+        <input type="checkbox" checked={compact} onChange={onToggleCompact} />
+        <span>{t.lobby.compactPref}<small>{t.lobby.compactHelp}</small></span>
+      </label>
       {view.mode === 'teams' && (
         <section className={s.teams} aria-labelledby="teams-title">
           <h2 id="teams-title" className={s.kind}>{t.lobby.teams}</h2>

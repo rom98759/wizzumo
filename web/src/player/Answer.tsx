@@ -1,0 +1,64 @@
+import { useRef, useState } from 'react';
+import type { PlayerView } from '../../../shared/protocol.ts';
+import { TRUE_FALSE_OPTIONS, type Answer as AnswerValue } from '../../../shared/quiz.ts';
+import { t } from '../i18n/fr.ts';
+import { emitAck, type KClient } from '../net/client.ts';
+import { useCountdown } from '../ui/useCountdown.ts';
+import { buildAnswer, type DraftAnswer } from './answer.ts';
+import s from './answers/answers.module.css';
+import { OpenText } from './answers/OpenText.tsx';
+import { Order } from './answers/Order.tsx';
+import { Slider } from './answers/Slider.tsx';
+import { Tiles } from './answers/Tiles.tsx';
+import { Phone } from './Phone.tsx';
+
+type AnsweringView = Extract<PlayerView, { phase: 'answering' }>;
+
+export function Answer({ view, socket, compact, onToggleCompact, onSent }: {
+  view: AnsweringView;
+  socket: KClient;
+  compact: boolean;
+  onToggleCompact: () => void;
+  onSent: (ms: number) => void;
+}) {
+  const q = view.question;
+  const shownAt = useRef(performance.now());
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string>();
+  const left = useCountdown(view.remainingMs, `${view.progress.index}`, view.paused);
+
+  async function send(draft: DraftAnswer) {
+    const answer: AnswerValue | null = buildAnswer(q, draft);
+    if (!answer || busy) return;
+    setBusy(true);
+    setError(undefined);
+    const r = await emitAck(socket, 'player:answer', { questionIndex: view.progress.index, answer });
+    setBusy(false);
+    if (r.ok || r.error === 'duplicate') return onSent(performance.now() - shownAt.current);
+    setError(t.answer.errors[r.error as keyof typeof t.answer.errors] ?? t.answer.errors.generic);
+  }
+
+  const choiceType = q.type === 'quiz' || q.type === 'poll' || q.type === 'true_false';
+  const hideQuestion = compact && choiceType;
+
+  return (
+    <Phone progress={view.progress} right={<span aria-label={t.answer.timeLeft}>{Math.ceil(left / 1000)}&nbsp;s</span>} me={view.me}>
+      {choiceType && (
+        <div className={s.toggle}>
+          <button className="btn btn-ghost" type="button" aria-pressed={compact} onClick={onToggleCompact}>
+            {compact ? t.answer.showText : t.answer.shapesOnly}
+          </button>
+        </div>
+      )}
+      {!hideQuestion && <h1 className={s.question}>{q.question}</h1>}
+      {(q.type === 'quiz' || q.type === 'poll') && (
+        <Tiles options={q.options} multi={q.multi} compact={compact} busy={busy} onSubmit={(choices) => send({ choices })} />
+      )}
+      {q.type === 'true_false' && <Tiles options={TRUE_FALSE_OPTIONS} multi={false} compact={compact} trueFalse busy={busy} onSubmit={(choices) => send({ choices })} />}
+      {q.type === 'slider' && <Slider min={q.min} max={q.max} step={q.step} unit={q.unit} busy={busy} onSubmit={(value) => send({ value })} />}
+      {q.type === 'open' && <OpenText maxLength={q.maxLength} busy={busy} onSubmit={(text) => send({ text })} />}
+      {q.type === 'order' && <Order items={q.items} busy={busy} onSubmit={(order) => send({ order })} />}
+      {error && <p className={s.error} role="alert">{error}</p>}
+    </Phone>
+  );
+}
