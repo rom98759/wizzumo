@@ -1,4 +1,5 @@
 import os from 'node:os';
+import { clientIp } from '../http/clientIp.ts';
 import { createHash, timingSafeEqual } from 'node:crypto';
 import QRCode from 'qrcode';
 import type { Server, Socket } from 'socket.io';
@@ -204,7 +205,7 @@ export function attachSockets(io: IO, deps: SocketDeps): { closeAll(): void } {
   };
 
   /** Unknown codes are counted per IP to make guessing a running game's code slow. */
-  const unknownCode = (socket: KSocket) => (joinFailures.hit(socket.handshake.address) ? fail('code') : fail('rate'));
+  const unknownCode = (socket: KSocket) => (joinFailures.hit(clientIp(socket.handshake.address, socket.handshake.headers['x-forwarded-for'], deps.cfg.trustProxy)) ? fail('code') : fail('rate'));
 
   // ---- events ----
 

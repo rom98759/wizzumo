@@ -35,7 +35,8 @@ Aucune DB : parties en mémoire, quiz et historique en JSON dans `DATA_DIR` (dé
   d'inactivité, codes erronés limités par IP, historique écrit au podium).
 - `server/createServer.ts` assemble tout ; `server/index.ts` = point d'entrée (config env, seed,
   arrêt propre SIGINT/SIGTERM).
-- Variables d'env : `PORT`, `DATA_DIR`, `WEB_DIR`, `ADMIN_PASSWORD`, `SESSION_SECRET`, `PUBLIC_URL`.
+- Variables d'env : `PORT`, `DATA_DIR`, `WEB_DIR`, `ADMIN_PASSWORD`, `SESSION_SECRET`, `PUBLIC_URL`,
+  `TRUST_PROXY` (nombre de proxys de confiance devant le serveur, défaut 0 ; 1 derrière Nginx Proxy Manager).
 
 ## Commandes
 Node 24 obligatoire (via nvm : `nvm use 24`).
@@ -45,6 +46,9 @@ npm test             # node --test : moteur, stores, API, sockets, simulation 10
 npm run check        # tsc --noEmit
 npm start            # serveur :3000 (affiche les URLs animateur/admin/joueurs)
 npm run sim -- --players 200 [--teams] [--delay 0-1000]
+npm run build        # front Vite → public/
+npm run size         # budget du bundle joueur (≤ 100 KB gzip), après build
+npm run e2e          # vraie partie : serveur + Chrome headless TV/téléphone + bots, captures dans e2e-shots/
 ```
 
 ## Conventions

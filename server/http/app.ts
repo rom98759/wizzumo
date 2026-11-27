@@ -25,6 +25,7 @@ export type AppDeps = { cfg: Config; quizzes: QuizStore; history: HistoryStore; 
 
 export function createApp({ cfg, quizzes, history, auth }: AppDeps): express.Express {
   const app = express();
+  app.set('trust proxy', cfg.trustProxy);
   app.disable('x-powered-by');
   app.use((_req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
