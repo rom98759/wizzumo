@@ -1,18 +1,19 @@
 import { randomUUID } from 'node:crypto';
 import type { Answer, ContentSlide, Question, Quiz } from '../../shared/quiz.ts';
-import type { Phase } from '../../shared/protocol.ts';
+import type { Award, Fact, GameMode, HostView, Phase, PlayerEntry, PlayerView, PollReveal, Reveal, TeamEntry } from '../../shared/protocol.ts';
 import { LIMITS } from '../../shared/validation.ts';
 import { accuracy, answeredElapsedMs, isScored, points } from '../../shared/scoring.ts';
 import type { Clock } from './clock.ts';
 import { sanitizeAvatar, sanitizeColor, sanitizeName } from './names.ts';
-import { MAX_TEAMS, TEAM_PRESETS, type Team } from './teams.ts';
+import { MAX_TEAMS, TEAM_PRESETS, teamScore, type Team } from './teams.ts';
+import { computeAwards, computeFacts } from './facts.ts';
+import { buildHostView, buildPlayerView, computeReveal, type ViewSource } from './views.ts';
 
-export type { Phase };
+export type { GameMode, Phase };
 export type ChangeScope = 'all' | 'hosts' | { players: string[] };
 export type JoinError = 'started' | 'full' | 'name';
 export type AnswerError = 'phase' | 'stale' | 'duplicate' | 'shape' | 'unknown';
 export type TeamError = 'phase' | 'name' | 'limit';
-export type GameMode = 'solo' | 'teams';
 
 export type GameOptions = {
   code: string;
@@ -94,6 +95,14 @@ export class Game {
   protected results = new Map<string, QuestionResult>();
   protected _mode: GameMode = 'solo';
   protected readonly teams = new Map<string, Team>();
+  /** display permutation of the current question, fixed as soon as it is shown */
+  protected display: number[] | null = null;
+  protected facts: Fact[] = [];
+  protected awards: Award[] = [];
+  protected pollCount = 0;
+  protected scoredCount = 0;
+  protected readonly teamRanks = new Map<string, { rank: number; prevRank: number }>();
+  private cache: { entries?: PlayerEntry[]; byId?: Map<string, PlayerEntry>; teams?: TeamEntry[]; reveal?: Reveal | PollReveal | null } = {};
 
   private timer: unknown = null;
   private timerFn: (() => void) | null = null;
@@ -166,7 +175,7 @@ export class Game {
   setShuffleQuestions(on: boolean): void {
     if (this._phase !== 'lobby') return;
     this.shuffleQuestions = on;
-    this.onChange('hosts');
+    this.notify('hosts');
   }
 
   // ---- players ----
@@ -198,7 +207,7 @@ export class Game {
       pollMajorityVotes: 0,
     };
     this.players.set(player.id, player);
-    this.onChange('all');
+    this.notify('all');
     return { ok: true, playerId: player.id, token: player.token };
   }
 
@@ -208,7 +217,7 @@ export class Game {
     if (p.graceTimer !== null) this.clock.clearTimeout(p.graceTimer);
     p.graceTimer = null;
     p.connected = true;
-    this.onChange('hosts');
+    this.notify('hosts');
     return true;
   }
 
@@ -217,7 +226,7 @@ export class Game {
     if (!p || !p.connected) return;
     p.connected = false;
     p.graceTimer = this.clock.setTimeout(() => this.removePlayer(playerId), this.graceMs);
-    this.onChange('hosts');
+    this.notify('hosts');
     this.maybeAutoReveal();
   }
 
@@ -231,14 +240,90 @@ export class Game {
     if (p.graceTimer !== null) this.clock.clearTimeout(p.graceTimer);
     this.players.delete(playerId);
     this.answers.delete(playerId);
+    for (const other of this.players.values()) {
+      if (other.rank > p.rank) other.rank -= 1;
+      if (p.prevRank > 0 && other.prevRank > p.prevRank) other.prevRank -= 1;
+    }
     this.onPlayerRemoved(p);
-    this.onChange('all');
+    this.notify('all');
     this.maybeAutoReveal();
     return true;
   }
 
   /** Extension point for team bookkeeping. */
   protected onPlayerRemoved(_p: PlayerState): void {}
+
+  // ---- views ----
+
+  /** Every state change goes through here so memoized view parts never go stale. */
+  protected notify(scope: ChangeScope): void {
+    this.cache = {};
+    this.onChange(scope);
+  }
+
+  hostView(): HostView {
+    return buildHostView(this.viewSource());
+  }
+
+  playerView(playerId: string): PlayerView | null {
+    return buildPlayerView(this.viewSource(), playerId);
+  }
+
+  private viewSource(): ViewSource {
+    return {
+      code: this.code,
+      quiz: this.quiz,
+      mode: this._mode,
+      shuffleQuestions: this.shuffleQuestions,
+      paused: this.paused,
+      phase: this._phase,
+      index: this.index,
+      questions: this.questions,
+      display: this.display,
+      open: this.open,
+      answers: this.answers,
+      results: this.results,
+      facts: this.facts,
+      awards: this.awards,
+      remainingMs: this.remainingMs(),
+      connectedCount: [...this.players.values()].filter((p) => p.connected).length,
+      entries: () => (this.cache.entries ??= this.buildEntries()),
+      entry: (id) => {
+        this.cache.byId ??= new Map((this.cache.entries ??= this.buildEntries()).map((e) => [e.id, e]));
+        return this.cache.byId.get(id);
+      },
+      teamEntries: () => (this.cache.teams ??= this.buildTeamEntries()),
+      reveal: () => {
+        if (this.cache.reveal === undefined) this.cache.reveal = this._phase === 'reveal' ? computeReveal({ open: this.open, answers: this.answers, results: this.results }) : null;
+        return this.cache.reveal;
+      },
+    };
+  }
+
+  private buildEntries(): PlayerEntry[] {
+    return [...this.players.values()]
+      .sort((a, b) => a.rank - b.rank)
+      .map((p) => ({
+        id: p.id,
+        name: p.name,
+        avatar: p.avatar,
+        color: p.color,
+        teamId: p.teamId,
+        score: p.score,
+        rank: p.rank,
+        delta: p.prevRank > 0 ? p.prevRank - p.rank : 0,
+        streak: p.streak,
+        connected: p.connected,
+      }));
+  }
+
+  private buildTeamEntries(): TeamEntry[] {
+    return this.teamStandings().map((st, i) => {
+      const team = this.teams.get(st.id) as Team;
+      const r = this.teamRanks.get(st.id);
+      return { ...team, score: st.score, rank: i + 1, delta: r ? r.prevRank - r.rank : 0, members: st.members };
+    });
+  }
 
   // ---- teams ----
 
@@ -249,7 +334,7 @@ export class Game {
   setMode(mode: GameMode): void {
     if (this._phase !== 'lobby') return;
     this._mode = mode;
-    this.onChange('all');
+    this.notify('all');
   }
 
   teamList(): Team[] {
@@ -269,7 +354,7 @@ export class Game {
     this.teams.set(team.id, team);
     const creator = byPlayerId ? this.players.get(byPlayerId) : undefined;
     if (creator) creator.teamId = team.id;
-    this.onChange('all');
+    this.notify('all');
     return { ok: true, teamId: team.id };
   }
 
@@ -277,14 +362,14 @@ export class Game {
     const p = this.players.get(playerId);
     if (this._phase !== 'lobby' || !p || !this.teams.has(teamId)) return false;
     p.teamId = teamId;
-    this.onChange('all');
+    this.notify('all');
     return true;
   }
 
   deleteTeam(teamId: string): void {
     if (this._phase !== 'lobby' || !this.teams.delete(teamId)) return;
     for (const p of this.players.values()) if (p.teamId === teamId) p.teamId = null;
-    this.onChange('all');
+    this.notify('all');
   }
 
   /** Creates missing teams (presets) and deals every player out evenly in random order. */
@@ -296,7 +381,7 @@ export class Game {
     shuffle([...this.players.values()], this.random).forEach((p, i) => {
       p.teamId = (teams[i % teams.length] as Team).id;
     });
-    this.onChange('all');
+    this.notify('all');
   }
 
   private ensureTeams(count: number): void {
@@ -362,7 +447,7 @@ export class Game {
     this.pausedRemaining = this.remainingMs();
     this.clock.clearTimeout(this.timer);
     this.timer = null;
-    this.onChange('all');
+    this.notify('all');
     return true;
   }
 
@@ -371,7 +456,7 @@ export class Game {
     const remaining = this.pausedRemaining;
     this.pausedRemaining = null;
     this.startTimer(remaining, this.timerFn);
-    this.onChange('all');
+    this.notify('all');
     return true;
   }
 
@@ -393,7 +478,10 @@ export class Game {
     this.index = i;
     this.answers.clear();
     this.open = null;
+    this.results = new Map();
+    this.facts = [];
     const q = this.questions[i];
+    this.display = q ? this.displayPermutation(q) : null;
     if (!q) {
       this.beforePodium();
       this.enter('podium');
@@ -409,23 +497,36 @@ export class Game {
   }
 
   /** Extension point for end-of-game computations (awards). */
-  protected beforePodium(): void {}
+  protected beforePodium(): void {
+    this.awards = computeAwards({
+      players: [...this.players.values()].map((p) => ({
+        id: p.id,
+        rank: p.rank,
+        teamId: p.teamId,
+        score: p.score,
+        bestStreak: p.bestStreak,
+        correctTimesMs: p.correctTimesMs,
+        pollMajorityVotes: p.pollMajorityVotes,
+      })),
+      pollCount: this.pollCount,
+      mode: this._mode,
+    });
+  }
+
+  private displayPermutation(q: Question): number[] | null {
+    if (q.type === 'quiz' && q.shuffleAnswers) return shuffle(q.options.map((_, i) => i), this.random);
+    if (q.type !== 'order') return null;
+    const identity = q.items.map((_, i) => i);
+    const perm = shuffle(identity, this.random);
+    // an already-sorted list would give the answer away
+    if (identity.length > 1 && perm.every((v, i) => v === i)) return [...identity.slice(1), 0];
+    return perm;
+  }
 
   private openAnswers(): void {
     const q = this.questions[this.index];
     if (!q || q.type === 'content') return;
-    let displayToOriginal: number[] | null = null;
-    if (q.type === 'quiz' && q.shuffleAnswers) {
-      displayToOriginal = shuffle(q.options.map((_, i) => i), this.random);
-    } else if (q.type === 'order') {
-      const identity = q.items.map((_, i) => i);
-      displayToOriginal = shuffle(identity, this.random);
-      // an already-sorted list would give the answer away
-      if (identity.length > 1 && displayToOriginal.every((v, i) => v === i)) {
-        displayToOriginal = [...identity.slice(1), 0];
-      }
-    }
-    this.open = { index: this.index, question: q, displayToOriginal, openedAt: this.clock.now() };
+    this.open = { index: this.index, question: q, displayToOriginal: this.display, openedAt: this.clock.now() };
     this.enter('answering', { ms: q.timeLimit * 1000, fn: () => this.reveal() });
   }
 
@@ -462,15 +563,60 @@ export class Game {
       results.set(p.id, { answered: !!rec, accuracy: acc, points: pts, elapsedMs: rec?.elapsedMs ?? null });
     }
     this.results = results;
-    if (scored) this.updateRanks();
+    if (scored) {
+      const firstScored = this.scoredCount === 0;
+      this.scoredCount += 1;
+      this.updateRanks(firstScored);
+      this.facts = computeFacts({
+        firstScored,
+        players: [...this.players.values()].map((p) => ({
+          id: p.id,
+          rank: p.rank,
+          prevRank: p.prevRank,
+          streak: p.streak,
+          missStreak: p.missStreak,
+          connected: p.connected,
+          accuracy: results.get(p.id)?.accuracy ?? 0,
+          elapsedMs: results.get(p.id)?.elapsedMs ?? null,
+        })),
+      });
+    } else if (q.type === 'poll') {
+      this.pollCount += 1;
+      this.countPollMajority(q.options.length);
+    }
   }
 
-  protected updateRanks(): void {
+  private countPollMajority(size: number): void {
+    const counts = new Array<number>(size).fill(0);
+    for (const rec of this.answers.values()) if ('choices' in rec.original) for (const c of rec.original.choices) counts[c] = (counts[c] ?? 0) + 1;
+    const top = Math.max(...counts);
+    if (top === 0) return;
+    for (const [playerId, rec] of this.answers) {
+      const p = this.players.get(playerId);
+      if (p && 'choices' in rec.original && rec.original.choices.some((c) => counts[c] === top)) p.pollMajorityVotes += 1;
+    }
+  }
+
+  /** Ranks move only at reveal, so `delta` stays stable across the following views. */
+  protected updateRanks(firstScored: boolean): void {
     const sorted = [...this.players.values()].sort((a, b) => b.score - a.score);
     sorted.forEach((p, i) => {
-      p.prevRank = p.rank;
+      p.prevRank = firstScored ? i + 1 : p.rank;
       p.rank = i + 1;
     });
+    this.teamStandings().forEach((t, i) => {
+      const old = this.teamRanks.get(t.id);
+      this.teamRanks.set(t.id, { prevRank: firstScored || !old ? i + 1 : old.rank, rank: i + 1 });
+    });
+  }
+
+  private teamStandings(): { id: string; score: number; members: number }[] {
+    return this.teamList()
+      .map((t) => {
+        const scores = [...this.players.values()].filter((p) => p.teamId === t.id).map((p) => p.score);
+        return { id: t.id, score: teamScore(scores), members: scores.length };
+      })
+      .sort((a, b) => b.score - a.score);
   }
 
   private maybeAutoReveal(): void {
@@ -501,8 +647,8 @@ export class Game {
       receivedAt,
       elapsedMs: answeredElapsedMs({ openedAt: this.open.openedAt, receivedAt, rttMs }),
     });
-    this.onChange({ players: [playerId] });
-    this.onChange('hosts');
+    this.notify({ players: [playerId] });
+    this.notify('hosts');
     this.maybeAutoReveal();
     return { ok: true };
   }
@@ -513,7 +659,7 @@ export class Game {
     this.clearTimer();
     this._phase = phase;
     if (timer) this.startTimer(timer.ms, timer.fn);
-    this.onChange('all');
+    this.notify('all');
   }
 
   private startTimer(ms: number, fn: () => void): void {

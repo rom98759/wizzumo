@@ -1,1 +1,93 @@
+import type { ContentSlide, Media } from './quiz.ts';
+import type { ThemeId } from './themes.ts';
+
 export type Phase = 'lobby' | 'reading' | 'answering' | 'reveal' | 'leaderboard' | 'content' | 'podium';
+export type GameMode = 'solo' | 'teams';
+
+/** A question as players may see it: never carries the solution. Indices are in display order. */
+export type PublicQuestion =
+  | { type: 'quiz'; question: string; media: Media; options: string[]; multi: boolean }
+  | { type: 'true_false'; question: string; media: Media }
+  | { type: 'poll'; question: string; media: Media; options: string[]; multi: boolean }
+  | { type: 'slider'; question: string; media: Media; min: number; max: number; step: number; unit: string }
+  | { type: 'open'; question: string; media: Media; maxLength: number }
+  | { type: 'order'; question: string; media: Media; items: string[] };
+
+/** Indices are in display order. */
+export type Reveal =
+  | { kind: 'choice'; correct: number[]; counts: number[]; pickedBy: string[][] }
+  | { kind: 'slider'; correct: number; margin: number; values: { playerId: string; value: number }[] }
+  | { kind: 'open'; accepted: string[]; answers: { text: string; count: number; correct: boolean }[] }
+  | { kind: 'order'; correctOrder: number[]; perfectCount: number };
+export type PollReveal = { kind: 'poll'; counts: number[]; pickedBy: string[][] };
+
+export type PlayerEntry = {
+  id: string;
+  name: string;
+  avatar: string;
+  color: string;
+  teamId: string | null;
+  score: number;
+  rank: number;
+  /** previous rank minus new rank: positive means the player climbed */
+  delta: number;
+  streak: number;
+  connected: boolean;
+};
+export type TeamEntry = { id: string; name: string; color: string; score: number; rank: number; delta: number; members: number };
+
+export type Fact =
+  | { kind: 'overtake'; playerId: string; overtakenId: string }
+  | { kind: 'streak'; playerId: string; count: number }
+  | { kind: 'coldStreak'; playerId: string; count: number }
+  | { kind: 'fastest'; playerId: string; ms: number }
+  | { kind: 'lonely'; playerId: string }
+  | { kind: 'nobody' };
+
+export type AwardKind = 'fastest' | 'lanterneRouge' | 'pollKing' | 'bestStreak' | 'mvp';
+export type Award = { kind: AwardKind; playerId: string; teamId?: string };
+export type Progress = { index: number; total: number };
+export type MyResult = { answered: boolean; accuracy: number; points: number; streak: number; score: number; rank: number };
+
+type HostCommon = {
+  code: string;
+  quizTitle: string;
+  theme: ThemeId;
+  mode: GameMode;
+  shuffleQuestions: boolean;
+  paused: boolean;
+  players: PlayerEntry[];
+  teams: TeamEntry[];
+  nextQuestion: PublicQuestion | ContentSlide | null;
+};
+
+export type HostView = HostCommon &
+  (
+    | { phase: 'lobby' }
+    | { phase: 'reading'; progress: Progress; question: PublicQuestion; remainingMs: number }
+    | { phase: 'answering'; progress: Progress; question: PublicQuestion; remainingMs: number; answered: number; total: number }
+    | { phase: 'reveal'; progress: Progress; question: PublicQuestion; reveal: Reveal | PollReveal; facts: Fact[] }
+    | { phase: 'leaderboard'; progress: Progress; facts: Fact[] }
+    | { phase: 'content'; progress: Progress; slide: ContentSlide }
+    | { phase: 'podium'; awards: Award[] }
+  );
+
+type PlayerCommon = { code: string; quizTitle: string; theme: ThemeId; mode: GameMode; me: PlayerEntry; paused: boolean };
+
+export type PlayerView = PlayerCommon &
+  (
+    | { phase: 'lobby'; teams: TeamEntry[]; playerCount: number }
+    | { phase: 'reading'; progress: Progress; question: PublicQuestion; remainingMs: number }
+    | { phase: 'answering'; progress: Progress; question: PublicQuestion; remainingMs: number; answered: boolean }
+    | { phase: 'reveal'; progress: Progress; question: PublicQuestion; result: MyResult; reveal: Reveal | null }
+    | { phase: 'leaderboard'; progress: Progress; top: PlayerEntry[]; myTeam: TeamEntry | null }
+    | { phase: 'content'; progress: Progress; slide: ContentSlide }
+    | { phase: 'podium'; top: PlayerEntry[]; myAwards: Award[]; teams: TeamEntry[] }
+  );
+
+export type CloseReason = 'hostLeft' | 'kicked' | 'expired';
+
+export type ServerToClient = {
+  view: (v: HostView | PlayerView) => void;
+  closed: (r: { reason: CloseReason }) => void;
+};
