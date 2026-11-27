@@ -1,0 +1,303 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { Game, type GameOptions } from '../../server/engine/game.ts';
+import type { Answer } from '../../shared/quiz.ts';
+import { fakeClock } from '../helpers/fakeClock.ts';
+import { Q, allTypesQuiz, makeQuiz } from '../helpers/quizzes.ts';
+
+function setup(quiz = allTypesQuiz(), opts: Partial<GameOptions> = {}) {
+  const clock = fakeClock();
+  const changes: unknown[] = [];
+  const game = new Game({ code: '123456', quiz, clock, onChange: (s) => changes.push(s), ...opts });
+  const join = (name: string) => {
+    const r = game.addPlayer({ name, avatar: '🐱', color: '#ff0000' });
+    assert.ok(r.ok, `join failed for ${name}`);
+    return r;
+  };
+  return { clock, game, changes, join };
+}
+
+/** A shape-valid answer for whatever question is open, in display order. */
+function anyAnswer(game: Game): Answer {
+  const q = game.currentQuestion();
+  assert.ok(q && q.type !== 'content');
+  switch (q.type) {
+    case 'quiz':
+    case 'true_false':
+    case 'poll':
+      return { choices: [0] };
+    case 'slider':
+      return { value: q.min };
+    case 'open':
+      return { text: 'chien' };
+    case 'order':
+      return { order: q.items.map((_, i) => i) };
+  }
+}
+
+test('full solo flow reaches podium', () => {
+  const { game, join } = setup();
+  const a = join('Alice');
+  const b = join('Bob');
+  const phase = () => game.phase;
+  assert.equal(phase(), 'lobby');
+  assert.equal(game.next(), true);
+  let guard = 0;
+  while (phase() !== 'podium' && guard++ < 50) {
+    if (phase() === 'answering') {
+      for (const p of [a, b]) {
+        const r = game.submitAnswer(p.playerId, game.questionIndex, anyAnswer(game), 0);
+        if (phase() !== 'answering') break;
+        assert.ok(r.ok);
+      }
+      continue;
+    }
+    assert.equal(game.next(), true, `next failed in ${game.phase}`);
+  }
+  assert.equal(game.phase, 'podium');
+  assert.equal(game.next(), false);
+});
+
+test('content slide is not revealed by a stale timer', () => {
+  const { game, clock, join } = setup(makeQuiz([Q.quiz({ timeLimit: 30 }), Q.content()]));
+  join('Alice');
+  game.next(); // -> answering (readTime 0)
+  assert.equal(game.phase, 'answering');
+  game.next(); // -> reveal
+  game.next(); // -> leaderboard (more questions follow)
+  game.next(); // -> content
+  assert.equal(game.phase, 'content');
+  clock.advance(60_000);
+  assert.equal(game.phase, 'content');
+});
+
+test('reading opens answers after readTime then reveals after timeLimit', () => {
+  const { game, clock, join } = setup(makeQuiz([Q.quiz({ readTime: 3, timeLimit: 10 })]));
+  join('Alice');
+  game.next();
+  assert.equal(game.phase, 'reading');
+  clock.advance(2_999);
+  assert.equal(game.phase, 'reading');
+  clock.advance(1);
+  assert.equal(game.phase, 'answering');
+  clock.advance(10_000);
+  assert.equal(game.phase, 'reveal');
+});
+
+test('auto reveal when all connected players answered', () => {
+  const { game, join } = setup(makeQuiz([Q.quiz()]));
+  const a = join('Alice');
+  const b = join('Bob');
+  game.next();
+  game.submitAnswer(a.playerId, 0, { choices: [0] }, 0);
+  assert.equal(game.phase, 'answering');
+  game.disconnectPlayer(b.playerId);
+  assert.equal(game.phase, 'reveal');
+});
+
+test('next is idempotent per phase via expected phase', () => {
+  const { game, join } = setup(makeQuiz([Q.quiz({ readTime: 5 })]));
+  join('Alice');
+  game.next();
+  assert.equal(game.phase, 'reading');
+  assert.equal(game.next('reading'), true);
+  assert.equal(game.next('reading'), false);
+  assert.equal(game.phase, 'answering');
+});
+
+test('rejects duplicate, late and stale answers', () => {
+  const { game, join } = setup(makeQuiz([Q.quiz(), Q.quiz()]));
+  const a = join('Alice');
+  join('Bob');
+  game.next();
+  assert.deepEqual(game.submitAnswer(a.playerId, 0, { choices: [0] }, 0), { ok: true });
+  assert.deepEqual(game.submitAnswer(a.playerId, 0, { choices: [1] }, 0), { ok: false, error: 'duplicate' });
+  game.next(); // reveal
+  assert.deepEqual(game.submitAnswer(a.playerId, 0, { choices: [0] }, 0), { ok: false, error: 'phase' });
+  game.next(); // leaderboard
+  game.next(); // question 2 answering
+  assert.deepEqual(game.submitAnswer(a.playerId, 0, { choices: [0] }, 0), { ok: false, error: 'stale' });
+  assert.deepEqual(game.submitAnswer('nobody', 1, { choices: [0] }, 0), { ok: false, error: 'unknown' });
+  assert.deepEqual(game.submitAnswer(a.playerId, 1, { choices: [9] }, 0), { ok: false, error: 'shape' });
+  assert.deepEqual(game.submitAnswer(a.playerId, 1, { text: 'x' }, 0), { ok: false, error: 'shape' });
+});
+
+test('a correct answer scores once with speed and latency compensation', () => {
+  const { game, clock, join } = setup(makeQuiz([Q.quiz({ timeLimit: 20 })]));
+  const a = join('Alice');
+  join('Bob');
+  game.next();
+  clock.advance(10_400);
+  game.submitAnswer(a.playerId, 0, { choices: [0] }, 400); // 10 s really spent
+  game.next();
+  assert.equal(game.getPlayer(a.playerId)?.score, 750);
+});
+
+test('all players gone does not stall', () => {
+  const { game, clock, join } = setup(makeQuiz([Q.quiz({ timeLimit: 10 }), Q.quiz()]));
+  const a = join('Alice');
+  const b = join('Bob');
+  game.next();
+  game.disconnectPlayer(a.playerId);
+  game.disconnectPlayer(b.playerId);
+  clock.advance(10_000);
+  assert.equal(game.phase, 'reveal');
+  clock.advance(25_000);
+  assert.equal(game.getPlayer(a.playerId), null);
+  assert.equal(game.next(), true);
+  assert.equal(game.phase, 'leaderboard');
+  assert.equal(game.next(), true);
+  assert.equal(game.phase, 'answering');
+});
+
+test('reconnect within grace keeps score', () => {
+  const { game, clock, join } = setup(makeQuiz([Q.quiz()]));
+  const a = join('Alice');
+  game.next();
+  game.submitAnswer(a.playerId, 0, { choices: [0] }, 0);
+  const score = game.getPlayer(a.playerId)!.score;
+  assert.ok(score > 0);
+  game.disconnectPlayer(a.playerId);
+  clock.advance(24_000);
+  assert.equal(game.reconnectPlayer(a.playerId, a.token), true);
+  clock.advance(10_000);
+  assert.equal(game.getPlayer(a.playerId)?.score, score);
+  assert.equal(game.getPlayer(a.playerId)?.connected, true);
+  assert.equal(game.reconnectPlayer(a.playerId, 'wrong-token'), false);
+});
+
+test('after grace player is removed', () => {
+  const { game, clock, join } = setup();
+  const a = join('Alice');
+  game.disconnectPlayer(a.playerId);
+  clock.advance(25_000);
+  assert.equal(game.getPlayer(a.playerId), null);
+  assert.equal(game.reconnectPlayer(a.playerId, a.token), false);
+});
+
+test('join after start is refused', () => {
+  const { game, join } = setup();
+  join('Alice');
+  game.next();
+  assert.deepEqual(game.addPlayer({ name: 'Late', avatar: '🐶', color: '#00ff00' }), { ok: false, error: 'started' });
+});
+
+test('join beyond maxPlayers is refused', () => {
+  const { game, join } = setup(allTypesQuiz(), { maxPlayers: 2 });
+  join('A');
+  join('B');
+  assert.deepEqual(game.addPlayer({ name: 'C', avatar: '🐶', color: '#00ff00' }), { ok: false, error: 'full' });
+});
+
+test('sanitizes and dedupes names', () => {
+  const { game } = setup();
+  const add = (name: string) => game.addPlayer({ name, avatar: '🐶', color: '#00ff00' });
+  const n = (r: ReturnType<typeof add>) => (r.ok ? game.getPlayer(r.playerId)?.name : r.error);
+  assert.equal(n(add('  Léa  ')), 'Léa');
+  assert.equal(n(add('léa')), 'léa 2');
+  assert.equal([...new Intl.Segmenter().segment(n(add('😀'.repeat(30))) as string)].length, 20);
+  assert.equal(n(add('   ')), 'name');
+});
+
+test('avatar and color fall back to safe values', () => {
+  const { game } = setup();
+  const r = game.addPlayer({ name: 'X', avatar: 'not an emoji at all', color: 'red; background:url(x)' });
+  assert.ok(r.ok);
+  const p = game.getPlayer(r.playerId)!;
+  assert.equal([...new Intl.Segmenter().segment(p.avatar)].length, 1);
+  assert.match(p.color, /^#[0-9a-f]{6}$/i);
+});
+
+test('shuffled answers are scored in original order', () => {
+  // random() = 0 makes the Fisher-Yates shuffle rotate the array: original 0 ends up last
+  const { game, join } = setup(makeQuiz([Q.quiz({ shuffleAnswers: true })]), { random: () => 0 });
+  const a = join('Alice');
+  game.next();
+  const displayToOriginal = game.displayOrder();
+  assert.ok(displayToOriginal);
+  const displayIndexOfCorrect = displayToOriginal.indexOf(0);
+  assert.notEqual(displayIndexOfCorrect, 0);
+  game.submitAnswer(a.playerId, 0, { choices: [displayIndexOfCorrect] }, 0);
+  assert.ok(game.getPlayer(a.playerId)!.score > 0);
+});
+
+test('order items are always shuffled and scored in original order', () => {
+  const { game, join } = setup(makeQuiz([Q.order()]));
+  const a = join('Alice');
+  game.next();
+  const displayToOriginal = game.displayOrder()!;
+  assert.notDeepEqual(displayToOriginal, [0, 1, 2]);
+  // the player puts items back in the right order, expressed with display indices
+  const answer = [0, 1, 2].map((orig) => displayToOriginal.indexOf(orig));
+  game.submitAnswer(a.playerId, 0, { order: answer }, 0);
+  assert.ok(game.getPlayer(a.playerId)!.score > 0);
+});
+
+test('pause freezes the countdown', () => {
+  const { game, clock, join } = setup(makeQuiz([Q.quiz({ timeLimit: 20 })]));
+  join('Alice');
+  game.next();
+  clock.advance(5_000);
+  assert.equal(game.pause(), true);
+  assert.equal(game.remainingMs(), 15_000);
+  clock.advance(60_000);
+  assert.equal(game.phase, 'answering');
+  assert.equal(game.resume(), true);
+  clock.advance(14_999);
+  assert.equal(game.phase, 'answering');
+  clock.advance(1);
+  assert.equal(game.phase, 'reveal');
+});
+
+test('streak resets on wrong answer', () => {
+  const { game, join } = setup(makeQuiz([Q.quiz(), Q.quiz(), Q.quiz()]));
+  const a = join('Alice');
+  const answer = (choice: number) => {
+    game.submitAnswer(a.playerId, game.questionIndex, { choices: [choice] }, 0);
+  };
+  game.next();
+  answer(0);
+  game.next();
+  game.next();
+  answer(0);
+  assert.equal(game.getPlayer(a.playerId)?.streak, 2);
+  game.next();
+  game.next();
+  answer(1);
+  assert.equal(game.getPlayer(a.playerId)?.streak, 0);
+});
+
+test('poll does not change scores and skips the leaderboard', () => {
+  const { game, join } = setup(makeQuiz([Q.poll(), Q.quiz()]));
+  const a = join('Alice');
+  game.next();
+  game.submitAnswer(a.playerId, 0, { choices: [1] }, 0);
+  assert.equal(game.phase, 'reveal');
+  assert.equal(game.getPlayer(a.playerId)?.score, 0);
+  game.next();
+  assert.equal(game.phase, 'answering');
+});
+
+test('shuffleQuestions keeps every question exactly once', () => {
+  const quiz = makeQuiz([Q.quiz({ question: 'A' }), Q.quiz({ question: 'B' }), Q.quiz({ question: 'C' })]);
+  const { game, join } = setup(quiz, { random: () => 0.5 });
+  join('Alice');
+  game.setShuffleQuestions(true);
+  game.next();
+  const seen: string[] = [];
+  while (game.phase !== 'podium') {
+    const q = game.currentQuestion();
+    if (game.phase === 'answering' && q && q.type !== 'content') seen.push(q.question);
+    game.next();
+  }
+  assert.deepEqual(seen.sort(), ['A', 'B', 'C']);
+});
+
+test('dispose cancels timers', () => {
+  const { game, clock, join } = setup(makeQuiz([Q.quiz()]));
+  join('Alice');
+  game.next();
+  game.dispose();
+  clock.advance(60_000);
+  assert.equal(game.phase, 'answering');
+});
