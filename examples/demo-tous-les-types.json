@@ -1,0 +1,82 @@
+{
+  "title": "Démo : tous les types de questions",
+  "theme": "classic",
+  "shuffleQuestions": false,
+  "questions": [
+    {
+      "type": "content",
+      "title": "Bienvenue !",
+      "body": "Téléphones en main, on va tester chaque type de question. Aucun animal n'a été maltraité pendant l'écriture de ce quiz (sauf un pingouin, mais il était d'accord)."
+    },
+    {
+      "type": "quiz",
+      "question": "Quel animal dort jusqu'à 22 heures par jour ?",
+      "options": ["Le koala", "Le chat de ta tante", "Le dauphin", "L'étudiant en partiel"],
+      "correct": [0],
+      "shuffleAnswers": true,
+      "timeLimit": 20
+    },
+    {
+      "type": "true_false",
+      "question": "Un escargot peut dormir pendant trois ans.",
+      "correct": 0,
+      "timeLimit": 15
+    },
+    {
+      "type": "poll",
+      "question": "La raclette, c'est :",
+      "options": ["Un plat", "Un mode de vie", "Une religion", "Un sport d'hiver"],
+      "allowMultiple": false,
+      "timeLimit": 15
+    },
+    {
+      "type": "slider",
+      "question": "En quelle année la tour Eiffel a-t-elle été inaugurée ?",
+      "min": 1850,
+      "max": 1950,
+      "step": 1,
+      "correct": 1889,
+      "margin": 10,
+      "unit": "",
+      "timeLimit": 25
+    },
+    {
+      "type": "open",
+      "question": "Quelle est la planète la plus proche du Soleil ?",
+      "accepted": ["Mercure"],
+      "timeLimit": 25
+    },
+    {
+      "type": "order",
+      "question": "Range du plus petit au plus grand :",
+      "items": ["Une fourmi", "Un hamster", "Un chat", "Un poney", "Une girafe"],
+      "timeLimit": 30
+    },
+    {
+      "type": "quiz",
+      "question": "Lesquels sont des fromages français ? (plusieurs réponses)",
+      "options": ["Roquefort", "Cheddar", "Comté", "Gouda"],
+      "correct": [0, 2],
+      "shuffleAnswers": true,
+      "timeLimit": 20,
+      "points": 2
+    },
+    {
+      "type": "slider",
+      "question": "Combien de pattes a un homard ?",
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "correct": 10,
+      "margin": 2,
+      "unit": "pattes",
+      "timeLimit": 20
+    },
+    {
+      "type": "open",
+      "question": "Comment appelle-t-on un bébé kangourou ?",
+      "accepted": ["Joey", "Jeune kangourou"],
+      "timeLimit": 25
+    }
+  ]
+}

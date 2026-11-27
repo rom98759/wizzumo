@@ -1,0 +1,88 @@
+{
+  "title": "Culture générale (avec mauvaise foi)",
+  "theme": "neon",
+  "shuffleQuestions": true,
+  "questions": [
+    {
+      "type": "quiz",
+      "question": "Combien de cœurs a une pieuvre ?",
+      "options": ["1", "2", "3", "Aucun, c'est une sans-cœur"],
+      "correct": [2],
+      "shuffleAnswers": true
+    },
+    {
+      "type": "true_false",
+      "question": "La Grande Muraille de Chine est visible à l'œil nu depuis la Lune.",
+      "correct": 1
+    },
+    {
+      "type": "quiz",
+      "question": "Quel pays a le plus de fuseaux horaires (territoires compris) ?",
+      "options": ["La Russie", "Les États-Unis", "La France", "La Chine"],
+      "correct": [2],
+      "shuffleAnswers": true,
+      "points": 2
+    },
+    {
+      "type": "slider",
+      "question": "Combien d'os compte le corps humain adulte ?",
+      "min": 100,
+      "max": 300,
+      "step": 1,
+      "correct": 206,
+      "margin": 15,
+      "unit": "os"
+    },
+    {
+      "type": "quiz",
+      "question": "Qui a peint « La Joconde » ?",
+      "options": ["Léonard de Vinci", "Michel-Ange", "Raphaël", "Donatello"],
+      "correct": [0],
+      "shuffleAnswers": true
+    },
+    {
+      "type": "true_false",
+      "question": "Les bananes sont des baies, mais pas les fraises.",
+      "correct": 0
+    },
+    {
+      "type": "open",
+      "question": "Quel est le plus long fleuve de France ?",
+      "accepted": ["La Loire", "Loire"]
+    },
+    {
+      "type": "order",
+      "question": "Remets ces inventions dans l'ordre chronologique :",
+      "items": ["L'imprimerie", "La machine à vapeur", "Le téléphone", "Internet"]
+    },
+    {
+      "type": "quiz",
+      "question": "Quel est l'animal national de l'Écosse ?",
+      "options": ["La licorne", "Le cerf", "Le monstre du Loch Ness", "Le mouton"],
+      "correct": [0],
+      "shuffleAnswers": true
+    },
+    {
+      "type": "slider",
+      "question": "À quelle température (°C) l'eau bout-elle au niveau de la mer ?",
+      "min": 0,
+      "max": 200,
+      "step": 1,
+      "correct": 100,
+      "margin": 5,
+      "unit": "°C"
+    },
+    {
+      "type": "poll",
+      "question": "Pain au chocolat ou chocolatine ?",
+      "options": ["Pain au chocolat", "Chocolatine", "Je refuse de choisir"]
+    },
+    {
+      "type": "quiz",
+      "question": "Combien de temps la lumière du Soleil met-elle pour arriver sur Terre ?",
+      "options": ["8 secondes", "8 minutes", "8 heures", "Ça dépend de la météo"],
+      "correct": [1],
+      "shuffleAnswers": true
+    }
+  ]
+}

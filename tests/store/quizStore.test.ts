@@ -1,0 +1,131 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { createQuizStore, isValidId } from '../../server/store/quizStore.ts';
+import { seedExamples } from '../../server/store/seed.ts';
+import { validateQuiz } from '../../shared/validation.ts';
+
+const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'kl-store-'));
+const EXAMPLES = path.join(import.meta.dirname, '../../examples');
+
+const raw = (title: string) => ({
+  title,
+  questions: [{ type: 'quiz', question: 'Capitale ?', options: ['Paris', 'Lyon'], correct: [0] }],
+});
+
+test('create slugs and dedupes ids', () => {
+  const store = createQuizStore(tmp());
+  const a = store.create(raw('Soirée Crêpes & Quiz !'));
+  const b = store.create(raw('Soirée crêpes, quiz'));
+  assert.ok(a.ok && b.ok);
+  assert.equal(a.quiz.id, 'soiree-crepes-quiz');
+  assert.equal(b.quiz.id, 'soiree-crepes-quiz-2');
+  assert.equal(store.get('soiree-crepes-quiz')?.title, 'Soirée Crêpes & Quiz !');
+  const c = store.create(raw('!!!'));
+  assert.ok(c.ok && isValidId(c.quiz.id));
+  assert.deepEqual(
+    store.list().map((q) => q.id).sort(),
+    [a.quiz.id, b.quiz.id, c.quiz.id].sort(),
+  );
+  assert.deepEqual(store.list().find((q) => q.id === a.quiz.id), {
+    id: a.quiz.id,
+    title: 'Soirée Crêpes & Quiz !',
+    theme: 'classic',
+    questionCount: 1,
+    types: ['quiz'],
+  });
+});
+
+test('create rejects invalid quizzes', () => {
+  const store = createQuizStore(tmp());
+  const r = store.create({ title: '', questions: [] });
+  assert.equal(r.ok, false);
+  assert.equal(store.list().length, 0);
+});
+
+test('update returns issues and keeps file unchanged', () => {
+  const dir = tmp();
+  const store = createQuizStore(dir);
+  const a = store.create(raw('Original'));
+  assert.ok(a.ok);
+  const file = path.join(dir, 'quizzes', `${a.quiz.id}.json`);
+  const before = fs.readFileSync(file, 'utf8');
+  const bad = store.update(a.quiz.id, { title: 'X', questions: [{ type: 'quiz', question: '', options: [], correct: [] }] });
+  assert.ok(bad && !bad.ok && bad.issues.length > 0);
+  assert.equal(fs.readFileSync(file, 'utf8'), before);
+  const good = store.update(a.quiz.id, raw('Renommé'));
+  assert.ok(good && good.ok);
+  assert.equal(good.quiz.id, a.quiz.id);
+  assert.equal(store.get(a.quiz.id)?.title, 'Renommé');
+  assert.equal(store.update('absent', raw('X')), null);
+  assert.deepEqual(fs.readdirSync(path.join(dir, 'quizzes')).filter((f) => !f.endsWith('.json')), []);
+});
+
+test('remove deletes once', () => {
+  const store = createQuizStore(tmp());
+  const a = store.create(raw('A'));
+  assert.ok(a.ok);
+  assert.equal(store.remove(a.quiz.id), true);
+  assert.equal(store.remove(a.quiz.id), false);
+  assert.equal(store.get(a.quiz.id), null);
+});
+
+test('rejects path traversal ids', () => {
+  const dir = tmp();
+  fs.writeFileSync(path.join(dir, 'x.json'), JSON.stringify(raw('Secret')));
+  const store = createQuizStore(dir);
+  assert.equal(store.get('../x'), null);
+  assert.equal(store.remove('../x'), false);
+  assert.equal(store.update('../x', raw('Y')), null);
+  for (const id of ['..', '../x', 'a/b', 'A', '', 'a'.repeat(61), 'a.json']) assert.equal(isValidId(id), false, id);
+  assert.equal(isValidId('quiz-2'), true);
+  assert.ok(fs.existsSync(path.join(dir, 'x.json')));
+});
+
+test('list skips corrupt files', () => {
+  const dir = tmp();
+  const store = createQuizStore(dir);
+  store.create(raw('Bon'));
+  fs.writeFileSync(path.join(dir, 'quizzes', 'casse.json'), '{ pas du json');
+  fs.writeFileSync(path.join(dir, 'quizzes', 'invalide.json'), JSON.stringify({ title: 'Sans questions', questions: [] }));
+  fs.writeFileSync(path.join(dir, 'quizzes', 'Majuscule.json'), JSON.stringify(raw('Mauvais nom')));
+  assert.deepEqual(store.list().map((q) => q.id), ['bon']);
+  assert.equal(store.get('casse'), null);
+});
+
+test('seed runs once', () => {
+  const dir = tmp();
+  seedExamples(dir, EXAMPLES);
+  const store = createQuizStore(dir);
+  const seeded = store.list().map((q) => q.id).sort();
+  assert.deepEqual(seeded, ['culture-generale', 'demo-tous-les-types']);
+  store.remove('culture-generale');
+  seedExamples(dir, EXAMPLES);
+  assert.deepEqual(store.list().map((q) => q.id), ['demo-tous-les-types']);
+});
+
+test('seed does nothing when quizzes already exist', () => {
+  const dir = tmp();
+  const store = createQuizStore(dir);
+  store.create(raw('Perso'));
+  seedExamples(dir, EXAMPLES);
+  assert.deepEqual(store.list().map((q) => q.id), ['perso']);
+});
+
+test('examples are valid quizzes', () => {
+  const files = fs.readdirSync(EXAMPLES).filter((f) => f.endsWith('.json'));
+  assert.deepEqual(files.sort(), ['culture-generale.json', 'demo-tous-les-types.json']);
+  for (const f of files) {
+    const r = validateQuiz(JSON.parse(fs.readFileSync(path.join(EXAMPLES, f), 'utf8')));
+    assert.ok(r.ok, `${f}: ${JSON.stringify(!r.ok && r.issues)}`);
+    if (f.startsWith('demo')) {
+      const types = new Set(r.quiz.questions.map((q) => q.type));
+      assert.deepEqual([...types].sort(), ['content', 'open', 'order', 'poll', 'quiz', 'slider', 'true_false']);
+      assert.ok(r.quiz.questions.length >= 9);
+    } else {
+      assert.ok(r.quiz.questions.length >= 10);
+    }
+  }
+});
