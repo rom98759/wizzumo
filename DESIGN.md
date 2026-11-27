@@ -1,0 +1,114 @@
+# DESIGN.md — Kahoot Local
+
+Source de vérité visuelle du projet. Règles générales : `~/.claude/rules/design-ui.md`.
+Toute valeur ci-dessous existe en variable CSS ; aucun composant n'utilise de valeur en dur.
+
+## Direction retenue
+- Nom : thèmes interchangeables sur une mise en page commune
+- Intention : soirée quiz entre amis/famille ; écran TV lisible de loin, téléphone en une main ;
+  drôle au moment du reveal et du classement.
+- Idée signature : la petite phrase drôle géante, mot-clé en accent (reveal + classement)
+- Type d'UI : mixte (écran de jeu TV + appli téléphone + admin)
+- Principe : la mise en page et les composants sont communs ; un thème = un jeu de tokens
+  (couleurs, polices, rayons, ombres) + quelques décors optionnels propres au thème.
+  Thème par défaut : **neutre**. Le thème se choisit par quiz (et changeable avant la partie).
+- Personnalisation (décidé 2026-11-27) : thèmes prêts + retouches par quiz (couleur d'accent,
+  logo / image de fond, ton des petites phrases). Pas d'éditeur libre : lisibilité et contrastes
+  garantis par le thème. Nouveaux thèmes ajoutés plus tard, conçus ensemble (un thème = un fichier
+  de tokens), pas par l'utilisateur final.
+
+## Parcours /directions
+- Ambiance (`design/01-ambiance.html`) : gardé **Plateau télé** (Bungee, bleu roi/or/rouge),
+  **Kermesse** (Alfa Slab One, kraft/tomate/moutarde), **Copie corrigée** (Caveat, Seyès, stylo
+  Bic, annotations rouges), **Stickers** (Rubik Mono One, contours noirs, ombres dures) — comme
+  thèmes au choix. Demandé en plus : un thème **neutre simple** par défaut.
+  En réserve : **Tabloïd** (Anton, une à scandale) — pas convaincu ; pourrait revenir comme
+  ton des petites phrases plutôt que comme thème visuel.
+- Ingrédients (`design/02-ingredients.html`) — thème neutre, choisi par Claude (« aucune idée, tout
+  est beau ») : police **Lexend** (lisibilité TV) · palette **Papier & encre** (crème/corail, réponses
+  corail / bleu-vert / moutarde / prune, chacune avec une forme ▲ ◆ ● ■). Non retenus mais réutilisables
+  pour de futurs thèmes : Fredoka+Nunito Sans, Archivo large, Gabarito ; palettes Ardoise, Sable &
+  forêt, Crème & cerise.
+- Mise en page (`design/03-mise-en-page.html`) : **A · Scène centrale** pour TV et téléphone — question
+  en gros, réponses en grille 2×2 avec forme, barre de temps ; lobby : QR + code à gauche, joueurs à
+  droite. Téléphone : tuiles à formes pour quiz/sondage, et un écran dédié par type de question
+  (vrai/faux, choix multiple, curseur, réponse libre, classement). Refusé : B (colonne permanente),
+  C (affiche plein écran).
+
+- Assemblage (`design/04-assemblage.html`) : validé tel quel → **thème neutre par défaut**.
+
+## Tokens — thème neutre « Papier & encre » (défaut)
+Source : `design/04-assemblage.html`. Les autres thèmes redéfinissent les mêmes variables.
+
+```css
+:root {
+  --bg: oklch(0.975 0.008 80);
+  --surface: oklch(0.945 0.011 80);
+  --surface-2: oklch(0.91 0.014 80);
+  --border: oklch(0.86 0.014 80);
+  --text: oklch(0.24 0.02 60);
+  --text-2: oklch(0.44 0.02 60);
+  --text-3: oklch(0.56 0.018 60);
+  --accent: oklch(0.58 0.19 35);
+  --accent-hover: oklch(0.53 0.19 35);
+  --accent-press: oklch(0.48 0.18 35);
+  --accent-fg: oklch(0.99 0.01 80);
+  --success: oklch(0.52 0.13 150);
+  --success-soft: oklch(0.93 0.05 150);
+  --danger: oklch(0.52 0.19 25);
+  --danger-soft: oklch(0.94 0.04 25);
+  --ans-1: oklch(0.58 0.19 35);  --on-ans-1: oklch(0.99 0.01 80);
+  --ans-2: oklch(0.5 0.1 200);   --on-ans-2: oklch(0.99 0.01 80);
+  --ans-3: oklch(0.76 0.14 80);  --on-ans-3: oklch(0.24 0.03 70);
+  --ans-4: oklch(0.44 0.12 330); --on-ans-4: oklch(0.99 0.01 80);
+  --focus: oklch(0.45 0.15 250);
+
+  --font: "Lexend", system-ui, sans-serif;
+  /* ratio 1.25 */
+  --step--1: 0.8rem; --step-0: 1rem; --step-1: 1.25rem; --step-2: 1.5625rem; --step-3: 1.953rem;
+  --step-4: 2.441rem; --step-5: 3.052rem; --step-6: 3.815rem; --step-7: 4.768rem;
+
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px;
+  --space-6: 32px; --space-7: 48px; --space-8: 64px; --space-9: 96px;
+  --radius-sm: 4px; --radius-md: 8px; --radius-lg: 12px; --radius-pill: 999px;
+  --shadow-1: 0 1px 2px oklch(0.3 0.03 60 / 0.08), 0 2px 8px oklch(0.3 0.03 60 / 0.06);
+  --dur-fast: 120ms; --dur-base: 220ms;
+  --ease-out: cubic-bezier(0.2, 0, 0, 1); --ease-in: cubic-bezier(0.4, 0, 1, 1);
+}
+
+@media (prefers-color-scheme: dark) { :root {
+  --bg: oklch(0.21 0.012 60); --surface: oklch(0.26 0.014 60); --surface-2: oklch(0.31 0.016 60); --border: oklch(0.36 0.016 60);
+  --text: oklch(0.94 0.01 80); --text-2: oklch(0.77 0.015 70); --text-3: oklch(0.64 0.015 70);
+  --accent: oklch(0.7 0.16 40); --accent-hover: oklch(0.75 0.15 40); --accent-press: oklch(0.66 0.16 40); --accent-fg: oklch(0.2 0.03 40);
+  --success: oklch(0.74 0.14 150); --success-soft: oklch(0.32 0.05 150); --danger: oklch(0.72 0.15 25); --danger-soft: oklch(0.33 0.06 25);
+  --ans-1: oklch(0.68 0.17 35); --on-ans-1: oklch(0.18 0.02 60); --ans-2: oklch(0.64 0.1 200); --on-ans-2: oklch(0.18 0.02 60);
+  --ans-3: oklch(0.79 0.13 80); --on-ans-3: oklch(0.18 0.02 60); --ans-4: oklch(0.62 0.13 330); --on-ans-4: oklch(0.18 0.02 60);
+  --focus: oklch(0.8 0.12 250);
+} }
+```
+
+## Composants clés (validés à l'étape 4)
+- TV 16:9 : marges 48/64px ; question `--step-6` 800 ; réponses 96px de haut, forme ▲ ◆ ● ■ + couleur ;
+  minuteur en barre + secondes ; correction = mauvaises réponses à 32 % d'opacité, bonne entourée `--success`.
+- **Signature** : la petite phrase drôle en `--step-4` 800 avec le mot-clé en `--accent` (reveal,
+  classement). Chaque thème la garde, avec son propre ton.
+- Classement : lignes 80px, rang, avatar, nom, points tabulaires, variation ▲/▼ (`--success`/`--danger`).
+- Podium : 3 marches (1re en accent), puis 3 trophées texte.
+- Téléphone : quiz/sondage = 4 tuiles à forme sans texte (question lue sur la TV) ; multi = tuiles
+  à bascule + « Valider N réponses » ; vrai/faux = 2 grandes tuiles ; curseur = valeur géante ;
+  libre = champ texte ; ordre = liste avec flèches ↑↓ 44px ; résultat = fond `--success-soft`/`--danger-soft`.
+- Avatars : émojis pour l'instant (contenu, pas icône d'UI) ; personnalisation plus tard.
+
+## Refusé (ne pas reproposer)
+- Arcade néon / pixel : déjà pris par le projet borne-arcade.
+
+## Exceptions à la liste noire (choix assumés)
+- (aucune pour l'instant)
+
+## Journal des retours
+- 2026-11-27 — étape 4 : « parfait, ok pour les avatars, c'est le thème neutre par défaut » → validé.
+- 2026-11-27 — étape 3 : « A, c'est parfait ; téléphone : voir les différents modes de question » → A partout + écran par type.
+- 2026-11-27 — étape 2 : « aucune idée, tout est beau » → Claude choisit Lexend + Papier & encre.
+- 2026-11-27 — configurable : « thèmes + retouches ; plus tard ajouter des thèmes ensemble, pas libre » → noté.
+- 2026-11-27 — étape 1 : « tout est bien, ajoute un neutre, tout configurable ; le tabloïd pas sûr »
+  → système de thèmes : neutre par défaut + 4 thèmes ; tabloïd en réserve.

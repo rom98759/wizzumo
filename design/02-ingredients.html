@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kahoot Local — étape 2 : ingrédients du thème neutre</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400;62..125,600;125,900&family=Fredoka:wght@500;600;700&family=Lexend:wght@400;600;800&family=Nunito+Sans:wght@400;700&family=Gabarito:wght@500;700;900&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root { --page: oklch(0.97 0.004 90); --ink: oklch(0.22 0.01 90); --muted: oklch(0.45 0.01 90); --line: oklch(0.88 0.006 90); }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--page); color: var(--ink); font: 16px/1.5 "Work Sans", system-ui, sans-serif; padding: 48px 32px 96px; }
+  main { max-width: 1200px; margin: 0 auto; }
+  h1 { font-size: 24px; font-weight: 600; }
+  .intro { color: var(--muted); max-width: 70ch; margin-bottom: 48px; }
+  h2 { font-size: 20px; font-weight: 600; margin-bottom: 4px; }
+  .h2note { color: var(--muted); margin-bottom: 24px; max-width: 70ch; }
+  section { margin-bottom: 64px; }
+  .fonts { display: grid; grid-template-columns: repeat(auto-fill, minmax(540px, 1fr)); gap: 32px; }
+  .font { background: oklch(1 0 0); border: 1px solid var(--line); border-radius: 12px; padding: 32px; display: flex; flex-direction: column; gap: 16px; }
+  .tag { color: var(--muted); font: 600 14px/1.4 "Work Sans"; }
+  .font .t { font-size: 40px; line-height: 1.1; letter-spacing: -0.015em; text-wrap: balance; }
+  .font .p { font-size: 18px; line-height: 1.5; max-width: 60ch; text-wrap: pretty; }
+  .font .nums { display: flex; gap: 32px; align-items: baseline; font-variant-numeric: tabular-nums; }
+  .font .code { font-size: 48px; letter-spacing: 0.04em; }
+  .font .score { font-size: 24px; }
+  .f1 .t, .f1 .code, .f1 .score { font-family: Fredoka; font-weight: 600; } .f1 .p { font-family: "Nunito Sans"; }
+  .f2 :not(.tag) { font-family: Lexend; } .f2 .t, .f2 .code { font-weight: 800; } .f2 .score { font-weight: 600; }
+  .f3 .t, .f3 .code, .f3 .score { font-family: Archivo; font-weight: 900; font-stretch: 125%; } .f3 .t { letter-spacing: -0.02em; } .f3 .p { font-family: Archivo; font-stretch: 100%; }
+  .f4 .t, .f4 .code, .f4 .score { font-family: Gabarito; font-weight: 900; } .f4 .p { font-family: Gabarito; font-weight: 500; }
+
+  .pals { display: flex; flex-direction: column; gap: 48px; }
+  .pal h3 { font-size: 18px; font-weight: 600; margin-bottom: 12px; }
+  .pal h3 span { color: var(--muted); font-weight: 400; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .tv { border-radius: 12px; padding: 32px; display: flex; flex-direction: column; gap: 24px; background: var(--bg); color: var(--text); font-family: Lexend; }
+  .tv .top { display: flex; justify-content: space-between; color: var(--text-2); font-size: 15px; font-variant-numeric: tabular-nums; }
+  .tv .q { font-size: 28px; font-weight: 800; line-height: 1.15; letter-spacing: -0.015em; }
+  .tv .ans { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .tv .ans div { display: flex; gap: 12px; align-items: center; padding: 16px; border-radius: 8px; font-weight: 600; font-size: 18px; color: var(--on-ans); }
+  .tv .ans svg { width: 24px; height: 24px; flex: none; fill: currentColor; }
+  .a1 { background: var(--ans-1); } .a2 { background: var(--ans-2); } .a3 { background: var(--ans-3); color: var(--on-ans-3, var(--on-ans)); } .a4 { background: var(--ans-4); }
+  .tv .bar { display: flex; justify-content: space-between; align-items: center; background: var(--surface); border-radius: 8px; padding: 12px 16px; }
+  .tv .bar span { color: var(--text-2); font-size: 15px; }
+  .tv button { font: 600 16px Lexend; height: 48px; padding: 0 24px; border: 0; border-radius: 8px; background: var(--accent); color: var(--accent-fg); }
+  .mode { font: 600 12px "Work Sans"; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 8px; }
+
+  /* P1 — Papier & encre */
+  .p1.light { --on-ans-3: oklch(0.24 0.03 70); --bg: oklch(0.975 0.008 80); --surface: oklch(0.93 0.012 80); --text: oklch(0.24 0.02 60); --text-2: oklch(0.45 0.02 60); --accent: oklch(0.6 0.19 35); --accent-fg: oklch(0.99 0.01 80);
+              --ans-1: oklch(0.6 0.19 35); --ans-2: oklch(0.52 0.1 200); --ans-3: oklch(0.72 0.15 80); --ans-4: oklch(0.45 0.12 330); --on-ans: oklch(0.99 0.01 80); }
+  .p1.dark  { --bg: oklch(0.21 0.012 60); --surface: oklch(0.27 0.014 60); --text: oklch(0.94 0.01 80); --text-2: oklch(0.74 0.015 70); --accent: oklch(0.7 0.17 40); --accent-fg: oklch(0.2 0.03 40);
+              --ans-1: oklch(0.66 0.17 35); --ans-2: oklch(0.6 0.1 200); --ans-3: oklch(0.76 0.14 80); --ans-4: oklch(0.56 0.13 330); --on-ans: oklch(0.18 0.02 60); }
+  /* P2 — Ardoise */
+  .p2.light { --bg: oklch(0.97 0.005 250); --surface: oklch(0.92 0.01 250); --text: oklch(0.23 0.02 255); --text-2: oklch(0.45 0.02 255); --accent: oklch(0.56 0.17 250); --accent-fg: oklch(0.99 0 0);
+              --ans-1: oklch(0.56 0.17 250); --ans-2: oklch(0.66 0.17 50); --ans-3: oklch(0.6 0.14 150); --ans-4: oklch(0.6 0.19 0); --on-ans: oklch(0.99 0 0); }
+  .p2.dark  { --bg: oklch(0.2 0.02 255); --surface: oklch(0.26 0.025 255); --text: oklch(0.95 0.008 250); --text-2: oklch(0.75 0.02 250); --accent: oklch(0.7 0.14 250); --accent-fg: oklch(0.18 0.03 255);
+              --ans-1: oklch(0.66 0.15 250); --ans-2: oklch(0.72 0.15 55); --ans-3: oklch(0.7 0.14 150); --ans-4: oklch(0.68 0.17 0); --on-ans: oklch(0.17 0.02 255); }
+  /* P3 — Sable & forêt */
+  .p3.light { --on-ans-3: oklch(0.24 0.03 70); --bg: oklch(0.96 0.015 95); --surface: oklch(0.91 0.02 95); --text: oklch(0.25 0.03 150); --text-2: oklch(0.45 0.03 150); --accent: oklch(0.45 0.09 155); --accent-fg: oklch(0.98 0.01 95);
+              --ans-1: oklch(0.55 0.13 40); --ans-2: oklch(0.45 0.09 155); --ans-3: oklch(0.7 0.13 85); --ans-4: oklch(0.45 0.08 250); --on-ans: oklch(0.98 0.01 95); }
+  .p3.dark  { --bg: oklch(0.2 0.02 150); --surface: oklch(0.26 0.025 150); --text: oklch(0.94 0.015 95); --text-2: oklch(0.75 0.02 110); --accent: oklch(0.72 0.12 155); --accent-fg: oklch(0.18 0.03 150);
+              --ans-1: oklch(0.66 0.13 40); --ans-2: oklch(0.65 0.1 155); --ans-3: oklch(0.78 0.12 85); --ans-4: oklch(0.62 0.09 250); --on-ans: oklch(0.17 0.02 150); }
+  /* P4 — Crème & cerise (audacieuse : fond franchement coloré) */
+  .p4.light { --on-ans-3: oklch(0.24 0.03 70); --bg: oklch(0.92 0.05 15); --surface: oklch(0.87 0.06 15); --text: oklch(0.26 0.08 15); --text-2: oklch(0.42 0.08 15); --accent: oklch(0.5 0.2 20); --accent-fg: oklch(0.97 0.02 15);
+              --ans-1: oklch(0.5 0.2 20); --ans-2: oklch(0.45 0.1 230); --ans-3: oklch(0.72 0.15 75); --ans-4: oklch(0.45 0.11 160); --on-ans: oklch(0.98 0.01 15); }
+  .p4.dark  { --bg: oklch(0.24 0.06 15); --surface: oklch(0.3 0.07 15); --text: oklch(0.95 0.02 15); --text-2: oklch(0.8 0.04 15); --accent: oklch(0.72 0.16 20); --accent-fg: oklch(0.2 0.05 15);
+              --ans-1: oklch(0.68 0.17 20); --ans-2: oklch(0.64 0.1 230); --ans-3: oklch(0.78 0.14 75); --ans-4: oklch(0.64 0.11 160); --on-ans: oklch(0.18 0.03 15); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Étape 2 — ingrédients du thème neutre</h1>
+  <p class="intro">Choisis une police et une palette, indépendamment (ex. « police 2, palette 1 »). Le thème neutre sert de base ; les thèmes Plateau télé, Kermesse, Copie corrigée et Stickers en seront des déclinaisons.</p>
+
+  <section>
+    <h2>Polices</h2>
+    <p class="h2note">Vues sur une vraie question, le texte d'attente du lobby, le code de salle et un score. Toutes open-source (OFL), auto-hébergées pour marcher hors ligne.</p>
+    <div class="fonts">
+      <div class="font f1">
+        <div class="tag">1 · Fredoka + Nunito Sans — rond et sympa</div>
+        <div class="t">Quelle est la capitale de l'Australie ?</div>
+        <div class="p">Scanne le QR code ou va sur l'adresse affichée, entre le code et choisis un pseudo. La partie commence quand l'animateur est prêt.</div>
+        <div class="nums"><span class="code">482 913</span><span class="score">8 450 pts</span></div>
+      </div>
+      <div class="font f2">
+        <div class="tag">2 · Lexend seule — conçue pour la lisibilité, idéale de loin</div>
+        <div class="t">Quelle est la capitale de l'Australie ?</div>
+        <div class="p">Scanne le QR code ou va sur l'adresse affichée, entre le code et choisis un pseudo. La partie commence quand l'animateur est prêt.</div>
+        <div class="nums"><span class="code">482 913</span><span class="score">8 450 pts</span></div>
+      </div>
+      <div class="font f3">
+        <div class="tag">3 · Archivo large + Archivo — affiche sportive, titres très larges</div>
+        <div class="t">Quelle est la capitale de l'Australie ?</div>
+        <div class="p">Scanne le QR code ou va sur l'adresse affichée, entre le code et choisis un pseudo. La partie commence quand l'animateur est prêt.</div>
+        <div class="nums"><span class="code">482 913</span><span class="score">8 450 pts</span></div>
+      </div>
+      <div class="font f4">
+        <div class="tag">4 · Gabarito — géométrique, gras qui claque</div>
+        <div class="t">Quelle est la capitale de l'Australie ?</div>
+        <div class="p">Scanne le QR code ou va sur l'adresse affichée, entre le code et choisis un pseudo. La partie commence quand l'animateur est prêt.</div>
+        <div class="nums"><span class="code">482 913</span><span class="score">8 450 pts</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Palettes</h2>
+    <p class="h2note">Chacune : fond, surface, texte, une couleur d'accent (bouton principal) et 4 couleurs de réponse, en clair et en sombre. Chaque réponse a aussi une forme, pour ne pas dépendre de la couleur seule. Police neutre (Lexend) pour comparer seulement les couleurs.</p>
+    <div class="pals" id="pals"></div>
+  </section>
+</main>
+
+<template id="tv">
+  <div class="tv">
+    <div class="top"><span>Question 3 / 12</span><span>9 / 12 ont répondu</span></div>
+    <div class="q">Quelle est la capitale de l'Australie ?</div>
+    <div class="ans">
+      <div class="a1"><svg viewBox="0 0 24 24"><path d="M12 3 22 20H2z"/></svg>Sydney</div>
+      <div class="a2"><svg viewBox="0 0 24 24"><path d="M12 2 22 12 12 22 2 12z"/></svg>Canberra</div>
+      <div class="a3"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></svg>Melbourne</div>
+      <div class="a4"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>Perth</div>
+    </div>
+    <div class="bar"><span>Il reste 7 secondes</span><button type="button">Révéler</button></div>
+  </div>
+</template>
+<script>
+  const pals = [
+    ['p1', '1 · Papier & encre', 'chaud, crème et corail'],
+    ['p2', '2 · Ardoise', 'froid, net, bleu franc'],
+    ['p3', '3 · Sable & forêt', 'calme, naturel, vert profond'],
+    ['p4', '4 · Crème & cerise', 'audacieuse : fond franchement coloré'],
+  ];
+  const root = document.getElementById('pals');
+  const tpl = document.getElementById('tv');
+  for (const [cls, name, hint] of pals) {
+    const el = document.createElement('div');
+    el.className = 'pal';
+    el.innerHTML = `<h3>${name} <span>— ${hint}</span></h3><div class="pair"></div>`;
+    for (const mode of ['light', 'dark']) {
+      const wrap = document.createElement('div');
+      wrap.innerHTML = `<div class="mode">${mode === 'light' ? 'Clair' : 'Sombre'}</div>`;
+      const tv = tpl.content.firstElementChild.cloneNode(true);
+      tv.classList.add(cls, mode);
+      wrap.append(tv);
+      el.querySelector('.pair').append(wrap);
+    }
+    root.append(el);
+  }
+</script>
+</body>
+</html>

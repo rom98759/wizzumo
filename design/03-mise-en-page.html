@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kahoot Local — étape 3 : mise en page</title>
+<style>
+  :root { --page: oklch(0.97 0 0); --ink: oklch(0.2 0 0); --muted: oklch(0.45 0 0);
+          --g1: oklch(0.93 0 0); --g2: oklch(0.85 0 0); --g3: oklch(0.7 0 0); --g4: oklch(0.45 0 0); --frame: oklch(1 0 0); }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--page); color: var(--ink); font: 16px/1.5 system-ui, sans-serif; padding: 48px 32px 96px; }
+  main { max-width: 1240px; margin: 0 auto; }
+  h1 { font-size: 24px; font-weight: 600; }
+  .intro { color: var(--muted); max-width: 72ch; margin-bottom: 48px; }
+  .opt { margin-bottom: 64px; }
+  .opt h2 { font-size: 20px; font-weight: 600; }
+  .opt p { color: var(--muted); max-width: 80ch; margin: 4px 0 16px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr 180px; gap: 24px; align-items: start; }
+  .cap { font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
+  .tv { aspect-ratio: 16/9; background: var(--frame); border: 2px solid var(--g2); border-radius: 8px; padding: 16px; display: grid; gap: 8px; font-size: 11px; overflow: hidden; }
+  .ph { aspect-ratio: 9/19; background: var(--frame); border: 2px solid var(--g2); border-radius: 20px; padding: 16px 12px; display: grid; gap: 8px; font-size: 11px; overflow: hidden; }
+  .b { background: var(--g1); border-radius: 4px; padding: 6px 8px; display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .b.d { background: var(--g3); color: oklch(1 0 0); } .b.k { background: var(--g4); color: oklch(1 0 0); }
+  .b.m { background: var(--g2); }
+  .t1 { font-size: 20px; font-weight: 800; line-height: 1.1; } .t2 { font-size: 14px; font-weight: 700; line-height: 1.15; } .t0 { font-size: 30px; font-weight: 800; letter-spacing: 0.04em; }
+  .qr { aspect-ratio: 1; background: repeating-conic-gradient(var(--g4) 0 25%, var(--frame) 0 50%) 0 0/12px 12px; border-radius: 4px; }
+  .pills { display: flex; flex-wrap: wrap; gap: 4px; align-content: flex-start; } .pills span { background: var(--g2); border-radius: 99px; padding: 2px 8px; }
+  .bar { height: 6px; background: var(--g2); border-radius: 3px; position: relative; } .bar::after { content: ""; position: absolute; inset: 0 40% 0 0; background: var(--g4); border-radius: 3px; }
+  .muted { color: var(--muted); }
+  .vbar { width: 6px; background: var(--g2); border-radius: 3px; position: relative; } .vbar::after { content: ""; position: absolute; inset: 40% 0 0 0; background: var(--g4); border-radius: 3px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Étape 3 — mise en page (sans style)</h1>
+  <p class="intro">Trois façons d'organiser les écrans. Seule la composition compte ici : où va l'œil, ce qui est gros, ce qui reste visible. Les couleurs et polices viendront à l'assemblage.</p>
+
+  <!-- A -->
+  <section class="opt">
+    <h2>A · Scène centrale</h2>
+    <p>Le classique : la question en haut en très gros, les 4 réponses en grille dessous, une barre d'info en bas. Salle d'attente : QR code et code à gauche, joueurs qui arrivent à droite. Téléphone : 4 grosses tuiles avec juste la forme (on lit la question sur la TV, comme Kahoot).</p>
+    <div class="row">
+      <div><div class="cap">TV · salle d'attente</div>
+        <div class="tv" style="grid-template-columns: 1fr 1.3fr; grid-template-rows: auto 1fr auto;">
+          <div class="t2" style="grid-column: 1 / -1">Culture générale (avec mauvaise foi)</div>
+          <div style="display:grid; gap:8px; align-content:start"><div class="qr" style="width:70%"></div><div class="t0">482 913</div></div>
+          <div class="pills"><span>Léa 🐱</span><span>Kevin 🐸</span><span>Mamie 🦊</span><span>Tom 🐶</span><span>Inès 🐼</span><span>Papa 🦁</span><span>Sam 🐙</span></div>
+          <div class="b" style="grid-column: 1 / -1; justify-content: space-between"><span>7 joueurs</span><span class="b k">Lancer la partie</span></div>
+        </div></div>
+      <div><div class="cap">TV · question</div>
+        <div class="tv" style="grid-template-rows: auto 1fr auto auto;">
+          <div class="muted" style="display:flex; justify-content:space-between"><span>Question 3 / 12</span><span>5 / 7 ont répondu</span></div>
+          <div class="t1" style="align-self:center">Quelle est la capitale de l'Australie ?</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px"><div class="b d">▲ Sydney</div><div class="b d">◆ Canberra</div><div class="b d">● Melbourne</div><div class="b d">■ Perth</div></div>
+          <div class="bar"></div>
+        </div></div>
+      <div><div class="cap">Téléphone</div>
+        <div class="ph" style="grid-template-rows: auto 1fr auto;">
+          <div class="muted">Question 3 / 12</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px"><div class="b d" style="justify-content:center">▲</div><div class="b d" style="justify-content:center">◆</div><div class="b d" style="justify-content:center">●</div><div class="b d" style="justify-content:center">■</div></div>
+          <div class="muted">Léa · 2 450 pts</div>
+        </div></div>
+    </div>
+  </section>
+
+  <!-- B -->
+  <section class="opt">
+    <h2>B · Colonne permanente</h2>
+    <p>Une colonne fixe à gauche de la TV garde toujours visibles le code, un petit QR (pour les retardataires) et les scores en direct. La scène à droite change selon la phase. Le téléphone empile les réponses en pleine largeur, faciles à taper au pouce.</p>
+    <div class="row">
+      <div><div class="cap">TV · salle d'attente</div>
+        <div class="tv" style="grid-template-columns: 28% 1fr;">
+          <div style="display:grid; gap:6px; align-content:start; background:var(--g1); border-radius:4px; padding:8px"><div class="t2">482 913</div><div class="qr" style="width:60%"></div><div class="muted">7 joueurs</div></div>
+          <div style="display:grid; grid-template-rows: auto 1fr auto; gap:8px">
+            <div class="t1">On attend encore quelques retardataires…</div>
+            <div class="pills"><span>Léa 🐱</span><span>Kevin 🐸</span><span>Mamie 🦊</span><span>Tom 🐶</span><span>Inès 🐼</span><span>Papa 🦁</span><span>Sam 🐙</span></div>
+            <div class="b k" style="justify-self:start">Lancer la partie</div>
+          </div>
+        </div></div>
+      <div><div class="cap">TV · question</div>
+        <div class="tv" style="grid-template-columns: 28% 1fr;">
+          <div style="display:grid; gap:4px; align-content:start; background:var(--g1); border-radius:4px; padding:8px"><div class="t2">482 913</div><div>1. Léa 2 450</div><div>2. Tom 2 100</div><div>3. Mamie 1 980</div><div class="muted">… 4 autres</div></div>
+          <div style="display:grid; grid-template-rows: auto 1fr auto auto; gap:8px">
+            <div class="muted">Question 3 / 12 · 5 / 7 ont répondu</div>
+            <div class="t1" style="align-self:center">Quelle est la capitale de l'Australie ?</div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px"><div class="b d">▲ Sydney</div><div class="b d">◆ Canberra</div><div class="b d">● Melbourne</div><div class="b d">■ Perth</div></div>
+            <div class="bar"></div>
+          </div>
+        </div></div>
+      <div><div class="cap">Téléphone</div>
+        <div class="ph" style="grid-template-rows: auto auto 1fr 1fr 1fr 1fr;">
+          <div class="muted">Question 3 / 12 · Léa 2 450</div>
+          <div class="t2">Quelle est la capitale de l'Australie ?</div>
+          <div class="b d">▲ Sydney</div><div class="b d">◆ Canberra</div><div class="b d">● Melbourne</div><div class="b d">■ Perth</div>
+        </div></div>
+    </div>
+  </section>
+
+  <!-- C -->
+  <section class="opt">
+    <h2>C · Affiche plein écran ⚠ la plus osée</h2>
+    <p>Chaque écran est une affiche : un seul élément géant aligné à gauche. Salle d'attente : le code de salle en énorme, le QR dans un coin, les prénoms qui défilent en texte comme un générique. Question : texte immense à gauche, réponses en liste à droite, minuteur en barre verticale sur le bord. Téléphone : le texte de la question en haut, les réponses en grosses lignes.</p>
+    <div class="row">
+      <div><div class="cap">TV · salle d'attente</div>
+        <div class="tv" style="grid-template-columns: 1fr auto; grid-template-rows: auto 1fr auto;">
+          <div class="muted">Rejoindre sur kahoot.lan avec le code</div><div></div>
+          <div style="font-size:58px; font-weight:800; line-height:1; letter-spacing:0.02em; align-self:center">482 913</div>
+          <div class="qr" style="width:72px; align-self:end"></div>
+          <div class="muted" style="grid-column:1/-1">Léa · Kevin · Mamie · Tom · Inès · Papa · Sam — 7 joueurs</div>
+        </div></div>
+      <div><div class="cap">TV · question</div>
+        <div class="tv" style="grid-template-columns: 1.3fr 1fr 6px;">
+          <div style="display:grid; grid-template-rows:auto 1fr; gap:8px"><div class="muted">3 / 12</div><div style="font-size:26px; font-weight:800; line-height:1.05">Quelle est la capitale de l'Australie ?</div></div>
+          <div style="display:grid; gap:6px; align-content:center"><div class="b d">▲ Sydney</div><div class="b d">◆ Canberra</div><div class="b d">● Melbourne</div><div class="b d">■ Perth</div><div class="muted">5 / 7 ont répondu</div></div>
+          <div class="vbar"></div>
+        </div></div>
+      <div><div class="cap">Téléphone</div>
+        <div class="ph" style="grid-template-rows: 1fr auto auto auto auto;">
+          <div class="t1" style="align-self:end">Quelle est la capitale de l'Australie ?</div>
+          <div class="b m">▲ Sydney</div><div class="b m">◆ Canberra</div><div class="b m">● Melbourne</div><div class="b m">■ Perth</div>
+        </div></div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

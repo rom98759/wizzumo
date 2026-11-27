@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kahoot Local — étape 1 : ambiance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Anton&family=Bungee&family=Caveat:wght@600;700&family=Rubik+Mono+One&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root { --page: oklch(0.97 0.005 90); --ink: oklch(0.22 0.01 90); --muted: oklch(0.45 0.01 90); }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--page); color: var(--ink); font: 16px/1.5 "Work Sans", system-ui, sans-serif; padding: 48px 32px; }
+  header { max-width: 1200px; margin: 0 auto 32px; }
+  header h1 { font-size: 24px; font-weight: 600; }
+  header p { color: var(--muted); max-width: 70ch; }
+  .grid { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 32px; }
+  .v { display: flex; flex-direction: column; gap: 12px; }
+  .label { display: flex; flex-wrap: wrap; column-gap: 12px; align-items: baseline; }
+  .label b { white-space: nowrap; }
+  .label b { font-size: 20px; } .label span { color: var(--muted); }
+  .scene { aspect-ratio: 16/10; border-radius: 8px; overflow: hidden; position: relative; padding: 24px; display: flex; flex-direction: column; justify-content: space-between; }
+  .sw { display: flex; gap: 8px; } .sw i { width: 32px; height: 32px; border-radius: 4px; box-shadow: inset 0 0 0 1px oklch(0 0 0 / 0.15); }
+  .note { color: var(--muted); font-size: 15px; }
+  .note em { font-style: normal; color: var(--ink); font-weight: 600; }
+
+  /* 1. Plateau télé */
+  .tv { background: oklch(0.28 0.12 262); color: oklch(0.97 0.02 90); }
+  .tv .q { font-family: Bungee, sans-serif; font-size: 26px; line-height: 1.15; }
+  .tv .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .tv .row div { background: oklch(0.82 0.15 85); color: oklch(0.25 0.1 262); font-family: Bungee; font-size: 15px; padding: 8px 12px; border-radius: 999px; }
+  .tv .row div.on { background: oklch(0.6 0.21 27); color: oklch(0.97 0.02 90); }
+
+  /* 2. Kermesse */
+  .ker { background: oklch(0.88 0.05 75); color: oklch(0.3 0.08 30); }
+  .ker .big { font-family: "Alfa Slab One"; font-size: 44px; line-height: 1; color: oklch(0.55 0.2 28); text-transform: uppercase; }
+  .ker .ticket { align-self: flex-start; font-family: "Alfa Slab One"; font-size: 28px; background: oklch(0.85 0.15 95); padding: 4px 16px; border: 3px dashed oklch(0.3 0.08 30); }
+  .ker .sub { font-size: 17px; font-weight: 600; }
+
+  /* 3. Copie corrigée */
+  .cop { background: oklch(0.99 0.005 95); color: oklch(0.35 0.12 265);
+         background-image: linear-gradient(oklch(0.85 0.05 240) 1px, transparent 1px), linear-gradient(90deg, oklch(0.85 0.05 240) 1px, transparent 1px);
+         background-size: 20px 20px; }
+  .cop .q { font-family: Caveat; font-size: 34px; line-height: 1.1; }
+  .cop .ans { font-family: Caveat; font-size: 30px; }
+  .cop .ans s { color: oklch(0.55 0.2 28); }
+  .cop .red { font-family: Caveat; font-size: 30px; color: oklch(0.55 0.21 28); transform: rotate(-4deg); align-self: flex-end; }
+  .cop .hl { background: oklch(0.93 0.17 115); padding: 0 4px; }
+
+  /* 4. Stickers */
+  .stk { background: oklch(0.93 0.04 350); color: oklch(0.2 0.02 300); }
+  .stk .q { font-family: "Rubik Mono One"; font-size: 20px; line-height: 1.25; }
+  .stk .tags { display: flex; flex-wrap: wrap; gap: 12px; }
+  .stk .tags span { font-family: "Rubik Mono One"; font-size: 14px; padding: 8px 14px; border: 3px solid oklch(0.2 0.02 300); border-radius: 12px; box-shadow: 4px 4px 0 oklch(0.2 0.02 300); }
+  .stk .a { background: oklch(0.88 0.16 95); transform: rotate(-3deg); }
+  .stk .b { background: oklch(0.78 0.12 190); transform: rotate(2deg); }
+  .stk .c { background: oklch(0.7 0.19 350); transform: rotate(-1deg); }
+
+  /* 5. Tabloïd */
+  .tab { background: oklch(0.98 0 0); color: oklch(0.15 0 0); padding: 0; }
+  .tab .mast { background: oklch(0.55 0.23 28); color: oklch(0.98 0 0); font-family: Anton; font-size: 22px; letter-spacing: 0.04em; padding: 8px 24px; text-transform: uppercase; }
+  .tab .head { font-family: Anton; font-size: 40px; line-height: 1.05; text-transform: uppercase; padding: 16px 24px 0; }
+  .tab .head mark { background: oklch(0.88 0.18 100); color: inherit; padding: 0 6px; }
+  .tab .dek { padding: 0 24px 24px; font-weight: 600; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Étape 1 — ambiance</h1>
+  <p>Cinq directions très différentes, sur le même contenu (une question, un code de salle, un moment de correction). Garde, jette ou mélange : « 2 et 5 », « 3 mais plus fou »…</p>
+</header>
+
+<div class="grid">
+
+  <section class="v">
+    <div class="label"><b>1 · Plateau télé</b><span>« le jeu du samedi soir »</span></div>
+    <div class="scene tv">
+      <div class="q">Quelle est la capitale de l'Australie ?</div>
+      <div class="row"><div>Sydney</div><div class="on">Canberra</div><div>Melbourne</div><div>Perth</div></div>
+    </div>
+    <div class="sw"><i style="background:oklch(0.28 0.12 262)"></i><i style="background:oklch(0.82 0.15 85)"></i><i style="background:oklch(0.6 0.21 27)"></i></div>
+    <p class="note">Police <em>Bungee</em>. Image mentale : pupitres lumineux, bleu roi et or, animateur en costume, « top, je garde ! ».</p>
+  </section>
+
+  <section class="v">
+    <div class="label"><b>2 · Kermesse</b><span>« fête de village »</span></div>
+    <div class="scene ker">
+      <div class="big">Tous au stand&nbsp;!</div>
+      <div class="ticket">Code 482 913</div>
+      <div class="sub">12 joueurs ont pris leur ticket. Le prochain gagne une peluche (non).</div>
+    </div>
+    <div class="sw"><i style="background:oklch(0.88 0.05 75)"></i><i style="background:oklch(0.55 0.2 28)"></i><i style="background:oklch(0.85 0.15 95)"></i></div>
+    <p class="note">Police <em>Alfa Slab One</em>. Image mentale : affiche peinte à la main, tickets de tombola, chamboule-tout, papier kraft.</p>
+  </section>
+
+  <section class="v">
+    <div class="label"><b>3 · Copie corrigée</b><span>« la prof qui rend les copies »</span></div>
+    <div class="scene cop">
+      <div class="q">Combien de pattes a une araignée ?</div>
+      <div class="ans">Kevin : <s>6</s> &nbsp; Léa : <span class="hl">8</span></div>
+      <div class="red">Kevin, au fond de la classe. 0/20</div>
+    </div>
+    <div class="sw"><i style="background:oklch(0.35 0.12 265)"></i><i style="background:oklch(0.55 0.21 28)"></i><i style="background:oklch(0.93 0.17 115)"></i></div>
+    <p class="note">Police <em>Caveat</em> (manuscrite). Image mentale : cahier Seyès, stylo Bic, surligneur fluo, annotations rouges vexantes au reveal.</p>
+  </section>
+
+  <section class="v">
+    <div class="label"><b>4 · Stickers</b><span>« le frigo plein d'autocollants »</span></div>
+    <div class="scene stk">
+      <div class="q">Classe ces films du plus ancien au plus récent</div>
+      <div class="tags"><span class="a">Titanic</span><span class="b">Shrek</span><span class="c">Avatar</span></div>
+    </div>
+    <div class="sw"><i style="background:oklch(0.88 0.16 95)"></i><i style="background:oklch(0.78 0.12 190)"></i><i style="background:oklch(0.7 0.19 350)"></i></div>
+    <p class="note">Police <em>Rubik Mono One</em>. Image mentale : autocollants épais à contour noir, un peu de travers, ombre dure, Memphis années 90.</p>
+  </section>
+
+  <section class="v">
+    <div class="label"><b>5 · Tabloïd</b><span>« la une à scandale » ⚠ polarisant</span></div>
+    <div class="scene tab">
+      <div class="mast">Le Quiz Déchaîné — édition du soir</div>
+      <div class="head">Kevin pensait que <mark>Sydney</mark> était la capitale</div>
+      <div class="dek">Il est le seul des 12 joueurs. Sa famille ne commente pas.</div>
+    </div>
+    <div class="sw"><i style="background:oklch(0.98 0 0)"></i><i style="background:oklch(0.15 0 0)"></i><i style="background:oklch(0.55 0.23 28)"></i></div>
+    <p class="note">Police <em>Anton</em> (condensée). Image mentale : presse people, gros titres qui balancent les joueurs à chaque reveal, flash rouge.</p>
+  </section>
+
+</div>
+</body>
+</html>
