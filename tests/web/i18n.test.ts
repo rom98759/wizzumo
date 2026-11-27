@@ -1,0 +1,44 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import type { AwardKind, Fact } from '../../shared/protocol.ts';
+import { formatPoints, formatRank, formatSeconds } from '../../web/src/i18n/format.ts';
+import { awardLine, factLine } from '../../web/src/i18n/fr.ts';
+
+const name = (id: string) => ({ p1: 'Kevin', p2: 'Léa' })[id] ?? '?';
+
+test('numbers use french grouping and decimals', () => {
+  assert.equal(formatPoints(2610), '2 610');
+  assert.equal(formatPoints(0), '0');
+  assert.equal(formatSeconds(2100), '2,1 s');
+  assert.equal(formatRank(1), '1er');
+  assert.equal(formatRank(2), '2e');
+});
+
+const facts: Fact[] = [
+  { kind: 'overtake', playerId: 'p1', overtakenId: 'p2' },
+  { kind: 'streak', playerId: 'p1', count: 4 },
+  { kind: 'coldStreak', playerId: 'p1', count: 3 },
+  { kind: 'fastest', playerId: 'p1', ms: 2100 },
+  { kind: 'lonely', playerId: 'p1' },
+  { kind: 'nobody' },
+];
+
+test('every fact gives a line with a highlighted keyword and the player name', () => {
+  for (const f of facts) {
+    const l = factLine(f, name);
+    assert.notEqual(l.highlight, '', f.kind);
+    const full = l.before + l.highlight + l.after;
+    if (f.kind !== 'nobody') assert.ok(full.includes('Kevin'), `${f.kind}: ${full}`);
+  }
+  const o = factLine(facts[0]!, name);
+  assert.ok((o.before + o.highlight + o.after).includes('Léa'));
+});
+
+test('every award has a title with the player name', () => {
+  const kinds: AwardKind[] = ['fastest', 'lanterneRouge', 'pollKing', 'bestStreak', 'mvp'];
+  for (const kind of kinds) {
+    const a = awardLine({ kind, playerId: 'p1', teamId: 't1' }, name, () => 'Les Crêpes');
+    assert.ok(a.title.includes('Kevin'), kind);
+    assert.notEqual(a.detail, '');
+  }
+});
