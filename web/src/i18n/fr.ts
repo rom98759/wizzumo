@@ -80,6 +80,26 @@ export const t = {
       generic: 'Réponse non envoyée. Réessaie.',
     },
   },
+  result: {
+    title: {
+      ok: () => 'Bien vu\u00a0!',
+      partial: () => 'Pas loin\u00a0!',
+      ko: (answered: boolean) => (answered ? 'Raté' : 'Trop tard'),
+      neutral: () => 'Vote enregistré',
+    } as Record<'ok' | 'partial' | 'ko' | 'neutral', (answered: boolean) => string>,
+    answerWas: (a: string) => `C’était\u00a0: ${a}`,
+    streak: (n: number) => `Série de ${n}`,
+  },
+  standing: {
+    rank: (r: string) => `Tu es ${r}`,
+    climbed: (n: number) => `▲ ${n} place${n > 1 ? 's' : ''} gagnée${n > 1 ? 's' : ''}`,
+    dropped: (n: number) => `▼ ${n} place${n > 1 ? 's' : ''} perdue${n > 1 ? 's' : ''}`,
+    team: (name: string, rank: string, pts: string) => `Ton équipe ${name} : ${rank}, ${pts} pts`,
+    top: 'Classement',
+    podiumWin: (r: string) => `Bravo, tu finis ${r}\u00a0!`,
+    podiumEnd: (r: string) => `Partie terminée : tu finis ${r}`,
+    myAwards: 'Tes trophées',
+  },
   progress: (i: number, n: number) => `Question ${i} / ${n}`,
   pts: (p: string) => `${p} pts`,
 } as const;

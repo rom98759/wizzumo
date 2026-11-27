@@ -9,6 +9,8 @@ import { Answer } from './Answer.tsx';
 import { loadPrefs, savePrefs } from './answer.ts';
 import { Join } from './Join.tsx';
 import { Lobby } from './Lobby.tsx';
+import { Result } from './Result.tsx';
+import { Leaderboard, Podium } from './Standing.tsx';
 import s from './player.module.css';
 import { Closed, Status } from './Status.tsx';
 
@@ -88,9 +90,13 @@ function PlayerScreen({ view, socket }: { view: PlayerView; socket: ReturnType<t
     }
     case 'reading':
       return <Status title={t.status.reading} progress={view.progress} me={view.me} />;
+    case 'reveal':
+      return <Result view={view} />;
+    case 'leaderboard':
+      return <Leaderboard view={view} />;
+    case 'podium':
+      return <Podium view={view} />;
     case 'content':
       return <Status title={t.status.content} progress={view.progress} me={view.me} />;
-    default:
-      return <Status title={t.status.sent} hint={t.status.sentHint} me={view.me} />;
   }
 }
