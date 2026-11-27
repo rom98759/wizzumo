@@ -34,7 +34,8 @@ test('player view never leaks correct answers before reveal', () => {
   const cases: [string, Record<string, unknown>, string[]][] = [
     ['quiz', Q.quiz({ options: ['Alpha', 'Bravo'], correct: [1] }), []],
     ['true_false', Q.trueFalse(), []],
-    ['slider', Q.slider({ correct: 42, margin: 7 }), ['42', '"margin"']],
+    // ':42' targets the value as a JSON number; player UUIDs may contain the digits
+    ['slider', Q.slider({ correct: 42, margin: 7 }), [':42', '"margin"']],
     ['open', Q.open({ accepted: ['Ornithorynque'] }), ['Ornithorynque']],
     ['order', Q.order({ items: ['un', 'deux', 'trois'] }), ['"un","deux","trois"']],
   ];
