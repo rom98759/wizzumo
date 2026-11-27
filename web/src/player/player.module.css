@@ -1,0 +1,49 @@
+.phone {
+  min-height: 100dvh; max-width: 480px; margin: 0 auto;
+  padding: var(--space-6) var(--space-5); display: flex; flex-direction: column; gap: var(--space-5);
+}
+.top { display: flex; justify-content: space-between; color: var(--text-2); font-size: var(--step--1); font-weight: 500; }
+.foot {
+  margin-top: auto; display: flex; justify-content: space-between; align-items: center;
+  padding-top: var(--space-4); border-top: 1px solid var(--border); font-weight: 600;
+}
+.me { display: flex; gap: var(--space-2); align-items: center; min-width: 0; }
+.title { font-size: var(--step-4); font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; text-wrap: balance; }
+.kind { font-size: var(--step-1); font-weight: 600; }
+.hint { color: var(--text-2); text-wrap: pretty; }
+
+.form { display: flex; flex-direction: column; gap: var(--space-5); flex: 1; }
+.codeInput { font-size: var(--step-3) !important; font-weight: 700 !important; letter-spacing: 0.08em; font-variant-numeric: tabular-nums; }
+.avatarField { border: 0; padding: 0; margin: 0; display: grid; gap: var(--space-2); }
+.avatarField legend { font-weight: 600; padding: 0; margin-bottom: var(--space-2); }
+.avatars { display: grid; grid-template-columns: repeat(6, 1fr); gap: var(--space-2); }
+.avatars button {
+  aspect-ratio: 1; min-height: 44px; border: 0; border-radius: var(--radius-md); background: var(--surface);
+  font-size: var(--step-2); cursor: pointer; transition: background var(--dur-fast) var(--ease-out);
+}
+.avatars button:hover { background: var(--surface-2); }
+.avatars button[aria-pressed="true"] { background: var(--surface-2); box-shadow: inset 0 0 0 2px var(--text); }
+.formError { color: var(--danger); background: var(--danger-soft); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); }
+.push { margin-top: auto; }
+
+.hello { display: grid; gap: var(--space-3); justify-items: center; text-align: center; padding-top: var(--space-6); }
+.teams { display: grid; gap: var(--space-4); }
+.teamList { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-2); }
+.teamList li {
+  display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4);
+  background: var(--surface); border-radius: var(--radius-lg);
+}
+.teamList li.teamMine { box-shadow: inset 0 0 0 2px var(--text); }
+.teamDot { width: var(--space-4); height: var(--space-4); border-radius: var(--radius-pill); flex: none; }
+.teamName { flex: 1; display: grid; font-weight: 600; min-width: 0; }
+.teamName small { color: var(--text-2); font-weight: 400; font-size: var(--step--1); }
+.teamJoined { color: var(--text-2); font-size: var(--step--1); font-weight: 600; }
+.newTeam { display: grid; grid-template-columns: 1fr auto; gap: var(--space-3); align-items: end; }
+.newTeam > button { height: 56px; }
+
+.wait { flex: 1; display: grid; place-content: center; justify-items: center; gap: var(--space-3); text-align: center; }
+.waitTitle { font-size: var(--step-3); font-weight: 800; text-wrap: balance; }
+.banner {
+  position: fixed; inset: auto var(--space-4) var(--space-4); padding: var(--space-3) var(--space-4);
+  background: var(--text); color: var(--bg); border-radius: var(--radius-md); text-align: center; font-weight: 600;
+}
