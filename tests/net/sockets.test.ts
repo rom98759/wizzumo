@@ -291,3 +291,15 @@ test('kicked socket can no longer act in the room', async (t) => {
   const v = await until(() => host.views.findLast((x) => 'players' in x && x.players.length === 1));
   assert.deepEqual((v as HostView).teams, []);
 });
+
+test('remote mute reaches the screen and ignores non-boolean values', async (t) => {
+  const b = await boot();
+  t.after(b.close);
+  const { host, created } = await hostWithPlayer(b);
+  const remote = await b.client();
+  await call(remote, 'host:attach', { code: created.code, hostToken: created.hostToken, role: 'remote' });
+  remote.emit('host:settings', { muted: 'yes' });
+  remote.emit('host:settings', { muted: true });
+  await until(() => host.views.findLast((v) => 'muted' in v && v.muted === true));
+  assert.equal(host.views.some((v) => 'muted' in v && (v as { muted: unknown }).muted === 'yes'), false);
+});

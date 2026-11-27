@@ -27,6 +27,7 @@ export type ViewSource = {
   quiz: Quiz;
   mode: GameMode;
   shuffleQuestions: boolean;
+  muted: boolean;
   paused: boolean;
   phase: Phase;
   index: number;
@@ -156,6 +157,7 @@ export function buildHostView(s: ViewSource): HostView {
     theme: s.quiz.theme,
     mode: s.mode,
     shuffleQuestions: s.shuffleQuestions,
+    muted: s.muted,
     paused: s.paused,
     players: s.entries(),
     teams: s.mode === 'teams' ? s.teamEntries() : [],

@@ -301,3 +301,14 @@ test('dispose cancels timers', () => {
   clock.advance(60_000);
   assert.equal(game.phase, 'answering');
 });
+
+test('mute is a host-only setting that notifies hosts', () => {
+  const { game, changes, join } = setup();
+  const { playerId } = join('Léa') as { playerId: string };
+  assert.equal(game.hostView().muted, false);
+  changes.length = 0;
+  game.setMuted(true);
+  assert.equal(game.hostView().muted, true);
+  assert.deepEqual(changes, ['hosts']);
+  assert.equal('muted' in (game.playerView(playerId) ?? {}), false);
+});

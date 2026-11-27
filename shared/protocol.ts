@@ -55,6 +55,7 @@ type HostCommon = {
   theme: ThemeId;
   mode: GameMode;
   shuffleQuestions: boolean;
+  muted: boolean;
   paused: boolean;
   players: PlayerEntry[];
   teams: TeamEntry[];
@@ -104,7 +105,7 @@ export type ClientToServer = {
   /** also returns the join info so a reloaded TV can redraw its QR code */
   'host:attach': (p: { code: string; hostToken: string; role: 'screen' | 'remote' }, ack: Ack<JoinInfo>) => void;
   'host:setJoinBase': (p: { base: string }, ack: Ack<JoinInfo>) => void;
-  'host:settings': (p: { mode?: GameMode; shuffleQuestions?: boolean }) => void;
+  'host:settings': (p: { mode?: GameMode; shuffleQuestions?: boolean; muted?: boolean }) => void;
   'host:team:create': (p: { name: string; color: string }) => void;
   'host:team:delete': (p: { teamId: string }) => void;
   'host:team:shuffle': (p: { count?: number }) => void;

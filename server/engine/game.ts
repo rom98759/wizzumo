@@ -89,6 +89,7 @@ export class Game {
   protected index = -1;
   protected questions: Question[];
   protected shuffleQuestions: boolean;
+  protected muted = false;
   protected readonly players = new Map<string, PlayerState>();
   protected open: OpenQuestion | null = null;
   protected readonly answers = new Map<string, AnswerRecord>();
@@ -179,6 +180,13 @@ export class Game {
   setShuffleQuestions(on: boolean): void {
     if (this._phase !== 'lobby') return;
     this.shuffleQuestions = on;
+    this.notify('hosts');
+  }
+
+  /** Sound is played by the TV screen; the remote can toggle it, so the flag lives in the room. */
+  setMuted(on: boolean): void {
+    if (this.muted === on) return;
+    this.muted = on;
     this.notify('hosts');
   }
 
@@ -279,6 +287,7 @@ export class Game {
       quiz: this.quiz,
       mode: this._mode,
       shuffleQuestions: this.shuffleQuestions,
+      muted: this.muted,
       paused: this.paused,
       phase: this._phase,
       index: this.index,

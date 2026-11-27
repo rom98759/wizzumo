@@ -291,6 +291,7 @@ export function attachSockets(io: IO, deps: SocketDeps): { closeAll(): void } {
       control((room, p) => {
         if (p.mode === 'solo' || p.mode === 'teams') room.game.setMode(p.mode as GameMode);
         if (typeof p.shuffleQuestions === 'boolean') room.game.setShuffleQuestions(p.shuffleQuestions);
+        if (typeof p.muted === 'boolean') room.game.setMuted(p.muted);
       }),
     );
     on('host:team:create', control((room, p) => void room.game.createTeam(str(p.name), str(p.color))));
