@@ -1,0 +1,134 @@
+import type { Media } from '../quiz.ts';
+
+export type ValidationIssue = { path: string; message: string };
+export type Raw = Record<string, unknown>;
+
+export const LIMITS = {
+  title: 100,
+  question: 200,
+  option: 75,
+  body: 500,
+  contentTitle: 120,
+  openAnswer: 30,
+  openAccepted: 10,
+  unit: 12,
+  questions: 200,
+  timeLimit: [5, 240],
+  readTime: [0, 30],
+  url: 2048,
+} as const;
+
+/** Collects issues while reading fields of one raw object, so each type validator stays declarative. */
+export function reader(raw: Raw, path: string, issues: ValidationIssue[]) {
+  const at = (key: string) => (path ? `${path}.${key}` : key);
+  const fail = (key: string, message: string) => {
+    issues.push({ path: at(key), message });
+  };
+
+  return {
+    at,
+    fail,
+
+    text(key: string, opts: { max: number; required?: boolean; def?: string }): string {
+      const v = raw[key];
+      if (v === undefined || v === null) {
+        if (opts.required) fail(key, 'Ce texte est obligatoire.');
+        return opts.def ?? '';
+      }
+      if (typeof v !== 'string') {
+        fail(key, 'Ce champ doit être un texte.');
+        return '';
+      }
+      const s = v.trim();
+      if (opts.required && s.length === 0) fail(key, 'Ce texte est obligatoire.');
+      if (s.length > opts.max) fail(key, `Texte trop long (${opts.max} caractères maximum).`);
+      return s;
+    },
+
+    number(key: string, opts: { min?: number; max?: number; def?: number; integer?: boolean }): number {
+      const v = raw[key];
+      if (v === undefined || v === null) {
+        if (opts.def === undefined) {
+          fail(key, 'Ce nombre est obligatoire.');
+          return 0;
+        }
+        return opts.def;
+      }
+      if (typeof v !== 'number' || !Number.isFinite(v)) {
+        fail(key, 'Ce champ doit être un nombre.');
+        return opts.def ?? 0;
+      }
+      if (opts.integer && !Number.isInteger(v)) fail(key, 'Ce nombre doit être entier.');
+      if (opts.min !== undefined && v < opts.min) fail(key, `Valeur trop petite (minimum ${opts.min}).`);
+      if (opts.max !== undefined && v > opts.max) fail(key, `Valeur trop grande (maximum ${opts.max}).`);
+      return v;
+    },
+
+    bool(key: string, def: boolean): boolean {
+      const v = raw[key];
+      if (v === undefined || v === null) return def;
+      if (typeof v !== 'boolean') {
+        fail(key, 'Ce champ doit valoir vrai ou faux.');
+        return def;
+      }
+      return v;
+    },
+
+    textList(key: string, opts: { min: number; max: number; maxLen: number; label: string }): string[] {
+      const v = raw[key];
+      if (!Array.isArray(v)) {
+        fail(key, `Il faut une liste de ${opts.label}.`);
+        return [];
+      }
+      if (v.length < opts.min || v.length > opts.max) {
+        fail(key, `Il faut entre ${opts.min} et ${opts.max} ${opts.label}.`);
+      }
+      return v.map((item, i) => {
+        if (typeof item !== 'string' || item.trim().length === 0) {
+          issues.push({ path: `${at(key)}.${i}`, message: 'Ce texte est obligatoire.' });
+          return '';
+        }
+        const s = item.trim();
+        if (s.length > opts.maxLen) {
+          issues.push({ path: `${at(key)}.${i}`, message: `Texte trop long (${opts.maxLen} caractères maximum).` });
+        }
+        return s;
+      });
+    },
+
+    media(): Media {
+      const v = raw.media;
+      if (v === undefined || v === null) return null;
+      if (typeof v !== 'object' || Array.isArray(v)) {
+        fail('media', 'Média invalide.');
+        return null;
+      }
+      const m = v as Raw;
+      if (m.type !== 'image') fail('media.type', 'Seules les images sont acceptées.');
+      if (typeof m.url !== 'string' || m.url.trim().length === 0) {
+        fail('media.url', "L'adresse de l'image est obligatoire.");
+        return null;
+      }
+      if (m.url.length > LIMITS.url) fail('media.url', 'Adresse trop longue.');
+      return { type: 'image', url: m.url.trim() };
+    },
+  };
+}
+
+export type Reader = ReturnType<typeof reader>;
+
+/** Fields shared by every scored question type. */
+export function readBase(r: Reader) {
+  const points = r.number('points', { def: 1, integer: true, min: 0, max: 2 }) as 0 | 1 | 2;
+  return {
+    question: r.text('question', { max: LIMITS.question, required: true }),
+    media: r.media(),
+    timeLimit: r.number('timeLimit', { def: 20, integer: true, min: LIMITS.timeLimit[0], max: LIMITS.timeLimit[1] }),
+    readTime: r.number('readTime', { def: 3, integer: true, min: LIMITS.readTime[0], max: LIMITS.readTime[1] }),
+    points,
+  };
+}
+
+export function isRaw(v: unknown): v is Raw {
+  return typeof v === 'object' && v !== null && !Array.isArray(v);
+}

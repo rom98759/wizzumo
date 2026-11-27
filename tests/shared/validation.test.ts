@@ -1,0 +1,116 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { validateQuiz } from '../../shared/validation.ts';
+
+const allTypes = () => ({
+  title: '  Démo  ',
+  questions: [
+    { type: 'quiz', question: 'Capitale ?', options: ['Paris', 'Lyon'], correct: [0] },
+    { type: 'true_false', question: 'Le ciel est bleu', correct: 0 },
+    { type: 'poll', question: 'Dessert ?', options: ['Tarte', 'Glace'] },
+    { type: 'content', title: 'Pause', body: 'On souffle' },
+    { type: 'slider', question: 'Année ?', min: 0, max: 100, step: 1, correct: 42 },
+    { type: 'open', question: 'Animal ?', accepted: ['Chat'] },
+    { type: 'order', question: 'Trier', items: ['a', 'b', 'c'] },
+  ],
+});
+
+function issuesFor(raw: unknown) {
+  const r = validateQuiz(raw);
+  assert.equal(r.ok, false, 'expected validation to fail');
+  return r.ok ? [] : r.issues;
+}
+
+function withQuestion(q: Record<string, unknown>) {
+  return { title: 'T', questions: [q] };
+}
+
+test('accepts a minimal quiz of each type and fills defaults', () => {
+  const r = validateQuiz(allTypes());
+  assert.ok(r.ok, JSON.stringify(!r.ok && r.issues));
+  const quiz = r.quiz;
+  assert.equal(quiz.title, 'Démo');
+  assert.equal(quiz.theme, 'classic');
+  assert.equal(quiz.shuffleQuestions, false);
+  assert.equal(quiz.questions.length, 7);
+  const first = quiz.questions[0]!;
+  assert.equal(first.type, 'quiz');
+  if (first.type === 'quiz') {
+    assert.equal(first.timeLimit, 20);
+    assert.equal(first.readTime, 3);
+    assert.equal(first.points, 1);
+    assert.equal(first.media, null);
+    assert.equal(first.shuffleAnswers, false);
+  }
+  const slider = quiz.questions[4]!;
+  assert.equal(slider.type, 'slider');
+  if (slider.type === 'slider') {
+    assert.equal(slider.margin, 10);
+    assert.equal(slider.unit, '');
+  }
+});
+
+test('rejects out-of-range correct index', () => {
+  const issues = issuesFor(withQuestion({ type: 'quiz', question: 'Q', options: ['a', 'b'], correct: [9] }));
+  assert.ok(issues.some((i) => i.path === 'questions.0.correct'), JSON.stringify(issues));
+});
+
+test('rejects slider with min >= max', () => {
+  const issues = issuesFor(withQuestion({ type: 'slider', question: 'Q', min: 10, max: 10, step: 1, correct: 10 }));
+  assert.ok(issues.some((i) => i.path.startsWith('questions.0')));
+});
+
+test('rejects order with 2 items', () => {
+  const issues = issuesFor(withQuestion({ type: 'order', question: 'Q', items: ['a', 'b'] }));
+  assert.ok(issues.some((i) => i.path === 'questions.0.items'));
+});
+
+test('rejects empty open accepted', () => {
+  const issues = issuesFor(withQuestion({ type: 'open', question: 'Q', accepted: [] }));
+  assert.ok(issues.some((i) => i.path === 'questions.0.accepted'));
+});
+
+test('rejects unknown type', () => {
+  const issues = issuesFor(withQuestion({ type: 'wheel', question: 'Q' }));
+  assert.ok(issues.some((i) => i.path === 'questions.0.type'));
+});
+
+test('rejects 0 questions', () => {
+  const issues = issuesFor({ title: 'T', questions: [] });
+  assert.ok(issues.some((i) => i.path === 'questions'));
+});
+
+test('rejects unknown theme', () => {
+  const issues = issuesFor({ ...allTypes(), theme: 'rainbow' });
+  assert.ok(issues.some((i) => i.path === 'theme'));
+});
+
+test('issues carry french messages', () => {
+  const cases: unknown[] = [
+    withQuestion({ type: 'quiz', question: 'Q', options: ['a', 'b'], correct: [9] }),
+    withQuestion({ type: 'slider', question: 'Q', min: 10, max: 10, step: 1, correct: 10 }),
+    withQuestion({ type: 'order', question: 'Q', items: ['a', 'b'] }),
+    withQuestion({ type: 'open', question: 'Q', accepted: [] }),
+    withQuestion({ type: 'wheel', question: 'Q' }),
+    { title: 'T', questions: [] },
+    { ...allTypes(), theme: 'rainbow' },
+  ];
+  for (const c of cases) {
+    for (const issue of issuesFor(c)) {
+      assert.ok(issue.message.length > 3, `empty message for ${issue.path}`);
+    }
+  }
+});
+
+test('rejects quiz options beyond 6 and overly long texts', () => {
+  const issues = issuesFor(withQuestion({ type: 'quiz', question: 'x'.repeat(201), options: ['1', '2', '3', '4', '5', '6', '7'], correct: [0] }));
+  assert.ok(issues.some((i) => i.path === 'questions.0.question'));
+  assert.ok(issues.some((i) => i.path === 'questions.0.options'));
+});
+
+test('rejects time limits outside bounds and non-object input', () => {
+  const issues = issuesFor(withQuestion({ type: 'true_false', question: 'Q', correct: 1, timeLimit: 2 }));
+  assert.ok(issues.some((i) => i.path === 'questions.0.timeLimit'));
+  assert.ok(issuesFor(null).length > 0);
+  assert.ok(issuesFor('quiz').length > 0);
+});
