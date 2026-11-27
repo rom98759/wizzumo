@@ -30,7 +30,7 @@ test('accepts a minimal quiz of each type and fills defaults', () => {
   assert.ok(r.ok, JSON.stringify(!r.ok && r.issues));
   const quiz = r.quiz;
   assert.equal(quiz.title, 'Démo');
-  assert.equal(quiz.theme, 'classic');
+  assert.equal(quiz.theme, 'neutre');
   assert.equal(quiz.shuffleQuestions, false);
   assert.equal(quiz.questions.length, 7);
   const first = quiz.questions[0]!;
@@ -113,4 +113,18 @@ test('rejects time limits outside bounds and non-object input', () => {
   assert.ok(issues.some((i) => i.path === 'questions.0.timeLimit'));
   assert.ok(issuesFor(null).length > 0);
   assert.ok(issuesFor('quiz').length > 0);
+});
+
+test('reads legacy theme ids as the neutral theme', () => {
+  for (const legacy of ['classic', 'neon', 'sombre']) {
+    const r = validateQuiz({ ...allTypes(), theme: legacy });
+    assert.ok(r.ok);
+    assert.equal(r.ok && r.quiz.theme, 'neutre');
+  }
+});
+
+test('keeps a known theme id and rejects an unknown one', () => {
+  const r = validateQuiz({ ...allTypes(), theme: 'kermesse' });
+  assert.equal(r.ok && r.quiz.theme, 'kermesse');
+  assert.deepEqual(issuesFor({ ...allTypes(), theme: 'xyz' }), [{ path: 'theme', message: 'Thème inconnu.' }]);
 });

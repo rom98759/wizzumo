@@ -32,7 +32,7 @@ test('create slugs and dedupes ids', () => {
   assert.deepEqual(store.list().find((q) => q.id === a.quiz.id), {
     id: a.quiz.id,
     title: 'Soirée Crêpes & Quiz !',
-    theme: 'classic',
+    theme: 'neutre',
     questionCount: 1,
     types: ['quiz'],
   });

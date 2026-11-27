@@ -1,5 +1,5 @@
 import type { Question, Quiz } from './quiz.ts';
-import { DEFAULT_THEME, isThemeId } from './themes.ts';
+import { DEFAULT_THEME, normalizeThemeId } from './themes.ts';
 import { LIMITS, isRaw, reader, type ValidationIssue } from './questionTypes/fields.ts';
 import { VALIDATORS, isQuestionType } from './questionTypes/index.ts';
 
@@ -18,7 +18,8 @@ export function validateQuiz(raw: unknown): { ok: true; quiz: QuizInput } | { ok
 
   let theme = DEFAULT_THEME;
   if (raw.theme !== undefined && raw.theme !== null) {
-    if (isThemeId(raw.theme)) theme = raw.theme;
+    const id = normalizeThemeId(raw.theme);
+    if (id) theme = id;
     else r.fail('theme', 'Thème inconnu.');
   }
 

@@ -1,0 +1,3 @@
+.page { max-width: 480px; margin: 0 auto; padding: var(--space-8) var(--space-5); display: grid; gap: var(--space-4); justify-items: start; }
+.title { font-size: var(--step-4); font-weight: 800; }
+.body { color: var(--text-2); }
