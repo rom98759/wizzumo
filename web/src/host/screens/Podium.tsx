@@ -1,0 +1,49 @@
+import type { HostView } from '../../../../shared/protocol.ts';
+import { formatPoints } from '../../i18n/format.ts';
+import { awardLine, t } from '../../i18n/fr.ts';
+import { Avatar } from '../../ui/Avatar.tsx';
+import { nameOf } from './Fact.tsx';
+import s from './screens.module.css';
+
+type PodiumView = Extract<HostView, { phase: 'podium' }>;
+type Spot = { id: string; name: string; score: number; avatar?: string; color?: string };
+
+/** Display order left→right is 2, 1, 3; they rise 3rd first, then 2nd, then the winner. */
+const ORDER = [1, 0, 2] as const;
+const DELAY = { 0: 1800, 1: 900, 2: 0 } as Record<number, number>;
+const BLOCK = [s.p1b, s.p2b, s.p3b];
+
+export function Podium({ view }: { view: PodiumView }) {
+  const teams = view.mode === 'teams';
+  const ranked: Spot[] = teams
+    ? [...view.teams].sort((a, b) => a.rank - b.rank).map((x) => ({ id: x.id, name: x.name, score: x.score, color: x.color }))
+    : [...view.players].sort((a, b) => a.rank - b.rank).map((p) => ({ id: p.id, name: p.name, score: p.score, avatar: p.avatar }));
+  const teamName = (id: string) => view.teams.find((x) => x.id === id)?.name ?? '?';
+  return (
+    <main className={`${s.tv} ${s.podiumGrid}`}>
+      <h1 className="sr-only">{t.tv.podium}</h1>
+      <div className={`${s.podium} num`}>
+        {ORDER.map((place) => {
+          const spot = ranked[place];
+          if (!spot) return <div key={place} />;
+          return (
+            <div key={spot.id} className={s.step} style={{ animationDelay: `${DELAY[place]}ms` }}>
+              {spot.avatar ? <Avatar emoji={spot.avatar} size="xl" /> : <span className={s.teamDotBig} style={{ background: spot.color }} aria-hidden="true" />}
+              <span className={s.nm}>{spot.name}</span>
+              <span className={s.stepPts}>{t.pts(formatPoints(spot.score))}</span>
+              <div className={`${s.block} ${BLOCK[place]}`}>{place + 1}</div>
+            </div>
+          );
+        })}
+      </div>
+      {view.awards.length > 0 && (
+        <ul className={s.awards}>
+          {view.awards.slice(0, 3).map((a) => {
+            const line = awardLine(a, nameOf(view.players), teamName);
+            return <li key={a.kind + a.playerId} className={s.award}><b>{line.title}</b><span>{line.detail}</span></li>;
+          })}
+        </ul>
+      )}
+    </main>
+  );
+}

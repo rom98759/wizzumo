@@ -1,0 +1,19 @@
+import type { HostView } from '../../../../shared/protocol.ts';
+import { t } from '../../i18n/fr.ts';
+import { Media } from './Media.tsx';
+import s from './screens.module.css';
+
+type ContentView = Extract<HostView, { phase: 'content' }>;
+
+export function Content({ view }: { view: ContentView }) {
+  return (
+    <main className={`${s.tv} ${s.contentGrid}`}>
+      <div className={`${s.meta} num`}><span>{t.progress(view.progress.index + 1, view.progress.total)}</span></div>
+      <div className={s.contentBody}>
+        <h1 className={s.q}>{view.slide.title}</h1>
+        {view.slide.body && <p className={s.contentText}>{view.slide.body}</p>}
+      </div>
+      <Media media={view.slide.media} />
+    </main>
+  );
+}

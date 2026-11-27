@@ -63,3 +63,6 @@
   .lobbyBar { flex-wrap: wrap; }
   .remote { display: none; }
 }
+.stage { height: 100dvh; display: grid; grid-template-rows: minmax(0, 1fr) auto; overflow: hidden; }
+.stageBar { position: relative; z-index: 1; display: flex; justify-content: flex-end; align-items: center; gap: var(--space-4); padding: 0 var(--space-8) var(--space-7); }
+.mute { margin-right: auto; }

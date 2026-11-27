@@ -5,10 +5,12 @@ import { api } from '../net/api.ts';
 import { connect, emitAck, type KClient } from '../net/client.ts';
 import { createSession } from '../net/session.ts';
 import { useRoom } from '../net/useRoom.ts';
+import { useSfx } from '../audio/useSfx.ts';
 import { hostAction } from './keys.ts';
 import { Lobby } from './Lobby.tsx';
 import { Login } from './Login.tsx';
 import { QuizPicker } from './QuizPicker.tsx';
+import { Stage } from './Stage.tsx';
 import s from './host.module.css';
 
 const session = createSession(sessionStorage);
@@ -68,6 +70,7 @@ export default function HostApp() {
   };
 
   useHostKeys(socket, live.view);
+  useSfx(live.view);
 
   if (access === 'checking') return <main className={s.center}><p className={s.muted}>{t.loading}</p></main>;
   if (access === 'offline') {
@@ -100,7 +103,7 @@ export default function HostApp() {
       {view.phase === 'lobby' ? (
         <Lobby view={view} join={join} socket={socket} onJoinInfo={setJoin} onNext={() => socket.emit('host:next', { expected: 'lobby' })} />
       ) : (
-        <main className={s.center}><p className={s.muted}>{view.phase}</p></main>
+        <Stage view={view} socket={socket} />
       )}
       {!live.connected && <p className={s.banner} role="status">{t.reconnecting}</p>}
     </>
