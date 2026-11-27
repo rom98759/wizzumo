@@ -5,11 +5,14 @@ import { LIMITS } from '../../shared/validation.ts';
 import { accuracy, answeredElapsedMs, isScored, points } from '../../shared/scoring.ts';
 import type { Clock } from './clock.ts';
 import { sanitizeAvatar, sanitizeColor, sanitizeName } from './names.ts';
+import { MAX_TEAMS, TEAM_PRESETS, type Team } from './teams.ts';
 
 export type { Phase };
 export type ChangeScope = 'all' | 'hosts' | { players: string[] };
 export type JoinError = 'started' | 'full' | 'name';
 export type AnswerError = 'phase' | 'stale' | 'duplicate' | 'shape' | 'unknown';
+export type TeamError = 'phase' | 'name' | 'limit';
+export type GameMode = 'solo' | 'teams';
 
 export type GameOptions = {
   code: string;
@@ -89,6 +92,8 @@ export class Game {
   protected open: OpenQuestion | null = null;
   protected readonly answers = new Map<string, AnswerRecord>();
   protected results = new Map<string, QuestionResult>();
+  protected _mode: GameMode = 'solo';
+  protected readonly teams = new Map<string, Team>();
 
   private timer: unknown = null;
   private timerFn: (() => void) | null = null;
@@ -235,6 +240,89 @@ export class Game {
   /** Extension point for team bookkeeping. */
   protected onPlayerRemoved(_p: PlayerState): void {}
 
+  // ---- teams ----
+
+  get mode(): GameMode {
+    return this._mode;
+  }
+
+  setMode(mode: GameMode): void {
+    if (this._phase !== 'lobby') return;
+    this._mode = mode;
+    this.onChange('all');
+  }
+
+  teamList(): Team[] {
+    return [...this.teams.values()];
+  }
+
+  teamMembers(teamId: string): string[] {
+    return [...this.players.values()].filter((p) => p.teamId === teamId).map((p) => p.id);
+  }
+
+  createTeam(name: string, color: string, byPlayerId?: string): { ok: true; teamId: string } | { ok: false; error: TeamError } {
+    if (this._phase !== 'lobby') return { ok: false, error: 'phase' };
+    if (this.teams.size >= MAX_TEAMS) return { ok: false, error: 'limit' };
+    const clean = sanitizeName(name, this.teamList().map((t) => t.name));
+    if (!clean) return { ok: false, error: 'name' };
+    const team: Team = { id: randomUUID(), name: clean, color: sanitizeColor(color) };
+    this.teams.set(team.id, team);
+    const creator = byPlayerId ? this.players.get(byPlayerId) : undefined;
+    if (creator) creator.teamId = team.id;
+    this.onChange('all');
+    return { ok: true, teamId: team.id };
+  }
+
+  joinTeam(playerId: string, teamId: string): boolean {
+    const p = this.players.get(playerId);
+    if (this._phase !== 'lobby' || !p || !this.teams.has(teamId)) return false;
+    p.teamId = teamId;
+    this.onChange('all');
+    return true;
+  }
+
+  deleteTeam(teamId: string): void {
+    if (this._phase !== 'lobby' || !this.teams.delete(teamId)) return;
+    for (const p of this.players.values()) if (p.teamId === teamId) p.teamId = null;
+    this.onChange('all');
+  }
+
+  /** Creates missing teams (presets) and deals every player out evenly in random order. */
+  shuffleTeams(count?: number): void {
+    if (this._phase !== 'lobby') return;
+    const target = Math.min(MAX_TEAMS, Math.max(count ?? 2, this.teams.size, 1));
+    this.ensureTeams(target);
+    const teams = this.teamList();
+    shuffle([...this.players.values()], this.random).forEach((p, i) => {
+      p.teamId = (teams[i % teams.length] as Team).id;
+    });
+    this.onChange('all');
+  }
+
+  private ensureTeams(count: number): void {
+    const usedNames = new Set(this.teamList().map((t) => t.name));
+    for (const preset of TEAM_PRESETS) {
+      if (this.teams.size >= count) break;
+      if (usedNames.has(preset.name)) continue;
+      const id = randomUUID();
+      this.teams.set(id, { id, ...preset });
+    }
+  }
+
+  private placeUnassignedPlayers(): void {
+    if (this.teams.size === 0) {
+      this.shuffleTeams(2);
+      return;
+    }
+    const sizes = new Map(this.teamList().map((t) => [t.id, this.teamMembers(t.id).length]));
+    for (const p of this.players.values()) {
+      if (p.teamId && this.teams.has(p.teamId)) continue;
+      const [smallest] = [...sizes.entries()].sort((a, b) => a[1] - b[1])[0] as [string, number];
+      p.teamId = smallest;
+      sizes.set(smallest, (sizes.get(smallest) ?? 0) + 1);
+    }
+  }
+
   // ---- flow ----
 
   /** Single "continue" action; `expected` makes repeated clicks harmless. */
@@ -298,6 +386,7 @@ export class Game {
 
   protected beforeStart(): void {
     if (this.shuffleQuestions) this.questions = shuffle(this.questions, this.random);
+    if (this._mode === 'teams') this.placeUnassignedPlayers();
   }
 
   private goTo(i: number): void {
