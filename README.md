@@ -2,6 +2,21 @@
 
 Clone de Kahoot **100% hors ligne**, jouable sur ton réseau local (WiFi ou Ethernet). Aucune connexion internet requise une fois installé.
 
+> **Refonte en cours (branche `rewrite`)** : le serveur a été réécrit en TypeScript (moteur, API, temps réel).
+> La nouvelle interface web arrive ensuite ; les sections plus bas décrivent encore l'ancienne version.
+
+## Développement
+
+Prérequis : Node.js 24 ou plus (TypeScript exécuté nativement, pas de build serveur).
+
+```bash
+npm install
+npm test          # tests unitaires, API, sockets et simulation de 100 bots
+npm run check     # vérification des types (tsc --noEmit)
+npm start         # serveur sur le port 3000 (PORT, DATA_DIR, ADMIN_PASSWORD, PUBLIC_URL configurables)
+npm run sim -- --players 200 [--teams]   # partie complète jouée par des bots, avec latences
+```
+
 ## Installation
 
 ```bash

@@ -1,43 +1,64 @@
 # CLAUDE.md
 
 ## But et statut
-Kahoot Local : clone de Kahoot 100 % hors ligne / LAN. Backend Node (Express + Socket.IO), 3 apps
-React/Vite (`admin-app/`, `host-app/`, `player-app/`) + code partagé `shared/`.
-Statut : abandonné de fait (dernier commit 2026-08-05, repo à jour avec origin/main). Perso.
-Backlog : `TODO.md`.
+Kahoot Local : alternative libre et gratuite à Kahoot, auto-hébergeable (Docker local, puis VPS).
+Écran principal sur TV, joueurs sur téléphone/tablette/PC, solo ou en équipes ; animateur au
+clavier/souris ou via une télécommande téléphone (`/host/remote`). UI en français uniquement.
+Statut : refonte complète en cours sur la branche `rewrite`.
+- Plan 1 (fait) : serveur TypeScript — moteur, stockage, API HTTP, temps réel, simulation.
+- Plan 2 : app web unique (Vite) TV/joueur/télécommande/admin, design via `/directions` → `DESIGN.md`,
+  Docker, `TRUST_PROXY`. Les anciennes apps `admin-app/ host-app/ player-app/` et `shared/components`
+  seront remplacées.
+- Plan 3 : serveur MCP de génération de quiz, préparation publication.
 
 ## Architecture
-État des parties en mémoire (aucune DB) ; seuls quiz et historique sont persistés en JSON.
-- `server/server.js` : moteur de jeu. `rooms` (code à 4 chiffres) ; états
-  `lobby|reading|question|reveal|content|ended`. Cycle : `presentQuestion` -> `reading`
-  (`readTime`) -> `openAnswers` (timer `timeLimit`) -> `revealAnswer` ; `maybeAutoReveal` dès que
-  tous les joueurs ont répondu. Score 500–1000 selon la vitesse x `points` (0/1/2) ; `poll` sans
-  score. Événements : `host:*`, `game:*` (broadcast), `player:*`. QR code vers l'IP LAN.
-- `server/quizStore.js` : CRUD `data/quizzes/*.json` (id = nom de fichier, relu à chaque requête,
-  rétro-compatible : `correctAnswer` -> `correctAnswers`, `theme` par défaut `classic`).
-  Types : `quiz`, `true_false`, `poll`, `content`.
-- `server/historyStore.js` : `data/history.json`, 100 dernières parties.
-- API : `GET /api/quizzes`, `GET|POST|PUT|DELETE /api/quizzes/:id`, `GET /api/history`.
-- `shared/` : composants React, `themes.js` (presets fixes, alias Vite `@shared/...`), sockets.
-- `public/` : build output (`host.html`, `index.html`, `admin/`), ne jamais éditer à la main.
-- Hôte/joueur : reconnexion par token `sessionStorage` + grace period serveur (25 s) ; l'hôte
-  qui part détruit la room (`game:hostLeft`).
+Aucune DB : parties en mémoire, quiz et historique en JSON dans `DATA_DIR` (défaut `data/`, ignoré par git).
+- `shared/` (importé par serveur et futur front) : `quiz.ts` (types de questions : quiz, true_false,
+  poll, content, slider, open, order ; `Answer`), `validation.ts` (`validateQuiz`, seule porte
+  d'entrée des données de quiz), `scoring.ts`, `text.ts` (normalisation des réponses libres),
+  `themes.ts` (presets fixes), `protocol.ts` (vues `HostView`/`PlayerView`, événements socket
+  `ClientToServer`/`ServerToClient`, `Ack`).
+- `server/engine/` : moteur pur, sans I/O. `Game` (une partie) avec `Clock` injectée ; phases
+  `lobby → reading → answering → reveal → leaderboard|content → … → podium`. Chaque changement
+  passe par `notify(scope)` ; les vues sont construites par destinataire (`hostView()`,
+  `playerView(id)`, `views.ts`) et mémoïsées jusqu'au `notify` suivant. Le joueur ne reçoit jamais
+  les réponses des autres. `teams.ts`, `facts.ts` (petites phrases drôles au reveal, trophées du
+  podium), `names.ts` (assainissement pseudo/avatar/couleur).
+- `server/store/` : `quizStore` (un fichier par quiz, revalidé à chaque lecture, écriture atomique),
+  `historyStore` (100 dernières parties), `seed.ts` (copie `examples/*.json` au premier démarrage).
+- `server/http/` : `app.ts` (API REST quiz/import/export/médias/historique, login, SPA fallback),
+  `auth.ts` (mot de passe admin optionnel, cookie HMAC), `rateLimit.ts`, `joinUrl.ts` (lien
+  joueurs : `PUBLIC_URL` > origine non locale > IP LAN > localhost).
+- `server/net/` : `rooms.ts` (code à 6 chiffres, copie figée du quiz), `sockets.ts` (rôles
+  contrôleur/joueur, diffusion coalescée par microtâche, reprise de session par token, ping RTT
+  pour compenser la latence, salle fermée 25 s après le départ du dernier contrôleur ou 6 h
+  d'inactivité, codes erronés limités par IP, historique écrit au podium).
+- `server/createServer.ts` assemble tout ; `server/index.ts` = point d'entrée (config env, seed,
+  arrêt propre SIGINT/SIGTERM).
+- Variables d'env : `PORT`, `DATA_DIR`, `WEB_DIR`, `ADMIN_PASSWORD`, `SESSION_SECRET`, `PUBLIC_URL`.
 
 ## Commandes
+Node 24 obligatoire (via nvm : `nvm use 24`).
 ```bash
 npm install
-npm run build        # build des 3 apps vers public/ (obligatoire après toute modif front)
-npm start            # serveur sur le port 3000
-npm run dev:admin    # Vite HMR admin (proxy vers :3000, lancer npm start en parallèle)
+npm test             # node --test : moteur, stores, API, sockets, simulation 100 bots (~5 s)
+npm run check        # tsc --noEmit
+npm start            # serveur :3000 (affiche les URLs animateur/admin/joueurs)
+npm run sim -- --players 200 [--teams] [--delay 0-1000]
 ```
-`dev:host` et `dev:player` existent aussi. Pas de tests ni de linter. Pages : `/` (joueur),
-`/host.html`, `/admin/`.
 
 ## Conventions
-- Pas de DB, pas de framework d'état serveur : tout dans `rooms`.
-- Thème de quiz : presets de `shared/themes.js` uniquement (pas de configuration libre).
+- TypeScript exécuté nativement par Node : syntaxe effaçable uniquement (pas d'`enum`, pas de
+  `namespace`, pas de paramètres de constructeur `private x`), imports avec extension `.ts`.
+- Moteur testé avec `tests/helpers/fakeClock.ts` ; quiz de test via `tests/helpers/quizzes.ts`
+  (passe par le vrai validateur).
+- Toute donnée de quiz passe par `validateQuiz` ; toute entrée socket est traitée comme hostile
+  (payload non-objet, champs manquants → ack `{ok:false,error}`).
+- Thèmes : presets de `shared/themes.ts` uniquement.
 
 ## Pièges
-- Un redémarrage serveur efface les parties en cours (pas quiz ni historique).
-- `data/quizzes/*.json` sont suivis par git : modifier un quiz via l'admin crée un diff.
-- Le thème est stocké et affiché en badge mais ne recolore pas l'écran de jeu (voir TODO).
+- Un redémarrage serveur efface les parties en cours (pas les quiz ni l'historique).
+- `qrcode` est typé par `server/types/qrcode.d.ts` (pas de `@types/qrcode`).
+- Les anciens dossiers front et `public/` (build) ne correspondent plus au serveur : l'interface
+  web n'existe pas encore sur `rewrite` (plan 2).
+- Tests réseau : les clients doivent répondre au `ping` (`ack(true)`), sinon le RTT reste à 0.

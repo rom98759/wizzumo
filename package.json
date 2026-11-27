@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node server/index.ts",
     "test": "node --test",
-    "check": "tsc --noEmit"
+    "check": "tsc --noEmit",
+    "sim": "node scripts/sim.ts"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.1.0",
