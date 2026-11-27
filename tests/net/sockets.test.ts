@@ -278,3 +278,16 @@ test('podium writes history', async (t) => {
   assert.equal(entry?.players[0]?.name, 'Alice');
   assert.ok((entry?.players[0]?.score ?? 0) > 0);
 });
+
+test('kicked socket can no longer act in the room', async (t) => {
+  const b = await boot();
+  t.after(b.close);
+  const { host, created } = await hostWithPlayer(b);
+  const troll = await b.client();
+  const j = await call(troll, 'player:join', { code: created.code, name: 'Troll', avatar: '🐸', color: '#00ff00' });
+  host.emit('host:kick', { playerId: j.playerId });
+  await until(() => troll.closedWith);
+  assert.deepEqual(await call(troll, 'player:team:create', { name: 'Spam' }), { ok: false, error: 'role' });
+  const v = await until(() => host.views.findLast((x) => 'players' in x && x.players.length === 1));
+  assert.deepEqual((v as HostView).teams, []);
+});

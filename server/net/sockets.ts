@@ -155,6 +155,16 @@ export function attachSockets(io: IO, deps: SocketDeps): { closeAll(): void } {
     }
   }
 
+  /** Forgets the socket's role without the side effects of a disconnect (no grace, no offline mark). */
+  function detach(socket: KSocket): void {
+    const { code, playerId } = socket.data;
+    if (code && playerId) socket.leave(playerRoom(code, playerId));
+    if (code) socket.leave(ctlRoom(code));
+    socket.data.role = 'none';
+    socket.data.code = null;
+    socket.data.playerId = null;
+  }
+
   function attachController(socket: KSocket, room: Room): void {
     release(socket);
     socket.data.role = 'controller';
@@ -172,12 +182,7 @@ export function attachSockets(io: IO, deps: SocketDeps): { closeAll(): void } {
     if (previous && previous !== socket.id) {
       // the newest tab wins; the old one stops receiving views and no longer counts as connected
       const old = io.sockets.sockets.get(previous);
-      if (old) {
-        old.leave(playerRoom(room.code, playerId));
-        old.data.role = 'none';
-        old.data.code = null;
-        old.data.playerId = null;
-      }
+      if (old) detach(old);
     }
     socket.data.role = 'player';
     socket.data.code = room.code;
@@ -299,9 +304,12 @@ export function attachSockets(io: IO, deps: SocketDeps): { closeAll(): void } {
       control((room, p) => {
         const id = str(p.playerId);
         if (!room.game.getPlayer(id)) return fail('unknown');
-        const target = playerRoom(room.code, id);
-        io.to(target).emit('closed', { reason: 'kicked' });
-        io.in(target).socketsLeave(target);
+        const sid = room.playerSockets.get(id);
+        const target = sid ? io.sockets.sockets.get(sid) : undefined;
+        if (target) {
+          target.emit('closed', { reason: 'kicked' });
+          detach(target);
+        }
         room.playerSockets.delete(id);
         room.game.kick(id);
       }),
