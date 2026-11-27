@@ -1,3 +1,120 @@
-export default function RemoteApp(_props: Record<string, unknown>) {
-  return null;
+import { useCallback, useMemo, useState } from 'react';
+import type { HostView } from '../../../shared/protocol.ts';
+import { hostAction, nextLabel } from '../host/keys.ts';
+import { t } from '../i18n/fr.ts';
+import { connect, emitAck } from '../net/client.ts';
+import { createSession } from '../net/session.ts';
+import { useRoom } from '../net/useRoom.ts';
+import s from './remote.module.css';
+
+const session = createSession(sessionStorage);
+
+/** Reads the token from the link once, then keeps it out of the address bar (history, screenshots). */
+function useRemoteCredentials(code: string | null, token: string | null) {
+  return useMemo(() => {
+    if (code && token) {
+      session.saveHost({ code, hostToken: token });
+      history.replaceState(null, '', location.pathname);
+      return { code, hostToken: token };
+    }
+    return session.loadHost();
+  }, [code, token]);
+}
+
+export default function RemoteApp({ code, token }: { code: string | null; token: string | null }) {
+  const creds = useRemoteCredentials(code, token);
+  const socket = useMemo(connect, []);
+  const [expired, setExpired] = useState(!creds);
+
+  const attach = useCallback(() => {
+    if (!creds) return;
+    void emitAck(socket, 'host:attach', { code: creds.code, hostToken: creds.hostToken, role: 'remote' }).then((r) => {
+      if (r.ok || r.error === 'timeout') return;
+      session.clearHost();
+      setExpired(true);
+    });
+  }, [creds, socket]);
+  const live = useRoom<HostView>(socket, attach);
+
+  if (expired) return <Message title={t.remote.expired} hint={t.remote.expiredHint} />;
+  if (live.closed) return <Message title={t.remote.closed} hint={t.remote.closedHint} />;
+  const view = live.view;
+  if (!view) return <Message title={t.loading} />;
+  return <Controls view={view} connected={live.connected} socket={socket} />;
+}
+
+function Message({ title, hint }: { title: string; hint?: string }) {
+  return (
+    <main className={s.msg}>
+      <h1 className={s.h1}>{title}</h1>
+      {hint && <p className={s.muted}>{hint}</p>}
+    </main>
+  );
+}
+
+function Controls({ view, connected, socket }: { view: HostView; connected: boolean; socket: ReturnType<typeof connect> }) {
+  const [confirmEnd, setConfirmEnd] = useState(false);
+  const running = view.phase === 'reading' || view.phase === 'answering';
+  // Same rules as the TV keyboard: no start with an empty lobby, nothing after the podium.
+  const canNext = hostAction(' ', view.phase, view.players.length) === 'next';
+  const current = 'question' in view ? view.question.question : view.phase === 'content' ? view.slide.title : null;
+  const next = view.nextQuestion;
+  const nextText = next ? ('question' in next ? next.question : next.title) : null;
+
+  return (
+    <main className={s.remote}>
+      <header className={`${s.top} num`}>
+        <span>{t.remote.title} · {view.code.replace(/(\d{3})(\d{3})/, '$1 $2')}</span>
+        <span>{'progress' in view ? t.progress(view.progress.index + 1, view.progress.total) : t.remote.players(view.players.length)}</span>
+      </header>
+
+      <section className={s.info} aria-live="polite">
+        <p className={s.phase}>{t.remote.phase[view.phase]}{view.paused ? ` · ${t.status.paused}` : ''}</p>
+        {view.phase === 'answering' && <p className={`${s.big} num`}>{t.tv.answered(view.answered, view.total)}</p>}
+        {current && (
+          <div className={s.block}>
+            <span className={s.label}>{t.remote.current}</span>
+            <p>{current}</p>
+          </div>
+        )}
+        {view.phase !== 'podium' && (
+          <div className={s.block}>
+            <span className={s.label}>{t.remote.nextUp}</span>
+            <p className={s.muted}>{nextText ?? t.remote.noNext}</p>
+          </div>
+        )}
+        {view.phase === 'lobby' && view.players.length === 0 && <p className={s.muted}>{t.remote.noPlayers}</p>}
+      </section>
+
+      <section className={s.actions}>
+        <div className={s.row}>
+          <button className="btn btn-secondary" type="button" aria-pressed={!view.muted} onClick={() => socket.emit('host:settings', { muted: !view.muted })}>
+            {view.muted ? t.remote.soundOff : t.remote.soundOn}
+          </button>
+          {running && (
+            <button className="btn btn-secondary" type="button" onClick={() => socket.emit(view.paused ? 'host:resume' : 'host:pause')}>
+              {view.paused ? t.tv.resume : t.tv.pause}
+            </button>
+          )}
+        </div>
+        {confirmEnd ? (
+          <div className={s.confirm} role="group" aria-label={t.remote.endAsk}>
+            <p>{t.remote.endAsk}</p>
+            <div className={s.row}>
+              <button className="btn btn-danger" type="button" onClick={() => socket.emit('host:end')}>{t.remote.endConfirm}</button>
+              <button className="btn btn-secondary" type="button" onClick={() => setConfirmEnd(false)}>{t.remote.cancel}</button>
+            </div>
+          </div>
+        ) : (
+          <button className={`btn btn-ghost ${s.end}`} type="button" onClick={() => setConfirmEnd(true)}>{t.remote.end}</button>
+        )}
+        {view.phase !== 'podium' && (
+          <button className={`btn btn-primary ${s.next}`} type="button" disabled={!canNext || !connected} onClick={() => socket.emit('host:next', { expected: view.phase })}>
+            {nextLabel(view.phase)}
+          </button>
+        )}
+      </section>
+      {!connected && <p className={s.banner} role="status">{t.reconnecting}</p>}
+    </main>
+  );
 }
