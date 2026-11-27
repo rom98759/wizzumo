@@ -168,6 +168,10 @@ export class Game {
     return { id, name, avatar, color, teamId, score, streak, connected, rank };
   }
 
+  playerIds(): string[] {
+    return [...this.players.keys()];
+  }
+
   hasAnswered(playerId: string): boolean {
     return this.answers.has(playerId);
   }

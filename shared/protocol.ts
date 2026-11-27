@@ -1,4 +1,4 @@
-import type { ContentSlide, Media } from './quiz.ts';
+import type { Answer, ContentSlide, Media } from './quiz.ts';
 import type { ThemeId } from './themes.ts';
 
 export type Phase = 'lobby' | 'reading' | 'answering' | 'reveal' | 'leaderboard' | 'content' | 'podium';
@@ -90,4 +90,32 @@ export type CloseReason = 'hostLeft' | 'kicked' | 'expired';
 export type ServerToClient = {
   view: (v: HostView | PlayerView) => void;
   closed: (r: { reason: CloseReason }) => void;
+  /** latency probe: the client just acknowledges */
+  ping: (ack: (pong: true) => void) => void;
+};
+
+export type AckResult<T> = ({ ok: true } & T) | { ok: false; error: string };
+export type Ack<T> = (r: AckResult<T>) => void;
+export type JoinInfo = { joinUrl: string; joinUrlCertain: boolean; qr: string };
+export type Empty = Record<never, never>;
+
+export type ClientToServer = {
+  'host:create': (p: { quizId: string; origin: string }, ack: Ack<JoinInfo & { code: string; hostToken: string; remoteUrl: string }>) => void;
+  /** also returns the join info so a reloaded TV can redraw its QR code */
+  'host:attach': (p: { code: string; hostToken: string; role: 'screen' | 'remote' }, ack: Ack<JoinInfo>) => void;
+  'host:setJoinBase': (p: { base: string }, ack: Ack<JoinInfo>) => void;
+  'host:settings': (p: { mode?: GameMode; shuffleQuestions?: boolean }) => void;
+  'host:team:create': (p: { name: string; color: string }) => void;
+  'host:team:delete': (p: { teamId: string }) => void;
+  'host:team:shuffle': (p: { count?: number }) => void;
+  'host:kick': (p: { playerId: string }) => void;
+  'host:next': (p: { expected: Phase }) => void;
+  'host:pause': () => void;
+  'host:resume': () => void;
+  'host:end': () => void;
+  'player:join': (p: { code: string; name: string; avatar: string; color: string }, ack: Ack<{ playerId: string; token: string }>) => void;
+  'player:attach': (p: { code: string; playerId: string; token: string }, ack: Ack<Empty>) => void;
+  'player:team:create': (p: { name: string }, ack: Ack<{ teamId: string }>) => void;
+  'player:team:join': (p: { teamId: string }) => void;
+  'player:answer': (p: { questionIndex: number; answer: Answer }, ack: Ack<Empty>) => void;
 };

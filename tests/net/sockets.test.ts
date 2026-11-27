@@ -1,0 +1,280 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { io, type Socket } from 'socket.io-client';
+import { createServer, type ServerOverrides } from '../../server/createServer.ts';
+import { loadConfig, type Config } from '../../server/config.ts';
+import { createQuizStore } from '../../server/store/quizStore.ts';
+import type { CloseReason, HostView, PlayerView } from '../../shared/protocol.ts';
+
+type View = HostView | PlayerView;
+type Client = Socket & { views: View[]; closedWith: CloseReason | null };
+
+const QUIZ = {
+  title: 'Réseau',
+  questions: [
+    { type: 'quiz', question: 'Première ?', options: ['Oui', 'Non'], correct: [0], readTime: 0, timeLimit: 30 },
+    { type: 'quiz', question: 'Seconde ?', options: ['Oui', 'Non'], correct: [0], readTime: 0, timeLimit: 30 },
+  ],
+};
+
+async function boot(cfgOverrides: Partial<Config> = {}, overrides: ServerOverrides = {}) {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kl-net-'));
+  const webDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kl-web-'));
+  const cfg: Config = { ...loadConfig({}), dataDir, webDir, port: 0, publicUrl: null, ...cfgOverrides };
+  const created = createQuizStore(dataDir).create(QUIZ);
+  assert.ok(created.ok);
+  const srv = await createServer(cfg, overrides);
+  const clients: Client[] = [];
+  const client = (cookie?: string): Promise<Client> => {
+    const s = io(srv.url, {
+      transports: ['websocket'],
+      forceNew: true,
+      reconnection: false,
+      extraHeaders: cookie ? { cookie } : {},
+    }) as Client;
+    s.views = [];
+    s.closedWith = null;
+    s.on('view', (v: View) => s.views.push(v));
+    s.on('closed', (r: { reason: CloseReason }) => (s.closedWith = r.reason));
+    s.on('ping', (ack: (pong: true) => void) => ack(true));
+    clients.push(s);
+    return new Promise((resolve, reject) => {
+      s.once('connect', () => resolve(s));
+      s.once('connect_error', reject);
+    });
+  };
+  const close = async () => {
+    for (const c of clients) c.disconnect();
+    await srv.close();
+  };
+  return { srv, cfg, client, close, quizId: created.quiz.id };
+}
+
+async function until<T>(fn: () => T | undefined | null | false | Promise<T | undefined | null | false>, ms = 2000): Promise<T> {
+  const end = Date.now() + ms;
+  for (;;) {
+    const v = await fn();
+    if (v) return v;
+    if (Date.now() > end) throw new Error('timeout');
+    await new Promise((r) => setTimeout(r, 10));
+  }
+}
+
+const lastView = (c: Client) => c.views.at(-1);
+const viewIn = (c: Client, phase: View['phase']) => until(() => c.views.findLast((v) => v.phase === phase));
+
+// acks are checked field by field in each test
+type Res = any;
+const call = (c: Client, event: string, payload?: unknown): Promise<Res> =>
+  payload === undefined ? c.timeout(2000).emitWithAck(event) : c.timeout(2000).emitWithAck(event, payload);
+
+async function hostWithPlayer(b: Awaited<ReturnType<typeof boot>>) {
+  const host = await b.client();
+  const created = await call(host, 'host:create', { quizId: b.quizId, origin: 'http://localhost:3000' });
+  assert.equal(created.ok, true, JSON.stringify(created));
+  const player = await b.client();
+  const joined = await call(player, 'player:join', { code: created.code, name: 'Alice', avatar: '🐱', color: '#ff0000' });
+  assert.equal(joined.ok, true, JSON.stringify(joined));
+  return { host, player, created, joined };
+}
+
+test('host creates a room and players join with 6 digit code', async (t) => {
+  const b = await boot();
+  t.after(b.close);
+  const { host, player, created } = await hostWithPlayer(b);
+  assert.match(created.code, /^\d{6}$/);
+  assert.match(created.qr, /^data:image\/png;base64,/);
+  assert.ok(created.joinUrl.endsWith(`/?code=${created.code}`));
+  assert.ok(created.remoteUrl.includes(`/host/remote#code=${created.code}&token=`));
+  assert.equal(typeof created.joinUrlCertain, 'boolean');
+  const lobby = await until(() => host.views.findLast((v) => v.phase === 'lobby' && 'players' in v && v.players.length === 1));
+  assert.equal((lobby as HostView).players[0]?.name, 'Alice');
+  const pv = await viewIn(player, 'lobby');
+  assert.equal((pv as PlayerView).me.name, 'Alice');
+});
+
+test('public url is used for the join link', async (t) => {
+  const b = await boot({ publicUrl: 'https://quiz.example.org/' });
+  t.after(b.close);
+  const host = await b.client();
+  const created = await call(host, 'host:create', { quizId: b.quizId, origin: 'http://localhost:3000' });
+  assert.equal(created.joinUrl, `https://quiz.example.org/?code=${created.code}`);
+  assert.equal(created.joinUrlCertain, true);
+  const changed = await call(host, 'host:setJoinBase', { base: 'http://192.168.1.50:3000/' });
+  assert.equal(changed.joinUrl, `http://192.168.1.50:3000/?code=${created.code}`);
+  assert.equal((await call(host, 'host:setJoinBase', { base: 'javascript:alert(1)' })).ok, false);
+});
+
+test('host create requires auth when password set', async (t) => {
+  const b = await boot({ adminPassword: 'sapin' });
+  t.after(b.close);
+  const anon = await b.client();
+  assert.deepEqual(await call(anon, 'host:create', { quizId: b.quizId, origin: 'x' }), { ok: false, error: 'auth' });
+  const res = await fetch(`${b.srv.url}/api/login`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ password: 'sapin' }) });
+  const cookie = res.headers.get('set-cookie')!.split(';')[0]!;
+  const admin = await b.client(cookie);
+  assert.equal((await call(admin, 'host:create', { quizId: b.quizId, origin: 'x' })).ok, true);
+});
+
+test('remote controller receives host views and can advance', async (t) => {
+  const b = await boot();
+  t.after(b.close);
+  const { host, created } = await hostWithPlayer(b);
+  const remote = await b.client();
+  assert.equal((await call(remote, 'host:attach', { code: created.code, hostToken: 'wrong', role: 'remote' })).ok, false);
+  const attached = await call(remote, 'host:attach', { code: created.code, hostToken: created.hostToken, role: 'remote' });
+  assert.equal(attached.ok, true);
+  assert.equal(attached.joinUrl, created.joinUrl);
+  await viewIn(remote, 'lobby');
+  remote.emit('host:next', { expected: 'lobby' });
+  await viewIn(host, 'answering');
+  await viewIn(remote, 'answering');
+  // a player socket cannot drive the game
+  const intruder = await b.client();
+  intruder.emit('host:next', { expected: 'answering' });
+  await new Promise((r) => setTimeout(r, 50));
+  assert.equal(lastView(host)?.phase, 'answering');
+});
+
+test('player attach resumes with current view', async (t) => {
+  const b = await boot();
+  t.after(b.close);
+  const { host, player, created, joined } = await hostWithPlayer(b);
+  host.emit('host:next', { expected: 'lobby' });
+  await viewIn(player, 'answering');
+  player.disconnect();
+  await until(() => host.views.findLast((v) => 'players' in v && v.players[0]?.connected === false));
+  const again = await b.client();
+  assert.equal((await call(again, 'player:attach', { code: created.code, playerId: joined.playerId, token: 'nope' })).ok, false);
+  assert.equal((await call(again, 'player:attach', { code: created.code, playerId: joined.playerId, token: joined.token })).ok, true);
+  const v = (await viewIn(again, 'answering')) as PlayerView;
+  assert.equal(v.me.id, joined.playerId);
+  await until(() => host.views.findLast((x) => 'players' in x && x.players[0]?.connected === true));
+});
+
+test('a second tab takes over the player session', async (t) => {
+  const b = await boot();
+  t.after(b.close);
+  const { host, player, created, joined } = await hostWithPlayer(b);
+  const tab2 = await b.client();
+  assert.equal((await call(tab2, 'player:attach', { code: created.code, playerId: joined.playerId, token: joined.token })).ok, true);
+  player.disconnect();
+  await new Promise((r) => setTimeout(r, 50));
+  const v = host.views.findLast((x) => 'players' in x) as HostView;
+  assert.equal(v.players[0]?.connected, true);
+});
+
+test('room closes after last controller leaves', async (t) => {
+  const b = await boot({}, { graceMs: 100 });
+  t.after(b.close);
+  const { host, player, created } = await hostWithPlayer(b);
+  host.disconnect();
+  assert.equal(await until(() => player.closedWith), 'hostLeft');
+  const late = await b.client();
+  assert.deepEqual(await call(late, 'host:attach', { code: created.code, hostToken: created.hostToken, role: 'screen' }), { ok: false, error: 'session' });
+});
+
+test('controller coming back within grace keeps the room', async (t) => {
+  const b = await boot({}, { graceMs: 300 });
+  t.after(b.close);
+  const { host, player, created } = await hostWithPlayer(b);
+  host.disconnect();
+  const back = await b.client();
+  assert.equal((await call(back, 'host:attach', { code: created.code, hostToken: created.hostToken, role: 'screen' })).ok, true);
+  await new Promise((r) => setTimeout(r, 400));
+  assert.equal(player.closedWith, null);
+});
+
+test('host end and kick close the right sockets', async (t) => {
+  const b = await boot();
+  t.after(b.close);
+  const { host, player, created } = await hostWithPlayer(b);
+  const bob = await b.client();
+  const j = await call(bob, 'player:join', { code: created.code, name: 'Bob', avatar: '🐶', color: '#00ff00' });
+  host.emit('host:kick', { playerId: j.playerId });
+  assert.equal(await until(() => bob.closedWith), 'kicked');
+  assert.equal(player.closedWith, null);
+  host.emit('host:end');
+  assert.equal(await until(() => player.closedWith), 'hostLeft');
+});
+
+test('wrong codes are rate limited per ip', async (t) => {
+  const b = await boot();
+  t.after(b.close);
+  const c = await b.client();
+  const join = () => call(c, 'player:join', { code: '000000', name: 'X', avatar: '🐱', color: '#ff0000' });
+  for (let i = 0; i < 6; i++) assert.deepEqual(await join(), { ok: false, error: 'code' });
+  assert.deepEqual(await join(), { ok: false, error: 'rate' });
+});
+
+test('malformed payloads are answered, not crashed on', async (t) => {
+  const b = await boot();
+  t.after(b.close);
+  const { player, host } = await hostWithPlayer(b);
+  host.emit('host:next', { expected: 'lobby' });
+  await viewIn(player, 'answering');
+  assert.equal((await call(player, 'player:answer', null)).ok, false);
+  assert.equal((await call(player, 'player:answer', { questionIndex: 0, answer: 'x' })).ok, false);
+  assert.equal((await call(player, 'player:answer', { questionIndex: 0, answer: { choices: 'x' } })).ok, false);
+  assert.equal((await call(player, 'player:join', 42)).ok, false);
+  host.emit('host:next', 'nope');
+  host.emit('host:settings', null);
+  assert.equal((await call(player, 'player:answer', { questionIndex: 0, answer: { choices: [0] } })).ok, true);
+});
+
+test('answer ack is ok and duplicate is rejected', async (t) => {
+  const b = await boot();
+  t.after(b.close);
+  const { host, player, created } = await hostWithPlayer(b);
+  const bob = await b.client();
+  await call(bob, 'player:join', { code: created.code, name: 'Bob', avatar: '🐶', color: '#00ff00' });
+  host.emit('host:next', { expected: 'lobby' });
+  await viewIn(player, 'answering');
+  assert.deepEqual(await call(player, 'player:answer', { questionIndex: 0, answer: { choices: [0] } }), { ok: true });
+  assert.deepEqual(await call(player, 'player:answer', { questionIndex: 0, answer: { choices: [1] } }), { ok: false, error: 'duplicate' });
+  const v = (await until(() => player.views.findLast((x) => x.phase === 'answering' && 'answered' in x && x.answered === true))) as PlayerView;
+  assert.equal(v.phase, 'answering');
+});
+
+test('game keeps its quiz snapshot', async (t) => {
+  const b = await boot();
+  t.after(b.close);
+  const { host, player } = await hostWithPlayer(b);
+  const api = (method: string, body?: unknown) =>
+    fetch(`${b.srv.url}/api/quizzes/${b.quizId}`, { method, headers: { 'content-type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) });
+  assert.equal((await api('PUT', { ...QUIZ, questions: [{ ...QUIZ.questions[0], question: 'Modifiée ?' }] })).status, 200);
+  assert.equal((await api('DELETE')).status, 204);
+  host.emit('host:next', { expected: 'lobby' });
+  const v = (await viewIn(player, 'answering')) as Extract<PlayerView, { phase: 'answering' }>;
+  assert.equal(v.question.question, 'Première ?');
+  assert.equal(v.progress.total, 2);
+});
+
+test('podium writes history', async (t) => {
+  const b = await boot();
+  t.after(b.close);
+  const { host, player } = await hostWithPlayer(b);
+  host.emit('host:next', { expected: 'lobby' });
+  await viewIn(player, 'answering');
+  await call(player, 'player:answer', { questionIndex: 0, answer: { choices: [0] } });
+  await viewIn(host, 'reveal');
+  host.emit('host:next', { expected: 'reveal' });
+  await viewIn(host, 'leaderboard');
+  host.emit('host:next', { expected: 'leaderboard' });
+  await viewIn(player, 'answering');
+  await call(player, 'player:answer', { questionIndex: 1, answer: { choices: [1] } });
+  await viewIn(host, 'reveal');
+  host.emit('host:next', { expected: 'reveal' });
+  await viewIn(player, 'podium');
+  const history = await until(async () => {
+    const list = (await (await fetch(`${b.srv.url}/api/history`)).json()) as { quizTitle: string; players: { name: string; score: number }[] }[];
+    return list.length > 0 ? list : null;
+  });
+  const [entry] = history;
+  assert.equal(entry?.quizTitle, 'Réseau');
+  assert.equal(entry?.players[0]?.name, 'Alice');
+  assert.ok((entry?.players[0]?.score ?? 0) > 0);
+});
