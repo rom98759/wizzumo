@@ -1,4 +1,4 @@
-import type { ChoiceQuestion } from '../quiz.ts';
+import type { Answer, ChoiceQuestion, TrueFalseQuestion } from '../quiz.ts';
 import { LIMITS, readBase, reader, type Raw, type ValidationIssue } from './fields.ts';
 
 /** Reads a list of unique answer indices within [0, optionCount). */
@@ -29,4 +29,16 @@ export function validate(raw: Raw, path: string) {
     shuffleAnswers: r.bool('shuffleAnswers', false),
   };
   return { value, issues };
+}
+
+export function sameSet(a: number[], b: number[]): boolean {
+  if (a.length !== b.length) return false;
+  const set = new Set(a);
+  return set.size === a.length && b.every((x) => set.has(x));
+}
+
+export function accuracy(q: ChoiceQuestion | TrueFalseQuestion, a: Answer): number {
+  if (!('choices' in a) || !Array.isArray(a.choices) || !a.choices.every(Number.isInteger)) return 0;
+  const correct = q.type === 'quiz' ? q.correct : [q.correct];
+  return sameSet(a.choices, correct) ? 1 : 0;
 }

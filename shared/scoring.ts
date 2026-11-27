@@ -1,0 +1,46 @@
+import type { Answer, Question, ScoredQuestion } from './quiz.ts';
+import * as choice from './questionTypes/choice.ts';
+import * as slider from './questionTypes/slider.ts';
+import * as open from './questionTypes/open.ts';
+import * as order from './questionTypes/order.ts';
+
+export { normalizeText } from './text.ts';
+
+const MAX_LATENCY_COMPENSATION_MS = 1000;
+
+export function isScored(q: Question): q is Exclude<ScoredQuestion, { type: 'poll' }> {
+  return q.type !== 'poll' && q.type !== 'content';
+}
+
+/** 0..1 ; indices and orders must already be in the question's original order. */
+export function accuracy(q: Question, a: Answer): number {
+  switch (q.type) {
+    case 'quiz':
+    case 'true_false':
+      return choice.accuracy(q, a);
+    case 'slider':
+      return slider.accuracy(q, a);
+    case 'open':
+      return open.accuracy(q, a);
+    case 'order':
+      return order.accuracy(q, a);
+    case 'poll':
+    case 'content':
+      return 0;
+  }
+}
+
+/**
+ * Time the player actually spent: the opening reached them half a round trip late and their
+ * answer took another half to arrive. Capped so a fake huge latency cannot buy speed.
+ */
+export function answeredElapsedMs(p: { openedAt: number; receivedAt: number; rttMs: number }): number {
+  const compensation = Math.min(Math.max(0, p.rttMs), MAX_LATENCY_COMPENSATION_MS);
+  return Math.max(0, p.receivedAt - p.openedAt - compensation);
+}
+
+export function points(p: { accuracy: number; elapsedMs: number; timeLimitMs: number; multiplier: 0 | 1 | 2 }): number {
+  if (p.accuracy <= 0 || p.multiplier === 0) return 0;
+  const speedRatio = Math.min(1, Math.max(0, (p.timeLimitMs - p.elapsedMs) / p.timeLimitMs));
+  return Math.round((500 + 500 * speedRatio) * p.accuracy) * p.multiplier;
+}

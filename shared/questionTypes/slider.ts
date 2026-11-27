@@ -1,4 +1,4 @@
-import type { SliderQuestion } from '../quiz.ts';
+import type { Answer, SliderQuestion } from '../quiz.ts';
 import { LIMITS, readBase, reader, type Raw, type ValidationIssue } from './fields.ts';
 
 const MAX_STEPS = 10_000;
@@ -31,4 +31,12 @@ export function validate(raw: Raw, path: string) {
     unit: r.text('unit', { max: LIMITS.unit }),
   };
   return { value, issues };
+}
+
+export function accuracy(q: SliderQuestion, a: Answer): number {
+  if (!('value' in a) || typeof a.value !== 'number' || !Number.isFinite(a.value)) return 0;
+  const diff = Math.abs(a.value - q.correct);
+  if (diff === 0) return 1;
+  if (q.margin === 0) return 0;
+  return Math.max(0, 1 - diff / q.margin);
 }
