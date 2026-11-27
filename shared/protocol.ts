@@ -97,16 +97,17 @@ export type ServerToClient = {
 
 export type AckResult<T> = ({ ok: true } & T) | { ok: false; error: string };
 export type Ack<T> = (r: AckResult<T>) => void;
-export type JoinInfo = { joinUrl: string; joinUrlCertain: boolean; qr: string };
+/** remoteUrl carries the host token: only controllers ever receive it. */
+export type JoinInfo = { joinUrl: string; joinUrlCertain: boolean; qr: string; remoteUrl: string; remoteQr: string };
 export type Empty = Record<never, never>;
 
 export type ClientToServer = {
-  'host:create': (p: { quizId: string; origin: string }, ack: Ack<JoinInfo & { code: string; hostToken: string; remoteUrl: string }>) => void;
+  'host:create': (p: { quizId: string; origin: string }, ack: Ack<JoinInfo & { code: string; hostToken: string }>) => void;
   /** also returns the join info so a reloaded TV can redraw its QR code */
   'host:attach': (p: { code: string; hostToken: string; role: 'screen' | 'remote' }, ack: Ack<JoinInfo>) => void;
   'host:setJoinBase': (p: { base: string }, ack: Ack<JoinInfo>) => void;
   'host:settings': (p: { mode?: GameMode; shuffleQuestions?: boolean; muted?: boolean }) => void;
-  'host:team:create': (p: { name: string; color: string }) => void;
+  'host:team:create': (p: { name?: string; color?: string }) => void;
   'host:team:delete': (p: { teamId: string }) => void;
   'host:team:shuffle': (p: { count?: number }) => void;
   'host:kick': (p: { playerId: string }) => void;

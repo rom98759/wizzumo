@@ -1,0 +1,50 @@
+import { useEffect, useState } from 'react';
+import { t } from '../i18n/fr.ts';
+import { api, type QuizSummary } from '../net/api.ts';
+import s from './host.module.css';
+
+type State = { kind: 'loading' } | { kind: 'error' } | { kind: 'ready'; quizzes: QuizSummary[] };
+
+export function QuizPicker({ onPick, error }: { onPick: (quizId: string) => Promise<void>; error: string | null }) {
+  const [state, setState] = useState<State>({ kind: 'loading' });
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const load = () => {
+    setState({ kind: 'loading' });
+    void api.quizzes().then((r) => setState(r.ok ? { kind: 'ready', quizzes: r.data } : { kind: 'error' }));
+  };
+  useEffect(load, []);
+
+  const pick = async (id: string) => {
+    setBusyId(id);
+    await onPick(id);
+    setBusyId(null);
+  };
+
+  return (
+    <main className={s.page}>
+      <h1 className={s.h1}>{t.picker.title}</h1>
+      {error && <p className={s.alert} role="alert">{error}</p>}
+      {state.kind === 'loading' && <p className={s.muted}>{t.loading}</p>}
+      {state.kind === 'error' && (
+        <div className={s.stack}>
+          <p className={s.alert} role="alert">{t.picker.error}</p>
+          <button className="btn btn-secondary" type="button" onClick={load}>{t.picker.retry}</button>
+        </div>
+      )}
+      {state.kind === 'ready' && state.quizzes.length === 0 && <p className={s.muted}>{t.picker.empty}</p>}
+      {state.kind === 'ready' && state.quizzes.length > 0 && (
+        <ul className={s.quizList}>
+          {state.quizzes.map((q) => (
+            <li key={q.id}>
+              <span className={s.quizTitle}>{q.title}</span>
+              <span className={`${s.muted} num`}>{t.picker.count(q.questionCount)}</span>
+              <button className="btn btn-primary" type="button" aria-busy={busyId === q.id} disabled={busyId !== null && busyId !== q.id} onClick={() => void pick(q.id)}>
+                {t.picker.start}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </main>
+  );
+}

@@ -112,3 +112,16 @@ test('presets provide at least 8 names and colors', () => {
   assert.ok(TEAM_PRESETS.length >= 8);
   for (const p of TEAM_PRESETS) assert.match(p.color, /^#[0-9a-f]{6}$/i);
 });
+
+test('a team created without name or colour takes an unused preset', () => {
+  const { game } = setup(0);
+  const a = game.createTeam(null, '');
+  const b = game.createTeam('Les Bidules', '');
+  assert.ok(a.ok && b.ok);
+  const [ta, tb] = game.hostView().teams;
+  assert.ok(ta && tb);
+  assert.notEqual(ta.name, '');
+  assert.match(ta.color, /^#[0-9a-f]{6}$/);
+  assert.notEqual(tb.color, '#7c3aed');
+  assert.notEqual(ta.color, tb.color);
+});

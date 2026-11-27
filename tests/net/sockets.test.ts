@@ -303,3 +303,13 @@ test('remote mute reaches the screen and ignores non-boolean values', async (t) 
   await until(() => host.views.findLast((v) => 'muted' in v && v.muted === true));
   assert.equal(host.views.some((v) => 'muted' in v && (v as { muted: unknown }).muted === 'yes'), false);
 });
+
+test('screen re-attach gets the remote link and its qr again', async (t) => {
+  const b = await boot();
+  t.after(b.close);
+  const { created } = await hostWithPlayer(b);
+  const screen = await b.client();
+  const r = await call(screen, 'host:attach', { code: created.code, hostToken: created.hostToken, role: 'screen' });
+  assert.equal(r.remoteUrl, created.remoteUrl);
+  assert.match(r.remoteQr, /^data:image\/png;base64,/);
+});

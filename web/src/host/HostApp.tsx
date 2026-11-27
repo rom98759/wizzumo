@@ -1,3 +1,127 @@
-export default function HostApp(_props: Record<string, unknown>) {
-  return null;
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import type { HostView, JoinInfo } from '../../../shared/protocol.ts';
+import { t } from '../i18n/fr.ts';
+import { api } from '../net/api.ts';
+import { connect, emitAck, type KClient } from '../net/client.ts';
+import { createSession } from '../net/session.ts';
+import { useRoom } from '../net/useRoom.ts';
+import { hostAction } from './keys.ts';
+import { Lobby } from './Lobby.tsx';
+import { Login } from './Login.tsx';
+import { QuizPicker } from './QuizPicker.tsx';
+import s from './host.module.css';
+
+const session = createSession(sessionStorage);
+
+type Access = 'checking' | 'login' | 'ok' | 'offline';
+
+/** The TV scales its rem-based type with the screen width (16px at 1280, 24px at 1920). */
+function useTvScale() {
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.add('tv-scale');
+    return () => root.classList.remove('tv-scale');
+  }, []);
+}
+
+export default function HostApp() {
+  useTvScale();
+  const socket = useMemo(connect, []);
+  const [access, setAccess] = useState<Access>('checking');
+  const [room, setRoom] = useState(() => session.loadHost());
+  const [join, setJoin] = useState<JoinInfo | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const checkAccess = useCallback(() => {
+    setAccess('checking');
+    void api.session().then((r) => setAccess(!r.ok ? 'offline' : r.data.authRequired && !r.data.authenticated ? 'login' : 'ok'));
+  }, []);
+  useEffect(checkAccess, [checkAccess]);
+
+  const attach = useCallback(() => {
+    if (!room) return;
+    void emitAck(socket, 'host:attach', { code: room.code, hostToken: room.hostToken, role: 'screen' }).then((r) => {
+      if (r.ok) return setJoin(r);
+      if (r.error === 'timeout') return;
+      session.clearHost();
+      setRoom(null);
+      setError(t.picker.lost);
+    });
+  }, [room, socket]);
+  const live = useRoom<HostView>(socket, attach);
+
+  const create = async (quizId: string) => {
+    setError(null);
+    const r = await emitAck(socket, 'host:create', { quizId, origin: location.origin });
+    if (!r.ok) return setError(r.error === 'auth' ? t.picker.authLost : t.picker.createFailed);
+    const saved = { code: r.code, hostToken: r.hostToken };
+    session.saveHost(saved);
+    setJoin(r);
+    setRoom(saved);
+  };
+
+  const leave = () => {
+    session.clearHost();
+    live.reset();
+    setJoin(null);
+    setRoom(null);
+  };
+
+  useHostKeys(socket, live.view);
+
+  if (access === 'checking') return <main className={s.center}><p className={s.muted}>{t.loading}</p></main>;
+  if (access === 'offline') {
+    return (
+      <main className={s.center}>
+        <div className={s.card}>
+          <p className={s.alert} role="alert">{t.picker.offline}</p>
+          <button className="btn btn-secondary" type="button" onClick={checkAccess}>{t.picker.retry}</button>
+        </div>
+      </main>
+    );
+  }
+  if (access === 'login') return <Login onDone={checkAccess} />;
+  if (live.closed) {
+    return (
+      <main className={s.center}>
+        <div className={s.card}>
+          <h1 className={s.h1}>{t.host.closed}</h1>
+          <button className="btn btn-primary btn-lg" type="button" onClick={leave}>{t.host.newGame}</button>
+        </div>
+      </main>
+    );
+  }
+  if (!room) return <QuizPicker onPick={create} error={error} />;
+  const view = live.view;
+  if (!view || !join) return <main className={s.center}><p className={s.muted}>{t.loading}</p></main>;
+
+  return (
+    <>
+      {view.phase === 'lobby' ? (
+        <Lobby view={view} join={join} socket={socket} onJoinInfo={setJoin} onNext={() => socket.emit('host:next', { expected: 'lobby' })} />
+      ) : (
+        <main className={s.center}><p className={s.muted}>{view.phase}</p></main>
+      )}
+      {!live.connected && <p className={s.banner} role="status">{t.reconnecting}</p>}
+    </>
+  );
+}
+
+function useHostKeys(socket: KClient, view: HostView | null) {
+  useEffect(() => {
+    if (!view) return;
+    const onKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      // Typing in a field or pressing a focused button must keep its own meaning.
+      if (target?.closest('input, textarea, select, button, a')) return;
+      const action = hostAction(e.key, view.phase, view.players.length);
+      if (!action) return;
+      e.preventDefault();
+      if (action === 'next') socket.emit('host:next', { expected: view.phase });
+      if (action === 'pause') socket.emit(view.paused ? 'host:resume' : 'host:pause');
+      if (action === 'mute') socket.emit('host:settings', { muted: !view.muted });
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [socket, view]);
 }

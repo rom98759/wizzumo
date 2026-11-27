@@ -127,8 +127,12 @@ export function attachSockets(io: IO, deps: SocketDeps): { closeAll(): void } {
       interfaces: (deps.interfaces ?? os.networkInterfaces)(),
     }));
     const joinUrl = `${join.base}/?code=${room.code}`;
-    const qr = await QRCode.toDataURL(joinUrl, { margin: 1, width: 512 });
-    return { joinUrl, joinUrlCertain: join.certain, qr };
+    const remoteUrl = `${join.base}/host/remote#code=${room.code}&token=${room.hostToken}`;
+    const [qr, remoteQr] = await Promise.all([
+      QRCode.toDataURL(joinUrl, { margin: 1, width: 512 }),
+      QRCode.toDataURL(remoteUrl, { margin: 1, width: 256 }),
+    ]);
+    return { joinUrl, joinUrlCertain: join.certain, qr, remoteUrl, remoteQr };
   }
 
   // ---- per-socket attachment ----
@@ -259,9 +263,7 @@ export function attachSockets(io: IO, deps: SocketDeps): { closeAll(): void } {
       });
       attachController(socket, room);
       touch(room);
-      const info = await joinInfo(room);
-      const remoteUrl = `${room.join.base}/host/remote#code=${room.code}&token=${room.hostToken}`;
-      return { ok: true, code: room.code, hostToken: room.hostToken, remoteUrl, ...info };
+      return { ok: true, code: room.code, hostToken: room.hostToken, ...(await joinInfo(room)) };
     });
 
     on('host:attach', async (p) => {
@@ -294,7 +296,7 @@ export function attachSockets(io: IO, deps: SocketDeps): { closeAll(): void } {
         if (typeof p.muted === 'boolean') room.game.setMuted(p.muted);
       }),
     );
-    on('host:team:create', control((room, p) => void room.game.createTeam(str(p.name), str(p.color))));
+    on('host:team:create', control((room, p) => void room.game.createTeam(str(p.name).trim() ? str(p.name) : null, str(p.color))));
     on('host:team:delete', control((room, p) => room.game.deleteTeam(str(p.teamId))));
     on(
       'host:team:shuffle',

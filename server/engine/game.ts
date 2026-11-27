@@ -358,12 +358,15 @@ export class Game {
     return [...this.players.values()].filter((p) => p.teamId === teamId).map((p) => p.id);
   }
 
-  createTeam(name: string, color: string, byPlayerId?: string): { ok: true; teamId: string } | { ok: false; error: TeamError } {
+  /** `name: null` picks the next unused preset (host "add a team" button); a blank string is an error. */
+  createTeam(name: string | null, color: string, byPlayerId?: string): { ok: true; teamId: string } | { ok: false; error: TeamError } {
     if (this._phase !== 'lobby') return { ok: false, error: 'phase' };
     if (this.teams.size >= MAX_TEAMS) return { ok: false, error: 'limit' };
-    const clean = sanitizeName(name, this.teamList().map((t) => t.name));
+    const taken = this.teamList();
+    const preset = TEAM_PRESETS.find((p) => !taken.some((t) => t.name === p.name || t.color === p.color)) ?? TEAM_PRESETS[taken.length % TEAM_PRESETS.length]!;
+    const clean = sanitizeName(name ?? preset.name, taken.map((t) => t.name));
     if (!clean) return { ok: false, error: 'name' };
-    const team: Team = { id: randomUUID(), name: clean, color: sanitizeColor(color) };
+    const team: Team = { id: randomUUID(), name: clean, color: /^#[0-9a-f]{6}$/i.test(color) ? sanitizeColor(color) : preset.color };
     this.teams.set(team.id, team);
     const creator = byPlayerId ? this.players.get(byPlayerId) : undefined;
     if (creator) creator.teamId = team.id;
