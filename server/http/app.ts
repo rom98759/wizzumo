@@ -1,0 +1,133 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { randomUUID } from 'node:crypto';
+import express, { type ErrorRequestHandler, type Request, type Response } from 'express';
+import multer from 'multer';
+import type { Config } from '../config.ts';
+import type { QuizStore } from '../store/quizStore.ts';
+import type { HistoryStore } from '../store/historyStore.ts';
+import type { Auth } from './auth.ts';
+import { createRateLimiter } from './rateLimit.ts';
+
+const LOGIN_LIMIT = 5;
+const LOGIN_WINDOW_MS = 60_000;
+const MAX_UPLOAD_BYTES = 8 * 1024 * 1024;
+// SVG is excluded on purpose: it can carry scripts
+const IMAGE_TYPES: Record<string, string> = {
+  'image/png': '.png',
+  'image/jpeg': '.jpg',
+  'image/gif': '.gif',
+  'image/webp': '.webp',
+};
+const SPA_ROUTES = ['/host', '/host/*', '/admin', '/admin/*'];
+
+export type AppDeps = { cfg: Config; quizzes: QuizStore; history: HistoryStore; auth: Auth };
+
+export function createApp({ cfg, quizzes, history, auth }: AppDeps): express.Express {
+  const app = express();
+  app.disable('x-powered-by');
+  app.use((_req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    next();
+  });
+  app.use(express.json({ limit: '1mb' }));
+
+  const loginLimiter = createRateLimiter(LOGIN_LIMIT, LOGIN_WINDOW_MS);
+  const admin = auth.requireAdmin;
+
+  // ---- session ----
+  app.get('/api/session', (req, res) => {
+    res.json({ authRequired: auth.authRequired, authenticated: auth.allowed(req.headers.cookie) });
+  });
+  app.post('/api/login', (req, res) => {
+    if (!loginLimiter.hit(req.ip ?? 'unknown')) return void res.status(429).json({ error: 'rate_limited' });
+    if (!auth.checkPassword(req.body?.password)) return void res.status(401).json({ error: 'auth' });
+    res.setHeader('Set-Cookie', auth.sessionCookie()).status(204).end();
+  });
+  app.post('/api/logout', (_req, res) => {
+    res.setHeader('Set-Cookie', auth.clearCookie()).status(204).end();
+  });
+
+  // ---- quizzes ----
+  const param = (req: Request) => String(req.params.id ?? '');
+  const create = (req: Request, res: Response) => {
+    const r = quizzes.create(req.body);
+    if (!r.ok) return void res.status(400).json({ issues: r.issues });
+    res.status(201).json(r.quiz);
+  };
+
+  app.get('/api/quizzes', admin, (_req, res) => void res.json(quizzes.list()));
+  app.post('/api/quizzes', admin, create);
+  app.post('/api/quizzes/import', admin, create);
+  app.get('/api/quizzes/:id', admin, (req, res) => {
+    const q = quizzes.get(param(req));
+    if (!q) return void res.status(404).json({ error: 'not_found' });
+    res.json(q);
+  });
+  app.get('/api/quizzes/:id/export', admin, (req, res) => {
+    const q = quizzes.get(param(req));
+    if (!q) return void res.status(404).json({ error: 'not_found' });
+    const { id, ...portable } = q;
+    res.setHeader('Content-Disposition', `attachment; filename="${id}.json"`);
+    res.json(portable);
+  });
+  app.put('/api/quizzes/:id', admin, (req, res) => {
+    const r = quizzes.update(param(req), req.body);
+    if (!r) return void res.status(404).json({ error: 'not_found' });
+    if (!r.ok) return void res.status(400).json({ issues: r.issues });
+    res.json(r.quiz);
+  });
+  app.delete('/api/quizzes/:id', admin, (req, res) => {
+    if (!quizzes.remove(param(req))) return void res.status(404).json({ error: 'not_found' });
+    res.status(204).end();
+  });
+
+  // ---- media ----
+  const uploadsDir = path.join(cfg.dataDir, 'uploads');
+  fs.mkdirSync(uploadsDir, { recursive: true });
+  const upload = multer({
+    storage: multer.diskStorage({
+      destination: uploadsDir,
+      filename: (_req, file, cb) => cb(null, `${randomUUID()}${IMAGE_TYPES[file.mimetype] ?? ''}`),
+    }),
+    limits: { fileSize: MAX_UPLOAD_BYTES, files: 1 },
+    fileFilter: (_req, file, cb) => cb(null, file.mimetype in IMAGE_TYPES),
+  });
+  app.post('/api/media', admin, upload.single('image'), (req, res) => {
+    if (!req.file) return void res.status(400).json({ error: 'image_type' });
+    res.status(201).json({ url: `/uploads/${req.file.filename}` });
+  });
+  app.get('/api/media', admin, (_req, res) => {
+    const files = fs
+      .readdirSync(uploadsDir)
+      .filter((f) => Object.values(IMAGE_TYPES).includes(path.extname(f)))
+      .map((f) => ({ url: `/uploads/${f}`, uploadedAt: fs.statSync(path.join(uploadsDir, f)).mtimeMs }))
+      .sort((a, b) => b.uploadedAt - a.uploadedAt);
+    res.json(files);
+  });
+  app.use('/uploads', express.static(uploadsDir, { index: false, dotfiles: 'deny', maxAge: '7d' }));
+
+  // ---- history ----
+  app.get('/api/history', admin, (_req, res) => void res.json(history.list()));
+
+  // ---- web app ----
+  const indexHtml = path.join(cfg.webDir, 'index.html');
+  if (fs.existsSync(indexHtml)) {
+    app.use(express.static(cfg.webDir, { index: 'index.html' }));
+    app.get(SPA_ROUTES, (_req, res) => res.sendFile(indexHtml));
+  }
+
+  app.use((_req, res) => void res.status(404).json({ error: 'not_found' }));
+
+  const onError: ErrorRequestHandler = (err, _req, res, _next) => {
+    if (err instanceof multer.MulterError) {
+      return void res.status(err.code === 'LIMIT_FILE_SIZE' ? 413 : 400).json({ error: err.code.toLowerCase() });
+    }
+    const status = typeof err?.status === 'number' && err.status >= 400 && err.status < 500 ? err.status : 500;
+    if (status === 500) console.error(err);
+    res.status(status).json({ error: status === 500 ? 'internal' : (err.type ?? 'bad_request') });
+  };
+  app.use(onError);
+
+  return app;
+}

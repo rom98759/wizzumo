@@ -1,0 +1,180 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import type { AddressInfo } from 'node:net';
+import { createApp } from '../../server/http/app.ts';
+import { createAuth } from '../../server/http/auth.ts';
+import { loadConfig, type Config } from '../../server/config.ts';
+import { createQuizStore } from '../../server/store/quizStore.ts';
+import { createHistoryStore } from '../../server/store/historyStore.ts';
+
+const quiz = { title: 'Mon quiz', questions: [{ type: 'quiz', question: 'Capitale ?', options: ['Paris', 'Lyon'], correct: [0] }] };
+// smallest valid PNG header bytes are enough: the server trusts the declared type only for the extension
+const PNG = Buffer.from('89504e470d0a1a0a0000000d49484452', 'hex');
+
+async function start(overrides: Partial<Config> = {}) {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kl-http-'));
+  const cfg: Config = { ...loadConfig({}), dataDir, ...overrides };
+  const app = createApp({ cfg, quizzes: createQuizStore(dataDir), history: createHistoryStore(dataDir), auth: createAuth(cfg) });
+  const server = app.listen(0);
+  await new Promise((r) => server.once('listening', r));
+  const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  let cookie = '';
+  const call = async (method: string, url: string, body?: unknown, headers: Record<string, string> = {}) => {
+    const init: RequestInit = { method, headers: { ...headers, ...(cookie ? { cookie } : {}) } };
+    if (body instanceof FormData) init.body = body;
+    else if (body !== undefined) {
+      init.body = JSON.stringify(body);
+      (init.headers as Record<string, string>)['content-type'] = 'application/json';
+    }
+    const res = await fetch(base + url, init);
+    const setCookie = res.headers.get('set-cookie');
+    if (setCookie) cookie = setCookie.split(';')[0] ?? '';
+    return res;
+  };
+  return { call, dataDir, close: () => new Promise((r) => server.close(r)) };
+}
+
+test('without password everything is open', async (t) => {
+  const s = await start({ adminPassword: null });
+  t.after(s.close);
+  assert.deepEqual(await (await s.call('GET', '/api/session')).json(), { authRequired: false, authenticated: true });
+  const created = await s.call('POST', '/api/quizzes', quiz);
+  assert.equal(created.status, 201);
+  const { id } = (await created.json()) as { id: string };
+  assert.equal((await s.call('GET', `/api/quizzes/${id}`)).status, 200);
+  const list = (await (await s.call('GET', '/api/quizzes')).json()) as unknown[];
+  assert.equal(list.length, 1);
+  assert.equal((await s.call('GET', '/api/history')).status, 200);
+});
+
+test('with password writes need the cookie', async (t) => {
+  const s = await start({ adminPassword: 'sapin-2026' });
+  t.after(s.close);
+  assert.deepEqual(await (await s.call('GET', '/api/session')).json(), { authRequired: true, authenticated: false });
+  assert.equal((await s.call('POST', '/api/quizzes', quiz)).status, 401);
+  assert.equal((await s.call('GET', '/api/quizzes')).status, 401);
+  assert.equal((await s.call('POST', '/api/login', { password: 'faux' })).status, 401);
+  const login = await s.call('POST', '/api/login', { password: 'sapin-2026' });
+  assert.equal(login.status, 204);
+  assert.match(login.headers.get('set-cookie') ?? '', /kl_session=.*HttpOnly.*SameSite=Lax/i);
+  assert.equal((await s.call('POST', '/api/quizzes', quiz)).status, 201);
+  assert.equal((await s.call('POST', '/api/logout')).status, 204);
+  assert.equal((await s.call('GET', '/api/quizzes')).status, 401);
+});
+
+test('forged or expired session cookies are refused', () => {
+  const cfg: Config = { ...loadConfig({}), adminPassword: 'x', sessionSecret: 'secret' };
+  const auth = createAuth(cfg);
+  const good = auth.sessionCookie().split(';')[0]!;
+  assert.equal(auth.isAuthed(good), true);
+  const [, value] = good.split('=');
+  const [exp, sig] = value!.split('.');
+  assert.equal(auth.isAuthed(`kl_session=${Number(exp) + 1}.${sig}`), false);
+  assert.equal(auth.isAuthed(`kl_session=${exp}.${'0'.repeat(64)}`), false);
+  assert.equal(auth.isAuthed('kl_session=garbage'), false);
+  assert.equal(auth.isAuthed(undefined), false);
+  const other = createAuth({ ...cfg, sessionSecret: 'other' });
+  assert.equal(other.isAuthed(good), false);
+});
+
+test('login is rate limited', async (t) => {
+  const s = await start({ adminPassword: 'sapin-2026' });
+  t.after(s.close);
+  for (let i = 0; i < 5; i++) assert.equal((await s.call('POST', '/api/login', { password: 'non' })).status, 401);
+  assert.equal((await s.call('POST', '/api/login', { password: 'sapin-2026' })).status, 429);
+});
+
+test('invalid quiz returns 400 with issues', async (t) => {
+  const s = await start();
+  t.after(s.close);
+  const res = await s.call('POST', '/api/quizzes', { title: '', questions: [] });
+  assert.equal(res.status, 400);
+  const body = (await res.json()) as { issues: unknown[] };
+  assert.ok(body.issues.length > 0);
+  assert.equal((await s.call('PUT', '/api/quizzes/absent', quiz)).status, 404);
+  assert.equal((await s.call('GET', '/api/quizzes/..%2Fx')).status, 404);
+  assert.equal((await s.call('DELETE', '/api/quizzes/absent')).status, 404);
+  const bad = await s.call('POST', '/api/quizzes', undefined, { 'content-type': 'application/json' });
+  assert.equal(bad.status, 400);
+  const broken = await fetch(`${(await s.call('GET', '/api/session')).url.replace('/api/session', '')}/api/quizzes`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: '{ pas du json',
+  });
+  assert.equal(broken.status, 400);
+  assert.ok(((await broken.json()) as { error: string }).error);
+});
+
+test('update and delete', async (t) => {
+  const s = await start();
+  t.after(s.close);
+  const { id } = (await (await s.call('POST', '/api/quizzes', quiz)).json()) as { id: string };
+  const put = await s.call('PUT', `/api/quizzes/${id}`, { ...quiz, title: 'Renommé' });
+  assert.equal(put.status, 200);
+  assert.equal(((await put.json()) as { title: string }).title, 'Renommé');
+  assert.equal((await s.call('DELETE', `/api/quizzes/${id}`)).status, 204);
+  assert.equal((await s.call('GET', `/api/quizzes/${id}`)).status, 404);
+});
+
+test('export then import round-trips', async (t) => {
+  const s = await start();
+  t.after(s.close);
+  const { id } = (await (await s.call('POST', '/api/quizzes', quiz)).json()) as { id: string };
+  const exp = await s.call('GET', `/api/quizzes/${id}/export`);
+  assert.equal(exp.status, 200);
+  assert.match(exp.headers.get('content-disposition') ?? '', /attachment; filename="mon-quiz\.json"/);
+  const exported = (await exp.json()) as Record<string, unknown>;
+  assert.equal('id' in exported, false);
+  const imp = await s.call('POST', '/api/quizzes/import', exported);
+  assert.equal(imp.status, 201);
+  const imported = (await imp.json()) as { id: string; title: string; questions: unknown[] };
+  assert.equal(imported.id, 'mon-quiz-2');
+  assert.deepEqual(imported.questions, (await (await s.call('GET', `/api/quizzes/${id}`)).json() as { questions: unknown[] }).questions);
+});
+
+test('upload accepts png and rejects svg', async (t) => {
+  const s = await start();
+  t.after(s.close);
+  const png = new FormData();
+  png.append('image', new Blob([PNG], { type: 'image/png' }), 'chat.png');
+  const ok = await s.call('POST', '/api/media', png);
+  assert.equal(ok.status, 201);
+  const { url } = (await ok.json()) as { url: string };
+  assert.match(url, /^\/uploads\/[0-9a-f-]+\.png$/);
+  const served = await s.call('GET', url);
+  assert.equal(served.status, 200);
+  assert.equal(served.headers.get('x-content-type-options'), 'nosniff');
+  const list = (await (await s.call('GET', '/api/media')).json()) as { url: string }[];
+  assert.deepEqual(list.map((m) => m.url), [url]);
+
+  const svg = new FormData();
+  svg.append('image', new Blob(['<svg onload="alert(1)"/>'], { type: 'image/svg+xml' }), 'x.svg');
+  const rejected = await s.call('POST', '/api/media', svg);
+  assert.equal(rejected.status, 400);
+  assert.deepEqual(fs.readdirSync(path.join(s.dataDir, 'uploads')).length, 1);
+});
+
+test('upload needs the admin cookie when a password is set', async (t) => {
+  const s = await start({ adminPassword: 'x' });
+  t.after(s.close);
+  const png = new FormData();
+  png.append('image', new Blob([PNG], { type: 'image/png' }), 'chat.png');
+  assert.equal((await s.call('POST', '/api/media', png)).status, 401);
+});
+
+test('spa fallback serves index for /host/remote', async (t) => {
+  const webDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kl-web-'));
+  fs.writeFileSync(path.join(webDir, 'index.html'), '<!doctype html><title>KL</title>');
+  const s = await start({ webDir });
+  t.after(s.close);
+  for (const p of ['/', '/host', '/host/remote', '/admin', '/admin/quiz/abc']) {
+    const res = await s.call('GET', p);
+    assert.equal(res.status, 200, p);
+    assert.match(await res.text(), /<title>KL<\/title>/);
+  }
+  assert.equal((await s.call('GET', '/api/nope')).status, 404);
+  assert.equal((await s.call('GET', '/nope.js')).status, 404);
+});
