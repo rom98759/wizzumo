@@ -16,7 +16,7 @@
 .codeInput { font-size: var(--step-3) !important; font-weight: 700 !important; letter-spacing: 0.08em; font-variant-numeric: tabular-nums; }
 .avatarField { border: 0; padding: 0; margin: 0; display: grid; gap: var(--space-2); }
 .avatarField legend { font-weight: 600; padding: 0; margin-bottom: var(--space-2); }
-.avatars { display: grid; grid-template-columns: repeat(6, 1fr); gap: var(--space-2); }
+.avatars { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: var(--space-2); }
 .avatars button {
   aspect-ratio: 1; min-height: 44px; border: 0; border-radius: var(--radius-md); background: var(--surface);
   font-size: var(--step-2); cursor: pointer; transition: background var(--dur-fast) var(--ease-out);
@@ -73,3 +73,7 @@
 .awards ul { list-style: none; padding: 0; margin: var(--space-3) 0 0; display: grid; gap: var(--space-3); }
 .awards li { display: grid; gap: var(--space-1); padding: var(--space-3) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
 .awards li span { color: var(--text-2); }
+
+/* the answer just sent, recalled while waiting */
+.recall { max-width: 100%; padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--surface); font-size: var(--step-1); font-weight: 700; overflow-wrap: anywhere; }
+.recallLabel { color: var(--text-2); font-weight: 600; }

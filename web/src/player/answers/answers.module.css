@@ -24,7 +24,18 @@
 
 .sliderVal { font-family: var(--font-display); font-size: var(--step-7); font-weight: 800; line-height: 1; text-align: center; }
 .sliderUnit { text-align: center; color: var(--text-2); }
-.range { width: 100%; accent-color: var(--accent); height: 44px; }
+.range { width: 100%; height: 48px; appearance: none; -webkit-appearance: none; background: transparent; cursor: pointer; }
+/* a thumb big enough for a thumb: 36 px, not the browser's 8 px default */
+.range::-webkit-slider-runnable-track { height: 10px; border-radius: var(--radius-pill); background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--border); }
+.range::-moz-range-track { height: 10px; border-radius: var(--radius-pill); background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--border); }
+.range::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 36px; height: 36px; margin-top: -13px; border-radius: 50%;
+  background: var(--accent); border: 4px solid var(--bg); box-shadow: 0 0 0 2px var(--accent), var(--shadow-1);
+}
+.range::-moz-range-thumb { width: 28px; height: 28px; border-radius: 50%; background: var(--accent); border: 4px solid var(--bg); box-shadow: 0 0 0 2px var(--accent); }
+.range:focus-visible { outline: none; }
+.range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 2px var(--accent), 0 0 0 5px var(--bg), 0 0 0 8px var(--focus); }
+.range:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 2px var(--accent), 0 0 0 5px var(--bg), 0 0 0 8px var(--focus); }
 .rangeEnds { display: flex; justify-content: space-between; color: var(--text-2); font-size: var(--step--1); }
 .grow { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: var(--space-4); }
 

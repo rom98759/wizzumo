@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import { t } from '../../i18n/fr.ts';
-import { snapSlider } from '../answer.ts';
+import { formatValue as fmt, snapSlider } from '../answer.ts';
 import s from './answers.module.css';
 
-const fmt = (n: number) => new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 6 }).format(n);
 
 export function Slider({ min, max, step, unit, busy, onSubmit }: { min: number; max: number; step: number; unit: string; busy: boolean; onSubmit: (v: number) => void }) {
   const [value, setValue] = useState(() => snapSlider((min + max) / 2, min, max, step));

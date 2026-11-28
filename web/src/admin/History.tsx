@@ -29,6 +29,7 @@ export function History() {
       )}
       {state.kind === 'ready' && state.games.length === 0 && <p className={s.empty}>{t.history.empty}</p>}
       {state.kind === 'ready' && state.games.length > 0 && (
+        <div className={s.tableWrap} tabIndex={0} role="region" aria-label={t.history.title}>
         <table className={s.table}>
           <thead>
             <tr>
@@ -56,6 +57,7 @@ export function History() {
             })}
           </tbody>
         </table>
+        </div>
       )}
     </main>
   );

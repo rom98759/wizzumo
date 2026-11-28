@@ -1,5 +1,6 @@
 import type { MyResult, PublicQuestion, Reveal } from '../../../shared/protocol.ts';
 import { TRUE_FALSE_OPTIONS } from '../../../shared/quiz.ts';
+import { formatValue as num } from './answer.ts';
 
 export type Tone = 'ok' | 'partial' | 'ko' | 'neutral';
 
@@ -15,7 +16,6 @@ export function vibrationPattern(tone: Tone): number[] {
   return [];
 }
 
-const num = (n: number) => new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 6 }).format(n);
 
 /** The expected answer as one line of text, for the "Raté" screen. */
 export function correctText(q: PublicQuestion, reveal: Reveal | null): string | null {

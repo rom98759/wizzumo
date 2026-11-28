@@ -50,7 +50,7 @@ export function Join({ socket, initialCode, notice, onJoined }: {
           value={code.length > 3 ? `${code.slice(0, 3)} ${code.slice(3)}` : code}
           onChange={(e) => setCode(normalizeCode(e.target.value))}
         />
-        <Field label={t.join.name} help={t.join.nameHelp} error={errors.name} autoComplete="nickname" maxLength={40} value={name} onChange={(e) => setName(e.target.value)} />
+        <Field label={t.join.name} help={t.join.nameHelp} error={errors.name} autoComplete="nickname" maxLength={20} value={name} onChange={(e) => setName(e.target.value)} />
         <fieldset className={s.avatarField}>
           <legend>{t.join.avatar}</legend>
           <div className={s.avatars}>

@@ -1,8 +1,9 @@
+import { useEffect } from 'react';
 import { Login } from '../host/Login.tsx';
 import { t } from '../i18n/fr.ts';
 import { useAccess } from '../net/useAccess.ts';
 import { ModeToggle } from '../ui/ModeToggle.tsx';
-import type { AdminPage } from '../router.ts';
+import { pageTitle, type AdminPage } from '../router.ts';
 import { Editor } from './Editor.tsx';
 import { History } from './History.tsx';
 import { LiveGames } from './LiveGames.tsx';
@@ -13,6 +14,9 @@ import s from './admin.module.css';
 export default function AdminApp({ initial }: { initial: AdminPage }) {
   const [access, checkAccess] = useAccess();
   const [page, go] = useAdminNav(initial);
+  useEffect(() => {
+    document.title = pageTitle({ name: 'admin', page });
+  }, [page]);
 
   if (access === 'checking') return <main className={s.center}><p className={s.muted}>{t.loading}</p></main>;
   if (access === 'offline') {

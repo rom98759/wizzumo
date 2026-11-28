@@ -46,7 +46,7 @@ export function Leaderboard({ view }: { view: LeaderboardView }) {
   );
 }
 
-export function Podium({ view }: { view: PodiumView }) {
+export function Podium({ view, onLeave }: { view: PodiumView; onLeave: () => void }) {
   const { me } = view;
   const names = new Map(view.top.map((p) => [p.id, p.name]));
   names.set(me.id, me.name);
@@ -71,6 +71,7 @@ export function Podium({ view }: { view: PodiumView }) {
       )}
       <h2 className={s.kind}>{t.standing.top}</h2>
       <Rows top={view.top} meId={me.id} />
+      <button className="btn btn-secondary btn-block" type="button" onClick={onLeave}>{t.standing.joinAnother}</button>
     </Phone>
   );
 }

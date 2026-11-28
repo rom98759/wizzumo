@@ -7,6 +7,7 @@ import { createSession } from '../net/session.ts';
 import { useRoom } from '../net/useRoom.ts';
 import { useTheme } from '../ui/useTheme.ts';
 import s from './remote.module.css';
+import { useCountdown } from '../ui/useCountdown.ts';
 
 const session = createSession(sessionStorage);
 
@@ -63,6 +64,7 @@ function Controls({ view, connected, socket }: { view: HostView; connected: bool
   const current = 'question' in view ? view.question.question : view.phase === 'content' ? view.slide.title : null;
   const next = view.nextQuestion;
   const nextText = next ? ('question' in next ? next.question : next.title) : null;
+  const left = useCountdown('remainingMs' in view ? view.remainingMs : 0, `${view.phase}-${'progress' in view ? view.progress.index : -1}`, view.paused);
 
   return (
     <main className={s.remote}>
@@ -71,6 +73,11 @@ function Controls({ view, connected, socket }: { view: HostView; connected: bool
         <span>{'progress' in view ? t.progress(view.progress.index + 1, view.progress.total) : t.remote.players(view.players.length)}</span>
       </header>
 
+      {running && (
+        <p className={`${s.timer} num`} role="timer" aria-label={t.answer.timeLeft}>
+          {Math.ceil(left / 1000)}<span className={s.timerUnit}> s</span>
+        </p>
+      )}
       <section className={s.info} aria-live="polite">
         <p className={s.phase}>{t.remote.phase[view.phase]}{view.paused ? ` · ${t.status.paused}` : ''}</p>
         {view.phase === 'answering' && <p className={`${s.big} num`}>{t.tv.answered(view.answered, view.total)}</p>}

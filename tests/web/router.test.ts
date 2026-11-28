@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseRoute } from '../../web/src/router.ts';
+import { pageTitle, parseRoute } from '../../web/src/router.ts';
 
 test('player route reads the code from the query string', () => {
   assert.deepEqual(parseRoute('/', '?code=482913', ''), { name: 'player', code: '482913' });
@@ -28,4 +28,12 @@ test('admin routes', () => {
   assert.deepEqual(parseRoute('/admin/quiz/culture-generale', '', ''), { name: 'admin', page: { view: 'edit', id: 'culture-generale' } });
   assert.deepEqual(parseRoute('/admin/quiz/a%20b', '', ''), { name: 'admin', page: { view: 'edit', id: 'a b' } });
   assert.deepEqual(parseRoute('/admin/nope', '', ''), { name: 'notFound' });
+});
+
+test('each page has its own tab title', () => {
+  assert.equal(pageTitle({ name: 'player', code: null }), 'Rejoindre · Kahoot Local');
+  assert.equal(pageTitle({ name: 'host', quiz: null }), 'Écran TV · Kahoot Local');
+  assert.equal(pageTitle({ name: 'admin', page: { view: 'history' } }), 'Historique · Kahoot Local');
+  assert.equal(pageTitle({ name: 'admin', page: { view: 'edit', id: 'x' } }), 'Éditeur · Kahoot Local');
+  assert.equal(pageTitle({ name: 'notFound' }), 'Page introuvable · Kahoot Local');
 });

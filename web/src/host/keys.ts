@@ -1,7 +1,7 @@
 import type { Phase } from '../../../shared/protocol.ts';
 import { t } from '../i18n/fr.ts';
 
-export type HostAction = 'next' | 'pause' | 'mute';
+export type HostAction = 'next' | 'pause' | 'mute' | 'fullscreen';
 
 export function hostAction(key: string, phase: Phase, players: number): HostAction | null {
   if (key === ' ' || key === 'Enter') {
@@ -11,6 +11,7 @@ export function hostAction(key: string, phase: Phase, players: number): HostActi
   const k = key.toLowerCase();
   if (k === 'p') return phase === 'reading' || phase === 'answering' ? 'pause' : null;
   if (k === 'm') return 'mute';
+  if (k === 'f') return 'fullscreen';
   return null;
 }
 

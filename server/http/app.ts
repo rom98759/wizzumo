@@ -189,7 +189,12 @@ export function createApp({ cfg, quizzes, history, auth, rooms }: AppDeps): expr
     app.get(SPA_ROUTES, (_req, res) => res.sendFile(indexHtml));
   }
 
-  app.use((_req, res) => void res.status(404).json({ error: 'not_found' }));
+  // A mistyped page address shows the app's own "page not found" screen; API calls and files keep a JSON 404.
+  app.use((req, res) => {
+    const page = req.method === 'GET' && !req.path.startsWith('/api/') && !path.extname(req.path) && req.accepts(['json', 'html']) === 'html';
+    if (page && fs.existsSync(indexHtml)) return void res.status(404).sendFile(indexHtml);
+    res.status(404).json({ error: 'not_found' });
+  });
 
   const onError: ErrorRequestHandler = (err, _req, res, _next) => {
     if (err instanceof multer.MulterError) {

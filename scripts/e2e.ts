@@ -199,6 +199,15 @@ async function main() {
         continue;
       }
       if (v.phase === 'reading') continue;
+      // once, early in the first question asked: the pause must leave the question readable
+      if (v.phase === 'answering' && !seen.has('paused')) {
+        seen.add('paused');
+        remote.emit('host:pause');
+        await sleep(600);
+        await tv.shot(`${THEME ? `${THEME}-` : ''}tv-paused`);
+        remote.emit('host:resume');
+        continue;
+      }
       if (v.phase === 'answering' && v.answered < 3) continue;
       if (seen.has(key)) continue;
       seen.add(key);

@@ -98,4 +98,7 @@ npm run e2e          # vraie partie : serveur + Chrome headless TV/téléphone +
 - Éditeur : `PUT /api/quizzes/:id` avec `If-Match` (ETag = hash du quiz) → 409 + copie serveur si quelqu'un a enregistré entre-temps ;
   sans `If-Match` (MCP, scripts) on écrase. Les diapos vides (`isBlankSlide`) ne partent pas au serveur (`forServer`).
   Annulation : `history.ts` (frappe fusionnée par champ < 1 s), Ctrl+Z / Ctrl+Maj+Z interceptés même dans les champs.
+- Réponses libres : `shared/text.ts` `answerMatches` (ligatures œ/æ, sans espaces ni tirets, fautes tolérées : 0 sous 5
+  caractères ou avec un chiffre, 1 jusqu'à 8, 2 au-delà ; émoji comparés tels quels). Égalités = même rang (1, 2, 2, 4).
+- Vues TV : les mises à jour « N ont répondu » sont groupées toutes les 250 ms (`HOST_UPDATE_MS`), les changements de phase partent tout de suite.
 - Tests réseau : les clients doivent répondre au `ping` (`ack(true)`), sinon le RTT reste à 0.

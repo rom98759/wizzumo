@@ -1,5 +1,5 @@
 import type { PublicQuestion } from '../../../shared/protocol.ts';
-import type { Answer } from '../../../shared/quiz.ts';
+import { TRUE_FALSE_OPTIONS, type Answer } from '../../../shared/quiz.ts';
 
 export function toggleChoice(selected: number[], i: number, multi: boolean): number[] {
   if (!multi) return [i];
@@ -57,4 +57,21 @@ export function loadPrefs(storage: Pick<Storage, 'getItem'>): Prefs {
 
 export function savePrefs(storage: Pick<Storage, 'setItem'>, prefs: Prefs): void {
   storage.setItem(PREF_KEY, JSON.stringify(prefs.compact));
+}
+
+const grouped = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 6 });
+const plain = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 6, useGrouping: false });
+
+/** Slider values: no thousands space under 10 000, so a year reads "1900", not "1 900". */
+export const formatValue = (n: number): string => (Math.abs(n) < 10_000 ? plain : grouped).format(n);
+
+/** The answer the player sent, in words, shown while they wait for the reveal. */
+export function answerSummary(q: PublicQuestion, a: Answer): string {
+  if ('choices' in a) {
+    const labels = q.type === 'true_false' ? TRUE_FALSE_OPTIONS : 'options' in q ? q.options : [];
+    return a.choices.map((i) => labels[i] ?? '?').join(', ');
+  }
+  if ('value' in a) return q.type === 'slider' && q.unit ? `${formatValue(a.value)} ${q.unit}` : formatValue(a.value);
+  if ('text' in a) return `« ${a.text.trim()} »`;
+  return q.type === 'order' ? a.order.map((i) => q.items[i] ?? '?').join(' → ') : '';
 }

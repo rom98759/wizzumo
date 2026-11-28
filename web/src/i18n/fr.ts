@@ -6,6 +6,19 @@ export const t = {
   appName: 'Kahoot Local',
   notFound: { title: 'Page introuvable', body: "Cette adresse ne mène nulle part. Pour jouer, ouvre la page d'accueil.", action: "Aller à l'accueil" },
   loading: 'Chargement…',
+  pages: {
+    full: (page: string) => `${page} · Kahoot Local`,
+    player: 'Rejoindre',
+    host: 'Écran TV',
+    remote: 'Télécommande',
+    admin: 'Mes quiz',
+    list: 'Mes quiz',
+    new: 'Nouveau quiz',
+    edit: 'Éditeur',
+    history: 'Historique',
+    games: 'Parties en cours',
+    notFound: 'Page introuvable',
+  },
   reconnecting: 'Connexion perdue, on se reconnecte…',
   join: {
     title: 'Rejoindre la partie',
@@ -66,6 +79,7 @@ export const t = {
     reading: 'Prépare-toi…',
     sent: 'Réponse envoyée',
     sentHint: 'Regarde l’écran, la correction arrive.',
+    yourAnswer: 'Ta réponse :',
     paused: 'Pause',
     pausedHint: 'L’animateur a mis la partie en pause.',
     content: 'Regarde l’écran',
@@ -109,6 +123,7 @@ export const t = {
     streak: (n: number) => `Série de ${n}`,
   },
   standing: {
+    joinAnother: 'Rejoindre une autre partie',
     rank: (r: string) => `Tu es ${r}`,
     climbed: (n: number) => `▲ ${n} place${n > 1 ? 's' : ''} gagnée${n > 1 ? 's' : ''}`,
     dropped: (n: number) => `▼ ${n} place${n > 1 ? 's' : ''} perdue${n > 1 ? 's' : ''}`,
@@ -160,6 +175,8 @@ export const t = {
     },
   },
   tv: {
+    fullscreen: 'Plein écran (F)',
+    keys: [['Espace', 'suivant'], ['P', 'pause'], ['M', 'son'], ['F', 'plein écran']] as const,
     answered: (n: number, total: number) => `${n} / ${total} ont répondu`,
     getReady: 'Préparez-vous…',
     typeHint: {

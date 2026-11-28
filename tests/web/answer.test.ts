@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { PublicQuestion } from '../../shared/protocol.ts';
-import { buildAnswer, loadPrefs, moveItem, savePrefs, snapSlider, toggleChoice } from '../../web/src/player/answer.ts';
+import { answerSummary, buildAnswer, formatValue, loadPrefs, moveItem, savePrefs, snapSlider, toggleChoice } from '../../web/src/player/answer.ts';
 
 const media = null;
 
@@ -49,4 +49,21 @@ test('prefs default to text shown and survive corrupted storage', () => {
   assert.deepEqual(loadPrefs(st), { compact: true });
   m.set('kl:pref:compact', '{nope');
   assert.deepEqual(loadPrefs(st), { compact: false });
+});
+
+test('the sent answer is recalled in words', () => {
+  const quiz: PublicQuestion = { type: 'quiz', question: 'Q', media, options: ['Paris', 'Lyon', 'Nice'], multi: true };
+  assert.equal(answerSummary(quiz, { choices: [0, 2] }), 'Paris, Nice');
+  assert.equal(answerSummary({ type: 'true_false', question: 'Q', media }, { choices: [1] }), 'Faux');
+  assert.equal(answerSummary({ type: 'slider', question: 'Q', media, min: 1800, max: 2000, step: 1, unit: '' }, { value: 1900 }), '1900');
+  assert.equal(answerSummary({ type: 'slider', question: 'Q', media, min: 0, max: 100, step: 0.5, unit: 'km' }, { value: 42.5 }), '42,5 km');
+  assert.equal(answerSummary({ type: 'open', question: 'Q', media, maxLength: 80 }, { text: 'chien' }), '« chien »');
+  assert.equal(answerSummary({ type: 'order', question: 'Q', media, items: ['A', 'B', 'C'] }, { order: [2, 0, 1] }), 'C → A → B');
+});
+
+test('slider values read like numbers people write: years without a thousands space', () => {
+  assert.equal(formatValue(1900), '1900');
+  assert.equal(formatValue(-500), '-500');
+  assert.equal(formatValue(12500), '12\u202f500');
+  assert.equal(formatValue(3.25), '3,25');
 });

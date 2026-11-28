@@ -6,6 +6,7 @@ import { createSession } from '../net/session.ts';
 import { useAccess } from '../net/useAccess.ts';
 import { useRoom } from '../net/useRoom.ts';
 import { useSfx } from '../audio/useSfx.ts';
+import { toggleFullscreen } from './fullscreen.ts';
 import { hostAction } from './keys.ts';
 import { Lobby } from './Lobby.tsx';
 import { Login } from './Login.tsx';
@@ -133,6 +134,7 @@ function useHostKeys(socket: KClient, view: HostView | null) {
       if (action === 'next') socket.emit('host:next', { expected: view.phase });
       if (action === 'pause') socket.emit(view.paused ? 'host:resume' : 'host:pause');
       if (action === 'mute') socket.emit('host:settings', { muted: !view.muted });
+      if (action === 'fullscreen') toggleFullscreen();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);

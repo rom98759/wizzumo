@@ -16,6 +16,7 @@ import { ModeToggle } from '../ui/ModeToggle.tsx';
 import { useTheme } from '../ui/useTheme.ts';
 import { screenAnnouncement, screenKey } from '../ui/screen.ts';
 import { useScreenChange } from '../ui/useScreenChange.ts';
+import { useOnline } from '../ui/useOnline.ts';
 import { Closed, Status } from './Status.tsx';
 
 const session = createSession(sessionStorage);
@@ -38,6 +39,8 @@ export default function PlayerApp({ initialCode }: { initialCode: string | null 
   }, [code, socket]);
 
   const room = useRoom<PlayerView>(socket, attach);
+  // the socket notices a dead network only after its ping timeout; the browser knows at once
+  const online = useOnline();
   useTheme(room.view?.theme);
 
   const leave = () => {
@@ -68,24 +71,24 @@ export default function PlayerApp({ initialCode }: { initialCode: string | null 
     );
   }
 
-  return <InGame view={room.view} socket={socket} connected={room.connected} />;
+  return <InGame view={room.view} socket={socket} connected={room.connected && online} onLeave={leave} />;
 }
 
-function InGame({ view, socket, connected }: { view: PlayerView; socket: ReturnType<typeof connect>; connected: boolean }) {
+function InGame({ view, socket, connected, onLeave }: { view: PlayerView; socket: ReturnType<typeof connect>; connected: boolean; onLeave: () => void }) {
   const live = useScreenChange(screenKey(view), screenAnnouncement(view));
   return (
     <>
-      <PlayerScreen view={view} socket={socket} />
+      <PlayerScreen view={view} socket={socket} onLeave={onLeave} />
       <p className="sr-only" role="status">{live}</p>
       {!connected && <p className={s.banner} role="status">{t.reconnecting}</p>}
     </>
   );
 }
 
-function PlayerScreen({ view, socket }: { view: PlayerView; socket: ReturnType<typeof connect> }) {
+function PlayerScreen({ view, socket, onLeave }: { view: PlayerView; socket: ReturnType<typeof connect>; onLeave: () => void }) {
   const [compact, setCompact] = useState(() => loadPrefs(localStorage).compact);
   // Answer time per question index, measured on the phone (the server keeps its own for scoring).
-  const [sent, setSent] = useState<{ index: number; ms: number } | null>(null);
+  const [sent, setSent] = useState<{ index: number; ms: number; summary: string } | null>(null);
   const toggleCompact = () => {
     savePrefs(localStorage, { compact: !compact });
     setCompact(!compact);
@@ -96,10 +99,14 @@ function PlayerScreen({ view, socket }: { view: PlayerView; socket: ReturnType<t
       return <Lobby view={view} socket={socket} compact={compact} onToggleCompact={toggleCompact} />;
     case 'answering': {
       if (!view.answered) {
-        return <Answer key={view.progress.index} view={view} socket={socket} compact={compact} onToggleCompact={toggleCompact} onSent={(ms) => setSent({ index: view.progress.index, ms })} />;
+        return <Answer key={view.progress.index} view={view} socket={socket} compact={compact} onToggleCompact={toggleCompact} onSent={(ms, summary) => setSent({ index: view.progress.index, ms, summary })} />;
       }
-      const ms = sent?.index === view.progress.index ? sent.ms : null;
-      return <Status title={t.status.sent} hint={ms === null ? t.status.sentHint : `${t.answer.sentIn(formatSeconds(ms))}. ${t.status.sentHint}`} progress={view.progress} me={view.me} />;
+      const mine = sent?.index === view.progress.index ? sent : null;
+      return (
+        <Status title={t.status.sent} hint={mine ? `${t.answer.sentIn(formatSeconds(mine.ms))}. ${t.status.sentHint}` : t.status.sentHint} progress={view.progress} me={view.me}>
+          {mine && <p className={s.recall}><span className={s.recallLabel}>{t.status.yourAnswer}</span> {mine.summary}</p>}
+        </Status>
+      );
     }
     case 'reading':
       return <Status title={t.status.reading} progress={view.progress} me={view.me} />;
@@ -108,7 +115,7 @@ function PlayerScreen({ view, socket }: { view: PlayerView; socket: ReturnType<t
     case 'leaderboard':
       return <Leaderboard view={view} />;
     case 'podium':
-      return <Podium view={view} />;
+      return <Podium view={view} onLeave={onLeave} />;
     case 'content':
       return <Status title={t.status.content} progress={view.progress} me={view.me} />;
   }

@@ -1,3 +1,5 @@
+import { t } from './i18n/fr.ts';
+
 export type Route =
   | { name: 'player'; code: string | null }
   | { name: 'host'; quiz: string | null }
@@ -35,4 +37,11 @@ function adminPage(rest: string): AdminPage | null {
   } catch {
     return null;
   }
+}
+
+
+/** The browser tab title: the page, then the app name, so open tabs are told apart. */
+export function pageTitle(route: Route): string {
+  const name = route.name === 'admin' ? t.pages[route.page.view] : t.pages[route.name];
+  return t.pages.full(name);
 }

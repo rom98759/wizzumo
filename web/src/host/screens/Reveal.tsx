@@ -8,10 +8,10 @@ import { cloudSizes, revealDelayMs, sliderPercent } from '../reveal.ts';
 import { Fact } from './Fact.tsx';
 import { choiceOptions } from './Question.tsx';
 import s from './screens.module.css';
+import { formatValue as num } from '../../player/answer.ts';
 
 type RevealView = Extract<HostView, { phase: 'reveal' }>;
 
-const num = (n: number) => new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 6 }).format(n);
 
 export function Reveal({ view }: { view: RevealView }) {
   // Suspense: counts show first, the correct answer lights up a moment later.

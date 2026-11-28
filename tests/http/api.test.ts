@@ -177,6 +177,11 @@ test('spa fallback serves index for /host/remote', async (t) => {
   }
   assert.equal((await s.call('GET', '/api/nope')).status, 404);
   assert.equal((await s.call('GET', '/nope.js')).status, 404);
+  // a mistyped page address gets the app's "page not found" screen, with a 404 status
+  const page = await s.call('GET', '/rejoindre', undefined, { accept: 'text/html' });
+  assert.equal(page.status, 404);
+  assert.match(await page.text(), /<title>KL<\/title>/);
+  assert.match((await s.call('GET', '/api/nope', undefined, { accept: 'text/html' })).headers.get('content-type') ?? '', /json/);
 });
 
 test('running games are listed for the admin, with the link to drive each one from a phone', async (t) => {

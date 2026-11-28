@@ -24,3 +24,8 @@ test('every phase but the podium has a next label', () => {
   for (const p of phases) assert.notEqual(nextLabel(p), '', p);
   assert.equal(nextLabel('podium'), '');
 });
+
+test('f toggles full screen anywhere', () => {
+  assert.equal(hostAction('f', 'lobby', 0), 'fullscreen');
+  assert.equal(hostAction('F', 'podium', 3), 'fullscreen');
+});

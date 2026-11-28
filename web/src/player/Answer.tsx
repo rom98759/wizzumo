@@ -4,7 +4,7 @@ import { TRUE_FALSE_OPTIONS, type Answer as AnswerValue } from '../../../shared/
 import { t } from '../i18n/fr.ts';
 import { emitAck, type KClient } from '../net/client.ts';
 import { useCountdown } from '../ui/useCountdown.ts';
-import { buildAnswer, type DraftAnswer } from './answer.ts';
+import { answerSummary, buildAnswer, type DraftAnswer } from './answer.ts';
 import s from './answers/answers.module.css';
 import { OpenText } from './answers/OpenText.tsx';
 import { Order } from './answers/Order.tsx';
@@ -19,7 +19,7 @@ export function Answer({ view, socket, compact, onToggleCompact, onSent }: {
   socket: KClient;
   compact: boolean;
   onToggleCompact: () => void;
-  onSent: (ms: number) => void;
+  onSent: (ms: number, summary: string) => void;
 }) {
   const q = view.question;
   const shownAt = useRef(performance.now());
@@ -34,7 +34,7 @@ export function Answer({ view, socket, compact, onToggleCompact, onSent }: {
     setError(undefined);
     const r = await emitAck(socket, 'player:answer', { questionIndex: view.progress.index, answer });
     setBusy(false);
-    if (r.ok || r.error === 'duplicate') return onSent(performance.now() - shownAt.current);
+    if (r.ok || r.error === 'duplicate') return onSent(performance.now() - shownAt.current, answerSummary(q, answer));
     setError(t.answer.errors[r.error as keyof typeof t.answer.errors] ?? t.answer.errors.generic);
   }
 

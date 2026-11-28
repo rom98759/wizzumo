@@ -1,5 +1,5 @@
-import { Suspense, lazy } from 'react';
-import { parseRoute } from './router.ts';
+import { Suspense, lazy, useEffect } from 'react';
+import { pageTitle, parseRoute } from './router.ts';
 import { t } from './i18n/fr.ts';
 import { NotFound } from './ui/NotFound.tsx';
 
@@ -10,6 +10,9 @@ const AdminApp = lazy(() => import('./admin/AdminApp.tsx'));
 
 export function App() {
   const route = parseRoute(location.pathname, location.search, location.hash);
+  useEffect(() => {
+    document.title = pageTitle(route);
+  }, [route.name]);
   return (
     <Suspense fallback={<p className="sr-only">{t.loading}</p>}>
       {route.name === 'player' && <PlayerApp initialCode={route.code} />}
