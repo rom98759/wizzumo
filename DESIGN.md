@@ -93,7 +93,8 @@ Source : `design/04-assemblage.html`. Les autres thèmes redéfinissent les mêm
 - **Signature** : la petite phrase drôle en `--step-4` 800 avec le mot-clé en `--accent` (reveal,
   classement). Chaque thème la garde, avec son propre ton.
 - Classement : lignes 80px, rang, avatar, nom, points tabulaires, variation ▲/▼ (`--success`/`--danger`).
-- Podium : 3 marches (1re en accent), puis 3 trophées texte.
+- Podium : 3 marches (1re en accent), places 4 à 8 en une ligne dessous, puis une rangée « Trophées » en cartes
+  (pas alignée sur les marches : sinon on lisait le trophée comme celui du joueur au-dessus).
 - Téléphone : quiz/sondage = 4 tuiles à forme sans texte (question lue sur la TV) ; multi = tuiles
   à bascule + « Valider N réponses » ; vrai/faux = 2 grandes tuiles ; curseur = valeur géante ;
   libre = champ texte ; ordre = liste avec flèches ↑↓ 44px ; résultat = fond `--success-soft`/`--danger-soft`.

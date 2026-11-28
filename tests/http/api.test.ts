@@ -189,3 +189,22 @@ test('running games are listed for the admin, with the link to drive each one fr
     { code: '482913', quizTitle: 'Capitales', phase: 'lobby', players: 3, remotePath: '/host/remote#code=482913&token=tok' },
   ]);
 });
+
+test('pages cannot be framed and only run their own scripts', async (t) => {
+  const s = await start();
+  t.after(s.close);
+  const res = await s.call('GET', '/api/session');
+  assert.equal(res.headers.get('x-frame-options'), 'DENY');
+  const csp = res.headers.get('content-security-policy') ?? '';
+  assert.match(csp, /script-src 'self'(;|$)/);
+  assert.match(csp, /frame-ancestors 'none'/);
+});
+
+test('the session cookie is Secure behind an HTTPS proxy only', async (t) => {
+  const s = await start({ adminPassword: 'x', trustProxy: 1 });
+  t.after(s.close);
+  const plain = await s.call('POST', '/api/login', { password: 'x' });
+  assert.doesNotMatch(plain.headers.get('set-cookie') ?? '', /Secure/);
+  const https = await s.call('POST', '/api/login', { password: 'x' }, { 'x-forwarded-proto': 'https' });
+  assert.match(https.headers.get('set-cookie') ?? '', /; Secure/);
+});

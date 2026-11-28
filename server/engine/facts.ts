@@ -28,12 +28,14 @@ export function computeFacts(input: { players: FactPlayer[]; firstScored: boolea
   const right = players.filter((p) => p.accuracy > 0);
   const facts: Fact[] = [];
 
-  if (players.length > 0 && right.length === 0) facts.push({ kind: 'nobody' });
+  // "nobody found it" only when someone tried; silence already has its own line on the reveal
+  const answered = players.filter((p) => p.elapsedMs !== null);
+  if (answered.length > 0 && right.length === 0) facts.push({ kind: 'nobody' });
   if (right.length === 1 && players.length >= LONELY_MIN_PLAYERS) facts.push({ kind: 'lonely', playerId: right[0]!.id });
 
   if (!input.firstScored) {
     for (const p of players) {
-      if (p.rank > PODIUM || p.prevRank <= p.rank) continue;
+      if (p.rank > PODIUM || p.prevRank <= p.rank || p.accuracy <= 0) continue;
       const overtaken = players.find((q) => q.rank > p.rank && q.prevRank < p.prevRank);
       if (overtaken) {
         facts.push({ kind: 'overtake', playerId: p.id, overtakenId: overtaken.id });
@@ -78,7 +80,7 @@ export function computeAwards(input: { players: AwardPlayer[]; pollCount: number
   if (fastest) awards.push({ kind: 'fastest', playerId: fastest.id });
 
   const last = players.at(-1);
-  if (last && players.length >= LANTERNE_MIN_PLAYERS) awards.push({ kind: 'lanterneRouge', playerId: last.id });
+  if (last && players.length >= LANTERNE_MIN_PLAYERS && last.score < players[0]!.score) awards.push({ kind: 'lanterneRouge', playerId: last.id });
 
   if (input.pollCount > 0) {
     const king = maxBy(players, (p) => p.pollMajorityVotes);

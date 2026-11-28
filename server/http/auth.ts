@@ -33,9 +33,10 @@ export function createAuth(cfg: Config) {
     return sameSecret(sig, sign(expires));
   }
 
-  function sessionCookie(): string {
+  /** `secure` when the request came over HTTPS (directly or through a trusted proxy). */
+  function sessionCookie(secure = false): string {
     const expires = String(Date.now() + MAX_AGE_S * 1000);
-    return `${COOKIE}=${expires}.${sign(expires)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${MAX_AGE_S}`;
+    return `${COOKIE}=${expires}.${sign(expires)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${MAX_AGE_S}${secure ? '; Secure' : ''}`;
   }
 
   const clearCookie = () => `${COOKIE}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0`;

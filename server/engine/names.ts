@@ -8,13 +8,16 @@ function truncate(s: string, max: number): string {
   return graphemes(s).slice(0, max).join('').trim();
 }
 
+// Zero-width and bidi-control characters (but not the zero-width joiner that glues emoji together).
+const INVISIBLE = /[\u00AD\u200B\u200C\u200E\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF]/g;
+
 /**
  * Trims, collapses whitespace, caps at `max` graphemes (an emoji counts as one) and makes the
  * name unique among `taken` (case-insensitive) with a " 2", " 3"… suffix.
  */
 export function sanitizeName(raw: unknown, taken: string[], max = 20): string | null {
   if (typeof raw !== 'string') return null;
-  const clean = raw.replace(/\p{Cc}/gu, '').replace(/\s+/g, ' ').trim();
+  const clean = raw.replace(/\p{Cc}/gu, '').replace(INVISIBLE, '').replace(/\s+/g, ' ').trim();
   const name = truncate(clean, max);
   if (!name) return null;
   const used = new Set(taken.map((t) => t.toLocaleLowerCase()));

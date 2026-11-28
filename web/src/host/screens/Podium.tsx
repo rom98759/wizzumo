@@ -36,13 +36,23 @@ export function Podium({ view }: { view: PodiumView }) {
           );
         })}
       </div>
+      {ranked.length > 3 && (
+        <ol className={`${s.others} num`} start={4} aria-label={t.tv.restLabel}>
+          {ranked.slice(3, 8).map((spot, i) => (
+            <li key={spot.id}><span className={s.rk}>{i + 4}</span> {spot.name} <span className={s.stepPts}>{t.pts(formatPoints(spot.score))}</span></li>
+          ))}
+        </ol>
+      )}
       {view.awards.length > 0 && (
+        <section className={s.awardsBox} aria-labelledby="awards-title">
+        <h2 id="awards-title" className={s.awardsTitle}>{t.tv.awards}</h2>
         <ul className={s.awards}>
           {view.awards.slice(0, 3).map((a) => {
             const line = awardLine(a, nameOf(view.players), teamName);
             return <li key={a.kind + a.playerId} className={s.award}><b>{line.title}</b><span>{line.detail}</span></li>;
           })}
         </ul>
+        </section>
       )}
     </main>
   );

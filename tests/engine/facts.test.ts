@@ -26,7 +26,7 @@ const ap = (id: string, extra: Partial<AwardPlayer> = {}): AwardPlayer => ({
 });
 
 test('nobody fact when no one found', () => {
-  const facts = computeFacts({ players: [fp('a', { rank: 1 }), fp('b', { rank: 2 })], firstScored: false });
+  const facts = computeFacts({ players: [fp('a', { rank: 1, elapsedMs: 3000 }), fp('b', { rank: 2, elapsedMs: 4000 })], firstScored: false });
   assert.deepEqual(facts[0], { kind: 'nobody' });
 });
 
@@ -79,7 +79,7 @@ test('facts are capped at 3 in priority order', () => {
 
 test('lanterneRouge needs 3 players', () => {
   assert.ok(!computeAwards({ players: [ap('a'), ap('b', { rank: 2 })], pollCount: 0, mode: 'solo' }).some((a) => a.kind === 'lanterneRouge'));
-  const awards = computeAwards({ players: [ap('a'), ap('b', { rank: 2 }), ap('c', { rank: 3 })], pollCount: 0, mode: 'solo' });
+  const awards = computeAwards({ players: [ap('a', { score: 900 }), ap('b', { rank: 2, score: 400 }), ap('c', { rank: 3 })], pollCount: 0, mode: 'solo' });
   assert.deepEqual(awards.find((a) => a.kind === 'lanterneRouge'), { kind: 'lanterneRouge', playerId: 'c' });
 });
 
@@ -118,4 +118,17 @@ test('mvp per team in teams mode only', () => {
     { kind: 'mvp', playerId: 'c', teamId: 't2' },
   ]);
   assert.ok(!computeAwards({ players, pollCount: 0, mode: 'solo' }).some((a) => a.kind === 'mvp'));
+});
+
+test('players who did not answer are not mocked for a wrong answer, nor praised for climbing', () => {
+  const silent = computeFacts({ players: [fp('a', { rank: 1 }), fp('b', { rank: 2 })], firstScored: false });
+  assert.equal(silent.some((f) => f.kind === 'nobody'), false);
+  // b only reached 1st because a lost points elsewhere: no "bravo" for someone who scored nothing now
+  const climb = computeFacts({ players: [fp('b', { rank: 1, prevRank: 2 }), fp('a', { rank: 2, prevRank: 1, elapsedMs: 2000 })], firstScored: false });
+  assert.equal(climb.some((f) => f.kind === 'overtake'), false);
+});
+
+test('no lanterne rouge when everyone is tied', () => {
+  const awards = computeAwards({ players: [ap('a', { rank: 1 }), ap('b', { rank: 2 }), ap('c', { rank: 3 })], pollCount: 0, mode: 'solo' });
+  assert.equal(awards.some((a) => a.kind === 'lanterneRouge'), false);
 });

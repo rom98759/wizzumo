@@ -2,7 +2,7 @@
 .qGrid { grid-template-rows: auto minmax(0, 1fr) auto auto; }
 .revealGrid { grid-template-rows: auto minmax(0, 1fr) auto; }
 .boardGrid { grid-template-rows: auto minmax(0, 1fr) auto; }
-.podiumGrid { grid-template-rows: minmax(0, 1fr) auto; }
+.podiumGrid { grid-template-rows: minmax(0, 1fr) auto auto; }
 .contentGrid { grid-template-rows: auto auto 1fr; }
 
 .meta { display: flex; justify-content: space-between; gap: var(--space-6); color: var(--text-2); font-size: var(--step-1); font-weight: 600; }
@@ -76,11 +76,15 @@
 .nm { font-family: var(--font-display); font-size: var(--step-3); font-weight: 800; text-align: center; }
 .stepPts { color: var(--text-2); font-size: var(--step-1); font-weight: 600; }
 .block { width: 100%; display: grid; place-items: start center; padding-top: var(--space-4); border-radius: var(--radius-lg) var(--radius-lg) 0 0; font-family: var(--font-display); font-size: var(--step-6); font-weight: 800; }
-.p1b { height: 15rem; background: var(--accent); color: var(--accent-fg); }
-.p2b { height: 11rem; background: var(--surface-2); }
-.p3b { height: 8rem; background: var(--surface); }
-.awards { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-5); animation: fade 400ms var(--ease-out) 2600ms backwards; }
-.award { display: grid; gap: var(--space-1); }
+.p1b { height: 11rem; background: var(--accent); color: var(--accent-fg); }
+.p2b { height: 8rem; background: var(--surface-2); }
+.p3b { height: 5.5rem; background: var(--surface); }
+.others { list-style: none; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2) var(--space-6); font-size: var(--step-1); font-weight: 600; animation: fade 400ms var(--ease-out) 2400ms backwards; }
+.awardsBox { display: grid; gap: var(--space-3); animation: fade 400ms var(--ease-out) 2600ms backwards; }
+.awardsTitle { font-size: var(--step-1); color: var(--text-2); font-weight: 700; }
+/* Not a 3-column grid: under the podium that read as if each trophy belonged to the step above it. */
+.awards { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.award { display: grid; gap: var(--space-1); padding: var(--space-3) var(--space-5); background: var(--surface); border-radius: var(--radius-lg); }
 .award b { font-size: var(--step-2); }
 .award span { color: var(--text-2); }
 
@@ -92,7 +96,7 @@
 
 @keyframes rise { from { opacity: 0; transform: translateY(24px); } }
 @keyframes fade { from { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .step, .facts, .awards, .orderShown, .rulerZone, .paused { animation: none; } .ans, .bar, .timerFill { transition: none; } .lineGain { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .step, .facts, .awardsBox, .others, .orderShown, .rulerZone, .paused { animation: none; } .ans, .bar, .timerFill { transition: none; } .lineGain { animation: none; } }
 
 /* Reveal of a choice or poll: vote histogram above slimmer answer tiles. */
 .choiceReveal { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: var(--space-5); min-height: 0; }

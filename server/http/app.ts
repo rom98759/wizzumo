@@ -20,6 +20,20 @@ const IMAGE_TYPES: Record<string, string> = {
   'image/gif': '.gif',
   'image/webp': '.webp',
 };
+// Inline styles stay allowed: React sets per-element style attributes (answer colours, scaled previews).
+// Images may come from any web address a quiz author pasted.
+const CSP = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: https: http:",
+  "connect-src 'self'",
+  "font-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+].join('; ');
 const SPA_ROUTES = ['/host', '/host/*', '/admin', '/admin/*'];
 
 export type AppDeps = { cfg: Config; quizzes: QuizStore; history: HistoryStore; auth: Auth; rooms: () => RoomSummary[] };
@@ -30,6 +44,9 @@ export function createApp({ cfg, quizzes, history, auth, rooms }: AppDeps): expr
   app.disable('x-powered-by');
   app.use((_req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'DENY');
+    res.setHeader('Referrer-Policy', 'same-origin');
+    res.setHeader('Content-Security-Policy', CSP);
     next();
   });
   app.use(express.json({ limit: '1mb' }));
@@ -44,7 +61,7 @@ export function createApp({ cfg, quizzes, history, auth, rooms }: AppDeps): expr
   app.post('/api/login', (req, res) => {
     if (!loginLimiter.hit(req.ip ?? 'unknown')) return void res.status(429).json({ error: 'rate_limited' });
     if (!auth.checkPassword(req.body?.password)) return void res.status(401).json({ error: 'auth' });
-    res.setHeader('Set-Cookie', auth.sessionCookie()).status(204).end();
+    res.setHeader('Set-Cookie', auth.sessionCookie(req.secure)).status(204).end();
   });
   app.post('/api/logout', (_req, res) => {
     res.setHeader('Set-Cookie', auth.clearCookie()).status(204).end();

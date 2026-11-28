@@ -208,6 +208,14 @@ test('time spent paused does not count against the players', () => {
   assert.equal(answerAfter(4000), answerAfter(0));
 });
 
+test('an empty lobby cannot start', () => {
+  const { game, join } = setup();
+  assert.equal(game.next(), false);
+  assert.equal(game.phase, 'lobby');
+  join('Alice');
+  assert.equal(game.next(), true);
+});
+
 test('join after start is refused', () => {
   const { game, join } = setup();
   join('Alice');
@@ -230,6 +238,10 @@ test('sanitizes and dedupes names', () => {
   assert.equal(n(add('léa')), 'léa 2');
   assert.equal([...new Intl.Segmenter().segment(n(add('😀'.repeat(30))) as string)].length, 20);
   assert.equal(n(add('   ')), 'name');
+  // invisible and direction-flipping characters could fake another player's name
+  assert.equal(n(add('Bo\u200Bb\u202E')), 'Bob');
+  assert.equal(n(add('\u200B\u2066')), 'name');
+  assert.equal(n(add('👨‍👩‍👧 Famille')), '👨‍👩‍👧 Famille');
 });
 
 test('avatar and color fall back to safe values', () => {

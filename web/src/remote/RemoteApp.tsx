@@ -50,6 +50,7 @@ function Message({ title, hint }: { title: string; hint?: string }) {
     <main className={s.msg}>
       <h1 className={s.h1}>{title}</h1>
       {hint && <p className={s.muted}>{hint}</p>}
+      <a className="btn btn-primary" href="/admin/games">{t.remote.toGames}</a>
     </main>
   );
 }
@@ -90,8 +91,8 @@ function Controls({ view, connected, socket }: { view: HostView; connected: bool
 
       <section className={s.actions}>
         <div className={s.row}>
-          <button className="btn btn-secondary" type="button" aria-pressed={!view.muted} onClick={() => socket.emit('host:settings', { muted: !view.muted })}>
-            {view.muted ? t.remote.soundOff : t.remote.soundOn}
+          <button className="btn btn-secondary" type="button" onClick={() => socket.emit('host:settings', { muted: !view.muted })}>
+            {view.muted ? t.tv.unmute : t.tv.mute}
           </button>
           {running && (
             <button className="btn btn-secondary" type="button" onClick={() => socket.emit(view.paused ? 'host:resume' : 'host:pause')}>

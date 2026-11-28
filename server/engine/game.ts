@@ -449,7 +449,8 @@ export class Game {
     if (expected !== undefined && expected !== this._phase) return false;
     switch (this._phase) {
       case 'lobby':
-        if (this.questions.length === 0) return false;
+        // the TV and the remote grey the button out, but a raw socket event must not start an empty game
+        if (this.questions.length === 0 || this.players.size === 0) return false;
         this.beforeStart();
         this.goTo(0);
         return true;
