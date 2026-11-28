@@ -110,6 +110,10 @@ Source : `design/04-assemblage.html`. Les autres thèmes redéfinissent les mêm
   de la correction seulement quand aucun classement ne suit (réglage coupé, sondage, dernière question) ;
   classement = « +N » gagnés, score qui défile, lignes qui montent/descendent.
 
+- Éditeur `/admin` (2026-11-28) : mise en page **A · Diaporama** — vignettes à gauche (glisser pour
+  réordonner, contour rouge si incomplète), question éditée au centre, réglages à droite. Refusés pour
+  l'instant : B (liste dépliable), C (édition directe sur le rendu TV).
+
 ## Refusé (ne pas reproposer)
 - Mini classement à côté de la question / de la correction (2026-11-28) : « écran séparé ».
 - Arcade néon / pixel : déjà pris par le projet borne-arcade.
@@ -118,6 +122,7 @@ Source : `design/04-assemblage.html`. Les autres thèmes redéfinissent les mêm
 - (aucune pour l'instant)
 
 ## Journal des retours
+- 2026-11-28 — éditeur : « A · Diaporama » → retenu.
 - 2026-11-28 — écrans TV : « pas de classement sur la question, écran séparé et paramétrable ; parfait sinon » → validé.
 - 2026-11-28 — thèmes : « retoucher » → en fait les écrans : phrase « pas en bandeau, plutôt sur l'écran score,
   mieux là-bas » ; « il manque un score à l'écran » → mini top (plus de 3, selon le nombre de joueurs, animé,
