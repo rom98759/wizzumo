@@ -37,6 +37,8 @@ export default function HostApp({ quiz, launch, join: launchJoin }: { quiz: stri
   const [room, setRoom] = useState(() => screenStart(quiz, session.loadHost()));
   const [join, setJoin] = useState<JoinInfo | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // the short name this TV shows while it waits for a quiz launched from a phone
+  const [screenLabel, setScreenLabel] = useState<string | null>(null);
 
 
   const attach = useCallback(() => {
@@ -77,6 +79,26 @@ export default function HostApp({ quiz, launch, join: launchJoin }: { quiz: stri
     void create(id, launch, launchJoin);
   });
 
+  // No game yet: offer this screen to the phones, and take the game a phone launches on it.
+  useEffect(() => {
+    if (access !== 'ok' || room || autoStart.current) return;
+    const offer = () => void emitAck(socket, 'screen:wait', { origin: location.origin }).then((r) => r.ok && setScreenLabel(r.label));
+    const launched = (p: JoinInfo & { code: string; hostToken: string }) => {
+      const saved = { code: p.code, hostToken: p.hostToken };
+      session.saveHost(saved);
+      setJoin(p);
+      setRoom(saved);
+      setScreenLabel(null);
+    };
+    socket.on('connect', offer);
+    socket.on('screen:launched', launched);
+    if (socket.connected) offer();
+    return () => {
+      socket.off('connect', offer);
+      socket.off('screen:launched', launched);
+    };
+  }, [access, room, socket]);
+
   const leave = () => {
     session.clearHost();
     live.reset();
@@ -111,7 +133,7 @@ export default function HostApp({ quiz, launch, join: launchJoin }: { quiz: stri
       </main>
     );
   }
-  if (!room) return <>{corner}<QuizPicker onPick={create} error={error} /></>;
+  if (!room) return <>{corner}<QuizPicker onPick={create} error={error} screenLabel={screenLabel} /></>;
   const view = live.view;
   if (!view || !join) return <main className={s.center}><p className={s.muted}>{t.loading}</p></main>;
 

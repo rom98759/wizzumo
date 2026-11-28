@@ -46,6 +46,8 @@ const OK: Result = { ok: true };
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const str = (v: unknown): string => (typeof v === 'string' ? v : '');
 const ctlRoom = (code: string) => `ctl:${code}`;
+// Remotes also sit here: they get the live votes, which the TV screen must not show before the reveal.
+const remoteRoom = (code: string) => `remote:${code}`;
 const playerRoom = (code: string, id: string) => `p:${code}:${id}`;
 
 function sameToken(a: string, b: string): boolean {
@@ -54,8 +56,15 @@ function sameToken(a: string, b: string): boolean {
 }
 
 const HOST_UPDATE_MS = 250;
+// short names a waiting TV shows, without look-alike characters (0/O, 1/I)
+const SCREEN_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
-export function attachSockets(io: IO, deps: SocketDeps): { closeAll(): void } {
+export type ScreenSummary = { label: string };
+export type ScreenLaunch = { ok: true; code: string; remotePath: string } | { ok: false; error: 'screen' | 'quiz' };
+
+export type Screens = { list(): ScreenSummary[]; launch(label: string, p: Record<string, unknown>): Promise<ScreenLaunch> };
+
+export function attachSockets(io: IO, deps: SocketDeps): { closeAll(): void; screens: Screens } {
   const { registry, clock } = deps;
   const joinFailures = createRateLimiter(JOIN_FAILURES_PER_MIN, 60_000, clock);
   const pending = new Map<string, { all: boolean; hosts: boolean; players: Set<string> }>();
@@ -82,7 +91,8 @@ export function attachSockets(io: IO, deps: SocketDeps): { closeAll(): void } {
     const room = registry.get(code);
     if (!room) return;
     lastHostEmit.set(code, clock.now());
-    io.to(ctlRoom(code)).emit('view', room.game.hostView());
+    io.to(ctlRoom(code)).except(remoteRoom(code)).emit('view', room.game.hostView());
+    io.to(remoteRoom(code)).emit('view', room.game.remoteView());
   }
   function hostUpdate(code: string, urgent: boolean): void {
     const timer = hostTimers.get(code);
@@ -174,6 +184,7 @@ export function attachSockets(io: IO, deps: SocketDeps): { closeAll(): void } {
     if (!room || !code) return;
     if (role === 'controller') {
       socket.leave(ctlRoom(code));
+      socket.leave(remoteRoom(code));
       room.controllers.delete(socket.id);
       if (room.controllers.size === 0) {
         room.hostGraceTimer = clock.setTimeout(() => close(code, 'hostLeft'), deps.graceMs);
@@ -191,13 +202,16 @@ export function attachSockets(io: IO, deps: SocketDeps): { closeAll(): void } {
   function detach(socket: KSocket): void {
     const { code, playerId } = socket.data;
     if (code && playerId) socket.leave(playerRoom(code, playerId));
-    if (code) socket.leave(ctlRoom(code));
+    if (code) {
+      socket.leave(ctlRoom(code));
+      socket.leave(remoteRoom(code));
+    }
     socket.data.role = 'none';
     socket.data.code = null;
     socket.data.playerId = null;
   }
 
-  function attachController(socket: KSocket, room: Room): void {
+  function attachController(socket: KSocket, room: Room, role: 'screen' | 'remote' = 'screen'): void {
     release(socket);
     socket.data.role = 'controller';
     socket.data.code = room.code;
@@ -205,7 +219,8 @@ export function attachSockets(io: IO, deps: SocketDeps): { closeAll(): void } {
     if (room.hostGraceTimer !== null) clock.clearTimeout(room.hostGraceTimer);
     room.hostGraceTimer = null;
     socket.join(ctlRoom(room.code));
-    socket.emit('view', room.game.hostView());
+    if (role === 'remote') socket.join(remoteRoom(room.code));
+    socket.emit('view', role === 'remote' ? room.game.remoteView() : room.game.hostView());
   }
 
   function attachPlayer(socket: KSocket, room: Room, playerId: string): void {
@@ -244,6 +259,34 @@ export function attachSockets(io: IO, deps: SocketDeps): { closeAll(): void } {
     if (typeof p.shuffleQuestions === 'boolean') room.game.setShuffleQuestions(p.shuffleQuestions);
     if (typeof p.muted === 'boolean') room.game.setMuted(p.muted);
     if (typeof p.leaderboard === 'boolean') room.game.setShowLeaderboard(p.leaderboard);
+  }
+
+  // ---- TV screens waiting for a game ----
+  const waiting = new Map<string, { socket: KSocket; origin: string | null; since: number }>();
+  function forgetScreen(socketId: string): void {
+    for (const [label, w] of waiting) if (w.socket.id === socketId) waiting.delete(label);
+  }
+
+  /** A new game driven by `socket` as its screen; null when the quiz does not exist. */
+  function startRoom(socket: KSocket, quizId: string, origin: string | null, joinBase: string, settings: unknown): Room | null {
+    const quiz = deps.quizzes.get(quizId);
+    if (!quiz) return null;
+    forgetScreen(socket.id);
+    const room = registry.create(quiz, onChange);
+    room.detectedJoin = resolveJoinBase({
+      publicUrl: deps.cfg.publicUrl,
+      hostOrigin: origin,
+      port: deps.port,
+      inDocker: deps.cfg.inDocker,
+      interfaces: (deps.interfaces ?? os.networkInterfaces)(),
+    });
+    // the address this TV corrected in an earlier game wins over detection
+    const saved = parseJoinBase(joinBase);
+    room.join = saved ? { base: saved, certain: true } : room.detectedJoin;
+    applySettings(room, settings);
+    attachController(socket, room);
+    touch(room);
+    return room;
   }
 
   io.on('connection', (socket: KSocket) => {
@@ -289,29 +332,15 @@ export function attachSockets(io: IO, deps: SocketDeps): { closeAll(): void } {
 
     on('host:create', async (p) => {
       if (!deps.auth.allowed(socket.handshake.headers.cookie)) return fail('auth');
-      const quiz = deps.quizzes.get(str(p.quizId));
-      if (!quiz) return fail('quiz');
-      const room = registry.create(quiz, onChange);
-      room.detectedJoin = resolveJoinBase({
-        publicUrl: deps.cfg.publicUrl,
-        hostOrigin: str(p.origin) || null,
-        port: deps.port,
-        inDocker: deps.cfg.inDocker,
-        interfaces: (deps.interfaces ?? os.networkInterfaces)(),
-      });
-      // the address this TV corrected in an earlier game wins over detection
-      const saved = parseJoinBase(str(p.joinBase));
-      room.join = saved ? { base: saved, certain: true } : room.detectedJoin;
-      applySettings(room, p.settings);
-      attachController(socket, room);
-      touch(room);
+      const room = startRoom(socket, str(p.quizId), str(p.origin) || null, str(p.joinBase), p.settings);
+      if (!room) return fail('quiz');
       return { ok: true, code: room.code, hostToken: room.hostToken, ...(await joinInfo(room)) };
     });
 
     on('host:attach', async (p) => {
       const room = registry.get(str(p.code));
       if (!room || !sameToken(str(p.hostToken), room.hostToken)) return fail('session');
-      attachController(socket, room);
+      attachController(socket, room, p.role === 'remote' ? 'remote' : 'screen');
       touch(room);
       return { ok: true, ...(await joinInfo(room)) };
     });
@@ -411,8 +440,20 @@ export function attachSockets(io: IO, deps: SocketDeps): { closeAll(): void } {
       return r.ok ? OK : fail(r.error);
     });
 
+    // A TV page with no game yet offers itself to the phones (launch from /admin on the phone).
+    on('screen:wait', (p) => {
+      if (!deps.auth.allowed(socket.handshake.headers.cookie)) return fail('auth');
+      forgetScreen(socket.id);
+      let label: string;
+      do label = Array.from({ length: 4 }, () => SCREEN_ALPHABET[Math.floor(Math.random() * SCREEN_ALPHABET.length)]).join('');
+      while (waiting.has(label));
+      waiting.set(label, { socket, origin: str(p.origin) || null, since: clock.now() });
+      return { ok: true, label };
+    });
+
     socket.on('disconnect', () => {
       clearInterval(pinger);
+      forgetScreen(socket.id);
       release(socket);
     });
   });
@@ -420,6 +461,17 @@ export function attachSockets(io: IO, deps: SocketDeps): { closeAll(): void } {
   return {
     closeAll() {
       for (const code of registry.codes()) close(code, 'hostLeft');
+    },
+    screens: {
+      list: (): ScreenSummary[] => [...waiting].sort((a, b) => b[1].since - a[1].since).map(([label]) => ({ label })),
+      async launch(label: string, p: Record<string, unknown>): Promise<ScreenLaunch> {
+        const entry = waiting.get(label);
+        if (!entry) return { ok: false, error: 'screen' };
+        const room = startRoom(entry.socket, str(p.quizId), entry.origin, str(p.joinBase), p.settings);
+        if (!room) return { ok: false, error: 'quiz' };
+        entry.socket.emit('screen:launched', { code: room.code, hostToken: room.hostToken, ...(await joinInfo(room)) });
+        return { ok: true, code: room.code, remotePath: `/host/remote#code=${room.code}&token=${encodeURIComponent(room.hostToken)}` };
+      },
     },
   };
 }

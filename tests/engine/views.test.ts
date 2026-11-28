@@ -250,3 +250,20 @@ test('gained holds the points of the last scored question until the next one', (
   game.next(); // the poll starts
   assert.equal(entry(game.hostView(), a).gained, entry(reveal, a).gained);
 });
+
+test('the remote sees the votes as they come in, the TV screen does not', () => {
+  const { game, ids } = setup([Q.quiz(), Q.quiz()], 3);
+  game.next();
+  game.submitAnswer(ids[0]!, 0, { choices: [0] }, 0);
+  game.submitAnswer(ids[1]!, 0, { choices: [0] }, 0);
+  const tv = hv(game, 'answering');
+  assert.ok(!('live' in tv), 'nothing extra on the screen everybody sees');
+  const remote = game.remoteView();
+  assert.equal(remote.phase, 'answering');
+  assert.ok(remote.live && remote.live.kind === 'choice');
+  assert.equal(remote.live.counts.reduce((a, b) => a + b, 0), 2);
+  assert.equal(remote.live.counts[remote.live.correct[0]!], 2, 'both picked the right one');
+  game.next();
+  game.next();
+  assert.equal(game.remoteView().live, null, 'between questions there is nothing live');
+});

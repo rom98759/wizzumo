@@ -1,0 +1,112 @@
+import type { CSSProperties } from 'react';
+import type { HostView, PlayerEntry, PollReveal, PublicQuestion, Reveal } from '../../../shared/protocol.ts';
+import { TRUE_FALSE_OPTIONS } from '../../../shared/quiz.ts';
+import { formatPoints } from '../i18n/format.ts';
+import { t } from '../i18n/fr.ts';
+import { formatValue } from '../player/answer.ts';
+import { Avatar } from '../ui/Avatar.tsx';
+import { Shape, ansColorVars } from '../ui/Shape.tsx';
+import s from './remote.module.css';
+
+const TOP = 5;
+
+/**
+ * What the animator wants at a glance on the phone: the answers as they arrive (the TV keeps them
+ * hidden until the reveal), then the standings.
+ */
+export function LivePanel({ view, live }: { view: HostView; live: Reveal | PollReveal | null }) {
+  const tally = view.phase === 'reveal' ? view.reveal : live;
+  const q = 'question' in view ? view.question : null;
+  return (
+    <>
+      {view.phase === 'answering' && (
+        <p className={`${s.answered} num`}>
+          <span className={s.answeredBar} style={{ '--p': view.total ? view.answered / view.total : 0 } as CSSProperties} aria-hidden="true" />
+          {t.tv.answered(view.answered, view.total)}
+        </p>
+      )}
+      {q && tally && <Tally q={q} tally={tally} />}
+      {(view.phase === 'leaderboard' || view.phase === 'podium' || view.phase === 'reveal') && <Top players={view.players} />}
+      {view.phase === 'lobby' && view.players.length > 0 && (
+        <ul className={s.lobbyPlayers} aria-label={t.lobby.playersLabel}>
+          {view.players.map((p) => (
+            <li key={p.id}><Avatar emoji={p.avatar} size="sm" /> {p.name}</li>
+          ))}
+        </ul>
+      )}
+    </>
+  );
+}
+
+function Tally({ q, tally }: { q: PublicQuestion; tally: Reveal | PollReveal }) {
+  if (tally.kind === 'choice' || tally.kind === 'poll') {
+    const options = q.type === 'true_false' ? TRUE_FALSE_OPTIONS : 'options' in q ? q.options : [];
+    const max = Math.max(1, ...tally.counts);
+    const correct = tally.kind === 'choice' ? tally.correct : [];
+    return (
+      <section className={s.tally} aria-label={t.remote.liveVotes}>
+        <h2 className={s.label}>{t.remote.liveVotes}</h2>
+        <ul>
+          {options.map((o, i) => (
+            <li key={i} className={s.vote} style={ansColorVars(i)} data-ok={correct.includes(i)}>
+              <Shape index={i} className={s.voteShape} />
+              <span className={s.voteText}>{o}</span>
+              {correct.includes(i) && <span className={s.voteOk} aria-label={t.tv.rightAnswer}>✓</span>}
+              <span className={`${s.voteCount} num`}>{tally.counts[i] ?? 0}</span>
+              <span className={s.voteBar} style={{ '--p': (tally.counts[i] ?? 0) / max } as CSSProperties} aria-hidden="true" />
+            </li>
+          ))}
+        </ul>
+      </section>
+    );
+  }
+  if (tally.kind === 'slider') {
+    const values = tally.values.map((v) => v.value);
+    const near = values.filter((v) => Math.abs(v - tally.correct) <= tally.margin).length;
+    const avg = values.length ? values.reduce((a, b) => a + b, 0) / values.length : null;
+    return (
+      <section className={s.tally} aria-label={t.remote.liveVotes}>
+        <h2 className={s.label}>{t.remote.liveVotes}</h2>
+        <p className="num">{t.remote.sliderLive(formatValue(tally.correct), near, values.length)}</p>
+        {avg !== null && <p className={`${s.muted} num`}>{t.remote.average(formatValue(Math.round(avg * 100) / 100))}</p>}
+      </section>
+    );
+  }
+  if (tally.kind === 'open') {
+    return (
+      <section className={s.tally} aria-label={t.remote.liveVotes}>
+        <h2 className={s.label}>{t.remote.typed}</h2>
+        {tally.answers.length === 0 && <p className={s.muted}>{t.remote.noAnswerYet}</p>}
+        <ul className={s.typed}>
+          {tally.answers.slice(0, 12).map((a) => (
+            <li key={a.text} data-ok={a.correct}>
+              <span>{a.text}</span>
+              <span className="num">{a.count}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    );
+  }
+  return <p className={`${s.muted} num`}>{t.remote.perfectOrder(tally.perfectCount)}</p>;
+}
+
+function Top({ players }: { players: PlayerEntry[] }) {
+  const top = [...players].sort((a, b) => a.rank - b.rank).slice(0, TOP);
+  if (top.length === 0) return null;
+  return (
+    <section className={s.tally} aria-label={t.remote.liveStandings}>
+      <h2 className={s.label}>{t.remote.liveStandings}</h2>
+      <ol className={s.standings}>
+        {top.map((p) => (
+          <li key={p.id}>
+            <span className={`${s.rank} num`}>{p.rank}</span>
+            <Avatar emoji={p.avatar} size="sm" />
+            <span className={s.voteText}>{p.name}</span>
+            <span className="num">{formatPoints(p.score)}</span>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}

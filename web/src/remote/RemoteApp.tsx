@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
-import type { HostView } from '../../../shared/protocol.ts';
+import type { HostView, RemoteView } from '../../../shared/protocol.ts';
+import { LivePanel } from './LivePanel.tsx';
 import { hostAction, nextLabel } from '../host/keys.ts';
 import { t } from '../i18n/fr.ts';
 import { connect, emitAck } from '../net/client.ts';
@@ -66,68 +67,85 @@ function Controls({ view, connected, socket }: { view: HostView; connected: bool
   const nextText = next ? ('question' in next ? next.question : next.title) : null;
   const left = useCountdown('remainingMs' in view ? view.remainingMs : 0, `${view.phase}-${'progress' in view ? view.progress.index : -1}`, view.paused);
 
+  const live = (view as Partial<RemoteView>).live ?? null;
+  const code = view.code.replace(/(\d{3})(\d{3})/, '$1 $2');
+
   return (
     <main className={s.remote}>
-      <header className={`${s.top} num`}>
-        <span>{t.remote.title} · {view.code.replace(/(\d{3})(\d{3})/, '$1 $2')}</span>
-        <span>{'progress' in view ? t.progress(view.progress.index + 1, view.progress.total) : t.remote.players(view.players.length)}</span>
+      {/* always at hand: where we are, the time left, pause and sound */}
+      <header className={s.top}>
+        <span className={`${s.where} num`}>
+          {'progress' in view ? t.progress(view.progress.index + 1, view.progress.total) : `${t.remote.players(view.players.length)} · ${code}`}
+        </span>
+        {running && (
+          <span className={`${s.timer} num`} role="timer" aria-label={t.answer.timeLeft} data-paused={view.paused}>
+            {Math.ceil(left / 1000)} s
+          </span>
+        )}
+        {running && (
+          <button className="btn btn-secondary btn-sm" type="button" onClick={() => socket.emit(view.paused ? 'host:resume' : 'host:pause')}>
+            {view.paused ? t.tv.resume : t.tv.pause}
+          </button>
+        )}
+        <button className="btn btn-ghost btn-sm btn-icon" type="button" aria-label={view.muted ? t.remote.unmute : t.remote.mute} title={view.muted ? t.remote.unmute : t.remote.mute} onClick={() => socket.emit('host:settings', { muted: !view.muted })}>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M11 5 6 9H3v6h3l5 4z" />
+            {view.muted ? <path d="m22 9-6 6M16 9l6 6" /> : <path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14" />}
+          </svg>
+        </button>
       </header>
 
-      {running && (
-        <p className={`${s.timer} num`} role="timer" aria-label={t.answer.timeLeft}>
-          {Math.ceil(left / 1000)}<span className={s.timerUnit}> s</span>
-        </p>
-      )}
       <section className={s.info} aria-live="polite">
         <p className={s.phase}>{t.remote.phase[view.phase]}{view.paused ? ` · ${t.status.paused}` : ''}</p>
-        {view.phase === 'answering' && <p className={`${s.big} num`}>{t.tv.answered(view.answered, view.total)}</p>}
-        {current && (
-          <div className={s.block}>
-            <span className={s.label}>{t.remote.current}</span>
-            <p>{current}</p>
-          </div>
-        )}
+        {current && <p className={s.question}>{current}</p>}
+        <LivePanel view={view} live={live} />
+        {view.phase === 'lobby' && view.players.length === 0 && <p className={s.muted}>{t.remote.noPlayers}</p>}
         {view.phase !== 'podium' && (
           <div className={s.block}>
             <span className={s.label}>{t.remote.nextUp}</span>
             <p className={s.muted}>{nextText ?? t.remote.noNext}</p>
           </div>
         )}
-        {view.phase === 'lobby' && view.players.length === 0 && <p className={s.muted}>{t.remote.noPlayers}</p>}
+        <details className={s.more}>
+          <summary>{t.remote.more}</summary>
+          <label className={s.switch}>
+            <input type="checkbox" checked={view.showLeaderboard} onChange={(e) => socket.emit('host:settings', { leaderboard: e.target.checked })} />
+            {t.lobby.leaderboard}
+          </label>
+          {confirmEnd ? (
+            <div className={s.confirm} role="group" aria-label={t.remote.endAsk}>
+              <p>{t.remote.endAsk}</p>
+              <div className={s.row}>
+                <button className="btn btn-danger" type="button" onClick={() => socket.emit('host:end')}>{t.remote.endConfirm}</button>
+                <button className="btn btn-secondary" type="button" onClick={() => setConfirmEnd(false)}>{t.remote.cancel}</button>
+              </div>
+            </div>
+          ) : (
+            <button className="btn btn-ghost" type="button" onClick={() => setConfirmEnd(true)}>{t.remote.end}</button>
+          )}
+        </details>
       </section>
 
-      <section className={s.actions}>
-        <div className={s.row}>
-          <button className="btn btn-secondary" type="button" onClick={() => socket.emit('host:settings', { muted: !view.muted })}>
-            {view.muted ? t.tv.unmute : t.tv.mute}
-          </button>
-          {running && (
-            <button className="btn btn-secondary" type="button" onClick={() => socket.emit(view.paused ? 'host:resume' : 'host:pause')}>
-              {view.paused ? t.tv.resume : t.tv.pause}
-            </button>
-          )}
-        </div>
-        <label className={s.switch}>
-          <input type="checkbox" checked={view.showLeaderboard} onChange={(e) => socket.emit('host:settings', { leaderboard: e.target.checked })} />
-          {t.lobby.leaderboard}
-        </label>
-        {confirmEnd ? (
-          <div className={s.confirm} role="group" aria-label={t.remote.endAsk}>
-            <p>{t.remote.endAsk}</p>
-            <div className={s.row}>
-              <button className="btn btn-danger" type="button" onClick={() => socket.emit('host:end')}>{t.remote.endConfirm}</button>
-              <button className="btn btn-secondary" type="button" onClick={() => setConfirmEnd(false)}>{t.remote.cancel}</button>
+      {/* the one thing pressed all evening: big, at the bottom, under the thumb */}
+      <footer className={s.dock}>
+        {view.phase === 'podium' ? (
+          confirmEnd ? (
+            <div className={s.row} role="group" aria-label={t.remote.endAsk}>
+              <button className="btn btn-secondary btn-lg" type="button" onClick={() => setConfirmEnd(false)}>{t.remote.cancel}</button>
+              <button className="btn btn-danger btn-lg" type="button" onClick={() => socket.emit('host:end')}>{t.remote.endConfirm}</button>
             </div>
-          </div>
+          ) : (
+            <button className={`btn btn-secondary ${s.next}`} type="button" onClick={() => setConfirmEnd(true)}>{t.remote.end}</button>
+          )
+        ) : view.paused && running ? (
+          // paused: the big button resumes, the next step comes after
+          <button className={`btn btn-primary ${s.next}`} type="button" disabled={!connected} onClick={() => socket.emit('host:resume')}>{t.tv.resume}</button>
         ) : (
-          <button className={`btn btn-ghost ${s.end}`} type="button" onClick={() => setConfirmEnd(true)}>{t.remote.end}</button>
-        )}
-        {view.phase !== 'podium' && (
           <button className={`btn btn-primary ${s.next}`} type="button" disabled={!canNext || !connected} onClick={() => socket.emit('host:next', { expected: view.phase })}>
             {nextLabel(view.phase)}
           </button>
         )}
-      </section>
+      </footer>
       {!connected && <p className={s.banner} role="status">{t.reconnecting}</p>}
     </main>
   );

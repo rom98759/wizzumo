@@ -372,3 +372,62 @@ test('the options chosen before launching apply to the new game', async (t) => {
   assert.equal(v.showLeaderboard, false);
   assert.equal(v.mode, 'teams');
 });
+
+test('only the remote receives the votes live; the TV screen waits for the reveal', async (t) => {
+  const b = await boot();
+  t.after(b.close);
+  const { host, player, created } = await hostWithPlayer(b);
+  const remote = await b.client();
+  assert.equal((await call(remote, 'host:attach', { code: created.code, hostToken: created.hostToken, role: 'remote' })).ok, true);
+  const bob = await b.client();
+  await call(bob, 'player:join', { code: created.code, name: 'Bob', avatar: '🐶', color: '#00ff00' });
+  host.emit('host:next', { expected: 'lobby' });
+  await viewIn(player, 'answering');
+  await call(player, 'player:answer', { questionIndex: 0, answer: { choices: [0] } });
+  const live = (await until(() => remote.views.findLast((v) => v.phase === 'answering' && 'live' in v && (v as { live: { counts: number[] } | null }).live?.counts.some((c) => c > 0)))) as unknown as { live: { counts: number[] } };
+  assert.equal(live.live.counts.reduce((a, c) => a + c, 0), 1);
+  assert.ok(host.views.every((v) => !('live' in v)), 'the screen never gets live votes');
+});
+
+test('a phone launches a quiz on a waiting TV and becomes its remote', async (t) => {
+  const b = await boot();
+  t.after(b.close);
+  const tv = await b.client();
+  let launched: { code: string; hostToken: string; joinUrl: string } | null = null;
+  tv.on('screen:launched', (p: typeof launched) => (launched = p));
+  const waiting = await call(tv, 'screen:wait', { origin: 'http://192.168.1.133:3000' });
+  assert.equal(waiting.ok, true);
+  assert.match(waiting.label, /^[A-Z0-9]{4}$/);
+
+  const screens = (await (await fetch(`${b.srv.url}/api/screens`)).json()) as { label: string }[];
+  assert.deepEqual(screens.map((s) => s.label), [waiting.label]);
+
+  const res = await fetch(`${b.srv.url}/api/screens/${waiting.label}/launch`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ quizId: b.quizId, settings: { leaderboard: false } }),
+  });
+  assert.equal(res.status, 200);
+  const { code, remotePath } = (await res.json()) as { code: string; remotePath: string };
+  const got = await until(() => launched);
+  assert.equal(got.code, code);
+  assert.equal(got.joinUrl, `http://192.168.1.133:3000/?code=${code}`, 'the TV page address is the players address');
+  const lobby = (await viewIn(tv, 'lobby')) as HostView;
+  assert.equal(lobby.showLeaderboard, false);
+
+  // the TV is busy now, and the phone drives it with the link it got
+  assert.deepEqual(await (await fetch(`${b.srv.url}/api/screens`)).json(), []);
+  const token = decodeURIComponent(/token=([^&]+)/.exec(remotePath)![1]!);
+  const remote = await b.client();
+  assert.equal((await call(remote, 'host:attach', { code, hostToken: token, role: 'remote' })).ok, true);
+  assert.equal((await fetch(`${b.srv.url}/api/screens/ZZZZ/launch`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ quizId: b.quizId }) })).status, 404);
+});
+
+test('a waiting TV disappears from the list when it closes', async (t) => {
+  const b = await boot();
+  t.after(b.close);
+  const tv = await b.client();
+  await call(tv, 'screen:wait', { origin: 'http://localhost:3000' });
+  tv.disconnect();
+  await until(async () => ((await (await fetch(`${b.srv.url}/api/screens`)).json()) as unknown[]).length === 0);
+});

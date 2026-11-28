@@ -69,5 +69,8 @@ export const api = {
   deleteMedia: (url: string) => request<void>(`/api/media/${encodeURIComponent(url.split('/').pop() ?? '')}`, { method: 'DELETE' }),
   history: () => request<HistoryEntry[]>('/api/history'),
   rooms: () => request<LiveGame[]>('/api/rooms'),
+  screens: () => request<{ label: string }[]>('/api/screens'),
+  launchOnScreen: (label: string, body: { quizId: string; settings: unknown; joinBase?: string }) =>
+    request<{ code: string; remotePath: string }>(`/api/screens/${encodeURIComponent(label)}/launch`, json('POST', body)),
   network: () => request<{ base: string | null; candidates: string[] }>('/api/network'),
 };

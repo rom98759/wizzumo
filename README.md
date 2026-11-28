@@ -52,9 +52,13 @@ du PC. Le pare-feu du PC s'applique désormais au jeu ; autorise le port depuis 
 4. **Animer** :
    - clavier : `Espace`/`Entrée` = suivant, `P` = pause, `M` = son, `F` = plein écran (les boutons du bas s'effacent pendant la partie et reviennent quand la souris bouge) ;
    - ou les boutons à l'écran ;
-   - ou la **télécommande** : sur ton téléphone, ouvre `/admin` → « Parties en cours » → « Piloter »
-     (rien ne s'affiche sur la TV, personne d'autre ne peut prendre la main). Suivant, pause, son, classement on/off, terminer, aperçu de la
-     question suivante.
+   - ou la **télécommande**, depuis ton téléphone :
+     - **lancer depuis le téléphone** : laisse la TV sur `/host` (elle affiche son petit nom, ex. `K7P2`), puis
+       sur le téléphone `/admin` → « Jouer » → « Sur la TV K7P2 » : la partie démarre sur la TV et le téléphone
+       devient la télécommande ;
+     - **reprendre une partie déjà lancée** : le bandeau « Piloter depuis ce téléphone » en haut de `/admin` ;
+     - à l'écran : gros bouton « Suivant » sous le pouce, minuteur, pause, son, **réponses en direct** (votes,
+       bonne réponse marquée, qui a répondu ; la TV ne les montre qu'à la correction), classement, question suivante.
 
 Si le QR code des joueurs pointe vers une mauvaise adresse (Docker, plusieurs cartes réseau), clique
 « Modifier l'adresse » dans la salle d'attente : elle est gardée sur cette TV pour les parties suivantes

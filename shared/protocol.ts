@@ -77,6 +77,9 @@ export type HostView = HostCommon &
     | { phase: 'podium'; awards: Award[] }
   );
 
+/** What the remote gets: the screen's view plus the answers as they arrive (votes, values, texts). */
+export type RemoteView = HostView & { live: Reveal | PollReveal | null };
+
 type PlayerCommon = { code: string; quizTitle: string; theme: ThemeId; mode: GameMode; me: PlayerEntry; paused: boolean };
 
 export type PlayerView = PlayerCommon &
@@ -94,6 +97,8 @@ export type CloseReason = 'hostLeft' | 'kicked' | 'expired';
 
 export type ServerToClient = {
   view: (v: HostView | PlayerView) => void;
+  /** a phone launched a quiz on this waiting TV */
+  'screen:launched': (p: JoinInfo & { code: string; hostToken: string }) => void;
   closed: (r: { reason: CloseReason }) => void;
   /** latency probe: the client just acknowledges */
   ping: (ack: (pong: true) => void) => void;
@@ -110,6 +115,8 @@ export type ClientToServer = {
   /** also returns the join info so a reloaded TV can redraw its QR code */
   'host:attach': (p: { code: string; hostToken: string; role: 'screen' | 'remote' }, ack: Ack<JoinInfo>) => void;
   'host:setJoinBase': (p: { base: string }, ack: Ack<JoinInfo>) => void;
+  /** a TV page with no game offers itself to the phones; `label` is shown on it */
+  'screen:wait': (p: { origin: string }, ack: Ack<{ label: string }>) => void;
   'host:settings': (p: { mode?: GameMode; shuffleQuestions?: boolean; muted?: boolean; leaderboard?: boolean }) => void;
   'host:team:create': (p: { name?: string; color?: string }) => void;
   'host:team:delete': (p: { teamId: string }) => void;

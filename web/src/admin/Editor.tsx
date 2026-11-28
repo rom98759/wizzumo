@@ -20,9 +20,8 @@ import { TvSlide } from './canvas/TvSlide.tsx';
 import type { LocalDraft } from './autosave.ts';
 import { useAutosave } from './useAutosave.ts';
 import s from './editor.module.css';
-import { launchPath } from '../router.ts';
 import { LaunchDialog } from '../ui/LaunchDialog.tsx';
-import { openGame } from '../ui/openGame.ts';
+import { startGame } from '../ui/openGame.ts';
 
 const themeOptions = THEME_IDS.map((value) => ({ value, label: t.themes[value] }));
 const blank = (): Draft => ({ title: '', theme: 'neutre', shuffleQuestions: false, questions: [newQuestion('quiz')] });
@@ -297,7 +296,7 @@ export function Editor({ id, go }: { id: string | null; go: (page: AdminPage, re
         )}
       </div>
       {launching && save.savedId && (
-        <LaunchDialog quizTitle={draft.title} onLaunch={(o, join) => { openGame(launchPath(save.savedId!, o, join)); setLaunching(false); }} onClose={() => setLaunching(false)} />
+        <LaunchDialog quizTitle={draft.title} offerScreens onLaunch={async (o, join, screen) => { const error = await startGame(save.savedId!, o, join, screen); if (!error) setLaunching(false); return error; }} onClose={() => setLaunching(false)} />
       )}
       {picking && (
         <MediaPicker

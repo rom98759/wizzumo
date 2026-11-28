@@ -9,6 +9,7 @@ import { quizVersion, type QuizStore } from '../store/quizStore.ts';
 import type { HistoryStore } from '../store/historyStore.ts';
 import type { Auth } from './auth.ts';
 import type { RoomSummary } from '../net/rooms.ts';
+import type { Screens } from '../net/sockets.ts';
 import { createRateLimiter } from './rateLimit.ts';
 import { isLanHost, joinSuggestion, lanBase } from './joinUrl.ts';
 
@@ -58,9 +59,9 @@ const CSP = [
 ].join('; ');
 const SPA_ROUTES = ['/host', '/host/*', '/admin', '/admin/*'];
 
-export type AppDeps = { cfg: Config; quizzes: QuizStore; history: HistoryStore; auth: Auth; rooms: () => RoomSummary[] };
+export type AppDeps = { cfg: Config; quizzes: QuizStore; history: HistoryStore; auth: Auth; rooms: () => RoomSummary[]; screens?: Screens };
 
-export function createApp({ cfg, quizzes, history, auth, rooms }: AppDeps): express.Express {
+export function createApp({ cfg, quizzes, history, auth, rooms, screens }: AppDeps): express.Express {
   const app = express();
   app.set('trust proxy', cfg.trustProxy);
   app.disable('x-powered-by');
@@ -211,6 +212,15 @@ export function createApp({ cfg, quizzes, history, auth, rooms }: AppDeps): expr
     res.json(
       rooms().map(({ hostToken, ...r }) => ({ ...r, remotePath: `/host/remote#code=${r.code}&token=${encodeURIComponent(hostToken)}` })),
     );
+  });
+
+  // ---- waiting TVs: a phone launches a quiz on one and gets the remote link ----
+  app.get('/api/screens', admin, (_req, res) => void res.json(screens?.list() ?? []));
+  app.post('/api/screens/:label/launch', admin, async (req, res) => {
+    const body = (req.body && typeof req.body === 'object' ? req.body : {}) as Record<string, unknown>;
+    const r = screens ? await screens.launch(String(req.params.label ?? ''), body) : ({ ok: false, error: 'screen' } as const);
+    if (!r.ok) return void res.status(404).json({ error: r.error });
+    res.json({ code: r.code, remotePath: r.remotePath });
   });
 
   // ---- web app ----

@@ -7,7 +7,7 @@ import { realClock, type Clock } from './engine/clock.ts';
 import { createApp } from './http/app.ts';
 import { createAuth } from './http/auth.ts';
 import { createRoomRegistry } from './net/rooms.ts';
-import { attachSockets, type IO } from './net/sockets.ts';
+import { attachSockets, type IO, type Screens } from './net/sockets.ts';
 import { createHistoryStore } from './store/historyStore.ts';
 import { createQuizStore } from './store/quizStore.ts';
 
@@ -31,7 +31,9 @@ export async function createServer(cfg: Config, o: ServerOverrides = {}) {
   const history = createHistoryStore(cfg.dataDir);
   const auth = createAuth(cfg);
   const registry = createRoomRegistry({ clock, random: o.random, graceMs });
-  const app = createApp({ cfg, quizzes, history, auth, rooms: registry.list });
+  // the sockets own the waiting TVs; the HTTP API (phone's launch button) reaches them through this
+  const screens: Screens = { list: () => [], launch: async () => ({ ok: false, error: 'screen' }) };
+  const app = createApp({ cfg, quizzes, history, auth, rooms: registry.list, screens: { list: () => screens.list(), launch: (l, p) => screens.launch(l, p) } });
 
   const server = http.createServer(app);
   const io: IO = new Server(server, { serveClient: false, maxHttpBufferSize: MAX_SOCKET_MESSAGE_BYTES });
@@ -54,6 +56,7 @@ export async function createServer(cfg: Config, o: ServerOverrides = {}) {
     idleMs: o.idleMs ?? DEFAULT_IDLE_MS,
     interfaces: o.interfaces,
   });
+  Object.assign(screens, sockets.screens);
 
   return {
     url: `http://localhost:${port}`,

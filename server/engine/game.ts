@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { Answer, ContentSlide, Question, Quiz } from '../../shared/quiz.ts';
-import type { Award, Fact, GameMode, HostView, Phase, PlayerEntry, PlayerView, PollReveal, Reveal, TeamEntry } from '../../shared/protocol.ts';
+import type { Award, Fact, GameMode, HostView, Phase, RemoteView, PlayerEntry, PlayerView, PollReveal, Reveal, TeamEntry } from '../../shared/protocol.ts';
 import { LIMITS } from '../../shared/validation.ts';
 import { accuracy, answeredElapsedMs, isScored, points } from '../../shared/scoring.ts';
 import type { Clock } from './clock.ts';
@@ -290,6 +290,12 @@ export class Game {
 
   hostView(): HostView {
     return buildHostView(this.viewSource());
+  }
+
+  /** The host view plus live answers, for the remote only: the TV must not show votes before the reveal. */
+  remoteView(): RemoteView {
+    const live = this._phase === 'reading' || this._phase === 'answering' ? computeReveal(this.viewSource()) : null;
+    return { ...this.hostView(), live };
   }
 
   playerView(playerId: string): PlayerView | null {
