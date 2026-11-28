@@ -1,7 +1,7 @@
 /* Plateau télé — the Saturday-night game show: royal blue set, gold, red buzzer. */
 @import '@fontsource/bungee/latin-400.css';
 
-:root[data-theme="plateau"] {
+[data-theme="plateau"] {
   color-scheme: dark;
   --bg: oklch(0.28 0.12 262); --surface: oklch(0.33 0.12 262); --surface-2: oklch(0.38 0.12 262); --border: oklch(0.47 0.1 262);
   --text: oklch(0.97 0.02 90); --text-2: oklch(0.86 0.04 250); --text-3: oklch(0.74 0.05 250);

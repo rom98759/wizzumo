@@ -47,4 +47,6 @@ img { max-width: 100%; display: block; }
 
 html.tv-scale { font-size: clamp(16px, 1.25vw, 32px); }
 .btn-sm { height: 40px; padding: 0 var(--space-4); font-size: var(--step--1); }
+.btn-icon { width: 40px; padding: 0; }
+.corner-toggle { position: fixed; top: var(--space-3); right: var(--space-3); z-index: 2; }
 a.btn { text-decoration: none; }

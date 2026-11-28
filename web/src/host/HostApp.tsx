@@ -11,6 +11,7 @@ import { Lobby } from './Lobby.tsx';
 import { Login } from './Login.tsx';
 import { QuizPicker } from './QuizPicker.tsx';
 import { Stage } from './Stage.tsx';
+import { ModeToggle } from '../ui/ModeToggle.tsx';
 import { useTheme } from '../ui/useTheme.ts';
 import s from './host.module.css';
 
@@ -88,7 +89,8 @@ export default function HostApp({ quiz }: { quiz: string | null }) {
       </main>
     );
   }
-  if (access === 'login') return <Login onDone={checkAccess} />;
+  const corner = <ModeToggle className="corner-toggle" />;
+  if (access === 'login') return <>{corner}<Login onDone={checkAccess} /></>;
   if (live.closed) {
     return (
       <main className={s.center}>
@@ -99,7 +101,7 @@ export default function HostApp({ quiz }: { quiz: string | null }) {
       </main>
     );
   }
-  if (!room) return <QuizPicker onPick={create} error={error} />;
+  if (!room) return <>{corner}<QuizPicker onPick={create} error={error} /></>;
   const view = live.view;
   if (!view || !join) return <main className={s.center}><p className={s.muted}>{t.loading}</p></main>;
 

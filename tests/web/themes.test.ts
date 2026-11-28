@@ -8,7 +8,7 @@ import { contrast, tokens } from '../helpers/contrast.ts';
 const UI = path.resolve(import.meta.dirname, '../../web/src/ui');
 const base = fs.readFileSync(path.join(UI, 'tokens.css'), 'utf8');
 const light = tokens(base, /^:root\s*\{/m);
-const dark = { ...light, ...tokens(base, /prefers-color-scheme: dark\)\s*\{\s*:root\s*\{/) };
+const dark = { ...light, ...tokens(base, /:root\[data-mode="dark"\]\s*\{/) };
 
 // Body text and answer labels need 4.5:1; discreet labels and big accent words 3:1 (large text / UI).
 const PAIRS: [string, string, number][] = [

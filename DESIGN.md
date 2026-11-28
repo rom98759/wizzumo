@@ -122,6 +122,12 @@ Source : `design/04-assemblage.html`. Les autres thèmes redéfinissent les mêm
 - (aucune pour l'instant)
 
 ## Journal des retours
+- 2026-11-28 — refonte éditeur demandée (« horrible et chiant ») : édition directe sur le vrai rendu du jeu
+  (thème du quiz), aperçu TV + bascule téléphone, panneaux repliables, « + » ajoute puis on choisit le type.
+  Interface clair/sombre : suit le système + bouton mémorisé ; thème du quiz seulement en jeu.
+  Télécommande : plus de QR sur la TV → depuis `/admin` sur le téléphone (« Parties en cours » → « Piloter »).
+  Maquettes `design/05-editeur-slides.html` → **A · Google Slides** retenu ; B (pellicule + barre flottante) refusé ;
+  C (vue tableau façon Sheets) : plus tard.
 - 2026-11-28 — éditeur : « A · Diaporama » → retenu.
 - 2026-11-28 — écrans TV : « pas de classement sur la question, écran séparé et paramétrable ; parfait sinon » → validé.
 - 2026-11-28 — thèmes : « retoucher » → en fait les écrans : phrase « pas en bandeau, plutôt sur l'écran score,

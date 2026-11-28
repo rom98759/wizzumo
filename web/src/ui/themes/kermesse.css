@@ -1,7 +1,7 @@
 /* Kermesse — village fête: kraft paper, tomato red, mustard raffle tickets. */
 @import '@fontsource/alfa-slab-one/latin-400.css';
 
-:root[data-theme="kermesse"] {
+[data-theme="kermesse"] {
   color-scheme: light;
   --bg: oklch(0.88 0.05 75); --surface: oklch(0.84 0.06 75); --surface-2: oklch(0.8 0.065 72); --border: oklch(0.68 0.07 60);
   --text: oklch(0.3 0.08 30); --text-2: oklch(0.42 0.07 35); --text-3: oklch(0.5 0.06 40);

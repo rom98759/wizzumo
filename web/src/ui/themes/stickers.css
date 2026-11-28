@@ -1,7 +1,7 @@
 /* Stickers — a fridge covered in stickers: bold outlines, hard shadows, candy colours. */
 @import '@fontsource/rubik-mono-one/latin-400.css';
 
-:root[data-theme="stickers"] {
+[data-theme="stickers"] {
   color-scheme: light;
   --bg: oklch(0.93 0.04 350); --surface: oklch(0.97 0.02 350); --surface-2: oklch(0.89 0.05 350); --border: oklch(0.2 0.02 300);
   --text: oklch(0.2 0.02 300); --text-2: oklch(0.38 0.03 300); --text-3: oklch(0.48 0.03 300);

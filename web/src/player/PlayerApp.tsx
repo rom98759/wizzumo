@@ -12,6 +12,7 @@ import { Lobby } from './Lobby.tsx';
 import { Result } from './Result.tsx';
 import { Leaderboard, Podium } from './Standing.tsx';
 import s from './player.module.css';
+import { ModeToggle } from '../ui/ModeToggle.tsx';
 import { useTheme } from '../ui/useTheme.ts';
 import { Closed, Status } from './Status.tsx';
 
@@ -49,6 +50,8 @@ export default function PlayerApp({ initialCode }: { initialCode: string | null 
   if (!code || !room.view) {
     if (code) return <Status title={t.loading} />;
     return (
+      <>
+      <ModeToggle className="corner-toggle" />
       <Join
         socket={socket}
         initialCode={initialCode}
@@ -59,6 +62,7 @@ export default function PlayerApp({ initialCode }: { initialCode: string | null 
           setCode(c);
         }}
       />
+      </>
     );
   }
 

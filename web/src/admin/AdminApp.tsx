@@ -1,6 +1,7 @@
 import { Login } from '../host/Login.tsx';
 import { t } from '../i18n/fr.ts';
 import { useAccess } from '../net/useAccess.ts';
+import { ModeToggle } from '../ui/ModeToggle.tsx';
 import type { AdminPage } from '../router.ts';
 import { Editor } from './Editor.tsx';
 import { History } from './History.tsx';
@@ -50,6 +51,7 @@ export default function AdminApp({ initial }: { initial: AdminPage }) {
           {link({ view: 'list' }, t.admin.navQuizzes)}
           {link({ view: 'history' }, t.admin.navHistory)}
         </nav>
+        <ModeToggle />
         <a className="btn btn-secondary btn-sm" href="/host">{t.admin.toHost}</a>
       </header>
       {page.view === 'list' ? <QuizList go={go} /> : <History />}

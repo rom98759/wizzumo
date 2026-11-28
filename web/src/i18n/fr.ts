@@ -216,6 +216,7 @@ export const t = {
     cancel: 'Annuler',
     noPlayers: 'Attendez au moins un joueur pour lancer.',
   },
+  mode: { toLight: 'Passer en mode clair', toDark: 'Passer en mode sombre' },
   themes: { neutre: 'Neutre', plateau: 'Plateau télé', kermesse: 'Kermesse', copie: 'Copie corrigée', stickers: 'Stickers' },
   admin: {
     questionN: (n: number) => `Question ${n}`,

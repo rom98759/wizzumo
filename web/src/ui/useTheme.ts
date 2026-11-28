@@ -9,11 +9,14 @@ const LOADERS: Record<Exclude<ThemeId, 'neutre'>, () => Promise<unknown>> = {
   stickers: () => import('./themes/stickers.css'),
 };
 
-/** Applies the quiz theme to the whole page; `undefined` (no game yet) keeps the neutral one. */
+/**
+ * Applies the quiz theme to the page during a game; `undefined` (no game yet) keeps the interface
+ * in its light/dark mode. Set on <body>, so it overrides the mode tokens declared on <html>.
+ */
 export function useTheme(theme: ThemeId | undefined) {
   useEffect(() => {
     if (!theme || theme === 'neutre') return;
-    const root = document.documentElement;
+    const root = document.body;
     let alive = true;
     // Switch only once the stylesheet is there, so the page never shows half a theme.
     void LOADERS[theme]().then(() => alive && root.setAttribute('data-theme', theme), () => {});

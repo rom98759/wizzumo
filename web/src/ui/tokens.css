@@ -41,7 +41,9 @@
   --ease-out: cubic-bezier(0.2, 0, 0, 1); --ease-in: cubic-bezier(0.4, 0, 1, 1);
 }
 
-@media (prefers-color-scheme: dark) { :root {
+/* Interface mode, set on <html> by the boot script in index.html and by useMode. */
+:root[data-mode="light"] { color-scheme: light; }
+:root[data-mode="dark"] {
   color-scheme: dark;
   --bg: oklch(0.21 0.012 60); --surface: oklch(0.26 0.014 60); --surface-2: oklch(0.31 0.016 60); --border: oklch(0.36 0.016 60);
   --text: oklch(0.94 0.01 80); --text-2: oklch(0.77 0.015 70); --text-3: oklch(0.64 0.015 70);
@@ -50,4 +52,4 @@
   --ans-1: oklch(0.68 0.17 35); --on-ans-1: oklch(0.18 0.02 60); --ans-2: oklch(0.64 0.1 200); --on-ans-2: oklch(0.18 0.02 60);
   --ans-3: oklch(0.79 0.13 80); --on-ans-3: oklch(0.18 0.02 60); --ans-4: oklch(0.62 0.13 330); --on-ans-4: oklch(0.18 0.02 60);
   --focus: oklch(0.8 0.12 250);
-} }
+}

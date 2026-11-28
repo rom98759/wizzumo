@@ -1,7 +1,7 @@
 /* Copie corrigée — the teacher handing back papers: Seyès grid, blue ink, red pen, highlighter. */
 @import '@fontsource-variable/caveat/index.css';
 
-:root[data-theme="copie"] {
+[data-theme="copie"] {
   color-scheme: light;
   --bg: oklch(0.99 0.005 95); --surface: oklch(0.96 0.01 95); --surface-2: oklch(0.92 0.015 95); --border: oklch(0.85 0.05 240);
   --text: oklch(0.35 0.12 265); --text-2: oklch(0.45 0.08 265); --text-3: oklch(0.56 0.06 265);

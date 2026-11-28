@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Éditeur — maquettes</title>
+<style>
+@font-face { font-family: "Lexend"; src: url(../node_modules/@fontsource-variable/lexend/files/lexend-latin-wght-normal.woff2) format("woff2"); font-weight: 100 900; }
+@font-face { font-family: "Bungee"; src: url(../node_modules/@fontsource/bungee/files/bungee-latin-400-normal.woff2) format("woff2"); }
+:root {
+  --bg: oklch(0.975 0.008 80); --surface: oklch(0.945 0.011 80); --surface-2: oklch(0.91 0.014 80); --border: oklch(0.86 0.014 80);
+  --text: oklch(0.24 0.02 60); --text-2: oklch(0.44 0.02 60); --text-3: oklch(0.56 0.018 60);
+  --accent: oklch(0.58 0.19 35); --accent-fg: oklch(0.99 0.01 80); --danger: oklch(0.52 0.19 25); --success: oklch(0.52 0.13 150);
+  --focus: oklch(0.45 0.15 250);
+  --font: "Lexend", system-ui, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; }
+body { font-family: var(--font); background: oklch(0.9 0.01 80); color: var(--text); padding: 32px; display: grid; gap: 40px; }
+h1 { font-size: 1.95rem; font-weight: 800; }
+.intro { color: var(--text-2); max-width: 70ch; line-height: 1.5; }
+.variant > h2 { font-size: 1.25rem; font-weight: 700; margin-bottom: 4px; }
+.variant > p { color: var(--text-2); margin-bottom: 12px; max-width: 90ch; line-height: 1.5; }
+.frame { width: 1440px; height: 860px; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; display: grid; box-shadow: 0 2px 12px oklch(0.3 0.03 60 / .12); }
+
+/* editor chrome */
+.bar { display: flex; align-items: center; gap: 12px; padding: 8px 16px; border-bottom: 1px solid var(--border); background: var(--bg); height: 56px; }
+.bar .title { font-weight: 700; font-size: 1.05rem; padding: 6px 10px; border-radius: 8px; }
+.bar .title:hover { background: var(--surface); }
+.bar .sp { flex: 1; }
+.chip { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); font: inherit; font-size: .875rem; color: var(--text); }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.seg span { padding: 0 12px; height: 34px; display: grid; place-items: center; font-size: .875rem; color: var(--text-2); }
+.seg span.on { background: var(--text); color: var(--bg); }
+.primary { height: 36px; padding: 0 16px; border-radius: 8px; background: var(--accent); color: var(--accent-fg); font-weight: 700; font-size: .9rem; display: inline-flex; align-items: center; gap: 6px; }
+.saved { color: var(--text-3); font-size: .8rem; }
+.icon { width: 36px; height: 36px; border-radius: 8px; display: grid; place-items: center; color: var(--text-2); border: 1px solid transparent; }
+.icon:hover { background: var(--surface); }
+
+/* thumbnails */
+.thumbs { background: var(--surface); border-right: 1px solid var(--border); padding: 12px; display: grid; gap: 12px; align-content: start; overflow: hidden; }
+.thumbs header { display: flex; justify-content: space-between; align-items: center; font-size: .8rem; color: var(--text-3); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+.th { display: grid; grid-template-columns: 18px 1fr; gap: 6px; align-items: start; }
+.th .n { font-size: .75rem; color: var(--text-3); padding-top: 4px; text-align: right; }
+.th.sel .mini { outline: 3px solid var(--focus); outline-offset: 2px; }
+.th.bad .mini { outline: 2px solid var(--danger); outline-offset: 2px; }
+.add { height: 40px; border: 1.5px dashed var(--border); border-radius: 8px; display: grid; place-items: center; color: var(--text-2); font-weight: 600; font-size: .9rem; }
+
+/* game slide (theme plateau) */
+.slide { aspect-ratio: 16/9; border-radius: 10px; overflow: hidden; position: relative; display: grid; grid-template-rows: auto 1fr auto; container-type: inline-size;
+  --t-bg: oklch(0.28 0.12 262); --t-text: oklch(0.97 0.02 90); --t-text-2: oklch(0.86 0.04 250);
+  --a1: oklch(0.56 0.21 27); --o1: oklch(0.99 0.01 90); --a2: oklch(0.82 0.15 85); --o2: oklch(0.25 0.1 262);
+  --a3: oklch(0.76 0.12 210); --o3: oklch(0.25 0.1 262); --a4: oklch(0.54 0.2 340); --o4: oklch(0.99 0.01 90);
+  --t-accent: oklch(0.82 0.15 85);
+  background: var(--t-bg); color: var(--t-text); padding: 4.4cqi 4.4cqi 3.3cqi; gap: 2.2cqi; box-shadow: 0 4px 24px oklch(0.2 0.05 262 / .25); }
+.slide .meta { display: flex; justify-content: space-between; font-size: 1.5cqi; color: var(--t-text-2); }
+.slide .q { font-family: "Bungee", var(--font); font-size: 4.2cqi; line-height: 1.15; align-self: center; text-align: center; }
+.slide .media { justify-self: center; width: 26cqi; aspect-ratio: 16/9; border: 0.2cqi dashed oklch(0.86 0.04 250 / .6); border-radius: 1cqi; display: grid; place-items: center; font-size: 1.4cqi; color: var(--t-text-2); }
+.slide .answers { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4cqi; }
+.slide .a { height: 7.2cqi; border-radius: 1.1cqi; display: flex; align-items: center; gap: 1.6cqi; padding: 0 2cqi; font-size: 2.2cqi; font-weight: 700; position: relative; }
+.slide .a .shape { font-size: 2.4cqi; }
+.a1 { background: var(--a1); color: var(--o1); } .a2 { background: var(--a2); color: var(--o2); }
+.a3 { background: var(--a3); color: var(--o3); } .a4 { background: var(--a4); color: var(--o4); }
+.slide .a .ok { margin-left: auto; width: 3.4cqi; height: 3.4cqi; border-radius: 50%; border: .3cqi solid currentColor; display: grid; place-items: center; font-size: 2cqi; opacity: .55; }
+.slide .a .ok.on { opacity: 1; background: oklch(0.99 0 0); color: oklch(0.45 0.13 150); border-color: oklch(0.99 0 0); }
+.slide .timer { height: .8cqi; border-radius: 1cqi; background: oklch(0.86 0.04 250 / .25); overflow: hidden; }
+.slide .timer i { display: block; height: 100%; width: 62%; background: var(--t-accent); }
+/* editable affordances */
+.edit { outline: .2cqi dashed transparent; outline-offset: .6cqi; border-radius: .6cqi; }
+.editing { outline-color: var(--t-accent); }
+.caret { display: inline-block; width: .25cqi; height: 1em; background: currentColor; vertical-align: -.12em; margin-left: .2cqi; }
+.addans { height: 7.2cqi; border-radius: 1.1cqi; border: .25cqi dashed oklch(0.86 0.04 250 / .6); display: grid; place-items: center; color: var(--t-text-2); font-size: 1.8cqi; font-weight: 600; }
+
+/* phone preview */
+.phone { width: 300px; height: 600px; border-radius: 36px; border: 10px solid oklch(0.2 0.01 60); background: oklch(0.28 0.12 262); color: oklch(0.97 0.02 90); padding: 28px 16px 16px; display: grid; grid-template-rows: auto 1fr; gap: 16px; box-shadow: 0 8px 30px oklch(0.2 0.02 60 / .3); }
+.phone .ph-top { display: flex; justify-content: space-between; font-size: .8rem; color: oklch(0.86 0.04 250); }
+.phone .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.phone .tiles div { border-radius: 14px; display: grid; place-items: center; font-size: 2.6rem; }
+
+/* settings panel */
+.panel { border-left: 1px solid var(--border); background: var(--bg); padding: 16px; display: grid; gap: 18px; align-content: start; overflow: hidden; }
+.panel header { display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
+.field { display: grid; gap: 6px; }
+.field label { font-size: .8rem; color: var(--text-2); font-weight: 600; }
+.types { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.types span { height: 38px; border: 1px solid var(--border); border-radius: 8px; display: flex; align-items: center; gap: 8px; padding: 0 10px; font-size: .85rem; }
+.types span.on { border-color: var(--text); background: var(--surface); font-weight: 700; }
+.pills { display: flex; gap: 6px; flex-wrap: wrap; }
+.pills span { height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--border); display: grid; place-items: center; font-size: .85rem; font-variant-numeric: tabular-nums; }
+.pills span.on { background: var(--text); color: var(--bg); border-color: var(--text); }
+.check { display: flex; gap: 8px; align-items: center; font-size: .9rem; }
+.box { width: 18px; height: 18px; border: 1.5px solid var(--text-2); border-radius: 4px; }
+.panel .danger { color: var(--danger); font-size: .85rem; font-weight: 600; }
+.collapsed { width: 44px; border-left: 1px solid var(--border); display: grid; justify-items: center; align-content: start; padding-top: 12px; gap: 8px; color: var(--text-2); }
+
+/* stage */
+.stage { background: oklch(0.93 0.01 80); display: grid; place-items: center; padding: 32px; position: relative; overflow: hidden; }
+.stage .hint { position: absolute; bottom: 14px; left: 50%; translate: -50% 0; font-size: .8rem; color: var(--text-3); }
+
+/* A */
+.A { grid-template-rows: 56px 1fr; grid-template-columns: 200px 1fr 300px; }
+.A .bar { grid-column: 1 / -1; }
+.A .stage .slide { width: 100%; max-width: 900px; }
+
+/* B */
+.B { grid-template-rows: 56px 1fr 128px; grid-template-columns: 1fr; }
+.B .stage { grid-template-columns: 1fr auto; gap: 40px; padding: 24px 40px 16px; }
+.B .stage .slide { width: 760px; }
+.float { position: absolute; top: 16px; left: 50%; translate: -50% 0; display: flex; gap: 6px; align-items: center; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 6px; box-shadow: 0 2px 10px oklch(0.3 0.03 60 / .12); }
+.float .sep { width: 1px; height: 24px; background: var(--border); }
+.strip { border-top: 1px solid var(--border); background: var(--surface); display: flex; gap: 14px; padding: 14px 16px; align-items: center; overflow: hidden; }
+.strip .th { grid-template-columns: 1fr; width: 160px; }
+.strip .add { width: 120px; height: 90px; flex: none; }
+.pop { position: absolute; top: 64px; left: 50%; translate: -50% 0; z-index: 2; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; box-shadow: 0 6px 24px oklch(0.3 0.03 60 / .18); }
+.pop span { height: 64px; width: 112px; border: 1px solid var(--border); border-radius: 8px; display: grid; place-items: center; font-size: .8rem; text-align: center; padding: 4px; }
+.pop span b { display: block; font-size: 1.2rem; }
+.pop span.on { border-color: var(--text); background: var(--surface); }
+
+/* C: sheet */
+.C { grid-template-rows: 56px 1fr; }
+table { border-collapse: collapse; width: 100%; font-size: .875rem; }
+th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; vertical-align: top; }
+th { background: var(--surface); font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; color: var(--text-2); position: sticky; top: 0; }
+td.num { font-variant-numeric: tabular-nums; text-align: right; color: var(--text-2); }
+td.cur { outline: 2px solid var(--focus); outline-offset: -2px; background: oklch(0.96 0.02 250); }
+td.bad { background: oklch(0.95 0.03 25); }
+.ok-cell { color: var(--success); font-weight: 700; }
+.sheet { overflow: hidden; padding: 16px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Éditeur de quiz — 2 mises en page + 1 vue en plus</h1>
+  <p class="intro">Dans les trois : la diapo centrale est le vrai rendu du jeu, avec le thème du quiz (ici Plateau télé). Tu tapes directement dans la question et les réponses. Le bouton TV / Téléphone change l'aperçu, et « + » ajoute une diapo que tu peux changer de type ensuite. L'interface autour est en clair, avec un bouton clair/sombre.</p>
+</header>
+
+<section class="variant">
+  <h2>A · Façon Google Slides</h2>
+  <p>Miniatures à gauche, diapo au centre, réglages à droite. Les deux panneaux se replient (« ‹ » / « › ») pour laisser toute la place à la diapo. Le type de question se choisit dans le panneau de droite.</p>
+  <div class="frame A">
+    <div class="bar">
+      <span class="icon">←</span>
+      <span class="title">Culture générale (avec mauvaise foi)</span>
+      <span class="saved">Enregistré</span>
+      <span class="sp"></span>
+      <span class="chip">Thème : Plateau télé ▾</span>
+      <span class="seg"><span class="on">TV</span><span>Téléphone</span></span>
+      <span class="icon" title="Clair / sombre">◐</span>
+      <span class="primary">▶ Jouer</span>
+    </div>
+    <aside class="thumbs">
+      <header><span>Diapos</span><span class="icon" style="width:24px;height:24px">‹</span></header>
+      <div class="th"><span class="n">1</span><div class="slide mini" style="padding:6%;gap:4%"><div class="meta" style="font-size:4cqi"><span>1/9</span></div><div class="q" style="font-size:7cqi">Combien de cœurs a une pieuvre ?</div><div class="answers" style="gap:3cqi"><div class="a a1" style="height:9cqi"></div><div class="a a2" style="height:9cqi"></div><div class="a a3" style="height:9cqi"></div><div class="a a4" style="height:9cqi"></div></div></div></div>
+      <div class="th sel"><span class="n">2</span><div class="slide mini" style="padding:6%;gap:4%"><div class="meta"></div><div class="q" style="font-size:7cqi">Quel pays a le plus de fuseaux horaires ?</div><div class="answers" style="gap:3cqi"><div class="a a1" style="height:9cqi"></div><div class="a a2" style="height:9cqi"></div><div class="a a3" style="height:9cqi"></div><div class="a a4" style="height:9cqi"></div></div></div></div>
+      <div class="th bad"><span class="n">3</span><div class="slide mini" style="padding:6%;gap:4%"><div class="meta"></div><div class="q" style="font-size:7cqi;opacity:.5">Question…</div><div class="answers" style="gap:3cqi;grid-template-columns:1fr 1fr"><div class="a a1" style="height:12cqi"></div><div class="a a2" style="height:12cqi"></div></div></div></div>
+      <div class="th"><span class="n">4</span><div class="slide mini" style="padding:6%;gap:4%"><div class="meta"></div><div class="q" style="font-size:7cqi">Combien d'os compte le corps humain ?</div><div class="timer" style="height:4cqi"><i></i></div></div></div>
+      <div class="add">+ Diapo</div>
+    </aside>
+    <main class="stage">
+      <div class="slide">
+        <div class="meta"><span>Question 2 / 9</span><span>20 s · double points</span></div>
+        <div style="display:grid;gap:2cqi;align-content:center">
+          <div class="q edit editing">Quel pays a le plus de fuseaux horaires (territoires compris) ?<span class="caret"></span></div>
+          <div class="media">+ Image</div>
+        </div>
+        <div style="display:grid;gap:1.6cqi">
+          <div class="answers">
+            <div class="a a1"><span class="shape">▲</span>La Russie<span class="ok">✓</span></div>
+            <div class="a a2"><span class="shape">◆</span>Les États-Unis<span class="ok">✓</span></div>
+            <div class="a a3"><span class="shape">●</span>La France<span class="ok on">✓</span></div>
+            <div class="a a4"><span class="shape">■</span>La Chine<span class="ok">✓</span></div>
+          </div>
+          <div class="timer"><i></i></div>
+        </div>
+      </div>
+      <span class="hint">Clique un texte pour l'écrire · ✓ = bonne réponse</span>
+    </main>
+    <aside class="panel">
+      <header><span>Diapo 2</span><span class="icon" style="width:24px;height:24px">›</span></header>
+      <div class="field"><label>Type</label>
+        <div class="types"><span class="on">▦ Quiz</span><span>⚖ Vrai / faux</span><span>▤ Sondage</span><span>⇔ Curseur</span><span>✎ Réponse libre</span><span>⇅ Ordre</span><span>❏ Diapo info</span></div>
+      </div>
+      <div class="field"><label>Temps pour répondre</label><div class="pills"><span>10 s</span><span class="on">20 s</span><span>30 s</span><span>60 s</span><span>…</span></div></div>
+      <div class="field"><label>Points</label><div class="pills"><span>Aucun</span><span>Normal</span><span class="on">Double</span></div></div>
+      <div class="field"><label>Lecture avant réponses</label><div class="pills"><span>0 s</span><span class="on">3 s</span><span>5 s</span></div></div>
+      <div class="check"><span class="box"></span>Mélanger les réponses</div>
+      <div class="pills"><span>Dupliquer</span><span class="danger" style="border-color:transparent">Supprimer</span></div>
+    </aside>
+  </div>
+</section>
+
+<section class="variant">
+  <h2>B · Plein écran, barre flottante</h2>
+  <p>Pas de panneaux latéraux : les diapos défilent en bas comme une pellicule, et les réglages tiennent dans une barre flottante au-dessus de la diapo. Cliquer le type ouvre la grille des 7 types. Ici, l'aperçu téléphone est ouvert à côté.</p>
+  <div class="frame B">
+    <div class="bar">
+      <span class="icon">←</span>
+      <span class="title">Culture générale (avec mauvaise foi)</span>
+      <span class="saved">Enregistré</span>
+      <span class="sp"></span>
+      <span class="chip">Thème : Plateau télé ▾</span>
+      <span class="seg"><span>TV</span><span class="on">TV + Téléphone</span></span>
+      <span class="icon">◐</span>
+      <span class="primary">▶ Jouer</span>
+    </div>
+    <main class="stage">
+      <div class="float">
+        <span class="chip" style="border-color:var(--text);font-weight:700">▦ Quiz ▾</span><span class="sep"></span>
+        <span class="chip">⏱ 20 s</span><span class="chip">★ Double</span><span class="chip">🖼 Image</span><span class="chip">⇄ Mélanger</span><span class="sep"></span>
+        <span class="icon">⧉</span><span class="icon" style="color:var(--danger)">🗑</span>
+      </div>
+      <div class="pop">
+        <span class="on"><b>▦</b>Quiz</span><span><b>⚖</b>Vrai / faux</span><span><b>▤</b>Sondage</span><span><b>⇔</b>Curseur</span>
+        <span><b>✎</b>Réponse libre</span><span><b>⇅</b>Ordre</span><span><b>❏</b>Diapo info</span>
+      </div>
+      <div class="slide" style="margin-top:40px">
+        <div class="meta"><span>Question 2 / 9</span><span>20 s · double points</span></div>
+        <div class="q edit">Quel pays a le plus de fuseaux horaires (territoires compris) ?</div>
+        <div style="display:grid;gap:1.6cqi">
+          <div class="answers">
+            <div class="a a1"><span class="shape">▲</span>La Russie<span class="ok">✓</span></div>
+            <div class="a a2"><span class="shape">◆</span>Les États-Unis<span class="ok">✓</span></div>
+            <div class="a a3 edit editing"><span class="shape">●</span>La France<span class="caret"></span><span class="ok on">✓</span></div>
+            <div class="addans">+ Réponse</div>
+          </div>
+          <div class="timer"><i></i></div>
+        </div>
+      </div>
+      <div class="phone" style="margin-top:40px">
+        <div class="ph-top"><span>Question 2</span><span>Romain · 1 240 pts</span></div>
+        <div class="tiles"><div class="a1">▲</div><div class="a2">◆</div><div class="a3">●</div><div class="a4" style="opacity:.25">■</div></div>
+      </div>
+    </main>
+    <footer class="strip">
+      <div class="th"><div class="slide mini" style="padding:6%;gap:4%"><div class="meta"></div><div class="q" style="font-size:7cqi">Combien de cœurs a une pieuvre ?</div><div class="answers" style="gap:3cqi"><div class="a a1" style="height:9cqi"></div><div class="a a2" style="height:9cqi"></div><div class="a a3" style="height:9cqi"></div><div class="a a4" style="height:9cqi"></div></div></div></div>
+      <div class="th sel"><div class="slide mini" style="padding:6%;gap:4%"><div class="meta"></div><div class="q" style="font-size:7cqi">Quel pays a le plus de fuseaux horaires ?</div><div class="answers" style="gap:3cqi"><div class="a a1" style="height:9cqi"></div><div class="a a2" style="height:9cqi"></div><div class="a a3" style="height:9cqi"></div></div></div></div>
+      <div class="th"><div class="slide mini" style="padding:6%;gap:4%"><div class="meta"></div><div class="q" style="font-size:7cqi">La Grande Muraille est visible depuis la Lune.</div><div class="answers" style="gap:3cqi"><div class="a a1" style="height:12cqi"></div><div class="a a2" style="height:12cqi"></div></div></div></div>
+      <div class="th bad"><div class="slide mini" style="padding:6%;gap:4%"><div class="meta"></div><div class="q" style="font-size:7cqi;opacity:.5">Question…</div></div></div>
+      <div class="th"><div class="slide mini" style="padding:6%;gap:4%"><div class="meta"></div><div class="q" style="font-size:7cqi">Combien d'os compte le corps humain ?</div><div class="timer" style="height:4cqi"><i></i></div></div></div>
+      <div class="add">+ Diapo</div>
+    </footer>
+  </div>
+</section>
+
+<section class="variant">
+  <h2>C · En plus : vue Tableau (façon Google Sheets)</h2>
+  <p>Un bouton « Diapos / Tableau » en haut bascule vers une grille : une ligne par question, pour taper vite ou relire tout le quiz d'un coup. Elle complète A ou B, elle ne les remplace pas.</p>
+  <div class="frame C">
+    <div class="bar">
+      <span class="icon">←</span><span class="title">Culture générale (avec mauvaise foi)</span><span class="saved">Enregistré</span><span class="sp"></span>
+      <span class="seg"><span>Diapos</span><span class="on">Tableau</span></span><span class="icon">◐</span><span class="primary">▶ Jouer</span>
+    </div>
+    <div class="sheet">
+      <table>
+        <thead><tr><th>#</th><th>Type</th><th style="width:30%">Question</th><th>Réponse ▲</th><th>Réponse ◆</th><th>Réponse ●</th><th>Réponse ■</th><th>Bonne(s)</th><th>Temps</th><th>Points</th></tr></thead>
+        <tbody>
+          <tr><td class="num">1</td><td>Quiz</td><td>Combien de cœurs a une pieuvre ?</td><td>1</td><td>2</td><td>3</td><td>Aucun, c'est une sans-cœur</td><td class="ok-cell">●</td><td class="num">20 s</td><td>Normal</td></tr>
+          <tr><td class="num">2</td><td>Vrai / faux</td><td>La Grande Muraille de Chine est visible à l'œil nu depuis la Lune.</td><td>Vrai</td><td>Faux</td><td></td><td></td><td class="ok-cell">Faux</td><td class="num">20 s</td><td>Normal</td></tr>
+          <tr><td class="num">3</td><td>Quiz</td><td class="cur">Quel pays a le plus de fuseaux horaires (territoires compris) ?</td><td>La Russie</td><td>Les États-Unis</td><td>La France</td><td>La Chine</td><td class="ok-cell">●</td><td class="num">20 s</td><td>Double</td></tr>
+          <tr><td class="num">4</td><td>Curseur</td><td>Combien d'os compte le corps humain adulte ?</td><td colspan="4" style="color:var(--text-2)">de 100 à 300 · pas 1 · marge ±15 · unité « os »</td><td class="ok-cell">206</td><td class="num">20 s</td><td>Normal</td></tr>
+          <tr><td class="num">5</td><td>Réponse libre</td><td>Quel est le plus long fleuve de France ?</td><td colspan="4" style="color:var(--text-2)">acceptées : La Loire · Loire</td><td></td><td class="num">20 s</td><td>Normal</td></tr>
+          <tr><td class="num">6</td><td>Quiz</td><td class="bad" style="color:var(--danger)">Question obligatoire</td><td></td><td></td><td></td><td></td><td></td><td class="num">20 s</td><td>Normal</td></tr>
+          <tr><td class="num" colspan="10" style="text-align:left;color:var(--text-2)">+ Ajouter une ligne</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+</body>
+</html>
