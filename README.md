@@ -105,7 +105,7 @@ tourner (Docker ou `npm start`). L'IA reçoit le format des 7 types ; si un quiz
 la liste des erreurs et se corrige.
 
 ```bash
-cd mcp && npm install
+nvm use 24 && cd mcp && npm install
 # Claude Code (Node 24 en chemin absolu : le client lance le serveur sans ton shell nvm)
 claude mcp add kahoot -e KAHOOT_URL=http://localhost:3000 -- "$(nvm which 24)" "$PWD/src/index.ts"
 ```
