@@ -5,6 +5,7 @@ import { t } from '../i18n/fr.ts';
 import { connect, emitAck } from '../net/client.ts';
 import { createSession } from '../net/session.ts';
 import { useRoom } from '../net/useRoom.ts';
+import { useTheme } from '../ui/useTheme.ts';
 import s from './remote.module.css';
 
 const session = createSession(sessionStorage);
@@ -35,6 +36,7 @@ export default function RemoteApp({ code, token }: { code: string | null; token:
     });
   }, [creds, socket]);
   const live = useRoom<HostView>(socket, attach);
+  useTheme(live.view?.theme);
 
   if (expired) return <Message title={t.remote.expired} hint={t.remote.expiredHint} />;
   if (live.closed) return <Message title={t.remote.closed} hint={t.remote.closedHint} />;

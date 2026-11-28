@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import type { HostView, PlayerEntry, PollReveal, PublicQuestion, Reveal as RevealT } from '../../../../shared/protocol.ts';
 import { t } from '../../i18n/fr.ts';
 import { Avatar } from '../../ui/Avatar.tsx';
-import { Shape, ansVars } from '../../ui/Shape.tsx';
+import { Shape, ansColorVars, ansVars } from '../../ui/Shape.tsx';
+import { factOnReveal } from '../board.ts';
 import { cloudSizes, revealDelayMs, sliderPercent } from '../reveal.ts';
 import { Fact } from './Fact.tsx';
 import { choiceOptions } from './Question.tsx';
@@ -28,7 +29,9 @@ export function Reveal({ view }: { view: RevealView }) {
         <span className={s.metaQ}>{q.question}</span>
       </div>
       <RevealBody q={q} reveal={view.reveal} shown={shown} players={view.players} />
-      {shown && <Fact facts={view.facts} players={view.players} />}
+      {shown && factOnReveal(q.type, view.progress.index, view.progress.total) && (
+        <Fact facts={view.facts} players={view.players} seed={view.progress.index} sub={false} small />
+      )}
     </main>
   );
 }
@@ -40,20 +43,31 @@ function RevealBody({ q, reveal, shown, players }: { q: PublicQuestion; reveal: 
       const options = choiceOptions(q);
       const correct = reveal.kind === 'choice' ? reveal.correct : null;
       const max = Math.max(1, ...reveal.counts);
+      const tone = (i: number) => (!shown || !correct ? '' : correct.includes(i) ? s.ansOk : s.ansDim);
       return (
-        <div className={s.answers}>
-          {options.map((o, i) => {
-            const ok = correct?.includes(i);
-            const cls = !shown || !correct ? '' : ok ? s.ansOk : s.ansDim;
-            return (
-              <div key={i} className={`${s.ans} ${cls}`} style={ansVars(i)}>
-                {reveal.kind === 'poll' && <span className={s.pollBar} style={{ transform: `scaleX(${(reveal.counts[i] ?? 0) / max})` }} aria-hidden="true" />}
+        <div className={s.choiceReveal}>
+          {/* How many picked each answer, never who: bars grow, then the right one stays lit. */}
+          <div className={`${s.bars} num`} aria-hidden="true">
+            {options.map((_, i) => (
+              <div key={i} className={`${s.barCol} ${shown && correct && !correct.includes(i) ? s.barDim : ''}`} style={ansColorVars(i)}>
+                <div className={s.barTrack}>
+                  <span className={s.barCount}>{reveal.counts[i] ?? 0}</span>
+                  <span className={s.bar} style={{ '--h': (reveal.counts[i] ?? 0) / max } as CSSProperties} />
+                </div>
+                <Shape index={i} className={s.barShape} />
+              </div>
+            ))}
+          </div>
+          <div className={s.answers}>
+            {options.map((o, i) => (
+              <div key={i} className={`${s.ans} ${s.ansSlim} ${tone(i)}`} style={ansVars(i)}>
                 <Shape index={i} className={s.shape} />
                 <span className={s.ansText}>{o}</span>
-                <span className={`${s.count} num`}>{reveal.counts[i] ?? 0}</span>
+                <span className="sr-only">{t.tv.votes(reveal.counts[i] ?? 0)}</span>
+                {shown && correct?.includes(i) && <span className={s.check} aria-label={t.tv.rightAnswer}>✓</span>}
               </div>
-            );
-          })}
+            ))}
+          </div>
         </div>
       );
     }

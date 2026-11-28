@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 /** Answer shapes: colour alone never identifies an answer (colour-blind players, black & white TVs). */
 const PATHS = [
   <path key="0" d="M12 3 22 20H2z" />,
@@ -21,4 +22,10 @@ export function Shape({ index, className }: { index: number; className?: string 
 export const ansVars = (index: number) => {
   const n = (index % 4) + 1;
   return { background: `var(--ans-${n})`, color: `var(--on-ans-${n})` };
+};
+
+/** Same colours as CSS variables only, for parts that paint just a piece of themselves (vote bars). */
+export const ansColorVars = (index: number) => {
+  const n = (index % 4) + 1;
+  return { '--ans': `var(--ans-${n})`, '--on-ans': `var(--on-ans-${n})` } as CSSProperties;
 };

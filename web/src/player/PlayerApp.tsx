@@ -12,6 +12,7 @@ import { Lobby } from './Lobby.tsx';
 import { Result } from './Result.tsx';
 import { Leaderboard, Podium } from './Standing.tsx';
 import s from './player.module.css';
+import { useTheme } from '../ui/useTheme.ts';
 import { Closed, Status } from './Status.tsx';
 
 const session = createSession(sessionStorage);
@@ -34,6 +35,7 @@ export default function PlayerApp({ initialCode }: { initialCode: string | null 
   }, [code, socket]);
 
   const room = useRoom<PlayerView>(socket, attach);
+  useTheme(room.view?.theme);
 
   const leave = () => {
     if (code) session.clearPlayer(code);

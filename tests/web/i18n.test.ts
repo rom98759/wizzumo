@@ -25,10 +25,17 @@ const facts: Fact[] = [
 
 test('every fact gives a line with a highlighted keyword and the player name', () => {
   for (const f of facts) {
-    const l = factLine(f, name);
-    assert.notEqual(l.highlight, '', f.kind);
-    const full = l.before + l.highlight + l.after;
-    if (f.kind !== 'nobody') assert.ok(full.includes('Kevin'), `${f.kind}: ${full}`);
+    const seen = new Set<string>();
+    for (let seed = 0; seed < 12; seed++) {
+      const l = factLine(f, name, seed);
+      assert.notEqual(l.highlight, '', f.kind);
+      const full = l.before + l.highlight + l.after;
+      seen.add(full);
+      if (f.kind !== 'nobody') assert.ok(full.includes('Kevin'), `${f.kind}: ${full}`);
+      assert.doesNotMatch(full, /\s[.,]|\s{2}/, `${f.kind}: ${full}`);
+    }
+    // the same situation is not told the same way all game long
+    assert.ok(seen.size >= 2, `${f.kind} has a single wording`);
   }
   const o = factLine(facts[0]!, name);
   assert.ok((o.before + o.highlight + o.after).includes('Léa'));

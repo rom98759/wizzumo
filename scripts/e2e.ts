@@ -1,6 +1,9 @@
 // End-to-end check: real server, the real TV page and a real phone page in headless Chrome,
 // 3 Socket.IO bots, a phone-remote client driving a whole game of the demo quiz.
-// Usage: npm run e2e -- [--out dir]   (screenshots go to e2e-shots/ by default)
+// Usage: npm run e2e -- [--out dir] [--theme id] [--until key]
+//   --out    screenshots folder (default e2e-shots/)
+//   --theme  play the demo quiz with this theme
+//   --until  stop after this screen, e.g. 1-reveal (default: the podium)
 import { spawn, type ChildProcess } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -12,8 +15,13 @@ import { seedExamples } from '../server/store/seed.ts';
 import type { HostView, PlayerView } from '../shared/protocol.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
-const outArg = process.argv.indexOf('--out');
-const OUT = path.resolve(outArg > 0 ? process.argv[outArg + 1]! : path.join(ROOT, 'e2e-shots'));
+const arg = (name: string) => {
+  const i = process.argv.indexOf(`--${name}`);
+  return i > 0 ? process.argv[i + 1] : undefined;
+};
+const OUT = path.resolve(arg('out') ?? path.join(ROOT, 'e2e-shots'));
+const THEME = arg('theme');
+const UNTIL = arg('until');
 const CHROME = process.env.CHROME || 'google-chrome';
 const QUIZ_TITLE = 'Démo';
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -111,6 +119,13 @@ async function main() {
   fs.mkdirSync(OUT, { recursive: true });
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kl-e2e-'));
   seedExamples(dataDir, path.join(ROOT, 'examples'));
+  if (THEME) {
+    const dir = path.join(dataDir, 'quizzes');
+    for (const f of fs.readdirSync(dir)) {
+      const quiz = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
+      fs.writeFileSync(path.join(dir, f), JSON.stringify({ ...quiz, theme: THEME }));
+    }
+  }
   const srv = await createServer({ ...loadConfig({}), port: 0, dataDir, publicUrl: null });
   const base = srv.url;
   const tabs: Tab[] = [];
@@ -188,12 +203,17 @@ async function main() {
       if (seen.has(key)) continue;
       seen.add(key);
       await sleep(v.phase === 'podium' ? 3500 : 1500);
-      await tv.shot(`tv-${key}`);
-      await phone.shot(`phone-${key}`);
-      if (v.phase === 'podium') break;
+      const prefix = THEME ? `${THEME}-` : '';
+      await tv.shot(`${prefix}tv-${key}`);
+      await phone.shot(`${prefix}phone-${key}`);
+      if (v.phase === 'podium' || key === UNTIL) break;
       remote.emit('host:next', { expected: v.phase });
     }
     const last = view as HostView | null;
+    if (UNTIL) {
+      console.log(`OK : arrêt demandé après ${UNTIL}, captures dans ${OUT}`);
+      return;
+    }
     if (last?.phase !== 'podium') fail(`la partie n’a pas atteint le podium (phase : ${last?.phase})`);
     const history = JSON.parse(fs.readFileSync(path.join(dataDir, 'history.json'), 'utf8')) as unknown[];
     if (history.length !== 1) fail('l’historique n’a pas été écrit');

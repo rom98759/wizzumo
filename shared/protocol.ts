@@ -31,10 +31,12 @@ export type PlayerEntry = {
   rank: number;
   /** previous rank minus new rank: positive means the player climbed */
   delta: number;
+  /** points earned on the last scored question */
+  gained: number;
   streak: number;
   connected: boolean;
 };
-export type TeamEntry = { id: string; name: string; color: string; score: number; rank: number; delta: number; members: number };
+export type TeamEntry = { id: string; name: string; color: string; score: number; rank: number; delta: number; gained: number; members: number };
 
 export type Fact =
   | { kind: 'overtake'; playerId: string; overtakenId: string }

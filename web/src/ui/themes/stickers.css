@@ -1,0 +1,21 @@
+/* Stickers — a fridge covered in stickers: bold outlines, hard shadows, candy colours. */
+@import '@fontsource/rubik-mono-one/latin-400.css';
+
+:root[data-theme="stickers"] {
+  color-scheme: light;
+  --bg: oklch(0.93 0.04 350); --surface: oklch(0.97 0.02 350); --surface-2: oklch(0.89 0.05 350); --border: oklch(0.2 0.02 300);
+  --text: oklch(0.2 0.02 300); --text-2: oklch(0.38 0.03 300); --text-3: oklch(0.48 0.03 300);
+  --accent: oklch(0.5 0.2 350); --accent-hover: oklch(0.46 0.2 350); --accent-press: oklch(0.42 0.19 350); --accent-fg: oklch(0.99 0.01 350);
+  --success: oklch(0.45 0.13 150); --success-soft: oklch(0.9 0.08 150);
+  --danger: oklch(0.47 0.19 25); --danger-soft: oklch(0.94 0.04 25);
+  --ans-1: oklch(0.88 0.16 95);  --on-ans-1: oklch(0.2 0.02 300);
+  --ans-2: oklch(0.78 0.12 190); --on-ans-2: oklch(0.2 0.02 300);
+  --ans-3: oklch(0.72 0.18 350); --on-ans-3: oklch(0.2 0.02 300);
+  --ans-4: oklch(0.78 0.15 55);  --on-ans-4: oklch(0.2 0.02 300);
+  --focus: oklch(0.2 0.02 300);
+  --font-display: "Rubik Mono One", var(--font);
+  --display-scale: 0.72;
+  --tile-border: 3px solid oklch(0.2 0.02 300);
+  --tile-shadow: 5px 5px 0 oklch(0.2 0.02 300);
+  --shadow-1: 4px 4px 0 oklch(0.2 0.02 300);
+}

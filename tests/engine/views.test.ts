@@ -233,3 +233,19 @@ test('host view in reading and answering carries remaining time and next questio
   assert.equal(r.nextQuestion && 'title' in r.nextQuestion ? r.nextQuestion.title : null, 'Pause');
   assert.deepEqual(r.progress, { index: 0, total: 2 });
 });
+
+test('gained holds the points of the last scored question until the next one', () => {
+  const { game, ids } = setup([Q.quiz(), Q.poll(), Q.quiz()]);
+  const [a, b] = ids as [string, string];
+  game.next();
+  game.submitAnswer(a, 0, { choices: [0] }, 0);
+  game.submitAnswer(b, 0, { choices: [1] }, 0);
+  const entry = (v: HostView, id: string) => v.players.find((p) => p.id === id)!;
+  const reveal = hv(game, 'reveal');
+  assert.ok(entry(reveal, a).gained > 0);
+  assert.equal(entry(reveal, a).gained, entry(reveal, a).score);
+  assert.equal(entry(reveal, b).gained, 0);
+  game.next(); // leaderboard
+  game.next(); // the poll starts
+  assert.equal(entry(game.hostView(), a).gained, entry(reveal, a).gained);
+});

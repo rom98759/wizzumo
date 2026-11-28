@@ -6,11 +6,13 @@ import { connect, emitAck, type KClient } from '../net/client.ts';
 import { createSession } from '../net/session.ts';
 import { useRoom } from '../net/useRoom.ts';
 import { useSfx } from '../audio/useSfx.ts';
+import { loadTvPrefs, saveTvPrefs, type TvPrefs } from './board.ts';
 import { hostAction } from './keys.ts';
 import { Lobby } from './Lobby.tsx';
 import { Login } from './Login.tsx';
 import { QuizPicker } from './QuizPicker.tsx';
 import { Stage } from './Stage.tsx';
+import { useTheme } from '../ui/useTheme.ts';
 import s from './host.module.css';
 
 const session = createSession(sessionStorage);
@@ -33,6 +35,11 @@ export default function HostApp() {
   const [room, setRoom] = useState(() => session.loadHost());
   const [join, setJoin] = useState<JoinInfo | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [prefs, setPrefs] = useState(() => loadTvPrefs(localStorage));
+  const changePrefs = (p: TvPrefs) => {
+    saveTvPrefs(localStorage, p);
+    setPrefs(p);
+  };
 
   const checkAccess = useCallback(() => {
     setAccess('checking');
@@ -71,6 +78,7 @@ export default function HostApp() {
 
   useHostKeys(socket, live.view);
   useSfx(live.view);
+  useTheme(live.view?.theme);
 
   if (access === 'checking') return <main className={s.center}><p className={s.muted}>{t.loading}</p></main>;
   if (access === 'offline') {
@@ -101,9 +109,9 @@ export default function HostApp() {
   return (
     <>
       {view.phase === 'lobby' ? (
-        <Lobby view={view} join={join} socket={socket} onJoinInfo={setJoin} onNext={() => socket.emit('host:next', { expected: 'lobby' })} />
+        <Lobby view={view} join={join} socket={socket} onJoinInfo={setJoin} onNext={() => socket.emit('host:next', { expected: 'lobby' })} prefs={prefs} onPrefs={changePrefs} />
       ) : (
-        <Stage view={view} socket={socket} />
+        <Stage view={view} socket={socket} miniBoard={prefs.miniBoard} />
       )}
       {!live.connected && <p className={s.banner} role="status">{t.reconnecting}</p>}
     </>

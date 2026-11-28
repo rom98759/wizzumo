@@ -43,6 +43,7 @@ export const t = {
     kick: 'Exclure',
     cancel: 'Annuler',
     shuffle: 'Mélanger les questions',
+    miniBoard: 'Mini classement',
     teamsMode: 'Jouer en équipes',
     solo: 'Jouer en solo',
     remote: 'Télécommande',
@@ -175,6 +176,9 @@ export const t = {
     others: (n: number, teams: boolean) => (teams ? `+ ${n} autre${n > 1 ? 's' : ''} équipe${n > 1 ? 's' : ''}` : `+ ${n} autre${n > 1 ? 's' : ''} joueur${n > 1 ? 's' : ''}`),
     deltaLabel: (d: number) => (d > 0 ? `gagne ${d} place${d > 1 ? 's' : ''}` : d < 0 ? `perd ${-d} place${d < -1 ? 's' : ''}` : 'même place'),
     podium: 'Podium',
+    standings: 'Classement',
+    votes: (n: number) => (n <= 1 ? `${n} vote` : `${n} votes`),
+    rightAnswer: 'Bonne réponse',
     pausedHint: 'Appuyez sur P pour reprendre.',
     pause: 'Pause',
     resume: 'Reprendre',
@@ -196,6 +200,9 @@ export const t = {
       leaderboard: 'Classement',
       content: 'Diapositive',
       podium: 'Podium',
+    standings: 'Classement',
+    votes: (n: number) => (n <= 1 ? `${n} vote` : `${n} votes`),
+    rightAnswer: 'Bonne réponse',
     },
     players: (n: number) => (n <= 1 ? `${n} joueur` : `${n} joueurs`),
     current: 'À l’écran',
@@ -218,20 +225,59 @@ export type Line = { before: string; highlight: string; after: string };
 
 type Name = (id: string) => string;
 
-export function factLine(fact: Fact, name: Name): Line {
+const L = (before: string, highlight: string, after: string): Line => ({ before, highlight, after });
+const NB = '\u00a0'; // French puts a non-breaking space before ? ! :
+
+/** Several wordings per situation; `seed` (the question number) picks one so lines vary over a game. */
+export function factLine(fact: Fact, name: Name, seed = 0): Line {
+  const pick = (options: Line[]): Line => options[seed % options.length]!;
   switch (fact.kind) {
-    case 'overtake':
-      return { before: `${name(fact.playerId)} double `, highlight: name(fact.overtakenId), after: '. Sans clignotant.' };
-    case 'streak':
-      return { before: `${name(fact.playerId)} enchaîne `, highlight: `${fact.count} bonnes réponses`, after: '. Quelqu’un peut l’arrêter ?' };
-    case 'coldStreak':
-      return { before: `${name(fact.playerId)} en est à `, highlight: `${fact.count} ratés`, after: ' d’affilée. Courage.' };
-    case 'fastest':
-      return { before: `${name(fact.playerId)} a dégainé en `, highlight: formatSeconds(fact.ms), after: '. Et c’était juste.' };
-    case 'lonely':
-      return { before: 'Une seule personne a trouvé : ', highlight: name(fact.playerId), after: '. Applaudissez.' };
+    case 'overtake': {
+      const a = name(fact.playerId);
+      const b = name(fact.overtakenId);
+      return pick([
+        L(`${a} double `, b, '. Sans clignotant.'),
+        L(`${a} passe devant `, b, '. Rien de personnel.'),
+        L('', b, ` vient de se faire doubler par ${a}.`),
+      ]);
+    }
+    case 'streak': {
+      const a = name(fact.playerId);
+      return pick([
+        L(`${a} enchaîne `, `${fact.count} bonnes réponses`, `. Quelqu’un pour l’arrêter${NB}?`),
+        L('', `${fact.count} d’affilée`, ` pour ${a}. Ça devient suspect.`),
+        L(`${a} est en feu${NB}: `, `${fact.count} sans faute`, '.'),
+      ]);
+    }
+    case 'coldStreak': {
+      const a = name(fact.playerId);
+      return pick([
+        L(`${a}${NB}: `, `${fact.count} ratés`, ' de suite. La prochaine sera la bonne.'),
+        L('', `${fact.count} questions`, ` sans trouver pour ${a}. On y croit encore.`),
+      ]);
+    }
+    case 'fastest': {
+      const a = name(fact.playerId);
+      const t = formatSeconds(fact.ms);
+      return pick([
+        L(`${a} a trouvé en `, t, `. Lecture en diagonale${NB}?`),
+        L('', t, `${NB}: c’est tout ce qu’il a fallu à ${a}.`),
+        L('Réponse juste en ', t, ` pour ${a}. Les doigts avant le cerveau.`),
+      ]);
+    }
+    case 'lonely': {
+      const a = name(fact.playerId);
+      return pick([
+        L('Une seule bonne réponse, signée ', a, '.'),
+        L('', a, ' a trouvé. Et personne d’autre.'),
+        L(`Contre tout le monde, et pourtant juste${NB}: `, a, '.'),
+      ]);
+    }
     case 'nobody':
-      return { before: '', highlight: 'Personne', after: ' n’a trouvé. On fait comme si de rien n’était.' };
+      return pick([
+        L('', 'Personne', ' n’a trouvé. Question trop dure, évidemment.'),
+        L('', 'Zéro', ' bonne réponse. On passe vite à la suite.'),
+      ]);
   }
 }
 

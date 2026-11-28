@@ -125,3 +125,14 @@ test('a team created without name or colour takes an unused preset', () => {
   assert.notEqual(tb.color, '#7c3aed');
   assert.notEqual(ta.color, tb.color);
 });
+
+test('team gained is how much the team score moved on the last question', () => {
+  const { game, ids } = setup(2);
+  game.next();
+  game.submitAnswer(ids[0]!, 0, { choices: [0] }, 0);
+  game.submitAnswer(ids[1]!, 0, { choices: [1] }, 0);
+  const v = game.hostView();
+  assert.equal(v.phase, 'reveal');
+  for (const team of v.teams) assert.equal(team.gained, team.score);
+  assert.ok(v.teams.some((x) => x.gained > 0));
+});

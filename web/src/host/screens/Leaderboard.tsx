@@ -3,16 +3,18 @@ import type { HostView, PlayerEntry, TeamEntry } from '../../../../shared/protoc
 import { formatPoints } from '../../i18n/format.ts';
 import { t } from '../../i18n/fr.ts';
 import { Avatar } from '../../ui/Avatar.tsx';
+import { useCountUp } from '../../ui/useCountUp.ts';
 import { flip } from '../flip.ts';
 import { Fact } from './Fact.tsx';
 import s from './screens.module.css';
 
 type LeaderboardView = Extract<HostView, { phase: 'leaderboard' }>;
 const TOP = 5;
+const SLIDE_DELAY = 300;
 
-type Row = { id: string; rank: number; name: string; score: number; delta: number; avatar?: string; color?: string };
-const fromPlayer = (p: PlayerEntry): Row => ({ id: p.id, rank: p.rank, name: p.name, score: p.score, delta: p.delta, avatar: p.avatar });
-const fromTeam = (x: TeamEntry): Row => ({ id: x.id, rank: x.rank, name: x.name, score: x.score, delta: x.delta, color: x.color });
+export type Row = { id: string; rank: number; name: string; score: number; delta: number; gained: number; avatar?: string; color?: string };
+export const fromPlayer = (p: PlayerEntry): Row => ({ id: p.id, rank: p.rank, name: p.name, score: p.score, delta: p.delta, gained: p.gained, avatar: p.avatar });
+export const fromTeam = (x: TeamEntry): Row => ({ id: x.id, rank: x.rank, name: x.name, score: x.score, delta: x.delta, gained: x.gained, color: x.color });
 
 export function Leaderboard({ view }: { view: LeaderboardView }) {
   const teams = view.mode === 'teams';
@@ -21,7 +23,7 @@ export function Leaderboard({ view }: { view: LeaderboardView }) {
   const left = view.progress.total - view.progress.index - 1;
   return (
     <main className={`${s.tv} ${s.boardGrid}`}>
-      <Fact facts={view.facts} players={view.players} sub={false} />
+      <Fact facts={view.facts} players={view.players} seed={view.progress.index} sub={false} />
       <Board rows={rows} />
       <div className={`${s.meta} num`}>
         <span>{left > 0 ? t.tv.left(left) : t.tv.lastDone}</span>
@@ -38,21 +40,29 @@ export function Board({ rows }: { rows: Row[] }) {
     if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const items = [...el.children] as HTMLElement[];
     const pitch = items.length > 1 ? items[1]!.offsetTop - items[0]!.offsetTop : 0;
-    flip(items, pitch);
+    flip(items, pitch, 700, SLIDE_DELAY);
   }, []);
   return (
     <ol className={`${s.board} num`} ref={ref}>
       {rows.map((r) => (
-        <li key={r.id} className={s.line} data-delta={r.delta}>
-          <span className={s.rk}>{r.rank}</span>
-          {r.avatar ? <Avatar emoji={r.avatar} size="lg" /> : <span className={s.teamDot} style={{ background: r.color }} aria-hidden="true" />}
-          <span className={s.lineName}>{r.name}</span>
-          <span className={s.pts}>{formatPoints(r.score)}</span>
-          <span className={`${s.dl} ${r.delta > 0 ? s.up : r.delta < 0 ? s.down : s.same}`} aria-label={t.tv.deltaLabel(r.delta)}>
-            {r.delta > 0 ? `▲ ${r.delta}` : r.delta < 0 ? `▼ ${-r.delta}` : '='}
-          </span>
-        </li>
+        <BoardRow key={r.id} row={r} />
       ))}
     </ol>
+  );
+}
+
+function BoardRow({ row: r }: { row: Row }) {
+  const score = useCountUp(r.score - r.gained, r.score, SLIDE_DELAY);
+  return (
+    <li className={s.line} data-delta={r.delta}>
+      <span className={s.rk}>{r.rank}</span>
+      {r.avatar ? <Avatar emoji={r.avatar} size="lg" /> : <span className={s.teamDot} style={{ background: r.color }} aria-hidden="true" />}
+      <span className={s.lineName}>{r.name}</span>
+      <span className={s.lineGain}>{r.gained > 0 ? `+${formatPoints(r.gained)}` : ''}</span>
+      <span className={s.pts}>{formatPoints(score)}</span>
+      <span className={`${s.dl} ${r.delta > 0 ? s.up : r.delta < 0 ? s.down : s.same}`} aria-label={t.tv.deltaLabel(r.delta)}>
+        {r.delta > 0 ? `▲ ${r.delta}` : r.delta < 0 ? `▼ ${-r.delta}` : '='}
+      </span>
+    </li>
   );
 }

@@ -46,6 +46,8 @@ export type PlayerState = {
   correctTimesMs: number[];
   /** polls where the player voted like the majority, for the "pollKing" award */
   pollMajorityVotes: number;
+  /** points earned on the last scored question, kept until the next one */
+  lastGain: number;
 };
 
 export type PlayerSnapshot = Pick<
@@ -94,6 +96,7 @@ export class Game {
   protected open: OpenQuestion | null = null;
   protected readonly answers = new Map<string, AnswerRecord>();
   protected results = new Map<string, QuestionResult>();
+  private teamGains = new Map<string, number>();
   protected _mode: GameMode = 'solo';
   protected readonly teams = new Map<string, Team>();
   /** display permutation of the current question, fixed as soon as it is shown */
@@ -208,6 +211,7 @@ export class Game {
       color: sanitizeColor(input.color),
       teamId: null,
       score: 0,
+      lastGain: 0,
       streak: 0,
       bestStreak: 0,
       missStreak: 0,
@@ -325,6 +329,7 @@ export class Game {
         score: p.score,
         rank: p.rank,
         delta: p.prevRank > 0 ? p.prevRank - p.rank : 0,
+        gained: p.lastGain,
         streak: p.streak,
         connected: p.connected,
       }));
@@ -334,7 +339,7 @@ export class Game {
     return this.teamStandings().map((st, i) => {
       const team = this.teams.get(st.id) as Team;
       const r = this.teamRanks.get(st.id);
-      return { ...team, score: st.score, rank: i + 1, delta: r ? r.prevRank - r.rank : 0, members: st.members };
+      return { ...team, score: st.score, rank: i + 1, delta: r ? r.prevRank - r.rank : 0, gained: this.teamGains.get(st.id) ?? 0, members: st.members };
     });
   }
 
@@ -556,6 +561,7 @@ export class Game {
     const q = open.question;
     const results = new Map<string, QuestionResult>();
     const scored = isScored(q);
+    const teamBefore = scored ? new Map(this.teamStandings().map((st) => [st.id, st.score])) : null;
     for (const p of this.players.values()) {
       const rec = this.answers.get(p.id);
       if (!scored) {
@@ -567,6 +573,7 @@ export class Game {
         ? points({ accuracy: acc, elapsedMs: rec.elapsedMs, timeLimitMs: q.timeLimit * 1000, multiplier: q.points })
         : 0;
       p.score += pts;
+      p.lastGain = pts;
       if (acc > 0) {
         p.streak += 1;
         p.bestStreak = Math.max(p.bestStreak, p.streak);
@@ -579,6 +586,7 @@ export class Game {
       results.set(p.id, { answered: !!rec, accuracy: acc, points: pts, elapsedMs: rec?.elapsedMs ?? null });
     }
     this.results = results;
+    if (teamBefore) this.teamGains = new Map(this.teamStandings().map((st) => [st.id, st.score - (teamBefore.get(st.id) ?? 0)]));
     if (scored) {
       const firstScored = this.scoredCount === 0;
       this.scoredCount += 1;

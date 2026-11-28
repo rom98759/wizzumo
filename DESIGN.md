@@ -98,6 +98,16 @@ Source : `design/04-assemblage.html`. Les autres thèmes redéfinissent les mêm
   à bascule + « Valider N réponses » ; vrai/faux = 2 grandes tuiles ; curseur = valeur géante ;
   libre = champ texte ; ordre = liste avec flèches ↑↓ 44px ; résultat = fond `--success-soft`/`--danger-soft`.
 - Avatars : émojis pour l'instant (contenu, pas icône d'UI) ; personnalisation plus tard.
+- Thèmes (étape 5, 2026-11-28) : un fichier `web/src/ui/themes/<id>.css` redéfinit tous les tokens couleur
+  + `--font-display` (titres seulement, corps en Lexend), `--display-scale`, `--tile-border`, `--tile-shadow`,
+  `--page-image`/`--page-size` (décor). Police chargée à la demande. Contrastes vérifiés par `tests/web/themes.test.ts`.
+  Plateau télé (Bungee, bleu roi/or), Kermesse (Alfa Slab One, kraft/tomate, tuiles pointillées),
+  Copie corrigée (Caveat, Seyès, encre bleue/stylo rouge), Stickers (Rubik Mono One, contours + ombres dures).
+- Écrans TV de jeu (retours 2026-11-28) : mini classement animé à droite pendant question et correction
+  (5 lignes, +1 par 20 joueurs, max 7 ; masqué tant que personne n'a de points ; désactivable dans la salle
+  d'attente, préférence de la TV) ; correction = histogramme vertical anonyme des votes au-dessus des tuiles ;
+  la petite phrase vit sur l'écran classement (en haut), et en petit en bas de la correction seulement quand
+  aucun classement ne suit (sondage, dernière question) ; classement = « +N » gagnés + score qui défile.
 
 ## Refusé (ne pas reproposer)
 - Arcade néon / pixel : déjà pris par le projet borne-arcade.
@@ -106,6 +116,9 @@ Source : `design/04-assemblage.html`. Les autres thèmes redéfinissent les mêm
 - (aucune pour l'instant)
 
 ## Journal des retours
+- 2026-11-28 — thèmes : « retoucher » → en fait les écrans : phrase « pas en bandeau, plutôt sur l'écran score,
+  mieux là-bas » ; « il manque un score à l'écran » → mini top (plus de 3, selon le nombre de joueurs, animé,
+  désactivable) ; votes anonymes en barres verticales ; classement animé montées/descentes + points.
 - 2026-11-27 — étape 4 : « parfait, ok pour les avatars, c'est le thème neutre par défaut » → validé.
 - 2026-11-27 — étape 3 : « A, c'est parfait ; téléphone : voir les différents modes de question » → A partout + écran par type.
 - 2026-11-27 — étape 2 : « aucune idée, tout est beau » → Claude choisit Lexend + Papier & encre.
