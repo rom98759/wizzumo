@@ -4,3 +4,8 @@ docs/superpowers/
 data/
 e2e-shots/
 .env
+.env.*
+!.env.example
+.superpowers/
+.claude/
+*.log

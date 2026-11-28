@@ -4,6 +4,14 @@ Jeu de quiz pour soirées entre amis ou en famille, libre et auto-hébergé : la
 chacun répond depuis son téléphone. Pas de compte, pas de cloud, pas de pub : tout tourne sur ta machine,
 sur ton Wi-Fi.
 
+| TV | Téléphone | Correction |
+| --- | --- | --- |
+| ![Question sur la TV](docs/screenshots/tv-question.png) | ![Réponse sur le téléphone](docs/screenshots/phone-answer.png) | ![Correction avec répartition des votes](docs/screenshots/tv-reveal.png) |
+
+![Éditeur de quiz façon diaporama](docs/screenshots/editor.png)
+
+**Statut** : jouable de bout en bout (simulé jusqu'à 300 joueurs) ; interface en français uniquement.
+
 - 7 types de questions : quiz (2 à 6 réponses, simple ou multiple), vrai/faux, sondage, curseur,
   réponse libre, remettre dans l'ordre, diapo de contenu.
 - Solo ou en équipes ; reprise automatique si un téléphone se déconnecte.
@@ -36,7 +44,7 @@ Sans Docker : Node.js 24, puis `npm install && npm run build && npm start`.
 3. **Réglages** dans la salle d'attente : mélanger les questions, classement après chaque question,
    mode équipes (création, mélange, retrait d'équipes).
 4. **Animer** :
-   - clavier : `Espace`/`Entrée` = suivant, `P` = pause, `M` = son ;
+   - clavier : `Espace`/`Entrée` = suivant, `P` = pause, `M` = son, `F` = plein écran (rappelés en bas de l'écran) ;
    - ou les boutons à l'écran ;
    - ou la **télécommande** : sur ton téléphone, ouvre `/admin` → « Parties en cours » → « Piloter »
      (rien ne s'affiche sur la TV, personne d'autre ne peut prendre la main). Suivant, pause, son, classement on/off, terminer, aperçu de la
@@ -66,10 +74,11 @@ Ouvre `/admin` (même mot de passe que `/host` s'il y en a un) :
 
 - **Mes quiz** : créer, modifier, dupliquer, supprimer, exporter en JSON, importer un fichier JSON,
   et « Jouer » pour lancer directement la partie sur la TV.
-- **Éditeur** en diaporama : questions à gauche (glisser pour réordonner, contour rouge tant qu'une
-  question est incomplète), la question au centre, ses réglages à droite (type, temps, points, image).
-  Enregistrement automatique dès que le quiz est valide ; sinon le brouillon reste dans le navigateur
-  et est proposé à la réouverture.
+- **Éditeur** en diaporama : vignettes à gauche (glisser pour réordonner), la vraie diapo au centre où tu
+  écris directement, réglages à droite (type, temps, points, image) ; panneaux repliables, aperçu TV ou
+  téléphone, `Ctrl+Z` / `Ctrl+Maj+Z`. Le bouton « N problèmes » liste ce qui manque et mène au champ.
+  Enregistrement automatique (une diapo encore vide n'est pas enregistrée et ne bloque pas le reste) ;
+  si un autre onglet a enregistré entre-temps, tu choisis quelle version garder.
 - **Historique** des 100 dernières parties terminées.
 
 Un quiz reste un simple fichier JSON dans `data/quizzes/`, modifiable à la main (relu à chaque partie,
@@ -136,3 +145,23 @@ npm run sim -- --players 200 [--teams]
 
 TypeScript exécuté nativement par Node 24 côté serveur ; React + Vite côté web (`web/`).
 Le design (tokens, thèmes, choix validés) est décrit dans `DESIGN.md`.
+
+## Stack
+
+- **Serveur** : Node.js 24 (TypeScript exécuté nativement), Express, Socket.IO ; aucune base de données
+  (parties en mémoire, quiz et historique en fichiers JSON).
+- **Front** : une seule app React 18 + Vite (TV, téléphone, télécommande, éditeur), CSS Modules et tokens,
+  dnd-kit pour l'éditeur ; bundle joueur < 100 Ko gzip.
+- **IA** : serveur MCP avec le SDK officiel (`mcp/`).
+- **Tests** : `node --test` (moteur, API, sockets, simulation de 300 bots) et une vraie partie dans Chrome headless.
+
+## Développer
+
+```bash
+nvm use 24 && npm install
+npm test && npm run check   # tests + types
+npm run dev:web             # front Vite (avec `npm start` à côté pour le serveur)
+```
+
+`npm run e2e` joue une vraie partie (TV + téléphone + bots) et enregistre des captures dans `e2e-shots/` ;
+`npm run sim -- --players 300` simule une grosse partie.
