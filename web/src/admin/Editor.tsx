@@ -238,7 +238,7 @@ export function Editor({ id, go }: { id: string | null; go: (page: AdminPage, re
             questions={draft.questions}
             theme={draft.theme}
             selected={selected}
-            issues={grouped.slides}
+            issues={pristine ? new Map() : grouped.slides}
             onSelect={(index) => dispatch({ type: 'select', index })}
             onMove={(from, to) => dispatch({ type: 'move', from, to })}
             onAdd={() => dispatch({ type: 'add', kind: 'quiz' })}
