@@ -4,14 +4,29 @@ import { LIMITS } from '../../../shared/validation.ts';
 import type { ValidationIssue } from '../../../shared/validation.ts';
 import { t } from '../i18n/fr.ts';
 import { fieldError } from './editor.ts';
-import { Check, NumberField, SelectField } from './form.tsx';
+import { Check, NumberField } from './form.tsx';
+import { FoldButton } from './SlideList.tsx';
 import s from './editor.module.css';
 
 export const TYPE_ORDER: QuestionType[] = ['quiz', 'true_false', 'poll', 'slider', 'open', 'order', 'content'];
-const typeOptions = TYPE_ORDER.map((value) => ({ value, label: t.editor.types[value] }));
-const pointOptions = (['0', '1', '2'] as const).map((value) => ({ value, label: t.editor.pointsOptions[Number(value) as 0 | 1 | 2] }));
+const TIMES = [10, 20, 30, 60];
+const READ_TIMES = [0, 3, 5];
 
-export function SettingsPanel({ q, index, issues, patch, setType, onDuplicate, onDelete, image }: {
+/** One row of mutually exclusive choices; the active one is pressed. */
+function Pills<V extends string | number>({ label, value, options, format, onChange }: { label: string; value: V; options: readonly V[]; format: (v: V) => string; onChange: (v: V) => void }) {
+  return (
+    <div className={s.field} role="group" aria-label={label}>
+      <span className={s.label} aria-hidden="true">{label}</span>
+      <div className={s.pills}>
+        {options.map((o) => (
+          <button key={String(o)} className={s.pill} type="button" aria-pressed={o === value} onClick={() => onChange(o)}>{format(o)}</button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function SettingsPanel({ q, index, issues, patch, setType, onDuplicate, onDelete, onFold, image }: {
   q: Question;
   index: number;
   issues: ValidationIssue[];
@@ -19,22 +34,43 @@ export function SettingsPanel({ q, index, issues, patch, setType, onDuplicate, o
   setType: (type: QuestionType) => void;
   onDuplicate: () => void;
   onDelete: () => void;
+  onFold: () => void;
   image: ReactNode;
 }) {
   const [confirm, setConfirm] = useState(false);
   const err = (field: string) => fieldError(issues, index, field);
   return (
     <aside className={s.settings} aria-label={t.editor.settings}>
-      <h2 className={s.panelTitle}>{t.editor.settings}</h2>
-      <SelectField label={t.editor.type} value={q.type} options={typeOptions} onChange={setType} />
+      <div className={s.panelHead}>
+        <h2 className={s.panelTitle}>{t.editor.slideN(index + 1)}</h2>
+        <FoldButton side="right" label={t.editor.foldSettings} onClick={onFold} />
+      </div>
+      <div className={s.field} role="group" aria-label={t.editor.type}>
+        <span className={s.label} aria-hidden="true">{t.editor.type}</span>
+        <div className={s.types}>
+          {TYPE_ORDER.map((type) => (
+            <button key={type} className={s.typeBtn} type="button" aria-pressed={q.type === type} onClick={() => setType(type)}>{t.editor.types[type]}</button>
+          ))}
+        </div>
+        <span className={s.help}>{t.editor.typeHelp[q.type]}</span>
+      </div>
       {q.type !== 'content' && (
         <>
-          <NumberField name={`questions.${index}.timeLimit`} label={t.editor.timeLimit} value={q.timeLimit} min={LIMITS.timeLimit[0]} max={LIMITS.timeLimit[1]} step={1} error={err('timeLimit')} onChange={(v) => patch({ timeLimit: v })} />
-          <NumberField name={`questions.${index}.readTime`} label={t.editor.readTime} help={t.editor.readTimeHelp} value={q.readTime} min={LIMITS.readTime[0]} max={LIMITS.readTime[1]} step={1} error={err('readTime')} onChange={(v) => patch({ readTime: v })} />
-          {q.type !== 'poll' && (
-            <SelectField label={t.editor.points} value={String(q.points) as '0' | '1' | '2'} options={pointOptions} onChange={(v) => patch({ points: Number(v) })} />
+          <Pills label={t.editor.timeLimit} value={TIMES.includes(q.timeLimit) ? q.timeLimit : -1} options={[...TIMES, -1]} format={(v) => (v === -1 ? t.editor.otherTime : t.editor.seconds(v))} onChange={(v) => patch({ timeLimit: v === -1 ? (TIMES.includes(q.timeLimit) ? 45 : q.timeLimit) : v })} />
+          {!TIMES.includes(q.timeLimit) && (
+            <NumberField name={`questions.${index}.timeLimit`} label={t.editor.timeLimitCustom} value={q.timeLimit} min={LIMITS.timeLimit[0]} max={LIMITS.timeLimit[1]} step={1} error={err('timeLimit')} onChange={(v) => patch({ timeLimit: v })} />
           )}
+          {q.type !== 'poll' && (
+            <Pills label={t.editor.points} value={q.points} options={[0, 1, 2] as const} format={(v) => t.editor.pointsOptions[v]} onChange={(v) => patch({ points: v })} />
+          )}
+          <Pills label={t.editor.readTime} value={q.readTime} options={READ_TIMES.includes(q.readTime) ? READ_TIMES : [...READ_TIMES, q.readTime]} format={t.editor.seconds} onChange={(v) => patch({ readTime: v })} />
         </>
+      )}
+      {q.type === 'slider' && (
+        <div className={s.grid2}>
+          <NumberField name={`questions.${index}.step`} label={t.editor.step} value={q.step} error={err('step')} min={0} onChange={(v) => patch({ step: v })} />
+          <NumberField name={`questions.${index}.margin`} label={t.editor.margin} help={t.editor.marginHelp} value={q.margin} error={err('margin')} min={0} onChange={(v) => patch({ margin: v })} />
+        </div>
       )}
       {q.type === 'quiz' && <Check label={t.editor.shuffleAnswers} checked={q.shuffleAnswers} onChange={(v) => patch({ shuffleAnswers: v })} />}
       {q.type === 'poll' && <Check label={t.editor.allowMultiple} checked={q.allowMultiple} onChange={(v) => patch({ allowMultiple: v })} />}
@@ -44,8 +80,10 @@ export function SettingsPanel({ q, index, issues, patch, setType, onDuplicate, o
         {confirm ? (
           <div className={s.confirm} role="group" aria-label={t.editor.deleteAsk}>
             <span>{t.editor.deleteAsk}</span>
-            <button className="btn btn-danger btn-sm" type="button" onClick={() => { setConfirm(false); onDelete(); }}>{t.admin.delete}</button>
-            <button className="btn btn-secondary btn-sm" type="button" onClick={() => setConfirm(false)}>{t.editor.cancel}</button>
+            <div className={s.inlineBtns}>
+              <button className="btn btn-danger btn-sm" type="button" onClick={() => { setConfirm(false); onDelete(); }}>{t.admin.delete}</button>
+              <button className="btn btn-secondary btn-sm" type="button" onClick={() => setConfirm(false)}>{t.editor.cancel}</button>
+            </div>
           </div>
         ) : (
           <button className="btn btn-ghost btn-sm" type="button" onClick={() => setConfirm(true)}>{t.editor.delete}</button>

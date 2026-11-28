@@ -55,5 +55,6 @@ export function useAutosave(initialId: string | null, draft: Draft, valid: boole
   // Leaving the editor sends what is still waiting instead of dropping it.
   useEffect(() => () => saver.current?.retry(), []);
 
-  return { status, retry: () => saver.current!.retry(), localDraft: () => store.load(id.current ?? 'new'), dropLocal: () => store.clear(id.current ?? 'new') };
+  // read at render time: every save ends with a status change, which re-renders with the new id
+  return { status, savedId: id.current, retry: () => saver.current!.retry(), localDraft: () => store.load(id.current ?? 'new'), dropLocal: () => store.clear(id.current ?? 'new') };
 }

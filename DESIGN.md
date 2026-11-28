@@ -110,9 +110,12 @@ Source : `design/04-assemblage.html`. Les autres thèmes redéfinissent les mêm
   de la correction seulement quand aucun classement ne suit (réglage coupé, sondage, dernière question) ;
   classement = « +N » gagnés, score qui défile, lignes qui montent/descendent.
 
-- Éditeur `/admin` (2026-11-28) : mise en page **A · Diaporama** — vignettes à gauche (glisser pour
-  réordonner, contour rouge si incomplète), question éditée au centre, réglages à droite. Refusés pour
-  l'instant : B (liste dépliable), C (édition directe sur le rendu TV).
+- Éditeur `/admin` (refait 2026-11-28) : **A · Google Slides** — vignettes = vrais rendus (glisser pour
+  réordonner, contour rouge + nombre de problèmes), au centre la vraie diapo TV dans le thème du quiz où l'on
+  tape directement (✓ = bonne réponse, × au survol, « + Ajouter une réponse »), bascule TV / Téléphone,
+  réglages à droite (type en grille, temps/points/lecture en pastilles) ; les deux panneaux se replient.
+  « + Diapo » ajoute une question quiz, le type se change ensuite.
+- Interface : clair/sombre suit le système + bouton soleil/lune mémorisé ; le thème du quiz seulement en jeu.
 
 ## Refusé (ne pas reproposer)
 - Mini classement à côté de la question / de la correction (2026-11-28) : « écran séparé ».

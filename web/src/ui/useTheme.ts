@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import type { ThemeId } from '../../../shared/themes.ts';
 
 // One lazy chunk per theme: its fonts never reach a phone playing a neutral quiz.
@@ -25,4 +25,18 @@ export function useTheme(theme: ThemeId | undefined) {
       root.removeAttribute('data-theme');
     };
   }, [theme]);
+}
+
+/** Loads a theme stylesheet without applying it to the page: for previews scoped with `data-theme`. */
+export function useThemeStyles(theme: ThemeId): boolean {
+  const [ready, setReady] = useState<ThemeId | null>(null);
+  useEffect(() => {
+    if (theme === 'neutre') return;
+    let alive = true;
+    void LOADERS[theme]().then(() => alive && setReady(theme), () => {});
+    return () => {
+      alive = false;
+    };
+  }, [theme]);
+  return theme === 'neutre' || ready === theme;
 }

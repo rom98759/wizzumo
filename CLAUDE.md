@@ -3,7 +3,7 @@
 ## But et statut
 Kahoot Local : alternative libre et gratuite à Kahoot, auto-hébergeable (Docker local, puis VPS).
 Écran principal sur TV, joueurs sur téléphone/tablette/PC, solo ou en équipes ; animateur au
-clavier/souris ou via une télécommande téléphone (`/host/remote`). UI en français uniquement.
+clavier/souris ou via une télécommande téléphone (`/admin` → « Parties en cours » → `/host/remote`). UI en français uniquement.
 Statut : refonte plans 1 et 2 fusionnée dans `main` (2026-11-28), premier jalon jouable.
 - Plan 1 (fait) : serveur TypeScript — moteur, stockage, API HTTP, temps réel, simulation.
 - Plan 2 (fait) : app web unique `web/` (TV, joueur, télécommande), 5 thèmes, Docker, `TRUST_PROXY`, e2e.
@@ -38,7 +38,10 @@ Aucune DB : parties en mémoire, quiz et historique en JSON dans `DATA_DIR` (dé
 - `web/` (React 18 + Vite, build → `public/`) : une SPA, routes `/` joueur, `/host` TV, `/host/remote`
   télécommande (token dans le hash, effacé après lecture), `/admin` éditeur, `/host?quiz=<id>` lance un quiz. `net/` (client socket, `useRoom`, sessions en
   `sessionStorage`), `player/`, `host/` (`Stage` aiguille les écrans de `host/screens/`), `remote/`,
-  `admin/` (`editor.ts` = modèle pur + reducer, `autosave.ts` = sauvegarde sans chevauchement + brouillons
+  `admin/` (éditeur façon Google Slides : `canvas/TvSlide.tsx` = la vraie diapo TV, classes de
+  `host/screens/screens.module.css`, textes tapés sur place, posée à 1280×720 puis réduite par `canvas/Scaled.tsx` ;
+  mêmes composants en lecture seule pour les vignettes ; `canvas/PhoneSlide.tsx` = composants du joueur ;
+  `editor.ts` = modèle pur + reducer, `autosave.ts` = sauvegarde sans chevauchement + brouillons
   `localStorage`, erreurs en direct via `validateQuiz` affichées une fois le champ touché ; `name` des champs
   = chemin du validateur),
   `audio/` (sons Web Audio synthétisés, `sfx.ts` = données testées, `synth.ts` = lecture), `i18n/fr.ts`
@@ -88,5 +91,8 @@ npm run e2e          # vraie partie : serveur + Chrome headless TV/téléphone +
 - `ansVars(i)` pose `background`/`color` en style ; pour peindre seulement une partie, `ansColorVars(i)`.
 - Docker : le QR des joueurs est « à vérifier » dans un conteneur → `PUBLIC_URL` ou correction dans la salle
   d'attente. Sur le VPS : `HOST_BIND=127.0.0.1` (Docker contourne ufw).
+- Clair/sombre : `data-mode` sur `<html>` (script de démarrage dans `web/index.html`, puis `ui/useMode.ts`) ;
+  le thème de jeu va sur `<body>` (`useTheme`) ou sur un conteneur `data-theme` (aperçus de l'éditeur).
+- Télécommande : plus de QR sur la TV ; `GET /api/rooms` (admin) donne le lien `remotePath` de chaque partie.
 - Admin : `<dialog>` natif pour les modales ; la remise à zéro `* { margin: 0 }` impose `margin: auto` pour la centrer.
 - Tests réseau : les clients doivent répondre au `ping` (`ack(true)`), sinon le RTT reste à 0.

@@ -1,0 +1,115 @@
+/* Scaled previews: the child is laid out at real screen size, then shrunk with a transform. */
+.fill { width: 100%; height: 100%; min-height: 0; display: grid; place-items: center; }
+.scaled { position: relative; flex: none; }
+.inner { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
+
+/* One TV screen: the quiz theme comes from the data-theme attribute on a parent. */
+.tv {
+  width: 100%; height: 100%; overflow: hidden; border-radius: var(--radius-lg);
+  background-color: var(--bg); background-image: var(--page-image); background-size: var(--page-size);
+  color: var(--text); font: 400 var(--step-0)/1.5 var(--font);
+  box-shadow: var(--shadow-1);
+}
+.screen { height: 100%; }
+/* The editor adds controls the game does not have: the question area never shrinks under its content. */
+.qScreen { grid-template-rows: auto minmax(min-content, 1fr) auto auto; }
+.readOnly { pointer-events: none; user-select: none; }
+.readOnly .addImage, .readOnly .remove, .readOnly .removeInline { display: none; }
+.readOnly .tick[aria-pressed='false'] { display: none; }
+
+/* typed-in-place text */
+.grow { display: inline-grid; vertical-align: top; width: 100%; }
+.grow::after { content: attr(data-value); white-space: pre-wrap; visibility: hidden; }
+.grow::after, .grow > textarea { grid-area: 1 / 1; overflow-wrap: anywhere; padding: 0 var(--space-1); margin: 0 calc(-1 * var(--space-1)); }
+.grow > textarea {
+  resize: none; overflow: hidden; border: 0; background: transparent; color: inherit;
+  font: inherit; letter-spacing: inherit; line-height: inherit; text-align: inherit;
+  border-radius: var(--radius-sm); outline: 2px dashed transparent; outline-offset: 2px;
+  transition: outline-color var(--dur-fast) var(--ease-out);
+}
+.grow > textarea::placeholder, .ghost { color: inherit; opacity: 0.5; }
+.grow > textarea:hover { outline-color: color-mix(in oklch, currentColor 45%, transparent); }
+.grow > textarea:focus-visible, .grow > textarea:focus { outline: 2px solid var(--focus); }
+.grow > textarea[aria-invalid='true'], .number[aria-invalid='true'] { outline: 3px dashed var(--danger); }
+.static { overflow-wrap: anywhere; }
+.number {
+  border: 0; background: transparent; color: inherit; font: inherit; text-align: center; min-width: 2ch;
+  border-radius: var(--radius-sm); outline: 2px dashed color-mix(in oklch, currentColor 35%, transparent); outline-offset: 2px;
+  -moz-appearance: textfield;
+}
+.number::-webkit-inner-spin-button, .number::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.number:focus { outline: 2px solid var(--focus); }
+
+/* media */
+.media { max-height: 200px; max-width: 100%; border-radius: var(--radius-lg); object-fit: contain; display: block; }
+.mediaBtn { justify-self: start; padding: 0; border: 0; background: none; cursor: pointer; border-radius: var(--radius-lg); }
+.mediaBroken { color: var(--danger); font-weight: 600; }
+.addImage {
+  justify-self: start; height: 56px; padding: 0 var(--space-5); border-radius: var(--radius-lg); cursor: pointer;
+  border: 2px dashed color-mix(in oklch, var(--text) 35%, transparent); background: transparent;
+  color: var(--text-2); font: 600 var(--step-1)/1 var(--font);
+}
+.addImage:hover { color: var(--text); border-color: var(--text-2); }
+
+/* answer tiles */
+.answersWrap { display: grid; gap: var(--space-3); align-content: start; }
+.ans { padding-right: var(--space-4); }
+.ansText { flex: 1; min-width: 0; }
+.ans[data-ok='true'] { box-shadow: 0 0 0 4px var(--bg), 0 0 0 8px var(--success); }
+.tfAns { border: 0; cursor: pointer; font: inherit; font-size: var(--step-3); font-weight: 700; text-align: left; }
+.tfAns[data-ok='false'] { opacity: 0.45; }
+.tick {
+  flex: none; width: 48px; height: 48px; padding: 10px; border-radius: var(--radius-pill); cursor: pointer;
+  border: 3px solid currentColor; background: transparent; color: inherit; opacity: 0.55;
+  display: grid; place-items: center; transition: opacity var(--dur-fast) var(--ease-out);
+}
+.tick svg { width: 100%; height: 100%; }
+.tick:hover { opacity: 0.9; }
+.tick[aria-pressed='true'], [data-ok='true'] > .tick { opacity: 1; background: var(--success); border-color: var(--success); color: var(--bg); }
+.remove {
+  flex: none; width: 40px; height: 40px; padding: 10px; border-radius: var(--radius-pill); border: 0; cursor: pointer;
+  background: transparent; color: inherit; opacity: 0; transition: opacity var(--dur-fast) var(--ease-out);
+}
+.ans:hover .remove, .ans:focus-within .remove, .remove:focus-visible { opacity: 0.8; }
+.remove:hover { opacity: 1; }
+.addTile {
+  min-height: 56px; border-radius: var(--radius-lg); cursor: pointer; background: transparent;
+  border: 3px dashed color-mix(in oklch, var(--text) 35%, transparent); color: var(--text-2);
+  font: 700 var(--step-2)/1.2 var(--font);
+}
+.addTile:hover { color: var(--text); border-color: var(--text-2); }
+
+/* slider */
+.target { display: flex; align-items: baseline; gap: var(--space-3); }
+.unit { width: auto; min-width: 4ch; font-size: var(--step-2); color: var(--text-2); }
+
+/* open answers and order */
+.caption { color: var(--text-2); font-size: var(--step-1); font-weight: 600; }
+.chips { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.chip {
+  display: inline-flex; align-items: center; gap: var(--space-2); min-width: 10rem; max-width: 100%;
+  padding: var(--space-2) var(--space-4); border-radius: var(--radius-pill); background: var(--surface);
+  font-size: var(--step-2); font-weight: 700;
+}
+.orderItem { padding-right: var(--space-2) !important; }
+.rowTools { display: inline-flex; gap: var(--space-1); margin-left: auto; }
+.removeInline {
+  flex: none; width: 40px; height: 40px; padding: 10px; display: grid; place-items: center; border-radius: var(--radius-pill);
+  border: 0; background: transparent; color: var(--text-2); cursor: pointer; font: 700 var(--step-1)/1 var(--font);
+}
+.removeInline:hover:not(:disabled) { background: var(--surface-2); color: var(--text); }
+.removeInline:disabled { opacity: 0.3; cursor: default; }
+.removeInline svg { width: 100%; height: 100%; }
+.addChip {
+  height: 48px; padding: 0 var(--space-5); border-radius: var(--radius-pill); cursor: pointer; justify-self: start;
+  border: 2px dashed color-mix(in oklch, var(--text) 35%, transparent); background: transparent; color: var(--text-2);
+  font: 600 var(--step-1)/1 var(--font);
+}
+.slideError { color: var(--danger); font-size: var(--step-1); font-weight: 700; }
+
+/* phone preview */
+.phoneScreen {
+  width: 100%; height: 100%; overflow: hidden; border-radius: 40px; border: 12px solid var(--text);
+  background-color: var(--bg); color: var(--text); font: 400 var(--step-0)/1.5 var(--font);
+}
+.phoneScreen > main { min-height: 100%; height: 100%; }

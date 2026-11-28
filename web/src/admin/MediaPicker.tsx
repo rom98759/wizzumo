@@ -38,7 +38,7 @@ export function ImageField({ media, onChange }: { media: Media; onChange: (m: Me
 
 type Library = { kind: 'loading' } | { kind: 'error' } | { kind: 'ready'; items: MediaItem[] };
 
-function MediaPicker({ onPick, onClose }: { onPick: (url: string) => void; onClose: () => void }) {
+export function MediaPicker({ onPick, onClose }: { onPick: (url: string) => void; onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const file = useRef<HTMLInputElement>(null);
   const [library, setLibrary] = useState<Library>({ kind: 'loading' });

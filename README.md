@@ -10,7 +10,9 @@ sur ton Wi-Fi.
 - Correction avec la répartition anonyme des votes, classement animé, petites phrases drôles, podium et trophées.
 - 5 thèmes : neutre, Plateau télé, Kermesse, Copie corrigée, Stickers.
 - Animation au clavier, à la souris ou depuis une télécommande sur téléphone.
-- Éditeur de quiz en diaporama dans le navigateur (`/admin`), import/export JSON, historique.
+- Éditeur de quiz façon Google Slides (`/admin`) : tu écris directement sur la vraie diapo, avec le thème du
+  quiz, aperçu TV ou téléphone ; import/export JSON, historique.
+- Interface claire ou sombre (bouton soleil/lune) ; le thème du quiz ne s'applique qu'en jeu.
 - Génération de quiz par une IA (Claude Code, Claude Desktop…) via un serveur MCP (`mcp/`).
 - Sons synthétisés dans le navigateur (aucun fichier audio), coupables à tout moment.
 
@@ -36,8 +38,8 @@ Sans Docker : Node.js 24, puis `npm install && npm run build && npm start`.
 4. **Animer** :
    - clavier : `Espace`/`Entrée` = suivant, `P` = pause, `M` = son ;
    - ou les boutons à l'écran ;
-   - ou la **télécommande** : scanne le petit QR « Télécommande » en haut à droite de la salle d'attente
-     avec ton téléphone (`/host/remote`). Suivant, pause, son, classement on/off, terminer, aperçu de la
+   - ou la **télécommande** : sur ton téléphone, ouvre `/admin` → « Parties en cours » → « Piloter »
+     (rien ne s'affiche sur la TV, personne d'autre ne peut prendre la main). Suivant, pause, son, classement on/off, terminer, aperçu de la
      question suivante.
 
 Si le QR code des joueurs pointe vers une mauvaise adresse (Docker, plusieurs cartes réseau), corrige-la
