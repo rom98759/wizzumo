@@ -4,7 +4,7 @@ import { t } from '../../i18n/fr.ts';
 import { Avatar } from '../../ui/Avatar.tsx';
 import { Shape, ansColorVars, ansVars } from '../../ui/Shape.tsx';
 import { factOnReveal } from '../board.ts';
-import { cloudSizes, revealDelayMs, sliderPercent } from '../reveal.ts';
+import { cloudSizes, revealDelayMs, rulerRows, sliderPercent } from '../reveal.ts';
 import { Fact } from './Fact.tsx';
 import { choiceOptions } from './Question.tsx';
 import s from './screens.module.css';
@@ -76,15 +76,20 @@ function RevealBody({ q, reveal, shown, players }: { q: PublicQuestion; reveal: 
       if (q.type !== 'slider') return null;
       const lo = sliderPercent(reveal.correct - reveal.margin, q.min, q.max);
       const hi = sliderPercent(reveal.correct + reveal.margin, q.min, q.max);
+      // Many guesses: smaller avatars, stacked in rows where they bunch up.
+      const crowd = reveal.values.length > 24;
+      const percents = reveal.values.map((v) => sliderPercent(v.value, q.min, q.max));
+      const rows = rulerRows(percents, crowd ? 2.5 : 4);
+      const height = Math.max(0, ...rows) + 1;
       return (
         <div className={s.ruler}>
-          <div className={s.rulerTrack}>
+          <div className={s.rulerTrack} style={{ '--rows': height, '--row': crowd ? '1.9rem' : '2.6rem' } as CSSProperties}>
             {shown && <span className={s.rulerZone} style={{ left: `${lo}%`, width: `${Math.max(hi - lo, 0.5)}%` }} />}
-            {reveal.values.map((v) => {
+            {reveal.values.map((v, i) => {
               const p = players.find((x) => x.id === v.playerId);
               return p ? (
-                <span key={v.playerId} className={s.rulerAv} style={{ left: `${sliderPercent(v.value, q.min, q.max)}%` }} title={`${p.name} : ${num(v.value)}`}>
-                  <Avatar emoji={p.avatar} size="md" />
+                <span key={v.playerId} className={s.rulerAv} style={{ left: `${percents[i]}%`, '--r': rows[i] } as CSSProperties} title={`${p.name} : ${num(v.value)}`}>
+                  <Avatar emoji={p.avatar} size={crowd ? 'sm' : 'md'} />
                 </span>
               ) : null;
             })}

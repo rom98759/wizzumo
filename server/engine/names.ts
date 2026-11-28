@@ -19,7 +19,8 @@ function truncateWords(s: string, max: number): string {
 }
 
 // Zero-width and bidi-control characters (but not the zero-width joiner that glues emoji together).
-const INVISIBLE = /[\u00AD\u200B\u200C\u200E\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF]/g;
+// Also fillers that draw nothing (Hangul fillers, blank braille), which would make an invisible name.
+const INVISIBLE = /[\u00AD\u115F\u1160\u200B\u200C\u200E\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\u2800\u3164\uFEFF\uFFA0]/g;
 
 /**
  * Trims, collapses whitespace, caps at `max` graphemes (an emoji counts as one) and makes the

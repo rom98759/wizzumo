@@ -60,7 +60,7 @@ function Controls({ view, connected, socket }: { view: HostView; connected: bool
   const [confirmEnd, setConfirmEnd] = useState(false);
   const running = view.phase === 'reading' || view.phase === 'answering';
   // Same rules as the TV keyboard: no start with an empty lobby, nothing after the podium.
-  const canNext = hostAction(' ', view.phase, view.players.length) === 'next';
+  const canNext = hostAction(' ', view.phase, view.players.length) === 'next' && !(view.paused && running);
   const current = 'question' in view ? view.question.question : view.phase === 'content' ? view.slide.title : null;
   const next = view.nextQuestion;
   const nextText = next ? ('question' in next ? next.question : next.title) : null;

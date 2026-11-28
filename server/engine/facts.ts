@@ -31,7 +31,9 @@ export function computeFacts(input: { players: FactPlayer[]; firstScored: boolea
   // "nobody found it" only when someone tried; silence already has its own line on the reveal
   const answered = players.filter((p) => p.elapsedMs !== null);
   if (answered.length > 0 && right.length === 0) facts.push({ kind: 'nobody' });
-  if (right.length === 1 && players.length >= LONELY_MIN_PLAYERS) facts.push({ kind: 'lonely', playerId: right[0]!.id });
+  // "alone against everyone" is only true when at least two others answered, and got it wrong
+  const wrong = answered.filter((p) => p.accuracy <= 0);
+  if (right.length === 1 && wrong.length >= LONELY_MIN_PLAYERS - 1) facts.push({ kind: 'lonely', playerId: right[0]!.id });
 
   if (!input.firstScored) {
     for (const p of players) {

@@ -32,11 +32,19 @@ test('nobody fact when no one found', () => {
 
 test('lonely fact when exactly one found', () => {
   const facts = computeFacts({
-    players: [fp('a', { accuracy: 1, elapsedMs: 900 }), fp('b', { rank: 2 }), fp('c', { rank: 3 })],
+    players: [fp('a', { accuracy: 1, elapsedMs: 900 }), fp('b', { rank: 2, elapsedMs: 2000 }), fp('c', { rank: 3, elapsedMs: 3000 })],
     firstScored: false,
   });
   assert.deepEqual(facts[0], { kind: 'lonely', playerId: 'a' });
   assert.ok(!facts.some((f) => f.kind === 'nobody'));
+});
+
+test('"alone against everyone" needs others who answered wrong, not players who stayed silent', () => {
+  const facts = computeFacts({
+    players: [fp('a', { accuracy: 1, elapsedMs: 900 }), fp('b', { rank: 2 }), fp('c', { rank: 3 }), fp('d', { rank: 4, elapsedMs: 4000 })],
+    firstScored: false,
+  });
+  assert.ok(!facts.some((f) => f.kind === 'lonely'), JSON.stringify(facts));
 });
 
 test('overtake fact when B passes A on the podium', () => {
@@ -69,8 +77,8 @@ test('facts are capped at 3 in priority order', () => {
   const facts = computeFacts({
     players: [
       fp('a', { rank: 1, prevRank: 2, streak: 4, accuracy: 1, elapsedMs: 800 }),
-      fp('b', { rank: 2, prevRank: 1, missStreak: 5 }),
-      fp('c', { rank: 3, prevRank: 3, missStreak: 3 }),
+      fp('b', { rank: 2, prevRank: 1, missStreak: 5, elapsedMs: 3000 }),
+      fp('c', { rank: 3, prevRank: 3, missStreak: 3, elapsedMs: 4000 }),
     ],
     firstScored: false,
   });

@@ -22,6 +22,7 @@ import { useAutosave } from './useAutosave.ts';
 import s from './editor.module.css';
 import { launchPath } from '../router.ts';
 import { LaunchDialog } from '../ui/LaunchDialog.tsx';
+import { openGame } from '../ui/openGame.ts';
 
 const themeOptions = THEME_IDS.map((value) => ({ value, label: t.themes[value] }));
 const blank = (): Draft => ({ title: '', theme: 'neutre', shuffleQuestions: false, questions: [newQuestion('quiz')] });
@@ -88,6 +89,8 @@ export function Editor({ id, go }: { id: string | null; go: (page: AdminPage, re
   const shown = useMemo(() => visibleIssues(issues, touched), [issues, touched]);
   const titleError = shown.find((i) => i.path === 'title')?.message;
   const save = useAutosave(id, draft, savable, loaded);
+  // A brand-new, untouched quiz is not "4 problems": it is just empty.
+  const pristine = !id && draft === loaded;
 
   useKeys({ undo: () => send({ type: 'undo' }), redo: () => send({ type: 'redo' }) });
 
@@ -158,7 +161,11 @@ export function Editor({ id, go }: { id: string | null; go: (page: AdminPage, re
             title={titleError}
             onChange={(e) => dispatch({ type: 'title', value: e.target.value })}
           />
-          {issues.length > 0 && (
+          {/* near the limit the field stops taking letters: say why */}
+          {draft.title.length >= LIMITS.title - 10 && (
+            <span className={`${s.titleCount} num`} aria-live="polite" data-full={draft.title.length >= LIMITS.title}>{t.editor.titleCount(draft.title.length, LIMITS.title)}</span>
+          )}
+          {issues.length > 0 && !pristine && (
             <button className={s.issuesBtn} type="button" aria-expanded={issuesOpen} aria-controls="editor-issues" onClick={() => setIssuesOpen(!issuesOpen)}>
               <WarnIcon />
               {t.editor.issues(issues.length)}
@@ -273,7 +280,9 @@ export function Editor({ id, go }: { id: string | null; go: (page: AdminPage, re
           <SettingsPanel
             q={q}
             index={selected}
+            total={draft.questions.length}
             issues={shown}
+            onMove={(dir) => dispatch({ type: 'move', from: selected, to: selected + dir })}
             patch={patch}
             setType={(kind) => dispatch({ type: 'type', index: selected, kind })}
             onDuplicate={() => dispatch({ type: 'duplicate', index: selected })}
@@ -288,7 +297,7 @@ export function Editor({ id, go }: { id: string | null; go: (page: AdminPage, re
         )}
       </div>
       {launching && save.savedId && (
-        <LaunchDialog quizTitle={draft.title} onLaunch={(o, join) => location.assign(launchPath(save.savedId!, o, join))} onClose={() => setLaunching(false)} />
+        <LaunchDialog quizTitle={draft.title} onLaunch={(o, join) => { openGame(launchPath(save.savedId!, o, join)); setLaunching(false); }} onClose={() => setLaunching(false)} />
       )}
       {picking && (
         <MediaPicker

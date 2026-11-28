@@ -27,10 +27,12 @@ function Pills<V extends string | number>({ label, value, options, format, onCha
   );
 }
 
-export function SettingsPanel({ q, index, issues, patch, setType, onDuplicate, onDelete, onFold, image }: {
+export function SettingsPanel({ q, index, total, issues, patch, setType, onMove, onDuplicate, onDelete, onFold, image }: {
   q: Question;
   index: number;
+  total: number;
   issues: ValidationIssue[];
+  onMove: (dir: -1 | 1) => void;
   patch: (changes: Record<string, unknown>) => void;
   setType: (type: QuestionType) => void;
   onDuplicate: () => void;
@@ -78,6 +80,11 @@ export function SettingsPanel({ q, index, issues, patch, setType, onDuplicate, o
       {q.type === 'poll' && <Check label={t.editor.allowMultiple} checked={q.allowMultiple} onChange={(v) => patch({ allowMultiple: v })} />}
       {image}
       <div className={s.slideActions}>
+        {/* the same as dragging the thumbnail, for keyboards and fingers */}
+        <div className={s.inlineBtns} role="group" aria-label={t.editor.moveSlide}>
+          <button className="btn btn-secondary btn-sm" type="button" disabled={index === 0} onClick={() => onMove(-1)}>{t.editor.slideUp}</button>
+          <button className="btn btn-secondary btn-sm" type="button" disabled={index === total - 1} onClick={() => onMove(1)}>{t.editor.slideDown}</button>
+        </div>
         <button className="btn btn-secondary btn-sm" type="button" onClick={onDuplicate}>{t.editor.duplicate}</button>
         {confirm ? (
           <div className={s.confirm} role="group" aria-label={t.editor.deleteAsk}>

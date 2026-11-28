@@ -1,16 +1,32 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { t } from '../../i18n/fr.ts';
 import { moveItem } from '../answer.ts';
 import s from './answers.module.css';
 
 export function Order({ items, busy, onSubmit }: { items: readonly string[]; busy: boolean; onSubmit: (order: number[]) => void }) {
   const [order, setOrder] = useState(() => items.map((_, i) => i));
-  const move = (pos: number, dir: -1 | 1) => setOrder((o) => moveItem(o, pos, dir));
+  // Moving an item re-orders the list (and may disable the button pressed, at the ends): the focus
+  // follows the item, on the same arrow when it still works, else on the other one.
+  const moved = useRef<{ item: number; dir: -1 | 1 } | null>(null);
+  const list = useRef<HTMLOListElement>(null);
+  const move = (pos: number, dir: -1 | 1) => {
+    moved.current = { item: order[pos]!, dir };
+    setOrder((o) => moveItem(o, pos, dir));
+  };
+  useEffect(() => {
+    const m = moved.current;
+    if (!m) return;
+    moved.current = null;
+    const row = list.current?.querySelector<HTMLElement>(`[data-item="${m.item}"]`);
+    const [up, down] = [...(row?.querySelectorAll('button') ?? [])];
+    const same = m.dir === -1 ? up : down;
+    (same && !same.disabled ? same : m.dir === -1 ? down : up)?.focus();
+  }, [order]);
   return (
     <>
-      <ol className={s.order} aria-label={t.answer.orderLabel}>
+      <ol ref={list} className={s.order} aria-label={t.answer.orderLabel}>
         {order.map((item, pos) => (
-          <li key={item}>
+          <li key={item} data-item={item}>
             <span className={`${s.n} num`}>{pos + 1}</span>
             <span>{items[item]}</span>
             <button className={s.iconBtn} type="button" disabled={pos === 0} aria-label={t.answer.up(items[item]!)} onClick={() => move(pos, -1)}>

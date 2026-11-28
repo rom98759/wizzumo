@@ -12,3 +12,20 @@ export function cloudSizes(answers: { count: number }[]): number[] {
   const top = Math.max(0, ...answers.map((a) => a.count));
   return answers.map((a) => (a.count <= 0 || top === 0 ? 0 : Math.max(1, Math.round((a.count / top) * 5))));
 }
+
+/**
+ * Row of each guess on the slider ruler (0 = on the line): a guess closer than `gap` percent to one
+ * already placed goes one row up, so 30 players around the same value stay readable. Rows are capped.
+ */
+export function rulerRows(percents: number[], gap: number, maxRows = 6): number[] {
+  const order = percents.map((p, i) => ({ p, i })).sort((a, b) => a.p - b.p);
+  const lastInRow: number[] = [];
+  const rows = new Array<number>(percents.length).fill(0);
+  for (const { p, i } of order) {
+    let row = lastInRow.findIndex((x) => p - x >= gap);
+    if (row === -1) row = lastInRow.length < maxRows ? lastInRow.length : lastInRow.indexOf(Math.min(...lastInRow));
+    lastInRow[row] = p;
+    rows[i] = row;
+  }
+  return rows;
+}

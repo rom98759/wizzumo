@@ -447,6 +447,8 @@ export class Game {
   next(expected?: Phase): boolean {
     if (this.disposed) return false;
     if (expected !== undefined && expected !== this._phase) return false;
+    // a paused question stays as it is: resume first, so nobody is revealed behind the pause screen
+    if (this.paused) return false;
     switch (this._phase) {
       case 'lobby':
         // the TV and the remote grey the button out, but a raw socket event must not start an empty game

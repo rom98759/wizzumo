@@ -55,7 +55,7 @@ export function Join({ socket, initialCode, notice, onJoined }: {
           <legend>{t.join.avatar}</legend>
           <div className={s.avatars}>
             {AVATARS.map((a) => (
-              <button key={a} type="button" aria-pressed={a === avatar} onClick={() => setAvatar(a)}>{a}</button>
+              <button key={a} type="button" aria-pressed={a === avatar} aria-label={t.join.avatarNames[a] ?? a} onClick={() => setAvatar(a)}>{a}</button>
             ))}
           </div>
         </fieldset>

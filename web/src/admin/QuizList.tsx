@@ -7,6 +7,7 @@ import { copyTitle, findQuizzes, IMPORT_MAX_BYTES, importError, issueLines, type
 import s from './admin.module.css';
 import { launchPath } from '../router.ts';
 import { LaunchDialog } from '../ui/LaunchDialog.tsx';
+import { openGame } from '../ui/openGame.ts';
 
 type State = { kind: 'loading' } | { kind: 'error' } | { kind: 'ready'; quizzes: QuizSummary[] };
 type Notice = { kind: 'ok'; text: string } | { kind: 'error'; text: string; lines?: string[] };
@@ -161,7 +162,7 @@ export function QuizList({ go }: { go: (page: AdminPage) => void }) {
           ))}
         </ul>
       )}
-      {launching && <LaunchDialog quizTitle={launching.title} onLaunch={(o, join) => location.assign(launchPath(launching.id, o, join))} onClose={() => setLaunching(null)} />}
+      {launching && <LaunchDialog quizTitle={launching.title} onLaunch={(o, join) => { openGame(launchPath(launching.id, o, join)); setLaunching(null); }} onClose={() => setLaunching(null)} />}
     </main>
   );
 }

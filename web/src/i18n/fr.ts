@@ -21,6 +21,12 @@ export const t = {
   },
   reconnecting: 'Connexion perdue, on se reconnecte…',
   join: {
+    // read aloud instead of the emoji, which some screen readers skip
+    avatarNames: {
+      '🦊': 'Renard', '🐱': 'Chat', '🐸': 'Grenouille', '🐶': 'Chien', '🐼': 'Panda', '🦁': 'Lion', '🐙': 'Pieuvre', '🐵': 'Singe',
+      '🐯': 'Tigre', '🐨': 'Koala', '🐷': 'Cochon', '🐮': 'Vache', '🐰': 'Lapin', '🐻': 'Ours', '🐧': 'Pingouin', '🦄': 'Licorne',
+      '🐢': 'Tortue', '🦉': 'Hibou',
+    } as Record<string, string>,
     title: 'Rejoindre la partie',
     code: 'Code de la partie',
     codeHelp: 'Les 6 chiffres affichés sur la TV',
@@ -451,6 +457,10 @@ export const t = {
     allowMultiple: 'Plusieurs votes par joueur',
     image: 'Image',
     duplicate: 'Dupliquer la diapo',
+    moveSlide: 'Déplacer la diapo',
+    slideUp: '↑ Monter',
+    slideDown: '↓ Descendre',
+    titleCount: (n: number, max: number) => `${n} / ${max}`,
     delete: 'Supprimer la diapo',
     deleteAsk: 'Supprimer cette diapo ?',
     cancel: 'Annuler',

@@ -6,7 +6,7 @@
   --border: oklch(0.86 0.014 80);
   --text: oklch(0.24 0.02 60);
   --text-2: oklch(0.44 0.02 60);
-  --text-3: oklch(0.51 0.018 60);
+  --text-3: oklch(0.49 0.018 60);
   --accent: oklch(0.58 0.19 35);
   --accent-hover: oklch(0.53 0.19 35);
   --accent-press: oklch(0.48 0.18 35);
@@ -46,7 +46,7 @@
 :root[data-mode="dark"] {
   color-scheme: dark;
   --bg: oklch(0.21 0.012 60); --surface: oklch(0.26 0.014 60); --surface-2: oklch(0.31 0.016 60); --border: oklch(0.36 0.016 60);
-  --text: oklch(0.94 0.01 80); --text-2: oklch(0.77 0.015 70); --text-3: oklch(0.64 0.015 70);
+  --text: oklch(0.94 0.01 80); --text-2: oklch(0.77 0.015 70); --text-3: oklch(0.7 0.015 70);
   --accent: oklch(0.7 0.16 40); --accent-hover: oklch(0.75 0.15 40); --accent-press: oklch(0.66 0.16 40); --accent-fg: oklch(0.2 0.03 40);
   --success: oklch(0.74 0.14 150); --success-soft: oklch(0.32 0.05 150); --danger: oklch(0.72 0.15 25); --danger-soft: oklch(0.33 0.06 25);
   --ans-1: oklch(0.68 0.17 35); --on-ans-1: oklch(0.18 0.02 60); --ans-2: oklch(0.64 0.1 200); --on-ans-2: oklch(0.18 0.02 60);

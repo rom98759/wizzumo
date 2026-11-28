@@ -241,6 +241,10 @@ test('sanitizes and dedupes names', () => {
   // invisible and direction-flipping characters could fake another player's name
   assert.equal(n(add('Bo\u200Bb\u202E')), 'Bob');
   assert.equal(n(add('\u200B\u2066')), 'name');
+  // characters that draw nothing (Hangul filler, blank braille) cannot make an empty-looking name
+  assert.equal(n(add('\u3164\u3164')), 'name');
+  assert.equal(n(add('\u2800')), 'name');
+  assert.equal(n(add('Ana\u3164')), 'Ana');
   assert.equal(n(add('👨‍👩‍👧 Famille')), '👨‍👩‍👧 Famille');
   // a long duplicate loses whole words to make room for its number, not half of one
   assert.equal(n(add('Maximilien-Alexandre')), 'Maximilien-Alexandre');
@@ -395,4 +399,16 @@ test('the leaderboard after each question can be switched off, even mid-game', (
   game.submitAnswer(playerId, 1, { choices: [0] }, 0);
   game.next();
   assert.equal(game.phase, 'leaderboard');
+});
+
+test('next waits while the game is paused', () => {
+  const { game, join } = setup(makeQuiz([Q.quiz(), Q.quiz()]));
+  join('Alice');
+  game.next();
+  while (game.phase !== 'answering') game.next();
+  game.pause();
+  assert.equal(game.next(), false, 'no reveal behind a paused screen');
+  assert.equal(game.phase, 'answering');
+  game.resume();
+  assert.equal(game.next(), true);
 });

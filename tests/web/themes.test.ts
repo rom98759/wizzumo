@@ -13,7 +13,7 @@ const dark = { ...light, ...tokens(base, /:root\[data-mode="dark"\]\s*\{/) };
 // Body text, answer labels and discreet secondary text need 4.5:1; big accent words and UI parts 3:1.
 const PAIRS: [string, string, number][] = [
   ['--text', '--bg', 4.5], ['--text-2', '--bg', 4.5], ['--text', '--surface', 4.5], ['--text', '--surface-2', 4.5],
-  ['--text-3', '--bg', 4.5], ['--text-3', '--surface', 4.5], ['--accent', '--bg', 3], ['--focus', '--bg', 3], ['--accent-fg', '--accent', 4.5],
+  ['--text-3', '--bg', 4.5], ['--text-3', '--surface', 4.5], ['--text-3', '--surface-2', 4.5], ['--accent', '--bg', 3], ['--focus', '--bg', 3], ['--accent-fg', '--accent', 4.5],
   ['--success', '--bg', 3], ['--danger', '--danger-soft', 4.5], ['--success', '--success-soft', 3],
   ['--on-ans-1', '--ans-1', 4.5], ['--on-ans-2', '--ans-2', 4.5], ['--on-ans-3', '--ans-3', 4.5], ['--on-ans-4', '--ans-4', 4.5],
 ];

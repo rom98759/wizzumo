@@ -138,7 +138,8 @@ function useHostKeys(socket: KClient, view: HostView | null) {
       // swallow the host's next keypress (e.g. Space re-shuffling teams instead of starting the game).
       if (target?.closest('button, a') && target.matches(':focus-visible')) return;
       const action = hostAction(e.key, view.phase, view.players.length);
-      if (!action) return;
+      // Space during a pause does nothing: the button says "Reprendre" first
+      if (!action || (action === 'next' && view.paused)) return;
       e.preventDefault();
       if (action === 'next') socket.emit('host:next', { expected: view.phase });
       if (action === 'pause') socket.emit(view.paused ? 'host:resume' : 'host:pause');
