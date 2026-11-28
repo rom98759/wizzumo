@@ -9,6 +9,8 @@ import { Check, SelectField, TextField } from './form.tsx';
 import { SettingsPanel } from './SettingsPanel.tsx';
 import { SlideEditor } from './SlideEditor.tsx';
 import { SlideList } from './SlideList.tsx';
+import type { LocalDraft } from './autosave.ts';
+import { useAutosave } from './useAutosave.ts';
 import s from './editor.module.css';
 
 const themeOptions = THEME_IDS.map((value) => ({ value, label: t.themes[value] }));
@@ -19,6 +21,9 @@ type Load = { kind: 'loading' } | { kind: 'error' } | { kind: 'ready' };
 export function Editor({ id, go }: { id: string | null; go: (page: AdminPage, replace?: boolean) => void }) {
   const [state, dispatch] = useReducer(editorReducer, null, (): EditorState => ({ draft: blank(), selected: 0 }));
   const [load, setLoad] = useState<Load>(id ? { kind: 'loading' } : { kind: 'ready' });
+  // The draft as it came from the server (or the blank new quiz): autosave skips it, restore compares to it.
+  const [loaded, setLoaded] = useState<Draft | null>(() => (id ? null : state.draft));
+  const [restore, setRestore] = useState<LocalDraft | null>(null);
   // Errors show under a field once it has been touched, so a new quiz does not open as a wall of red.
   // Thumbnails always count every problem.
   const [touched, setTouched] = useState<ReadonlySet<string>>(() => new Set());
@@ -33,6 +38,7 @@ export function Editor({ id, go }: { id: string | null; go: (page: AdminPage, re
       if (!r.ok) return setLoad({ kind: 'error' });
       const { id: _id, ...draft } = r.data;
       dispatch({ type: 'load', draft });
+      setLoaded(draft);
       setLoad({ kind: 'ready' });
     });
   }, [id]);
@@ -44,6 +50,15 @@ export function Editor({ id, go }: { id: string | null; go: (page: AdminPage, re
   const shown = useMemo(() => visibleIssues(issues, touched), [issues, touched]);
   const titleError = shown.find((i) => i.path === 'title')?.message;
   const quizLevel = grouped.quiz.filter((i) => i.path !== 'title');
+  const save = useAutosave(id, draft, validation.ok, loaded);
+
+  // Unsaved work from a previous visit (closed tab, server down) is offered back, never applied silently.
+  useEffect(() => {
+    if (!loaded) return;
+    const local = save.localDraft();
+    if (local && JSON.stringify(local.draft) !== JSON.stringify(loaded)) setRestore(local);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the quiz is loaded
+  }, [loaded]);
   const q = draft.questions[selected];
 
   const back = (
@@ -78,7 +93,20 @@ export function Editor({ id, go }: { id: string | null; go: (page: AdminPage, re
         </div>
         <SelectField label={t.editor.theme} value={draft.theme} options={themeOptions} onChange={(v) => dispatch({ type: 'theme', value: v })} />
         <Check label={t.editor.shuffle} checked={draft.shuffleQuestions} onChange={(v) => dispatch({ type: 'shuffle', value: v })} />
+        <p className={s.saveStatus} data-status={save.status} role="status">
+          {t.editor.status[save.status]}
+          {(save.status === 'error' || save.status === 'offline') && (
+            <button className="btn btn-secondary btn-sm" type="button" onClick={save.retry}>{t.editor.retry}</button>
+          )}
+        </p>
       </header>
+      {restore && (
+        <div className={s.restore} role="alert">
+          <span>{t.editor.restoreAsk(new Date(restore.savedAt).toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' }))}</span>
+          <button className="btn btn-primary btn-sm" type="button" onClick={() => { dispatch({ type: 'load', draft: restore.draft }); setRestore(null); }}>{t.editor.restore}</button>
+          <button className="btn btn-ghost btn-sm" type="button" onClick={() => { save.dropLocal(); setRestore(null); }}>{t.editor.discard}</button>
+        </div>
+      )}
       {quizLevel.length > 0 && (
         <p className={s.alert} role="alert">{quizLevel.map((i) => i.message).join(' ')}</p>
       )}
