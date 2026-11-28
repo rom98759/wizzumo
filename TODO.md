@@ -57,3 +57,75 @@ Tout ce bloc a été traité dans la réécriture React (host.html/index.html �
 ## Modes de jeu additionnels
 
 - [ ] Team Battle / Rapid Fire / Mystery Mode
+
+## Notes reprises de l'ancien README (avant la refonte)
+
+### Pistes encore ouvertes
+
+- Appliquer le thème choisi dans l'admin à l'écran hôte/joueur (fond, couleurs), et ajouter la musique d'ambiance
+- Vidéo intégrée et bibliothèque de médias (GIF, images libres de droit) en direct
+- Types de question supplémentaires : curseur, échelle, question ouverte, puzzle
+- Mode Team Battle / Rapid Fire / Mystery Mode
+- Base de données (SQLite) au lieu de fichiers JSON, pour un historique plus riche
+- M'informer quand il manque la bonne reponse dans edition (thunbail en rouge par exemple)
+- Auto save dans interface admin edition (avec toast en bas discret pour informer)
+- Si je save enregistrer il me sort de mon mode modifier
+- Personaliser avatar (personnage, tenue, ... juste la tete)
+- Refonte de l'host complete
+- Afficher image et question sur host + contour autour de question + reponse.
+- Afficher le theme sur host + admin preview.
+- Ajouter sur admin un preview des slides.
+- Garder sur chaque page si deconnexion ou autre revenir sur la meme page (exemple en plein jeu revenir au meme endroit ou pendant edition admin revenir sur meme slide au meme endroit)
+- Ajouter d'autres types de question
+- Deconnexion des user si host couper
+-
+
+
+
+
+### AVANT PISTE amelioration :
+
+- Afficher la bonne reponse apres chaque question
+- UI d'admin, édition directe des slides question
+- Configuration d'un avatar
+- Theme fond d'ecran et musique
+- Optimisation du temps de reponse entre user et server
+-
+- Si tout le monde a fini de repondre alors directement passer suivant
+- Afficher la reponse apres la reponse apres chaque question
+- Mettre des petit message si un joueur cumule les bonnes reponse ou l'ecart entre deux joueurs comme kahoot
+- Modes de jeu additionnels (Team Battle, Rapid Fire, Mystery Mode)
+- Diffrentes type de questions :
+  - Quiz simple (2 a 6 reponses )
+  - Vrai / faux
+  - Curseur
+  - Puzzle
+  - Sondage
+  - Echelle entre x et x
+  - Question ouverte
+  - Diapo simple sans question presentation (Texte, media, integration video)
+- Configurer nombre de point par question (aucun, simple, double)
+- Insertion de media en direct avec bibliotheque de media (gif, image libre de droit, image en tout genre, video)
+- Reponse simple ou multiple
+- Configurer le temps par question
+- Questions avec image/audio (le format JSON le permettrait facilement en ajoutant un champ `media`)
+- Persistance SQLite pour un historique de parties multi-sessions
+- QR code généré automatiquement pour rejoindre plus vite depuis mobile
+- Possibilite de random sur question ou sur quiz complet (question ou ordre reponse)
+- Ameliorer interface pour resemble plus a kahoot
+  - Presentation ecran principal :
+    - Interface centrer pour la question + les reponses
+    - Buton next en haut a droit
+    - Animation pour le classement final 3 2 1
+    - Afficher le nombre de joueur qui ont fini
+    - Animation du classement entre les question avec montee et descente
+    - Affichage des reponses apres chaque question (pour la suite)
+    - Mettre d'abord la question le temps de lire et ensuite afficher la questions + reponses possible
+  - Uniquement pour l'admin:
+    - Interface pour ajouter/modifier un quiz (type powerpoint)
+    - Voir historique
+    - Ajout des quiz dans une base de donnée
+  - Utilisateur
+    - Interface epurer pour telephone
+    - Indication si reussit ou echoue apres la question
+    -

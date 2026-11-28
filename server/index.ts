@@ -18,7 +18,6 @@ const lan = resolveJoinBase({
 });
 console.log(`Kahoot Local prêt
   Animateur : ${srv.url}/host
-  Admin     : ${srv.url}/admin${cfg.adminPassword ? ' (mot de passe requis)' : ' (sans mot de passe)'}
   Joueurs   : ${lan.base}${lan.certain ? '' : ' (adresse à vérifier : définir PUBLIC_URL)'}`);
 
 let stopping = false;

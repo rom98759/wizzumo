@@ -6,10 +6,11 @@ Kahoot Local : alternative libre et gratuite à Kahoot, auto-hébergeable (Docke
 clavier/souris ou via une télécommande téléphone (`/host/remote`). UI en français uniquement.
 Statut : refonte complète en cours sur la branche `rewrite`.
 - Plan 1 (fait) : serveur TypeScript — moteur, stockage, API HTTP, temps réel, simulation.
-- Plan 2 : app web unique (Vite) TV/joueur/télécommande/admin, design via `/directions` → `DESIGN.md`,
-  Docker, `TRUST_PROXY`. Les anciennes apps `admin-app/ host-app/ player-app/` et `shared/components`
-  seront remplacées.
-- Plan 3 : serveur MCP de génération de quiz, préparation publication.
+- Plan 2 (fait, en attente du test réel de Romain avant merge sur `main`) : app web unique `web/`
+  (TV, joueur, télécommande), 5 thèmes, Docker, `TRUST_PROXY`, e2e.
+- Plan 3 : éditeur/admin de quiz, serveur MCP de génération de quiz, préparation publication.
+  Restes de l'ancienne version encore présents : `admin-app/`, `shared/components`, `shared/utils`,
+  `shared/questionTypes`, `shared/themes.js` (non utilisés par le nouveau code, à supprimer au plan 3).
 
 ## Architecture
 Aucune DB : parties en mémoire, quiz et historique en JSON dans `DATA_DIR` (défaut `data/`, ignoré par git).
@@ -33,6 +34,12 @@ Aucune DB : parties en mémoire, quiz et historique en JSON dans `DATA_DIR` (dé
   contrôleur/joueur, diffusion coalescée par microtâche, reprise de session par token, ping RTT
   pour compenser la latence, salle fermée 25 s après le départ du dernier contrôleur ou 6 h
   d'inactivité, codes erronés limités par IP, historique écrit au podium).
+- `web/` (React 18 + Vite, build → `public/`) : une SPA, routes `/` joueur, `/host` TV, `/host/remote`
+  télécommande (token dans le hash, effacé après lecture). `net/` (client socket, `useRoom`, sessions en
+  `sessionStorage`), `player/`, `host/` (`Stage` aiguille les écrans de `host/screens/`), `remote/`,
+  `audio/` (sons Web Audio synthétisés, `sfx.ts` = données testées, `synth.ts` = lecture), `i18n/fr.ts`
+  (tous les textes ; `factLine` a 2–3 variantes par situation), `ui/` (tokens, `themes/<id>.css` chargés à
+  la demande par `useTheme`). Logique pure dans des `.ts` testés par `tests/web/`.
 - `server/createServer.ts` assemble tout ; `server/index.ts` = point d'entrée (config env, seed,
   arrêt propre SIGINT/SIGTERM).
 - Variables d'env : `PORT`, `DATA_DIR`, `WEB_DIR`, `ADMIN_PASSWORD`, `SESSION_SECRET`, `PUBLIC_URL`,
@@ -44,10 +51,12 @@ Node 24 obligatoire (via nvm : `nvm use 24`).
 npm install
 npm test             # node --test : moteur, stores, API, sockets, simulation 100 bots (~5 s)
 npm run check        # tsc --noEmit
-npm start            # serveur :3000 (affiche les URLs animateur/admin/joueurs)
+npm start            # serveur :3000 (affiche les URLs animateur/joueurs)
 npm run sim -- --players 200 [--teams] [--delay 0-1000]
 npm run build        # front Vite → public/
 npm run size         # budget du bundle joueur (≤ 100 KB gzip), après build
+npm run dev:web      # Vite avec proxy vers le serveur :3000
+docker compose up -d --build   # image node:24-slim, données dans ./data, healthcheck /api/session
 npm run e2e          # vraie partie : serveur + Chrome headless TV/téléphone + bots, captures dans e2e-shots/
 ```
 
@@ -58,11 +67,18 @@ npm run e2e          # vraie partie : serveur + Chrome headless TV/téléphone +
   (passe par le vrai validateur).
 - Toute donnée de quiz passe par `validateQuiz` ; toute entrée socket est traitée comme hostile
   (payload non-objet, champs manquants → ack `{ok:false,error}`).
-- Thèmes : presets de `shared/themes.ts` uniquement.
+- Thèmes : presets de `shared/themes.ts` uniquement ; un thème = `web/src/ui/themes/<id>.css` qui redéfinit
+  tous les tokens couleur + `--font-display` ; `tests/web/themes.test.ts` vérifie les contrastes.
+- Front : CSS Modules + tokens (`web/src/ui/tokens.css`), aucune valeur en dur ; textes uniquement dans
+  `i18n/fr.ts` ; décisions de design dans `DESIGN.md`.
 
 ## Pièges
 - Un redémarrage serveur efface les parties en cours (pas les quiz ni l'historique).
 - `qrcode` est typé par `server/types/qrcode.d.ts` (pas de `@types/qrcode`).
-- Les anciens dossiers front et `public/` (build) ne correspondent plus au serveur : l'interface
-  web n'existe pas encore sur `rewrite` (plan 2).
+- `npm run check` fait deux passes : la passe serveur/tests n'a pas les types DOM, donc un `.ts` de `web/`
+  importé par un test ne doit pas toucher au DOM (cf. `audio/sfx.ts` vs `synth.ts`, `host/reveal.ts`).
+- `ansVars(i)` pose `background`/`color` en style ; pour peindre seulement une partie, `ansColorVars(i)`.
+- Docker : le QR des joueurs est « à vérifier » dans un conteneur → `PUBLIC_URL` ou correction dans la salle
+  d'attente. Sur le VPS : `HOST_BIND=127.0.0.1` (Docker contourne ufw).
+- Pas de page `/admin` pour l'instant (plan 3) : quiz en JSON dans `data/quizzes/`.
 - Tests réseau : les clients doivent répondre au `ping` (`ack(true)`), sinon le RTT reste à 0.
