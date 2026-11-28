@@ -127,3 +127,9 @@ export function issuesBySlide(issues: ValidationIssue[]): { quiz: ValidationIssu
 export function fieldError(issues: ValidationIssue[], index: number, field: string): string | undefined {
   return issues.find((i) => i.path === `questions.${index}.${field}`)?.message;
 }
+
+/** Errors of untouched fields stay hidden; touching an option also reveals its list's own error. */
+export function visibleIssues(issues: ValidationIssue[], touched: ReadonlySet<string>): ValidationIssue[] {
+  const parts = [...touched];
+  return issues.filter((i) => touched.has(i.path) || parts.some((p) => p.startsWith(`${i.path}.`)));
+}

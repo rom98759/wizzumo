@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Question, QuestionType } from '../../shared/quiz.ts';
 import { validateQuiz } from '../../shared/validation.ts';
-import { changeType, editorReducer, fieldError, issuesBySlide, newQuestion, type Draft, type EditorState } from '../../web/src/admin/editor.ts';
+import { changeType, editorReducer, fieldError, issuesBySlide, newQuestion, visibleIssues, type Draft, type EditorState } from '../../web/src/admin/editor.ts';
 
 const TYPES: QuestionType[] = ['quiz', 'true_false', 'poll', 'content', 'slider', 'open', 'order'];
 const draft = (questions: Question[]): Draft => ({ title: 'Test', theme: 'neutre', shuffleQuestions: false, questions });
@@ -102,4 +102,19 @@ test('issues are grouped by slide and found per field', () => {
   assert.equal(fieldError(issues, 2, 'correct'), 'Il faut au moins une bonne réponse.');
   assert.equal(fieldError(issues, 2, 'options.1'), 'Ce texte est obligatoire.');
   assert.equal(fieldError(issues, 2, 'question'), undefined);
+});
+
+test('an error shows once its field or one of its parts was touched', () => {
+  const issues = [
+    { path: 'title', message: 'a' },
+    { path: 'questions.0.question', message: 'b' },
+    { path: 'questions.0.options', message: 'c' },
+    { path: 'questions.0.options.1', message: 'd' },
+    { path: 'questions.1.question', message: 'e' },
+  ];
+  const shown = (touched: string[]) => visibleIssues(issues, new Set(touched)).map((i) => i.message);
+  assert.deepEqual(shown([]), []);
+  assert.deepEqual(shown(['questions.0.question']), ['b']);
+  assert.deepEqual(shown(['questions.0.options.1']), ['c', 'd']);
+  assert.deepEqual(shown(['title', 'questions.10.question']), ['a']);
 });
