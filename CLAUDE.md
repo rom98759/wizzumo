@@ -9,9 +9,7 @@ Statut : refonte plans 1 et 2 fusionnée dans `main` (2026-11-28), premier jalon
 - Plan 2 (fait) : app web unique `web/` (TV, joueur, télécommande), 5 thèmes, Docker, `TRUST_PROXY`, e2e.
 - Plan 3a (fait) : éditeur `/admin` (liste, import/export, éditeur diaporama, autosave + brouillons locaux,
   images, historique). Plan 3b (fait) : serveur MCP `mcp/`. Reste : préparation publication.
-  Restes de l'ancienne version encore présents : `admin-app/`, `shared/components`, `shared/utils`,
-  `shared/themes.js` (non utilisés par le nouveau code, à supprimer au plan 3). Attention :
-  `shared/questionTypes/*.ts` est le NOUVEAU validateur par type (utilisé par `validation.ts`).
+  L'ancien front (JSX) a été supprimé ; `shared/questionTypes/*.ts` = validateur par type (utilisé par `validation.ts`).
 
 ## Architecture
 Aucune DB : parties en mémoire, quiz et historique en JSON dans `DATA_DIR` (défaut `data/`, ignoré par git).
