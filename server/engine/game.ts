@@ -110,6 +110,7 @@ export class Game {
   private cache: { entries?: PlayerEntry[]; byId?: Map<string, PlayerEntry>; teams?: TeamEntry[]; reveal?: Reveal | PollReveal | null } = {};
 
   private timer: unknown = null;
+  private pausedAt: number | null = null;
   private timerFn: (() => void) | null = null;
   private deadline = 0;
   private pausedRemaining: number | null = null;
@@ -249,7 +250,9 @@ export class Game {
     const p = this.players.get(playerId);
     if (!p || !p.connected) return;
     p.connected = false;
-    p.graceTimer = this.clock.setTimeout(() => this.removePlayer(playerId), this.graceMs);
+    // Once the game has started a locked phone or a network cut must not cost the player their score:
+    // they keep their place until the end. In the lobby the seat is freed after the grace period.
+    if (this._phase === 'lobby') p.graceTimer = this.clock.setTimeout(() => this.removePlayer(playerId), this.graceMs);
     this.notify('hosts');
     this.maybeAutoReveal();
   }
@@ -475,6 +478,7 @@ export class Game {
   pause(): boolean {
     if ((this._phase !== 'reading' && this._phase !== 'answering') || this.paused || this.timer === null) return false;
     this.pausedRemaining = this.remainingMs();
+    this.pausedAt = this.clock.now();
     this.clock.clearTimeout(this.timer);
     this.timer = null;
     this.notify('all');
@@ -485,6 +489,9 @@ export class Game {
     if (this.pausedRemaining === null || !this.timerFn) return false;
     const remaining = this.pausedRemaining;
     this.pausedRemaining = null;
+    // the answer clock stops during a pause, so speed points ignore it
+    if (this.open && this.pausedAt !== null) this.open.openedAt += this.clock.now() - this.pausedAt;
+    this.pausedAt = null;
     this.startTimer(remaining, this.timerFn);
     this.notify('all');
     return true;

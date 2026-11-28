@@ -47,9 +47,10 @@ test('order exact only', () => {
   assert.equal(accuracy(q, { order: [0, 1] }), 0);
 });
 
-test('latency compensation capped', () => {
-  assert.equal(answeredElapsedMs({ openedAt: 0, receivedAt: 3000, rttMs: 400 }), 2600);
-  assert.equal(answeredElapsedMs({ openedAt: 0, receivedAt: 3000, rttMs: 5000 }), 2000);
+test('latency compensation is capped low enough that a slow ping reply cannot buy time', () => {
+  assert.equal(answeredElapsedMs({ openedAt: 0, receivedAt: 3000, rttMs: 120 }), 2880);
+  assert.equal(answeredElapsedMs({ openedAt: 0, receivedAt: 3000, rttMs: 400 }), 2700);
+  assert.equal(answeredElapsedMs({ openedAt: 0, receivedAt: 3000, rttMs: 5000 }), 2700);
   assert.equal(answeredElapsedMs({ openedAt: 0, receivedAt: 100, rttMs: 400 }), 0);
 });
 

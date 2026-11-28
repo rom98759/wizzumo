@@ -6,7 +6,9 @@ import * as order from './questionTypes/order.ts';
 
 export { normalizeText } from './text.ts';
 
-const MAX_LATENCY_COMPENSATION_MS = 1000;
+// Above any real Wi-Fi or 4G round trip: the RTT comes from the client's ping replies, so a client that
+// delays them could otherwise pretend to answer faster.
+const MAX_LATENCY_COMPENSATION_MS = 300;
 
 export function isScored(q: Question): q is Exclude<ScoredQuestion, { type: 'poll' }> {
   return q.type !== 'poll' && q.type !== 'content';

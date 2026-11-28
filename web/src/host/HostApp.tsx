@@ -123,7 +123,10 @@ function useHostKeys(socket: KClient, view: HostView | null) {
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
       // Typing in a field or pressing a focused button must keep its own meaning.
-      if (target?.closest('input, textarea, select, button, a')) return;
+      if (target?.closest('input, textarea, select')) return;
+      // A button focused by the keyboard keeps Space/Enter; one merely clicked with the mouse must not
+      // swallow the host's next keypress (e.g. Space re-shuffling teams instead of starting the game).
+      if (target?.closest('button, a') && target.matches(':focus-visible')) return;
       const action = hostAction(e.key, view.phase, view.players.length);
       if (!action) return;
       e.preventDefault();

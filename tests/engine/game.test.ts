@@ -143,7 +143,7 @@ test('all players gone does not stall', () => {
   clock.advance(10_000);
   assert.equal(game.phase, 'reveal');
   clock.advance(25_000);
-  assert.equal(game.getPlayer(a.playerId), null);
+  assert.equal(game.getPlayer(a.playerId)?.connected, false);
   assert.equal(game.next(), true);
   assert.equal(game.phase, 'leaderboard');
   assert.equal(game.next(), true);
@@ -173,6 +173,39 @@ test('after grace player is removed', () => {
   clock.advance(25_000);
   assert.equal(game.getPlayer(a.playerId), null);
   assert.equal(game.reconnectPlayer(a.playerId, a.token), false);
+});
+
+test('a player cut off during the game keeps their place and score, however long it lasts', () => {
+  const { game, clock, join } = setup(makeQuiz([Q.quiz(), Q.quiz()]));
+  const a = join('Alice');
+  const b = join('Bob');
+  game.next();
+  game.submitAnswer(a.playerId, 0, { choices: [0] }, 0);
+  game.submitAnswer(b.playerId, 0, { choices: [1] }, 0);
+  assert.equal(game.phase, 'reveal');
+  const score = game.getPlayer(a.playerId)!.score;
+  assert.ok(score > 0);
+  game.disconnectPlayer(a.playerId);
+  clock.advance(10 * 60_000);
+  assert.equal(game.getPlayer(a.playerId)?.score, score);
+  assert.equal(game.reconnectPlayer(a.playerId, a.token), true);
+});
+
+test('time spent paused does not count against the players', () => {
+  const answerAfter = (pauseMs: number) => {
+    const { game, clock, join } = setup(makeQuiz([Q.quiz({ readTime: 0 })]));
+    const a = join('Alice');
+    game.next();
+    clock.advance(1000);
+    if (pauseMs) {
+      assert.equal(game.pause(), true);
+      clock.advance(pauseMs);
+      assert.equal(game.resume(), true);
+    }
+    game.submitAnswer(a.playerId, 0, { choices: [0] }, 0);
+    return game.getPlayer(a.playerId)!.score;
+  };
+  assert.equal(answerAfter(4000), answerAfter(0));
 });
 
 test('join after start is refused', () => {
