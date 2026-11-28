@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import type { AddressInfo } from 'node:net';
-import { createApp } from '../../server/http/app.ts';
+import { createApp, type AppDeps } from '../../server/http/app.ts';
 import { createAuth } from '../../server/http/auth.ts';
 import { loadConfig, type Config } from '../../server/config.ts';
 import { createQuizStore } from '../../server/store/quizStore.ts';
@@ -14,10 +14,10 @@ const quiz = { title: 'Mon quiz', questions: [{ type: 'quiz', question: 'Capital
 // smallest valid PNG header bytes are enough: the server trusts the declared type only for the extension
 const PNG = Buffer.from('89504e470d0a1a0a0000000d49484452', 'hex');
 
-async function start(overrides: Partial<Config> = {}) {
+async function start(overrides: Partial<Config> = {}, rooms: AppDeps['rooms'] = () => []) {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kl-http-'));
   const cfg: Config = { ...loadConfig({}), dataDir, ...overrides };
-  const app = createApp({ cfg, quizzes: createQuizStore(dataDir), history: createHistoryStore(dataDir), auth: createAuth(cfg) });
+  const app = createApp({ cfg, quizzes: createQuizStore(dataDir), history: createHistoryStore(dataDir), auth: createAuth(cfg), rooms });
   const server = app.listen(0);
   await new Promise((r) => server.once('listening', r));
   const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
@@ -177,4 +177,15 @@ test('spa fallback serves index for /host/remote', async (t) => {
   }
   assert.equal((await s.call('GET', '/api/nope')).status, 404);
   assert.equal((await s.call('GET', '/nope.js')).status, 404);
+});
+
+test('running games are listed for the admin, with the link to drive each one from a phone', async (t) => {
+  const room = { code: '482913', quizTitle: 'Capitales', phase: 'lobby' as const, players: 3, hostToken: 'tok' };
+  const s = await start({ adminPassword: 'x' }, () => [room]);
+  t.after(s.close);
+  assert.equal((await s.call('GET', '/api/rooms')).status, 401);
+  await s.call('POST', '/api/login', { password: 'x' });
+  assert.deepEqual(await (await s.call('GET', '/api/rooms')).json(), [
+    { code: '482913', quizTitle: 'Capitales', phase: 'lobby', players: 3, remotePath: '/host/remote#code=482913&token=tok' },
+  ]);
 });

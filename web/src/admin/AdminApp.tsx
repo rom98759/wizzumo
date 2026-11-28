@@ -5,6 +5,7 @@ import { ModeToggle } from '../ui/ModeToggle.tsx';
 import type { AdminPage } from '../router.ts';
 import { Editor } from './Editor.tsx';
 import { History } from './History.tsx';
+import { LiveGames } from './LiveGames.tsx';
 import { adminPath, useAdminNav } from './nav.ts';
 import { QuizList } from './QuizList.tsx';
 import s from './admin.module.css';
@@ -49,12 +50,13 @@ export default function AdminApp({ initial }: { initial: AdminPage }) {
         <span className={s.brand}>{t.admin.brand}</span>
         <nav className={s.nav} aria-label={t.admin.navLabel}>
           {link({ view: 'list' }, t.admin.navQuizzes)}
+          {link({ view: 'games' }, t.admin.navGames)}
           {link({ view: 'history' }, t.admin.navHistory)}
         </nav>
         <ModeToggle />
         <a className="btn btn-secondary btn-sm" href="/host">{t.admin.toHost}</a>
       </header>
-      {page.view === 'list' ? <QuizList go={go} /> : <History />}
+      {page.view === 'list' ? <QuizList go={go} /> : page.view === 'games' ? <LiveGames /> : <History />}
     </div>
   );
 }

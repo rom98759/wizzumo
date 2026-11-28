@@ -5,7 +5,7 @@ export type Route =
   | { name: 'admin'; page: AdminPage }
   | { name: 'notFound' };
 
-export type AdminPage = { view: 'list' } | { view: 'new' } | { view: 'history' } | { view: 'edit'; id: string };
+export type AdminPage = { view: 'list' } | { view: 'new' } | { view: 'history' } | { view: 'games' } | { view: 'edit'; id: string };
 
 export function parseRoute(pathname: string, search: string, hash: string): Route {
   const path = pathname.replace(/\/+$/, '') || '/';
@@ -27,6 +27,7 @@ function adminPage(rest: string): AdminPage | null {
   if (rest === '') return { view: 'list' };
   if (rest === '/new') return { view: 'new' };
   if (rest === '/history') return { view: 'history' };
+  if (rest === '/games') return { view: 'games' };
   const m = /^\/quiz\/([^/]+)$/.exec(rest);
   if (!m) return null;
   try {

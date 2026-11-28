@@ -7,6 +7,7 @@ import type { Config } from '../config.ts';
 import type { QuizStore } from '../store/quizStore.ts';
 import type { HistoryStore } from '../store/historyStore.ts';
 import type { Auth } from './auth.ts';
+import type { RoomSummary } from '../net/rooms.ts';
 import { createRateLimiter } from './rateLimit.ts';
 
 const LOGIN_LIMIT = 5;
@@ -21,9 +22,9 @@ const IMAGE_TYPES: Record<string, string> = {
 };
 const SPA_ROUTES = ['/host', '/host/*', '/admin', '/admin/*'];
 
-export type AppDeps = { cfg: Config; quizzes: QuizStore; history: HistoryStore; auth: Auth };
+export type AppDeps = { cfg: Config; quizzes: QuizStore; history: HistoryStore; auth: Auth; rooms: () => RoomSummary[] };
 
-export function createApp({ cfg, quizzes, history, auth }: AppDeps): express.Express {
+export function createApp({ cfg, quizzes, history, auth, rooms }: AppDeps): express.Express {
   const app = express();
   app.set('trust proxy', cfg.trustProxy);
   app.disable('x-powered-by');
@@ -110,6 +111,14 @@ export function createApp({ cfg, quizzes, history, auth }: AppDeps): express.Exp
 
   // ---- history ----
   app.get('/api/history', admin, (_req, res) => void res.json(history.list()));
+
+  // ---- running games ----
+  // The phone that opened /admin drives a game from here: the TV never shows a remote QR code.
+  app.get('/api/rooms', admin, (_req, res) => {
+    res.json(
+      rooms().map(({ hostToken, ...r }) => ({ ...r, remotePath: `/host/remote#code=${r.code}&token=${encodeURIComponent(hostToken)}` })),
+    );
+  });
 
   // ---- web app ----
   const indexHtml = path.join(cfg.webDir, 'index.html');

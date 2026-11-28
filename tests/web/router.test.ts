@@ -24,6 +24,7 @@ test('admin routes', () => {
   assert.deepEqual(parseRoute('/admin/', '', ''), { name: 'admin', page: { view: 'list' } });
   assert.deepEqual(parseRoute('/admin/new', '', ''), { name: 'admin', page: { view: 'new' } });
   assert.deepEqual(parseRoute('/admin/history', '', ''), { name: 'admin', page: { view: 'history' } });
+  assert.deepEqual(parseRoute('/admin/games', '', ''), { name: 'admin', page: { view: 'games' } });
   assert.deepEqual(parseRoute('/admin/quiz/culture-generale', '', ''), { name: 'admin', page: { view: 'edit', id: 'culture-generale' } });
   assert.deepEqual(parseRoute('/admin/quiz/a%20b', '', ''), { name: 'admin', page: { view: 'edit', id: 'a b' } });
   assert.deepEqual(parseRoute('/admin/nope', '', ''), { name: 'notFound' });

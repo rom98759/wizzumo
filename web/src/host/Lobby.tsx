@@ -83,11 +83,6 @@ export function Lobby({ view, join, socket, onJoinInfo, onNext }: {
         </button>
         <button className="btn btn-primary btn-lg" type="button" disabled={players.length === 0} onClick={onNext}>{nextLabel('lobby')}</button>
       </div>
-
-      <figure className={s.remote}>
-        <img src={join.remoteQr} alt="" />
-        <figcaption>{t.lobby.remote}</figcaption>
-      </figure>
     </main>
   );
 }

@@ -129,11 +129,8 @@ export function attachSockets(io: IO, deps: SocketDeps): { closeAll(): void } {
     }));
     const joinUrl = `${join.base}/?code=${room.code}`;
     const remoteUrl = `${join.base}/host/remote#code=${room.code}&token=${room.hostToken}`;
-    const [qr, remoteQr] = await Promise.all([
-      QRCode.toDataURL(joinUrl, { margin: 1, width: 512 }),
-      QRCode.toDataURL(remoteUrl, { margin: 1, width: 256 }),
-    ]);
-    return { joinUrl, joinUrlCertain: join.certain, qr, remoteUrl, remoteQr };
+    const qr = await QRCode.toDataURL(joinUrl, { margin: 1, width: 512 });
+    return { joinUrl, joinUrlCertain: join.certain, qr, remoteUrl };
   }
 
   // ---- per-socket attachment ----

@@ -30,7 +30,8 @@ export async function createServer(cfg: Config, o: ServerOverrides = {}) {
   const quizzes = createQuizStore(cfg.dataDir);
   const history = createHistoryStore(cfg.dataDir);
   const auth = createAuth(cfg);
-  const app = createApp({ cfg, quizzes, history, auth });
+  const registry = createRoomRegistry({ clock, random: o.random, graceMs });
+  const app = createApp({ cfg, quizzes, history, auth, rooms: registry.list });
 
   const server = http.createServer(app);
   const io: IO = new Server(server, { serveClient: false, maxHttpBufferSize: MAX_SOCKET_MESSAGE_BYTES });
@@ -41,7 +42,6 @@ export async function createServer(cfg: Config, o: ServerOverrides = {}) {
   });
   const port = (server.address() as AddressInfo).port;
 
-  const registry = createRoomRegistry({ clock, random: o.random, graceMs });
   const sockets = attachSockets(io, {
     cfg,
     port,

@@ -22,7 +22,7 @@ const quiz = {
 async function start(overrides: Partial<Config> = {}) {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kl-mcp-'));
   const cfg: Config = { ...loadConfig({}), dataDir, ...overrides };
-  const app = createApp({ cfg, quizzes: createQuizStore(dataDir), history: createHistoryStore(dataDir), auth: createAuth(cfg) });
+  const app = createApp({ cfg, quizzes: createQuizStore(dataDir), history: createHistoryStore(dataDir), auth: createAuth(cfg), rooms: () => [] });
   const server = app.listen(0);
   await new Promise((r) => server.once('listening', r));
   const baseUrl = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;

@@ -102,7 +102,7 @@ export type ServerToClient = {
 export type AckResult<T> = ({ ok: true } & T) | { ok: false; error: string };
 export type Ack<T> = (r: AckResult<T>) => void;
 /** remoteUrl carries the host token: only controllers ever receive it. */
-export type JoinInfo = { joinUrl: string; joinUrlCertain: boolean; qr: string; remoteUrl: string; remoteQr: string };
+export type JoinInfo = { joinUrl: string; joinUrlCertain: boolean; qr: string; remoteUrl: string };
 export type Empty = Record<never, never>;
 
 export type ClientToServer = {

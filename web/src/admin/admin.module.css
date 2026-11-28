@@ -6,7 +6,7 @@
 .issueList { margin: 0; padding-left: var(--space-5); display: grid; gap: var(--space-1); }
 
 .shell { min-height: 100dvh; display: grid; grid-template-rows: auto 1fr; }
-.header { display: flex; align-items: center; gap: var(--space-6); padding: var(--space-3) var(--space-6); border-bottom: 2px solid var(--border); }
+.header { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-6); padding: var(--space-3) var(--space-6); border-bottom: 2px solid var(--border); }
 .brand { font-family: var(--font-display); font-weight: 800; font-size: var(--step-1); }
 .nav { display: flex; gap: var(--space-2); margin-right: auto; }
 .navLink { padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); color: var(--text-2); font-weight: 600; text-decoration: none; }
@@ -34,3 +34,8 @@
 .table tbody tr:hover { background: var(--surface); }
 .right { text-align: right !important; }
 .nowrap { white-space: nowrap; }
+
+.games { list-style: none; padding: 0; display: grid; gap: var(--space-3); }
+.game { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); padding: var(--space-4) var(--space-5); background: var(--surface); border-radius: var(--radius-lg); }
+.gameInfo { display: grid; gap: var(--space-1); margin-right: auto; min-width: 0; }
+.gameTitle { font-weight: 700; }

@@ -5,6 +5,7 @@ import type { ValidationIssue } from '../../../shared/validation.ts';
 export type QuizSummary = { id: string; title: string; theme: ThemeId; questionCount: number; types: QuestionType[] };
 export type SessionInfo = { authRequired: boolean; authenticated: boolean };
 export type MediaItem = { url: string; uploadedAt: number };
+export type LiveGame = { code: string; quizTitle: string; phase: string; players: number; remotePath: string };
 export type HistoryEntry = {
   id: string;
   quizId: string;
@@ -54,4 +55,5 @@ export const api = {
     return request<{ url: string }>('/api/media', { method: 'POST', body: form });
   },
   history: () => request<HistoryEntry[]>('/api/history'),
+  rooms: () => request<LiveGame[]>('/api/rooms'),
 };

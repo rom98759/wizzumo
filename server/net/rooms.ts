@@ -8,6 +8,7 @@ export type Room = {
   hostToken: string;
   game: Game;
   quizId: string;
+  quizTitle: string;
   /** socket ids attached as screen or remote */
   controllers: Set<string>;
   /** playerId -> the one socket currently speaking for that player */
@@ -17,6 +18,8 @@ export type Room = {
   idleTimer: unknown;
   historySaved: boolean;
 };
+
+export type RoomSummary = { code: string; quizTitle: string; phase: Game['phase']; players: number; hostToken: string };
 
 const CODE_MIN = 100_000;
 const CODE_SPAN = 900_000;
@@ -51,6 +54,7 @@ export function createRoomRegistry(deps: { clock: Clock; random?: () => number; 
         random,
       }),
       quizId: quiz.id,
+      quizTitle: quiz.title,
       controllers: new Set(),
       playerSockets: new Map(),
       join: null,
@@ -76,6 +80,14 @@ export function createRoomRegistry(deps: { clock: Clock; random?: () => number; 
     get: (code: string) => rooms.get(code),
     destroy,
     codes: () => [...rooms.keys()],
+    list: (): RoomSummary[] =>
+      [...rooms.values()].map((r) => ({
+        code: r.code,
+        quizTitle: r.quizTitle,
+        phase: r.game.phase,
+        players: r.game.playerIds().length,
+        hostToken: r.hostToken,
+      })),
   };
 }
 
