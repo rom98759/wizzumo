@@ -3,3 +3,4 @@ docs/superpowers/
 public/
 data/
 e2e-shots/
+.env

@@ -1,0 +1,14 @@
+.git
+node_modules
+public
+data
+e2e-shots
+docs
+design
+admin-app
+host-app
+player-app
+.superpowers
+.env
+.env.*
+!.env.example
