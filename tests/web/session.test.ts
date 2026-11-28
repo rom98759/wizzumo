@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createSession, isPlayerView } from '../../web/src/net/session.ts';
+import { createSession, isPlayerView, screenStart } from '../../web/src/net/session.ts';
 
 function fakeStorage() {
   const m = new Map<string, string>();
@@ -43,4 +43,21 @@ test('corrupted or malformed entries read as null', () => {
 test('isPlayerView tells player and host views apart', () => {
   assert.equal(isPlayerView({ phase: 'lobby', me: {} } as never), true);
   assert.equal(isPlayerView({ phase: 'lobby', players: [] } as never), false);
+});
+
+test('the screen and the remote keep separate sessions in the same tab', () => {
+  const s = createSession(fakeStorage());
+  s.saveHost({ code: '111111', hostToken: 'screen' });
+  s.saveRemote({ code: '222222', hostToken: 'remote' });
+  assert.equal(s.loadHost()?.code, '111111');
+  assert.equal(s.loadRemote()?.code, '222222');
+  s.clearRemote();
+  assert.equal(s.loadHost()?.code, '111111');
+});
+
+test('a screen asked to launch a quiz starts it instead of resuming the saved game', () => {
+  const saved = { code: '111111', hostToken: 'x' };
+  assert.equal(screenStart('quiz-a', saved), null);
+  assert.deepEqual(screenStart(null, saved), saved);
+  assert.equal(screenStart(null, null), null);
 });

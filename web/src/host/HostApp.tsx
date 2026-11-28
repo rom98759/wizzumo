@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { HostView, JoinInfo } from '../../../shared/protocol.ts';
 import { t } from '../i18n/fr.ts';
 import { connect, emitAck, type KClient } from '../net/client.ts';
-import { createSession } from '../net/session.ts';
+import { createSession, screenStart } from '../net/session.ts';
 import { useAccess } from '../net/useAccess.ts';
 import { useRoom } from '../net/useRoom.ts';
 import { useSfx } from '../audio/useSfx.ts';
@@ -34,7 +34,7 @@ export default function HostApp({ quiz, launch, join: launchJoin }: { quiz: stri
   useTvScale();
   const socket = useMemo(connect, []);
   const [access, checkAccess] = useAccess();
-  const [room, setRoom] = useState(() => session.loadHost());
+  const [room, setRoom] = useState(() => screenStart(quiz, session.loadHost()));
   const [join, setJoin] = useState<JoinInfo | null>(null);
   const [error, setError] = useState<string | null>(null);
 

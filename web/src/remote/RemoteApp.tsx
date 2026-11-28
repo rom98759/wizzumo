@@ -15,11 +15,11 @@ const session = createSession(sessionStorage);
 function useRemoteCredentials(code: string | null, token: string | null) {
   return useMemo(() => {
     if (code && token) {
-      session.saveHost({ code, hostToken: token });
+      session.saveRemote({ code, hostToken: token });
       history.replaceState(null, '', location.pathname);
       return { code, hostToken: token };
     }
-    return session.loadHost();
+    return session.loadRemote();
   }, [code, token]);
 }
 
@@ -32,7 +32,7 @@ export default function RemoteApp({ code, token }: { code: string | null; token:
     if (!creds) return;
     void emitAck(socket, 'host:attach', { code: creds.code, hostToken: creds.hostToken, role: 'remote' }).then((r) => {
       if (r.ok || r.error === 'timeout') return;
-      session.clearHost();
+      session.clearRemote();
       setExpired(true);
     });
   }, [creds, socket]);
