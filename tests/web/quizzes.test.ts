@@ -20,3 +20,16 @@ test('a copy gets a distinct title that still fits the limit', () => {
   assert.ok(c.length <= 100);
   assert.ok(c.endsWith(' (copie)'));
 });
+
+test('image addresses: web links and uploaded files only', async () => {
+  const { imageUrl, uploadError } = await import('../../web/src/admin/quizzes.ts');
+  assert.equal(imageUrl('  https://exemple.org/chat.png '), 'https://exemple.org/chat.png');
+  assert.equal(imageUrl('http://192.168.1.10/a.jpg'), 'http://192.168.1.10/a.jpg');
+  assert.equal(imageUrl('/uploads/abc.png'), '/uploads/abc.png');
+  assert.equal(imageUrl('javascript:alert(1)'), null);
+  assert.equal(imageUrl('chat.png'), null);
+  assert.equal(imageUrl(''), null);
+  assert.match(uploadError(413), /8 Mo/);
+  assert.match(uploadError(400), /PNG/);
+  assert.notEqual(uploadError(0), uploadError(500));
+});

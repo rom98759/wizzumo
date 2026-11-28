@@ -8,6 +8,7 @@ import { editorReducer, issuesBySlide, newQuestion, visibleIssues, type Draft, t
 import { Check, SelectField, TextField } from './form.tsx';
 import { SettingsPanel } from './SettingsPanel.tsx';
 import { SlideEditor } from './SlideEditor.tsx';
+import { ImageField } from './MediaPicker.tsx';
 import { SlideList } from './SlideList.tsx';
 import type { LocalDraft } from './autosave.ts';
 import { useAutosave } from './useAutosave.ts';
@@ -132,7 +133,7 @@ export function Editor({ id, go }: { id: string | null; go: (page: AdminPage, re
             setType={(kind) => dispatch({ type: 'type', index: selected, kind })}
             onDuplicate={() => dispatch({ type: 'duplicate', index: selected })}
             onDelete={() => dispatch({ type: 'remove', index: selected })}
-            image={null}
+            image={<ImageField media={q.media} onChange={(media) => dispatch({ type: 'patch', index: selected, changes: { media } })} />}
           />
         )}
       </div>
