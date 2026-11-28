@@ -69,4 +69,5 @@ export const api = {
   deleteMedia: (url: string) => request<void>(`/api/media/${encodeURIComponent(url.split('/').pop() ?? '')}`, { method: 'DELETE' }),
   history: () => request<HistoryEntry[]>('/api/history'),
   rooms: () => request<LiveGame[]>('/api/rooms'),
+  network: () => request<{ base: string | null; candidates: string[] }>('/api/network'),
 };

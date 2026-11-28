@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type os from 'node:os';
-import { parseJoinBase, resolveJoinBase } from '../../server/http/joinUrl.ts';
+import { isLanHost, joinSuggestion, parseJoinBase, resolveJoinBase } from '../../server/http/joinUrl.ts';
 
 type Ifaces = NodeJS.Dict<os.NetworkInterfaceInfo[]>;
 
@@ -68,4 +68,25 @@ test('a typed join address keeps its path, drops the trailing slash, and must be
   assert.equal(parseJoinBase('javascript:alert(1)'), null);
   assert.equal(parseJoinBase('192.168.1.50'), null);
   assert.equal(parseJoinBase(''), null);
+});
+
+test('an address a phone used to reach the server is a LAN address worth remembering', () => {
+  assert.equal(isLanHost('192.168.1.133:3000'), true);
+  assert.equal(isLanHost('10.0.0.4'), true);
+  assert.equal(isLanHost('172.20.1.2:3000'), true);
+  assert.equal(isLanHost('localhost:3000'), false);
+  assert.equal(isLanHost('127.0.0.1:3000'), false);
+  assert.equal(isLanHost('quiz.example.org'), false);
+});
+
+test('the launch dialog proposes the best known players address', () => {
+  const none = { publicUrl: null, origin: 'http://localhost:3000', seen: [] as string[], lan: null };
+  assert.deepEqual(joinSuggestion(none), { base: null, candidates: [] });
+  // inside Docker: the address a phone typed is the PC's real one
+  assert.deepEqual(joinSuggestion({ ...none, seen: ['http://192.168.1.133:3000'] }), { base: 'http://192.168.1.133:3000', candidates: ['http://192.168.1.133:3000'] });
+  // the TV page opened by IP already knows it
+  assert.equal(joinSuggestion({ ...none, origin: 'http://192.168.1.133:3000' }).base, 'http://192.168.1.133:3000');
+  // outside Docker the network card is read directly
+  assert.deepEqual(joinSuggestion({ ...none, lan: 'http://192.168.1.20:3000', seen: ['http://192.168.1.20:3000'] }), { base: 'http://192.168.1.20:3000', candidates: ['http://192.168.1.20:3000'] });
+  assert.equal(joinSuggestion({ ...none, publicUrl: 'https://quiz.example.org', seen: ['http://192.168.1.133:3000'] }).base, 'https://quiz.example.org');
 });

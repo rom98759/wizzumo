@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { t } from '../i18n/fr.ts';
 import type { LaunchOptions } from '../router.ts';
+import { api } from '../net/api.ts';
+import { rememberJoinBase, savedJoinBase } from '../host/joinBase.ts';
 import { readLaunch, saveLaunch } from './launch.ts';
 import s from './launch.module.css';
 
@@ -8,15 +10,29 @@ import s from './launch.module.css';
  * Game options asked once, before the game exists, so the TV lobby only shows what the players
  * need (QR code, code, names). Opens as a modal; the last choice is offered again next time.
  */
-export function LaunchDialog({ quizTitle, onLaunch, onClose }: { quizTitle: string; onLaunch: (o: LaunchOptions) => void; onClose: () => void }) {
+export function LaunchDialog({ quizTitle, onLaunch, onClose }: { quizTitle: string; onLaunch: (o: LaunchOptions, join: string | null) => void; onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [o, setO] = useState<LaunchOptions>(() => readLaunch(localStorage));
-  useEffect(() => dialog.current?.showModal(), []);
+  // The players' address: the one corrected on this device before, else what the server proposes.
+  const [join, setJoin] = useState(() => savedJoinBase(localStorage) ?? '');
+  const [candidates, setCandidates] = useState<string[]>([]);
+  const [joinError, setJoinError] = useState(false);
+  useEffect(() => {
+    dialog.current?.showModal();
+    void api.network().then((r) => {
+      if (!r.ok) return;
+      setCandidates(r.data.candidates);
+      setJoin((v) => v || r.data.base || '');
+    });
+  }, []);
   const set = (k: keyof LaunchOptions) => (e: { target: { checked: boolean } }) => setO({ ...o, [k]: e.target.checked });
   const submit = (e: FormEvent) => {
     e.preventDefault();
+    const typed = join.trim();
+    if (typed && !/^https?:\/\/[^\s/]+/i.test(typed)) return setJoinError(true);
     saveLaunch(localStorage, o);
-    onLaunch(o);
+    rememberJoinBase(localStorage, typed || null);
+    onLaunch(o, typed || null);
   };
   return (
     <dialog ref={dialog} className={s.dialog} aria-labelledby="launch-title" onClose={onClose}>
@@ -25,6 +41,30 @@ export function LaunchDialog({ quizTitle, onLaunch, onClose }: { quizTitle: stri
         <Option checked={o.shuffle} onChange={set('shuffle')} label={t.launch.shuffle} help={t.launch.shuffleHelp} />
         <Option checked={o.anonymous} onChange={set('anonymous')} label={t.launch.anonymous} help={t.launch.anonymousHelp} />
         <Option checked={o.teams} onChange={set('teams')} label={t.launch.teams} help={t.launch.teamsHelp} />
+        <div className={s.address}>
+          <label className={s.label} htmlFor="launch-join">{t.launch.address}</label>
+          <input
+            id="launch-join"
+            className={s.input}
+            inputMode="url"
+            placeholder={t.launch.addressPlaceholder}
+            value={join}
+            aria-invalid={joinError}
+            aria-describedby="launch-join-help"
+            onChange={(e) => {
+              setJoin(e.target.value);
+              setJoinError(false);
+            }}
+          />
+          <span id="launch-join-help" className={joinError ? s.error : s.help}>{joinError ? t.launch.addressInvalid : t.launch.addressHelp}</span>
+          {candidates.filter((c) => c !== join.trim()).length > 0 && (
+            <div className={s.chips}>
+              {candidates.filter((c) => c !== join.trim()).map((c) => (
+                <button key={c} className="btn btn-secondary btn-sm" type="button" onClick={() => setJoin(c)}>{t.launch.useAddress(c.replace(/^https?:\/\//, ''))}</button>
+              ))}
+            </div>
+          )}
+        </div>
         <div className={s.actions}>
           <button className="btn btn-ghost" type="button" onClick={() => dialog.current?.close()}>{t.launch.cancel}</button>
           <button className="btn btn-primary btn-lg" type="submit" autoFocus>{t.launch.go}</button>

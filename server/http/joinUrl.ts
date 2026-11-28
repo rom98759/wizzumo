@@ -58,3 +58,34 @@ export function parseJoinBase(input: string): string | null {
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
   return `${url.origin}${url.pathname}`.replace(/\/+$/, '');
 }
+
+const LAN_IP = /^(192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)$/;
+
+/** A Host header (or hostname) on a private network: how a phone on the Wi-Fi reached the server. */
+export function isLanHost(host: string): boolean {
+  return LAN_IP.test(host.replace(/:\d+$/, ''));
+}
+
+/** This machine's Wi-Fi/Ethernet address as a base URL, when the server can see its own network cards. */
+export function lanBase(interfaces: NodeJS.Dict<os.NetworkInterfaceInfo[]>, port: number, inDocker: boolean): string | null {
+  if (inDocker) return null;
+  const ip = lanAddress(interfaces);
+  return ip ? `http://${ip}:${port}` : null;
+}
+
+/**
+ * The address the launch dialog proposes, best first: the configured public URL, the address the
+ * TV page itself was opened with, this machine's network card, then an address a phone used
+ * (the only way to learn the PC's IP from inside Docker).
+ */
+export function joinSuggestion(p: { publicUrl: string | null; origin: string | null; seen: string[]; lan: string | null }): { base: string | null; candidates: string[] } {
+  let fromOrigin: string | null = null;
+  try {
+    const o = p.origin ? new URL(p.origin) : null;
+    if (o && !LOCAL_HOST.test(o.hostname)) fromOrigin = o.origin;
+  } catch {
+    // a malformed origin is ignored
+  }
+  const candidates = [...new Set([p.lan, ...p.seen].filter((x): x is string => !!x))];
+  return { base: p.publicUrl?.replace(/\/+$/, '') ?? fromOrigin ?? candidates[0] ?? null, candidates };
+}

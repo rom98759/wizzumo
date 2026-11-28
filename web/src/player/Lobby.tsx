@@ -6,6 +6,7 @@ import { Avatar } from '../ui/Avatar.tsx';
 import { Field } from '../ui/Field.tsx';
 import { Phone } from './Phone.tsx';
 import s from './player.module.css';
+import { Shape, ansVars } from '../ui/Shape.tsx';
 
 type LobbyView = Extract<PlayerView, { phase: 'lobby' }>;
 
@@ -45,6 +46,7 @@ export function Lobby({ view, socket, compact, onToggleCompact }: { view: LobbyV
           <span>{t.lobby.displayShapes}<small>{t.lobby.displayShapesHelp}</small></span>
         </label>
       </fieldset>
+      <DisplayPreview compact={compact} />
       {view.mode === 'teams' && (
         <section className={s.teams} aria-labelledby="teams-title">
           <h2 id="teams-title" className={s.kind}>{t.lobby.teams}</h2>
@@ -72,5 +74,24 @@ export function Lobby({ view, socket, compact, onToggleCompact }: { view: LobbyV
         </section>
       )}
     </Phone>
+  );
+}
+
+/** A miniature of the answer screen, so the choice above is seen rather than guessed. */
+function DisplayPreview({ compact }: { compact: boolean }) {
+  const p = t.lobby.preview;
+  return (
+    <figure className={s.preview} aria-label={compact ? t.lobby.displayShapes : t.lobby.displayFull}>
+      {!compact && <p className={s.previewQ}>{p.question}</p>}
+      <div className={`${s.previewTiles} ${compact ? s.previewBig : ''}`} aria-hidden="true">
+        {p.options.map((o, i) => (
+          <span key={o} className={s.previewTile} style={ansVars(i)}>
+            <Shape index={i} className={s.previewShape} />
+            {!compact && <span>{o}</span>}
+          </span>
+        ))}
+      </div>
+      <figcaption className={s.previewCaption}>{p.caption}</figcaption>
+    </figure>
   );
 }

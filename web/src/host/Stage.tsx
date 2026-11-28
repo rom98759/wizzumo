@@ -27,7 +27,7 @@ export function Stage({ view, socket }: { view: InGame; socket: KClient }) {
     <div className={s.stage} data-idle={hide}>
       <p className="sr-only" role="status">{live}</p>
       <Screen view={view} key={`${view.phase}-${key}`} />
-      <div className={s.stageBar} data-hidden={hide}>
+      <div className={s.stageBar}>
         <button className="btn btn-ghost" type="button" aria-pressed={view.muted} onClick={() => socket.emit('host:settings', { muted: !view.muted })}>
           {view.muted ? t.tv.unmute : t.tv.mute}
         </button>
@@ -36,9 +36,10 @@ export function Stage({ view, socket }: { view: InGame; socket: KClient }) {
             <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" />
           </svg>
         </button>
-        {view.paused && running ? (
-          <Paused />
-        ) : (
+        {view.paused && running && <Paused />}
+        {/* sound and full screen stay at hand; the game controls fade out while the mouse rests */}
+        <div className={s.fading} data-hidden={hide}>
+        {!(view.paused && running) && (
           <p className={s.keysHint} aria-hidden="true">
             {t.tv.keys.map(([k, what]) => (
               <span key={k}><kbd>{k}</kbd> {what}</span>
@@ -55,6 +56,7 @@ export function Stage({ view, socket }: { view: InGame; socket: KClient }) {
         ) : (
           <button className="btn btn-primary btn-lg" type="button" onClick={() => socket.emit('host:next', { expected: view.phase })}>{nextLabel(view.phase)}</button>
         )}
+        </div>
       </div>
     </div>
   );

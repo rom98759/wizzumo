@@ -8,9 +8,9 @@ test('player route reads the code from the query string', () => {
 });
 
 test('host and remote routes', () => {
-  assert.deepEqual(parseRoute('/host', '', ''), { name: 'host', quiz: null, launch: null });
-  assert.deepEqual(parseRoute('/host/', '', ''), { name: 'host', quiz: null, launch: null });
-  assert.deepEqual(parseRoute('/host', '?quiz=culture-generale', ''), { name: 'host', quiz: 'culture-generale', launch: null });
+  assert.deepEqual(parseRoute('/host', '', ''), { name: 'host', quiz: null, launch: null, join: null });
+  assert.deepEqual(parseRoute('/host/', '', ''), { name: 'host', quiz: null, launch: null, join: null });
+  assert.deepEqual(parseRoute('/host', '?quiz=culture-generale', ''), { name: 'host', quiz: 'culture-generale', launch: null, join: null });
   assert.deepEqual(parseRoute('/host/remote', '', '#code=482913&token=abc'), { name: 'remote', code: '482913', token: 'abc' });
   assert.deepEqual(parseRoute('/host/remote', '', ''), { name: 'remote', code: null, token: null });
 });
@@ -32,19 +32,21 @@ test('admin routes', () => {
 
 test('each page has its own tab title', () => {
   assert.equal(pageTitle({ name: 'player', code: null }), 'Rejoindre · Kahoot Local');
-  assert.equal(pageTitle({ name: 'host', quiz: null, launch: null }), 'Écran TV · Kahoot Local');
+  assert.equal(pageTitle({ name: 'host', quiz: null, launch: null, join: null }), 'Écran TV · Kahoot Local');
   assert.equal(pageTitle({ name: 'admin', page: { view: 'history' } }), 'Historique · Kahoot Local');
   assert.equal(pageTitle({ name: 'admin', page: { view: 'edit', id: 'x' } }), 'Éditeur · Kahoot Local');
   assert.equal(pageTitle({ name: 'notFound' }), 'Page introuvable · Kahoot Local');
 });
 
 test('the launch link carries the game options chosen before playing', () => {
-  const path = launchPath('quiz du dimanche', { shuffle: true, anonymous: false, teams: true });
-  assert.equal(path, '/host?quiz=quiz%20du%20dimanche&shuffle=1&anonymous=0&teams=1');
+  const path = launchPath('quiz du dimanche', { shuffle: true, anonymous: false, teams: true }, 'http://192.168.1.133:3000');
+  assert.equal(path, '/host?quiz=quiz%20du%20dimanche&shuffle=1&anonymous=0&teams=1&join=http%3A%2F%2F192.168.1.133%3A3000');
   const [pathname, search] = path.split('?') as [string, string];
   assert.deepEqual(parseRoute(pathname, `?${search}`, ''), {
     name: 'host',
     quiz: 'quiz du dimanche',
     launch: { shuffle: true, anonymous: false, teams: true },
+    join: 'http://192.168.1.133:3000',
   });
+  assert.equal(launchPath('x', { shuffle: false, anonymous: false, teams: false }, null), '/host?quiz=x&shuffle=0&anonymous=0&teams=0');
 });

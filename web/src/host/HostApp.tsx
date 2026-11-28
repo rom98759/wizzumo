@@ -30,7 +30,7 @@ function useTvScale() {
   }, []);
 }
 
-export default function HostApp({ quiz, launch }: { quiz: string | null; launch: LaunchOptions | null }) {
+export default function HostApp({ quiz, launch, join: launchJoin }: { quiz: string | null; launch: LaunchOptions | null; join: string | null }) {
   useTvScale();
   const socket = useMemo(connect, []);
   const [access, checkAccess] = useAccess();
@@ -51,9 +51,9 @@ export default function HostApp({ quiz, launch }: { quiz: string | null; launch:
   }, [room, socket]);
   const live = useRoom<HostView>(socket, attach);
 
-  const create = async (quizId: string, options: LaunchOptions | null) => {
+  const create = async (quizId: string, options: LaunchOptions | null, chosenJoin: string | null) => {
     setError(null);
-    const joinBase = savedJoinBase(localStorage);
+    const joinBase = chosenJoin ?? savedJoinBase(localStorage);
     const r = await emitAck(socket, 'host:create', {
       quizId,
       origin: location.origin,
@@ -74,7 +74,7 @@ export default function HostApp({ quiz, launch }: { quiz: string | null; launch:
     if (access !== 'ok' || room || !id) return;
     autoStart.current = null;
     history.replaceState(null, '', '/host');
-    void create(id, launch);
+    void create(id, launch, launchJoin);
   });
 
   const leave = () => {

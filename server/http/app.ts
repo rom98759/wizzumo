@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import express, { type ErrorRequestHandler, type Request, type Response } from 'express';
@@ -9,6 +10,7 @@ import type { HistoryStore } from '../store/historyStore.ts';
 import type { Auth } from './auth.ts';
 import type { RoomSummary } from '../net/rooms.ts';
 import { createRateLimiter } from './rateLimit.ts';
+import { isLanHost, joinSuggestion, lanBase } from './joinUrl.ts';
 
 const LOGIN_LIMIT = 5;
 const LOGIN_WINDOW_MS = 60_000;
@@ -73,6 +75,35 @@ export function createApp({ cfg, quizzes, history, auth, rooms }: AppDeps): expr
 
   const loginLimiter = createRateLimiter(LOGIN_LIMIT, LOGIN_WINDOW_MS);
   const admin = auth.requireAdmin;
+
+  // ---- players' address ----
+  // Inside Docker the server cannot see the PC's Wi-Fi address, but a phone that reached it by IP
+  // tells it in its Host header: the most recent ones become suggestions for the launch dialog.
+  const seenHosts: string[] = [];
+  app.use((req, _res, next) => {
+    const host = req.headers.host ?? '';
+    if (isLanHost(host)) {
+      const base = `${req.protocol}://${host}`;
+      const i = seenHosts.indexOf(base);
+      if (i !== 0) {
+        if (i > 0) seenHosts.splice(i, 1);
+        seenHosts.unshift(base);
+        seenHosts.length = Math.min(seenHosts.length, 5);
+      }
+    }
+    next();
+  });
+  app.get('/api/network', admin, (req, res) => {
+    res.json(
+      joinSuggestion({
+        publicUrl: cfg.publicUrl,
+        origin: req.get('origin') ?? `${req.protocol}://${req.headers.host ?? ''}`,
+        seen: seenHosts,
+        // the port this request came in on: the configured one can be 0 (any free port)
+        lan: lanBase(os.networkInterfaces(), req.socket.localPort ?? cfg.port, cfg.inDocker),
+      }),
+    );
+  });
 
   // ---- session ----
   app.get('/api/session', (req, res) => {

@@ -288,7 +288,7 @@ export function Editor({ id, go }: { id: string | null; go: (page: AdminPage, re
         )}
       </div>
       {launching && save.savedId && (
-        <LaunchDialog quizTitle={draft.title} onLaunch={(o) => location.assign(launchPath(save.savedId!, o))} onClose={() => setLaunching(false)} />
+        <LaunchDialog quizTitle={draft.title} onLaunch={(o, join) => location.assign(launchPath(save.savedId!, o, join))} onClose={() => setLaunching(false)} />
       )}
       {picking && (
         <MediaPicker

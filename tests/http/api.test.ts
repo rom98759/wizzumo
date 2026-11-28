@@ -288,3 +288,19 @@ test('an import over the size limit answers 413, not a network failure', async (
   const big = { ...quiz, filler: 'x'.repeat(1_100_000) };
   assert.equal((await s.call('POST', '/api/quizzes/import', big)).status, 413);
 });
+
+test('the server proposes an address for the players, admin only', async (t) => {
+  const s = await start({ adminPassword: 'x' });
+  t.after(s.close);
+  assert.equal((await s.call('GET', '/api/network')).status, 401);
+  await s.call('POST', '/api/login', { password: 'x' });
+  const r = (await (await s.call('GET', '/api/network')).json()) as { base: string | null; candidates: string[] };
+  assert.ok(Array.isArray(r.candidates));
+});
+
+test('the proposed address uses the port the server really listens on', async (t) => {
+  const s = await start({ port: 0 });
+  t.after(s.close);
+  const r = (await (await s.call('GET', '/api/network')).json()) as { candidates: string[] };
+  for (const c of r.candidates) assert.doesNotMatch(c, /:0$/);
+});

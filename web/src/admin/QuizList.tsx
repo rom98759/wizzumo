@@ -161,7 +161,7 @@ export function QuizList({ go }: { go: (page: AdminPage) => void }) {
           ))}
         </ul>
       )}
-      {launching && <LaunchDialog quizTitle={launching.title} onLaunch={(o) => location.assign(launchPath(launching.id, o))} onClose={() => setLaunching(null)} />}
+      {launching && <LaunchDialog quizTitle={launching.title} onLaunch={(o, join) => location.assign(launchPath(launching.id, o, join))} onClose={() => setLaunching(null)} />}
     </main>
   );
 }

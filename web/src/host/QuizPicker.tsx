@@ -7,7 +7,7 @@ import { LaunchDialog } from '../ui/LaunchDialog.tsx';
 
 type State = { kind: 'loading' } | { kind: 'error' } | { kind: 'ready'; quizzes: QuizSummary[] };
 
-export function QuizPicker({ onPick, error }: { onPick: (quizId: string, options: LaunchOptions) => Promise<void>; error: string | null }) {
+export function QuizPicker({ onPick, error }: { onPick: (quizId: string, options: LaunchOptions, join: string | null) => Promise<void>; error: string | null }) {
   const [asking, setAsking] = useState<QuizSummary | null>(null);
   const [state, setState] = useState<State>({ kind: 'loading' });
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -17,10 +17,10 @@ export function QuizPicker({ onPick, error }: { onPick: (quizId: string, options
   };
   useEffect(load, []);
 
-  const pick = async (id: string, options: LaunchOptions) => {
+  const pick = async (id: string, options: LaunchOptions, join: string | null) => {
     setAsking(null);
     setBusyId(id);
-    await onPick(id, options);
+    await onPick(id, options, join);
     setBusyId(null);
   };
 
@@ -49,7 +49,7 @@ export function QuizPicker({ onPick, error }: { onPick: (quizId: string, options
           ))}
         </ul>
       )}
-      {asking && <LaunchDialog quizTitle={asking.title} onLaunch={(o) => void pick(asking.id, o)} onClose={() => setAsking(null)} />}
+      {asking && <LaunchDialog quizTitle={asking.title} onLaunch={(o, join) => void pick(asking.id, o, join)} onClose={() => setAsking(null)} />}
     </main>
   );
 }
