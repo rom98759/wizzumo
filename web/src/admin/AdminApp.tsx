@@ -1,0 +1,58 @@
+import { Login } from '../host/Login.tsx';
+import { t } from '../i18n/fr.ts';
+import { useAccess } from '../net/useAccess.ts';
+import type { AdminPage } from '../router.ts';
+import { Editor } from './Editor.tsx';
+import { History } from './History.tsx';
+import { adminPath, useAdminNav } from './nav.ts';
+import { QuizList } from './QuizList.tsx';
+import s from './admin.module.css';
+
+export default function AdminApp({ initial }: { initial: AdminPage }) {
+  const [access, checkAccess] = useAccess();
+  const [page, go] = useAdminNav(initial);
+
+  if (access === 'checking') return <main className={s.center}><p className={s.muted}>{t.loading}</p></main>;
+  if (access === 'offline') {
+    return (
+      <main className={s.center}>
+        <div className={s.stack}>
+          <p className={s.alert} role="alert">{t.picker.offline}</p>
+          <button className="btn btn-secondary" type="button" onClick={checkAccess}>{t.picker.retry}</button>
+        </div>
+      </main>
+    );
+  }
+  if (access === 'login') return <Login onDone={checkAccess} />;
+
+  // The editor owns the whole screen; list and history share the admin header.
+  if (page.view === 'new' || page.view === 'edit') {
+    return <Editor key={page.view === 'edit' ? page.id : 'new'} id={page.view === 'edit' ? page.id : null} go={go} />;
+  }
+  const link = (target: AdminPage, label: string) => (
+    <a
+      href={adminPath(target)}
+      className={s.navLink}
+      aria-current={page.view === target.view ? 'page' : undefined}
+      onClick={(e) => {
+        e.preventDefault();
+        go(target);
+      }}
+    >
+      {label}
+    </a>
+  );
+  return (
+    <div className={s.shell}>
+      <header className={s.header}>
+        <span className={s.brand}>{t.admin.brand}</span>
+        <nav className={s.nav} aria-label={t.admin.navLabel}>
+          {link({ view: 'list' }, t.admin.navQuizzes)}
+          {link({ view: 'history' }, t.admin.navHistory)}
+        </nav>
+        <a className="btn btn-secondary btn-sm" href="/host">{t.admin.toHost}</a>
+      </header>
+      {page.view === 'list' ? <QuizList go={go} /> : <History />}
+    </div>
+  );
+}

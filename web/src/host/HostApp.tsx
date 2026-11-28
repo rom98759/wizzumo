@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { HostView, JoinInfo } from '../../../shared/protocol.ts';
 import { t } from '../i18n/fr.ts';
-import { api } from '../net/api.ts';
 import { connect, emitAck, type KClient } from '../net/client.ts';
 import { createSession } from '../net/session.ts';
+import { useAccess } from '../net/useAccess.ts';
 import { useRoom } from '../net/useRoom.ts';
 import { useSfx } from '../audio/useSfx.ts';
 import { hostAction } from './keys.ts';
@@ -16,8 +16,6 @@ import s from './host.module.css';
 
 const session = createSession(sessionStorage);
 
-type Access = 'checking' | 'login' | 'ok' | 'offline';
-
 /** The TV scales its rem-based type with the screen width (16px at 1280, 24px at 1920). */
 function useTvScale() {
   useEffect(() => {
@@ -27,19 +25,14 @@ function useTvScale() {
   }, []);
 }
 
-export default function HostApp() {
+export default function HostApp({ quiz }: { quiz: string | null }) {
   useTvScale();
   const socket = useMemo(connect, []);
-  const [access, setAccess] = useState<Access>('checking');
+  const [access, checkAccess] = useAccess();
   const [room, setRoom] = useState(() => session.loadHost());
   const [join, setJoin] = useState<JoinInfo | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const checkAccess = useCallback(() => {
-    setAccess('checking');
-    void api.session().then((r) => setAccess(!r.ok ? 'offline' : r.data.authRequired && !r.data.authenticated ? 'login' : 'ok'));
-  }, []);
-  useEffect(checkAccess, [checkAccess]);
 
   const attach = useCallback(() => {
     if (!room) return;
@@ -62,6 +55,16 @@ export default function HostApp() {
     setJoin(r);
     setRoom(saved);
   };
+
+  // "Jouer" from the admin opens /host?quiz=<id>: start that quiz right away, once.
+  const autoStart = useRef(quiz);
+  useEffect(() => {
+    const id = autoStart.current;
+    if (access !== 'ok' || room || !id) return;
+    autoStart.current = null;
+    history.replaceState(null, '', '/host');
+    void create(id);
+  });
 
   const leave = () => {
     session.clearHost();

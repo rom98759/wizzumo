@@ -1,0 +1,29 @@
+.center { min-height: 100dvh; display: grid; place-items: center; padding: var(--space-6); }
+.stack { display: grid; gap: var(--space-4); justify-items: start; }
+.muted { color: var(--text-2); text-wrap: pretty; }
+.alert { color: var(--danger); background: var(--danger-soft); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); display: grid; gap: var(--space-2); }
+.success { color: var(--success); background: var(--success-soft); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); font-weight: 600; }
+.issueList { margin: 0; padding-left: var(--space-5); display: grid; gap: var(--space-1); }
+
+.shell { min-height: 100dvh; display: grid; grid-template-rows: auto 1fr; }
+.header { display: flex; align-items: center; gap: var(--space-6); padding: var(--space-3) var(--space-6); border-bottom: 2px solid var(--border); }
+.brand { font-family: var(--font-display); font-weight: 800; font-size: var(--step-1); }
+.nav { display: flex; gap: var(--space-2); margin-right: auto; }
+.navLink { padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); color: var(--text-2); font-weight: 600; text-decoration: none; }
+.navLink:hover { background: var(--surface); color: var(--text); }
+.navLink[aria-current='page'] { color: var(--text); box-shadow: inset 0 -3px 0 var(--accent); border-radius: 0; }
+
+.page { width: 100%; max-width: 64rem; margin: 0 auto; padding: var(--space-7) var(--space-6); display: grid; gap: var(--space-5); align-content: start; }
+.pageHead { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
+.h1 { font-size: var(--step-3); font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; margin-right: auto; }
+.actions { display: flex; gap: var(--space-3); }
+.empty { color: var(--text-2); max-width: 60ch; padding: var(--space-7) 0; }
+
+.quizRows { list-style: none; padding: 0; display: grid; gap: var(--space-2); }
+.quizRow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); padding: var(--space-4) var(--space-5); background: var(--surface); border-radius: var(--radius-lg); }
+.quizInfo { display: grid; gap: var(--space-1); margin-right: auto; min-width: 0; }
+.quizName { font-size: var(--step-1); font-weight: 700; color: var(--text); text-decoration: none; overflow-wrap: anywhere; }
+.quizName:hover { text-decoration: underline; text-underline-offset: 3px; }
+.rowActions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.confirmText { font-weight: 600; margin-right: var(--space-2); }
+

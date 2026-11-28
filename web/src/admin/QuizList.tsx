@@ -1,0 +1,135 @@
+import { useEffect, useRef, useState, type ChangeEvent } from 'react';
+import { t } from '../i18n/fr.ts';
+import { api, type QuizSummary } from '../net/api.ts';
+import type { AdminPage } from '../router.ts';
+import { copyTitle, issueLines } from './quizzes.ts';
+import s from './admin.module.css';
+
+type State = { kind: 'loading' } | { kind: 'error' } | { kind: 'ready'; quizzes: QuizSummary[] };
+type Notice = { kind: 'ok'; text: string } | { kind: 'error'; text: string; lines?: string[] };
+
+export function QuizList({ go }: { go: (page: AdminPage) => void }) {
+  const [state, setState] = useState<State>({ kind: 'loading' });
+  const [notice, setNotice] = useState<Notice | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [confirmId, setConfirmId] = useState<string | null>(null);
+  const file = useRef<HTMLInputElement>(null);
+
+  const load = () => {
+    void api.quizzes().then((r) => setState(r.ok ? { kind: 'ready', quizzes: r.data } : { kind: 'error' }));
+  };
+  useEffect(load, []);
+
+  const importFile = async (e: ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0];
+    e.target.value = '';
+    if (!f) return;
+    setNotice(null);
+    let data: unknown;
+    try {
+      data = JSON.parse(await f.text());
+    } catch {
+      return setNotice({ kind: 'error', text: t.admin.importNotJson(f.name) });
+    }
+    setBusy('import');
+    const r = await api.importQuiz(data);
+    setBusy(null);
+    if (r.ok) {
+      setNotice({ kind: 'ok', text: t.admin.imported(r.data.title) });
+      return load();
+    }
+    setNotice({ kind: 'error', text: t.admin.importFailed(f.name), lines: r.issues ? issueLines(r.issues) : [t.admin.networkError] });
+  };
+
+  const duplicate = async (id: string) => {
+    setBusy(id);
+    const r = await api.quiz(id);
+    const copy = r.ok ? await api.createQuiz({ ...r.data, id: undefined, title: copyTitle(r.data.title) }) : r;
+    setBusy(null);
+    if (!copy.ok) return setNotice({ kind: 'error', text: t.admin.actionFailed });
+    setNotice({ kind: 'ok', text: t.admin.duplicated(copy.data.title) });
+    load();
+  };
+
+  const remove = async (id: string) => {
+    setBusy(id);
+    const r = await api.deleteQuiz(id);
+    setBusy(null);
+    setConfirmId(null);
+    if (!r.ok) return setNotice({ kind: 'error', text: t.admin.actionFailed });
+    load();
+  };
+
+  const actions = (
+    <div className={s.actions}>
+      <input ref={file} type="file" accept="application/json,.json" hidden onChange={(e) => void importFile(e)} />
+      <button className="btn btn-secondary" type="button" aria-busy={busy === 'import'} onClick={() => file.current?.click()}>{t.admin.import}</button>
+      <button className="btn btn-primary" type="button" onClick={() => go({ view: 'new' })}>{t.admin.newQuiz}</button>
+    </div>
+  );
+
+  return (
+    <main className={s.page}>
+      <div className={s.pageHead}>
+        <h1 className={s.h1}>{t.admin.quizzesTitle}</h1>
+        {actions}
+      </div>
+
+      {notice && (
+        <div className={notice.kind === 'ok' ? s.success : s.alert} role={notice.kind === 'ok' ? 'status' : 'alert'}>
+          <p>{notice.text}</p>
+          {notice.kind === 'error' && notice.lines && (
+            <ul className={s.issueList}>
+              {notice.lines.map((l, i) => <li key={i}>{l}</li>)}
+            </ul>
+          )}
+        </div>
+      )}
+
+      {state.kind === 'loading' && <p className={s.muted}>{t.loading}</p>}
+      {state.kind === 'error' && (
+        <div className={s.stack}>
+          <p className={s.alert} role="alert">{t.picker.error}</p>
+          <button className="btn btn-secondary" type="button" onClick={load}>{t.picker.retry}</button>
+        </div>
+      )}
+      {state.kind === 'ready' && state.quizzes.length === 0 && <p className={s.empty}>{t.admin.empty}</p>}
+      {state.kind === 'ready' && state.quizzes.length > 0 && (
+        <ul className={s.quizRows}>
+          {state.quizzes.map((q) => (
+            <li key={q.id} className={s.quizRow}>
+              <div className={s.quizInfo}>
+                <a
+                  className={s.quizName}
+                  href={`/admin/quiz/${encodeURIComponent(q.id)}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    go({ view: 'edit', id: q.id });
+                  }}
+                >
+                  {q.title}
+                </a>
+                <span className={`${s.muted} num`}>{t.picker.count(q.questionCount)} · {t.themes[q.theme]}</span>
+              </div>
+              {confirmId === q.id ? (
+                <div className={s.rowActions} role="group" aria-label={t.admin.deleteAsk(q.title)}>
+                  <span className={s.confirmText}>{t.admin.deleteAsk(q.title)}</span>
+                  <button className="btn btn-danger btn-sm" type="button" aria-busy={busy === q.id} onClick={() => void remove(q.id)}>{t.admin.delete}</button>
+                  <button className="btn btn-secondary btn-sm" type="button" onClick={() => setConfirmId(null)}>{t.lobby.cancel}</button>
+                </div>
+              ) : (
+                <div className={s.rowActions}>
+                  <a className="btn btn-secondary btn-sm" href={`/host?quiz=${encodeURIComponent(q.id)}`}>{t.admin.play}</a>
+                  <button className="btn btn-ghost btn-sm" type="button" onClick={() => go({ view: 'edit', id: q.id })}>{t.admin.edit}</button>
+                  <button className="btn btn-ghost btn-sm" type="button" aria-busy={busy === q.id} onClick={() => void duplicate(q.id)}>{t.admin.duplicate}</button>
+                  <a className="btn btn-ghost btn-sm" href={api.exportUrl(q.id)} download>{t.admin.export}</a>
+                  <button className="btn btn-ghost btn-sm" type="button" onClick={() => setConfirmId(q.id)}>{t.admin.delete}</button>
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </main>
+  );
+}
