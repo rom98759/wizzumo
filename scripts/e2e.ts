@@ -26,7 +26,7 @@ const CHROME = process.env.CHROME || 'google-chrome';
 const QUIZ_TITLE = 'Démo';
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-type Tab = {
+export type Tab = {
   size(w: number, h: number): Promise<void>;
   go(url: string): Promise<void>;
   eval<T = unknown>(expr: string): Promise<T>;
@@ -35,7 +35,7 @@ type Tab = {
 };
 
 /** Minimal DevTools Protocol driver over Node's built-in WebSocket: one page per Chrome process. */
-async function chrome(port: number): Promise<Tab> {
+export async function chrome(port: number): Promise<Tab> {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kl-chrome-'));
   const proc: ChildProcess = spawn(CHROME, ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--no-first-run', `--remote-debugging-port=${port}`, `--user-data-dir=${dir}`, 'about:blank'], { stdio: 'ignore' });
   type Target = { type: string; webSocketDebuggerUrl: string };
@@ -88,7 +88,7 @@ async function chrome(port: number): Promise<Tab> {
   };
 }
 
-function client(url: string): Socket {
+export function client(url: string): Socket {
   const s = io(url, { transports: ['websocket'] });
   s.on('ping', (ack: (pong: true) => void) => ack(true));
   return s;
@@ -226,7 +226,8 @@ async function main() {
   }
 }
 
-main().then(
+// importable for one-off checks without running the whole game
+if (import.meta.main) main().then(
   () => process.exit(0),
   (e: unknown) => {
     console.error(`ÉCHEC : ${e instanceof Error ? e.message : String(e)}`);
