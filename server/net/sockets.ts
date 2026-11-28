@@ -53,6 +53,8 @@ function sameToken(a: string, b: string): boolean {
   return timingSafeEqual(h(a), h(b));
 }
 
+const HOST_UPDATE_MS = 250;
+
 export function attachSockets(io: IO, deps: SocketDeps): { closeAll(): void } {
   const { registry, clock } = deps;
   const joinFailures = createRateLimiter(JOIN_FAILURES_PER_MIN, 60_000, clock);
@@ -72,13 +74,41 @@ export function attachSockets(io: IO, deps: SocketDeps): { closeAll(): void } {
     else for (const id of scope.players) p.players.add(id);
   }
 
+  // Each answer changes only the screen's "12 / 30 answered": those updates are sent at most every
+  // HOST_UPDATE_MS, so 300 answers cost a handful of full host views, not 300. Phase changes go at once.
+  const hostTimers = new Map<string, unknown>();
+  const lastHostEmit = new Map<string, number>();
+  function emitHost(code: string): void {
+    const room = registry.get(code);
+    if (!room) return;
+    lastHostEmit.set(code, clock.now());
+    io.to(ctlRoom(code)).emit('view', room.game.hostView());
+  }
+  function hostUpdate(code: string, urgent: boolean): void {
+    const timer = hostTimers.get(code);
+    const wait = HOST_UPDATE_MS - (clock.now() - (lastHostEmit.get(code) ?? -Infinity));
+    if (urgent || wait <= 0) {
+      if (timer !== undefined) clock.clearTimeout(timer);
+      hostTimers.delete(code);
+      return emitHost(code);
+    }
+    if (timer !== undefined) return;
+    hostTimers.set(
+      code,
+      clock.setTimeout(() => {
+        hostTimers.delete(code);
+        emitHost(code);
+      }, wait),
+    );
+  }
+
   function flush(code: string): void {
     const p = pending.get(code);
     pending.delete(code);
     const room = registry.get(code);
     if (!p || !room) return;
     const { game } = room;
-    if (p.all || p.hosts) io.to(ctlRoom(code)).emit('view', game.hostView());
+    if (p.all || p.hosts) hostUpdate(code, p.all);
     for (const id of p.all ? game.playerIds() : p.players) {
       const v = game.playerView(id);
       if (v) io.to(playerRoom(code, id)).emit('view', v);

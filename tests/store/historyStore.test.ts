@@ -29,8 +29,14 @@ test('history keeps 100 newest, newest first', () => {
 test('history survives a corrupt file', () => {
   const dir = tmp();
   fs.writeFileSync(path.join(dir, 'history.json'), 'pas du json');
-  const store = createHistoryStore(dir);
+  const warnings: string[] = [];
+  const store = createHistoryStore(dir, (m) => warnings.push(m));
   assert.deepEqual(store.list(), []);
   store.add(entry(1));
   assert.equal(store.list().length, 1);
+  // the unreadable file is kept aside, not overwritten, and the admin is told where
+  const kept = fs.readdirSync(dir).filter((f) => f.startsWith('history.corrupt-'));
+  assert.equal(kept.length, 1);
+  assert.equal(fs.readFileSync(path.join(dir, kept[0]!), 'utf8'), 'pas du json');
+  assert.match(warnings.join(), /history\.corrupt-/);
 });

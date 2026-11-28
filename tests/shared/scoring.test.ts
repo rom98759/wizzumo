@@ -21,8 +21,36 @@ test('true false compares the single choice', () => {
 test('open normalizes accents case and spaces', () => {
   const q: Question = { ...base, type: 'open', accepted: ['Élysée'] };
   assert.equal(accuracy(q, { text: '  elysee ' }), 1);
-  assert.equal(accuracy(q, { text: 'elyse' }), 0);
+  assert.equal(accuracy(q, { text: 'louvre' }), 0);
   assert.equal(normalizeText("  L'Élysée,   Paris! "), 'l elysee paris');
+});
+
+test('open ignores ligatures, hyphens and spacing', () => {
+  const q: Question = { ...base, type: 'open', accepted: ['Coca-Cola', 'œuf', 'Ex æquo'] };
+  assert.equal(accuracy(q, { text: 'cocacola' }), 1);
+  assert.equal(accuracy(q, { text: 'Coca Cola' }), 1);
+  assert.equal(accuracy(q, { text: 'oeuf' }), 1);
+  assert.equal(accuracy(q, { text: 'ex aequo' }), 1);
+});
+
+test('open forgives a typo in a long enough word, never in a short one or a number', () => {
+  const q: Question = { ...base, type: 'open', accepted: ['Napoléon', 'Constantinople', 'Rome', '1515'] };
+  assert.equal(accuracy(q, { text: 'napoleom' }), 1, 'one typo in 8 letters');
+  assert.equal(accuracy(q, { text: 'napolion' }), 1);
+  assert.equal(accuracy(q, { text: 'naplom' }), 0, 'two typos in 8 letters');
+  assert.equal(accuracy(q, { text: 'constantinoble' }), 1);
+  assert.equal(accuracy(q, { text: 'konstantinoble' }), 1, 'two typos in 14 letters');
+  assert.equal(accuracy(q, { text: 'rose' }), 0, 'short words must be exact');
+  assert.equal(accuracy(q, { text: '1514' }), 0, 'numbers must be exact');
+});
+
+test('an answer made only of emoji or symbols can be right', () => {
+  const q: Question = { ...base, type: 'open', accepted: ['🐸', '¯\\_(ツ)_/¯', '?!'] };
+  assert.equal(accuracy(q, { text: ' 🐸 ' }), 1);
+  assert.equal(accuracy(q, { text: '🐍' }), 0);
+  assert.equal(accuracy(q, { text: '?!' }), 1);
+  assert.equal(accuracy(q, { text: '!?' }), 0);
+  assert.equal(accuracy(q, { text: '' }), 0);
 });
 
 test('slider precision', () => {

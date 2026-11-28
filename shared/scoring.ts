@@ -4,7 +4,7 @@ import * as slider from './questionTypes/slider.ts';
 import * as open from './questionTypes/open.ts';
 import * as order from './questionTypes/order.ts';
 
-export { normalizeText } from './text.ts';
+export { answerKey, normalizeText } from './text.ts';
 
 // Above any real Wi-Fi or 4G round trip: the RTT comes from the client's ping replies, so a client that
 // delays them could otherwise pretend to answer faster.

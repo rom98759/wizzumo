@@ -15,7 +15,7 @@ import type {
   TeamEntry,
 } from '../../shared/protocol.ts';
 import { LIMITS } from '../../shared/validation.ts';
-import { accuracy, normalizeText } from '../../shared/scoring.ts';
+import { accuracy, answerKey } from '../../shared/scoring.ts';
 import type { AnswerRecord, OpenQuestion, QuestionResult } from './game.ts';
 
 const LEADERBOARD_TOP = 5;
@@ -117,7 +117,7 @@ export function computeReveal(s: Pick<ViewSource, 'open' | 'answers' | 'results'
       const groups = new Map<string, { text: string; count: number; correct: boolean }>();
       for (const rec of s.answers.values()) {
         if (!('text' in rec.original)) continue;
-        const key = normalizeText(rec.original.text);
+        const key = answerKey(rec.original.text);
         const g = groups.get(key);
         if (g) g.count += 1;
         else groups.set(key, { text: rec.original.text, count: 1, correct: accuracy(q, rec.original) > 0 });

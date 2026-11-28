@@ -242,6 +242,26 @@ test('sanitizes and dedupes names', () => {
   assert.equal(n(add('Bo\u200Bb\u202E')), 'Bob');
   assert.equal(n(add('\u200B\u2066')), 'name');
   assert.equal(n(add('👨‍👩‍👧 Famille')), '👨‍👩‍👧 Famille');
+  // a long duplicate loses whole words to make room for its number, not half of one
+  assert.equal(n(add('Maximilien-Alexandre')), 'Maximilien-Alexandre');
+  assert.equal(n(add('Maximilien-Alexandre')), 'Maximilien 2');
+  assert.equal(n(add('Bartholomewsonjunior')), 'Bartholomewsonjunior');
+  assert.equal(n(add('Bartholomewsonjunior')), 'Bartholomewsonjuni 2', 'one long word is cut where it has to');
+});
+
+test('players with the same score share the same rank', () => {
+  const { game, join } = setup(makeQuiz([Q.quiz(), Q.quiz()]));
+  const a = join('Alice');
+  const b = join('Bob');
+  const c = join('Chloé');
+  game.next();
+  while (game.phase !== 'answering') game.next();
+  game.submitAnswer(a.playerId, game.questionIndex, { choices: [0] }, 0);
+  game.submitAnswer(b.playerId, game.questionIndex, { choices: [1] }, 0);
+  game.submitAnswer(c.playerId, game.questionIndex, { choices: [2] }, 0);
+  assert.equal(game.phase, 'reveal');
+  const rank = (id: string) => game.getPlayer(id)?.rank;
+  assert.deepEqual([rank(a.playerId), rank(b.playerId), rank(c.playerId)], [1, 2, 2]);
 });
 
 test('avatar and color fall back to safe values', () => {

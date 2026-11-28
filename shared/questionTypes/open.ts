@@ -1,5 +1,5 @@
 import type { Answer, OpenQuestion } from '../quiz.ts';
-import { normalizeText } from '../text.ts';
+import { answerMatches } from '../text.ts';
 import { LIMITS, readBase, reader, type Raw, type ValidationIssue } from './fields.ts';
 
 export function validate(raw: Raw, path: string) {
@@ -20,7 +20,5 @@ export function validate(raw: Raw, path: string) {
 
 export function accuracy(q: OpenQuestion, a: Answer): number {
   if (!('text' in a) || typeof a.text !== 'string') return 0;
-  const given = normalizeText(a.text);
-  if (!given) return 0;
-  return q.accepted.some((acc) => normalizeText(acc) === given) ? 1 : 0;
+  return q.accepted.some((acc) => answerMatches(a.text as string, acc)) ? 1 : 0;
 }

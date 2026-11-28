@@ -140,12 +140,13 @@ test('leaderboard top is capped at 5', () => {
   game.next();
   const v = pv(game, ids[0]!, 'leaderboard');
   assert.equal(v.top.length, 5);
-  assert.deepEqual(v.top.map((p) => p.rank), [1, 2, 3, 4, 5]);
+  assert.deepEqual(v.top.map((p) => p.rank), [1, 1, 1, 1, 1], 'nobody scored: all tied first');
   assert.equal(hv(game, 'leaderboard').players.length, 7);
 });
 
 test('delta reflects rank change once per question', () => {
-  const { game, ids } = setup([Q.quiz(), Q.quiz(), Q.quiz(), Q.quiz()]);
+  // double points on questions 1 and 3, so the two players never end up tied
+  const { game, ids } = setup([Q.quiz({ points: 2 }), Q.quiz(), Q.quiz({ points: 2 }), Q.quiz()]);
   const [a, b] = ids as [string, string];
   game.next();
   game.submitAnswer(a, 0, { choices: [0] }, 0);

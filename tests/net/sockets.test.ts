@@ -323,3 +323,24 @@ test('the remote switches the leaderboard screen off for the room', async (t) =>
   remote.emit('host:settings', { leaderboard: false });
   await until(() => host.views.findLast((v) => 'showLeaderboard' in v && v.showLeaderboard === false));
 });
+
+test('a burst of answers reaches the screen as a few views, the last one complete', async (t) => {
+  const b = await boot();
+  t.after(b.close);
+  const { host, player, created } = await hostWithPlayer(b);
+  const others: Client[] = [];
+  for (let i = 0; i < 19; i++) {
+    const c = await b.client();
+    await call(c, 'player:join', { code: created.code, name: `J${i}`, avatar: '🐶', color: '#00ff00' });
+    others.push(c);
+  }
+  host.emit('host:next', { expected: 'lobby' });
+  await viewIn(player, 'answering');
+  const before = host.views.length;
+  // 19 of 20 answer, so the question stays open
+  await Promise.all(others.map((c) => call(c, 'player:answer', { questionIndex: 0, answer: { choices: [0] } })));
+  const done = await until(() => host.views.findLast((v) => v.phase === 'answering' && 'answered' in v && v.answered === 19));
+  assert.ok(done);
+  const sent = host.views.slice(before).filter((v) => v.phase === 'answering').length;
+  assert.ok(sent <= 6, `${sent} host views for 19 answers`);
+});

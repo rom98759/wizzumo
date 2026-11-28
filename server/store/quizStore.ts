@@ -29,8 +29,10 @@ export const quizVersion = (quiz: Quiz): string => `"${createHash('sha256').upda
 export type QuizSummary = { id: string; title: string; theme: ThemeId; questionCount: number; types: QuestionType[]; updatedAt: number };
 type SaveResult = { ok: true; quiz: Quiz } | { ok: false; issues: ValidationIssue[] };
 
-export function createQuizStore(dataDir: string) {
+export function createQuizStore(dataDir: string, warn: (message: string) => void = console.warn) {
   const dir = path.join(dataDir, 'quizzes');
+  // a broken file is reported once per run, not on every listing
+  const reported = new Set<string>();
   fs.mkdirSync(dir, { recursive: true });
   const fileOf = (id: string) => path.join(dir, `${id}.json`);
 
@@ -50,7 +52,13 @@ export function createQuizStore(dataDir: string) {
     const out: QuizSummary[] = [];
     for (const id of ids) {
       const q = get(id);
-      if (!q) continue;
+      if (!q) {
+        if (!reported.has(id)) {
+          reported.add(id);
+          warn(`quiz file ${fileOf(id)} is unreadable or invalid: skipped`);
+        }
+        continue;
+      }
       out.push({
         id,
         title: q.title,

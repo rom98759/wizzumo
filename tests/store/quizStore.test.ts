@@ -88,13 +88,19 @@ test('rejects path traversal ids', () => {
 
 test('list skips corrupt files', () => {
   const dir = tmp();
-  const store = createQuizStore(dir);
+  const warnings: string[] = [];
+  const store = createQuizStore(dir, (m) => warnings.push(m));
   store.create(raw('Bon'));
   fs.writeFileSync(path.join(dir, 'quizzes', 'casse.json'), '{ pas du json');
   fs.writeFileSync(path.join(dir, 'quizzes', 'invalide.json'), JSON.stringify({ title: 'Sans questions', questions: [] }));
   fs.writeFileSync(path.join(dir, 'quizzes', 'Majuscule.json'), JSON.stringify(raw('Mauvais nom')));
   assert.deepEqual(store.list().map((q) => q.id), ['bon']);
   assert.equal(store.get('casse'), null);
+  store.list();
+  // each unreadable file is reported once, by name, not on every listing
+  assert.equal(warnings.length, 2);
+  assert.match(warnings.join('\n'), /casse\.json/);
+  assert.match(warnings.join('\n'), /invalide\.json/);
 });
 
 test('seed runs once', () => {

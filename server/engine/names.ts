@@ -8,6 +8,16 @@ function truncate(s: string, max: number): string {
   return graphemes(s).slice(0, max).join('').trim();
 }
 
+/** Like truncate, but drops whole words (split on spaces and hyphens) when it can, for a readable name. */
+function truncateWords(s: string, max: number): string {
+  const all = graphemes(s);
+  if (all.length <= max) return s;
+  const cut = all.slice(0, max).join('');
+  if (/[\s-]/.test(all[max] ?? '')) return cut.trim();
+  const at = Math.max(cut.lastIndexOf(' '), cut.lastIndexOf('-'));
+  return (at > 0 ? cut.slice(0, at) : cut).trim();
+}
+
 // Zero-width and bidi-control characters (but not the zero-width joiner that glues emoji together).
 const INVISIBLE = /[\u00AD\u200B\u200C\u200E\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF]/g;
 
@@ -24,7 +34,7 @@ export function sanitizeName(raw: unknown, taken: string[], max = 20): string | 
   if (!used.has(name.toLocaleLowerCase())) return name;
   for (let i = 2; ; i++) {
     const suffix = ` ${i}`;
-    const candidate = truncate(name, max - suffix.length) + suffix;
+    const candidate = truncateWords(name, max - suffix.length) + suffix;
     if (!used.has(candidate.toLocaleLowerCase())) return candidate;
   }
 }

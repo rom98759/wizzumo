@@ -351,7 +351,7 @@ export class Game {
     return this.teamStandings().map((st, i) => {
       const team = this.teams.get(st.id) as Team;
       const r = this.teamRanks.get(st.id);
-      return { ...team, score: st.score, rank: i + 1, delta: r ? r.prevRank - r.rank : 0, gained: this.teamGains.get(st.id) ?? 0, members: st.members };
+      return { ...team, score: st.score, rank: r?.rank ?? i + 1, delta: r ? r.prevRank - r.rank : 0, gained: this.teamGains.get(st.id) ?? 0, members: st.members };
     });
   }
 
@@ -640,15 +640,21 @@ export class Game {
 
   /** Ranks move only at reveal, so `delta` stays stable across the following views. */
   protected updateRanks(firstScored: boolean): void {
-    const sorted = [...this.players.values()].sort((a, b) => b.score - a.score);
-    sorted.forEach((p, i) => {
-      p.prevRank = firstScored ? i + 1 : p.rank;
-      p.rank = i + 1;
-    });
-    this.teamStandings().forEach((t, i) => {
+    // Equal scores share a rank (1, 2, 2, 4): nobody is "second" by join order.
+    const rankOf = (score: number, scores: number[]) => 1 + scores.filter((x) => x > score).length;
+    const scores = [...this.players.values()].map((p) => p.score);
+    for (const p of this.players.values()) {
+      const rank = rankOf(p.score, scores);
+      p.prevRank = firstScored ? rank : p.rank;
+      p.rank = rank;
+    }
+    const standings = this.teamStandings();
+    const teamScores = standings.map((t) => t.score);
+    for (const t of standings) {
+      const rank = rankOf(t.score, teamScores);
       const old = this.teamRanks.get(t.id);
-      this.teamRanks.set(t.id, { prevRank: firstScored || !old ? i + 1 : old.rank, rank: i + 1 });
-    });
+      this.teamRanks.set(t.id, { prevRank: firstScored || !old ? rank : old.rank, rank });
+    }
   }
 
   private teamStandings(): { id: string; score: number; members: number }[] {
