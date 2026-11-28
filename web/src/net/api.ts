@@ -15,17 +15,24 @@ export type HistoryEntry = {
   players: { name: string; avatar: string; score: number; rank: number; team: string | null }[];
   teams: { name: string; score: number; rank: number }[];
 };
-/** status 0 = network error; `issues` comes with a 400 from the quiz validator. */
-export type ApiResult<T> = { ok: true; data: T } | { ok: false; status: number; issues?: ValidationIssue[] };
+/**
+ * status 0 = network error; `issues` comes with a 400 from the quiz validator; `quiz` with a 409
+ * (someone saved the quiz since this copy was loaded). `version` is the quiz's ETag.
+ */
+export type ApiResult<T> =
+  | { ok: true; data: T; version?: string }
+  | { ok: false; status: number; issues?: ValidationIssue[]; quiz?: Quiz; version?: string };
 
 async function request<T>(path: string, init?: RequestInit): Promise<ApiResult<T>> {
   try {
     const res = await fetch(path, { credentials: 'same-origin', ...init });
+    const etag = res.headers.get('etag');
+    const version = etag ? { version: etag } : {};
     if (!res.ok) {
-      const body = (await res.json().catch(() => null)) as { issues?: ValidationIssue[] } | null;
-      return { ok: false, status: res.status, ...(body?.issues ? { issues: body.issues } : {}) };
+      const body = (await res.json().catch(() => null)) as { issues?: ValidationIssue[]; quiz?: Quiz } | null;
+      return { ok: false, status: res.status, ...version, ...(body?.issues ? { issues: body.issues } : {}), ...(body?.quiz ? { quiz: body.quiz } : {}) };
     }
-    return { ok: true, data: (res.status === 204 ? undefined : await res.json()) as T };
+    return { ok: true, data: (res.status === 204 ? undefined : await res.json()) as T, ...version };
   } catch {
     return { ok: false, status: 0 };
   }
@@ -45,7 +52,12 @@ export const api = {
   quiz: (id: string) => request<Quiz>(q(id)),
   createQuiz: (quiz: unknown) => request<Quiz>('/api/quizzes', json('POST', quiz)),
   importQuiz: (quiz: unknown) => request<Quiz>('/api/quizzes/import', json('POST', quiz)),
-  updateQuiz: (id: string, quiz: unknown) => request<Quiz>(q(id), json('PUT', quiz)),
+  /** With `version`, the server refuses (409) if the quiz changed since that version was loaded. */
+  updateQuiz: (id: string, quiz: unknown, version?: string) => {
+    const init = json('PUT', quiz);
+    if (version) (init.headers as Record<string, string>)['if-match'] = version;
+    return request<Quiz>(q(id), init);
+  },
   deleteQuiz: (id: string) => request<void>(q(id), { method: 'DELETE' }),
   exportUrl: (id: string) => `${q(id)}/export`,
   media: () => request<MediaItem[]>('/api/media'),

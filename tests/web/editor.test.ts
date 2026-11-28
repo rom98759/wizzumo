@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Question, QuestionType } from '../../shared/quiz.ts';
 import { validateQuiz } from '../../shared/validation.ts';
-import { changeType, editorReducer, fieldError, issuesBySlide, newQuestion, visibleIssues, type Draft, type EditorState } from '../../web/src/admin/editor.ts';
+import { changeType, describeIssue, editorHistoryReducer, editorReducer, fieldError, forServer, isBlankSlide, issuesBySlide, newQuestion, undoKey, visibleIssues, type Draft, type EditorState } from '../../web/src/admin/editor.ts';
+import { initHistory } from '../../web/src/admin/history.ts';
 
 const TYPES: QuestionType[] = ['quiz', 'true_false', 'poll', 'content', 'slider', 'open', 'order'];
 const draft = (questions: Question[]): Draft => ({ title: 'Test', theme: 'neutre', shuffleQuestions: false, questions });
@@ -117,4 +118,52 @@ test('an error shows once its field or one of its parts was touched', () => {
   assert.deepEqual(shown(['questions.0.question']), ['b']);
   assert.deepEqual(shown(['questions.0.options.1']), ['c', 'd']);
   assert.deepEqual(shown(['title', 'questions.10.question']), ['a']);
+});
+
+test('a slide with nothing written is blank, one word is enough to make it count', () => {
+  for (const type of TYPES) {
+    const blank = newQuestion(type);
+    assert.equal(isBlankSlide(blank), true, type);
+    assert.equal(isBlankSlide(fill(blank)), false, type);
+  }
+  const q = newQuestion('quiz') as Extract<Question, { type: 'quiz' }>;
+  assert.equal(isBlankSlide({ ...q, options: ['', 'Paris'] }), false);
+  assert.equal(isBlankSlide({ ...q, media: { type: 'image', url: '/uploads/a.png' } }), false);
+});
+
+test('blank slides are left out of what is saved, so they never block the rest', () => {
+  const full = draft([fill(newQuestion('quiz')), newQuestion('open'), fill(newQuestion('order'))]);
+  const sent = forServer(full);
+  assert.deepEqual(sent.questions.map((q) => q.type), ['quiz', 'order']);
+  assert.equal(validateQuiz(sent).ok, true);
+  assert.equal(forServer(draft([newQuestion('quiz')])).questions.length, 1, 'an all-blank quiz is kept so its problems show');
+});
+
+test('every problem says which slide and which field, in words', () => {
+  const qs = [newQuestion('quiz'), newQuestion('slider')];
+  assert.deepEqual(describeIssue({ path: 'title', message: 'm' }, qs), { slide: null, field: 'Titre du quiz' });
+  assert.deepEqual(describeIssue({ path: 'questions.0.options.1', message: 'm' }, qs), { slide: 0, field: 'Réponse 2' });
+  assert.deepEqual(describeIssue({ path: 'questions.0.correct', message: 'm' }, qs), { slide: 0, field: 'Bonne réponse' });
+  assert.deepEqual(describeIssue({ path: 'questions.1.max', message: 'm' }, qs), { slide: 1, field: 'Maximum' });
+  assert.deepEqual(describeIssue({ path: 'questions', message: 'm' }, qs), { slide: null, field: 'Diapos' });
+});
+
+test('typing coalesces into one undo step per field, clicks and slide changes do not', () => {
+  assert.equal(undoKey({ type: 'select', index: 1 }), null);
+  assert.equal(undoKey({ type: 'title', value: 'a' }), 'title');
+  assert.equal(undoKey({ type: 'patch', index: 2, changes: { question: 'a' } }), 'patch:2:question');
+  assert.equal(undoKey({ type: 'patch', index: 2, changes: { options: ['a', ''] } }), 'patch:2:options');
+  assert.equal(undoKey({ type: 'patch', index: 2, changes: { correct: [1] } }), '');
+  assert.equal(undoKey({ type: 'add', kind: 'quiz' }), '');
+});
+
+test('undo brings back the change and the slide it was made on', () => {
+  const two = draft([fill(newQuestion('quiz')), fill(newQuestion('open'))]);
+  let h = editorHistoryReducer(initHistory({ draft: two, selected: 0 }), { type: 'reset', draft: two });
+  h = editorHistoryReducer(h, { type: 'do', action: { type: 'select', index: 1 }, at: 0 });
+  h = editorHistoryReducer(h, { type: 'do', action: { type: 'patch', index: 1, changes: { question: 'Changée' } }, at: 10 });
+  h = editorHistoryReducer(h, { type: 'do', action: { type: 'select', index: 0 }, at: 20 });
+  h = editorHistoryReducer(h, { type: 'undo' });
+  assert.equal(h.present.selected, 1);
+  assert.equal((h.present.draft.questions[1] as { question: string }).question, 'Q ?');
 });

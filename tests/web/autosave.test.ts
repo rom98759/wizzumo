@@ -78,3 +78,19 @@ test('local drafts round-trip per quiz and ignore broken entries', () => {
   m.set('kl:draft:shape', JSON.stringify({ savedAt: 1, draft: { title: 3 } }));
   assert.equal(store.load('shape'), null);
 });
+
+test('a save refused because someone else saved first is reported and not sent again on its own', async () => {
+  const clock = fakeClock();
+  const { calls, send } = manualSend();
+  const statuses: string[] = [];
+  const saver = createSaver<string>({ send, clock, delayMs: 800, onStatus: (s) => statuses.push(s) });
+  saver.schedule('mine');
+  clock.advance(800);
+  calls[0]!.resolve('conflict');
+  await tick();
+  clock.advance(10_000);
+  assert.equal(calls.length, 1);
+  assert.equal(statuses.at(-1), 'conflict');
+  saver.retry();
+  assert.deepEqual(calls.map((c) => c.value), ['mine', 'mine'], 'keeping my version sends it again');
+});

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { QuestionType, Quiz } from '../../shared/quiz.ts';
@@ -21,6 +22,9 @@ export function slugify(title: string): string {
     .replace(/^-+|-+$/g, '');
   return slug || 'quiz';
 }
+
+/** Changes whenever the stored quiz changes: lets an editor tell that someone else saved since it loaded. */
+export const quizVersion = (quiz: Quiz): string => `"${createHash('sha256').update(JSON.stringify(quiz)).digest('base64url').slice(0, 22)}"`;
 
 export type QuizSummary = { id: string; title: string; theme: ThemeId; questionCount: number; types: QuestionType[] };
 type SaveResult = { ok: true; quiz: Quiz } | { ok: false; issues: ValidationIssue[] };

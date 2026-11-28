@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 import express, { type ErrorRequestHandler, type Request, type Response } from 'express';
 import multer from 'multer';
 import type { Config } from '../config.ts';
-import type { QuizStore } from '../store/quizStore.ts';
+import { quizVersion, type QuizStore } from '../store/quizStore.ts';
 import type { HistoryStore } from '../store/historyStore.ts';
 import type { Auth } from './auth.ts';
 import type { RoomSummary } from '../net/rooms.ts';
@@ -72,7 +72,7 @@ export function createApp({ cfg, quizzes, history, auth, rooms }: AppDeps): expr
   const create = (req: Request, res: Response) => {
     const r = quizzes.create(req.body);
     if (!r.ok) return void res.status(400).json({ issues: r.issues });
-    res.status(201).json(r.quiz);
+    res.status(201).setHeader('ETag', quizVersion(r.quiz)).json(r.quiz);
   };
 
   app.get('/api/quizzes', admin, (_req, res) => void res.json(quizzes.list()));
@@ -81,7 +81,7 @@ export function createApp({ cfg, quizzes, history, auth, rooms }: AppDeps): expr
   app.get('/api/quizzes/:id', admin, (req, res) => {
     const q = quizzes.get(param(req));
     if (!q) return void res.status(404).json({ error: 'not_found' });
-    res.json(q);
+    res.setHeader('ETag', quizVersion(q)).json(q);
   });
   app.get('/api/quizzes/:id/export', admin, (req, res) => {
     const q = quizzes.get(param(req));
@@ -91,10 +91,17 @@ export function createApp({ cfg, quizzes, history, auth, rooms }: AppDeps): expr
     res.json(portable);
   });
   app.put('/api/quizzes/:id', admin, (req, res) => {
+    // An editor sends the version it started from; another tab or person saving since then wins
+    // the file, and this one is told so instead of silently overwriting it. No If-Match = overwrite.
+    const expected = req.get('If-Match');
+    const current = expected ? quizzes.get(param(req)) : null;
+    if (current && quizVersion(current) !== expected) {
+      return void res.status(409).setHeader('ETag', quizVersion(current)).json({ error: 'conflict', quiz: current });
+    }
     const r = quizzes.update(param(req), req.body);
     if (!r) return void res.status(404).json({ error: 'not_found' });
     if (!r.ok) return void res.status(400).json({ issues: r.issues });
-    res.json(r.quiz);
+    res.setHeader('ETag', quizVersion(r.quiz)).json(r.quiz);
   });
   app.delete('/api/quizzes/:id', admin, (req, res) => {
     if (!quizzes.remove(param(req))) return void res.status(404).json({ error: 'not_found' });

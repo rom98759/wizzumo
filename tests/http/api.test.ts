@@ -208,3 +208,29 @@ test('the session cookie is Secure behind an HTTPS proxy only', async (t) => {
   const https = await s.call('POST', '/api/login', { password: 'x' }, { 'x-forwarded-proto': 'https' });
   assert.match(https.headers.get('set-cookie') ?? '', /; Secure/);
 });
+
+test('a save based on an outdated copy is refused instead of overwriting the newer one', async (t) => {
+  const s = await start({ adminPassword: null });
+  t.after(s.close);
+  const created = await s.call('POST', '/api/quizzes', quiz);
+  const { id } = (await created.json()) as { id: string };
+  const v1 = created.headers.get('etag');
+  assert.ok(v1, 'create gives the version');
+  assert.equal((await s.call('GET', `/api/quizzes/${id}`)).headers.get('etag'), v1);
+
+  // first tab saves on top of v1
+  const first = await s.call('PUT', `/api/quizzes/${id}`, { ...quiz, title: 'Onglet 1' }, { 'if-match': v1 });
+  assert.equal(first.status, 200);
+  const v2 = first.headers.get('etag');
+  assert.ok(v2 && v2 !== v1);
+
+  // second tab still holds v1: refused, and told what the server has now
+  const second = await s.call('PUT', `/api/quizzes/${id}`, { ...quiz, title: 'Onglet 2' }, { 'if-match': v1 });
+  assert.equal(second.status, 409);
+  assert.equal(second.headers.get('etag'), v2);
+  assert.equal(((await second.json()) as { quiz: { title: string } }).quiz.title, 'Onglet 1');
+  assert.equal(((await (await s.call('GET', `/api/quizzes/${id}`)).json()) as { title: string }).title, 'Onglet 1');
+
+  // without If-Match (MCP, scripts) the save goes through as before
+  assert.equal((await s.call('PUT', `/api/quizzes/${id}`, { ...quiz, title: 'Script' })).status, 200);
+});

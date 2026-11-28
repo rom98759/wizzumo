@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useReducer, useState } from 'react';
+import type { ValidationIssue } from '../../../shared/validation.ts';
 import { THEME_IDS } from '../../../shared/themes.ts';
 import { LIMITS, validateQuiz } from '../../../shared/validation.ts';
 import { t } from '../i18n/fr.ts';
@@ -6,7 +7,8 @@ import { api } from '../net/api.ts';
 import type { AdminPage } from '../router.ts';
 import { ModeToggle } from '../ui/ModeToggle.tsx';
 import { useThemeStyles } from '../ui/useTheme.ts';
-import { editorReducer, issuesBySlide, newQuestion, visibleIssues, type Draft, type EditorState } from './editor.ts';
+import { describeIssue, editorHistoryReducer, issueId, forServer, isBlankSlide, issuesBySlide, newQuestion, visibleIssues, type Draft, type EditorAction } from './editor.ts';
+import { initHistory } from './history.ts';
 import { Check, SelectField } from './form.tsx';
 import { ImageField, MediaPicker } from './MediaPicker.tsx';
 import { SettingsPanel } from './SettingsPanel.tsx';
@@ -28,7 +30,10 @@ const PHONE = { w: 390, h: 780 };
 type Load = { kind: 'loading' } | { kind: 'error' } | { kind: 'ready' };
 
 export function Editor({ id, go }: { id: string | null; go: (page: AdminPage, replace?: boolean) => void }) {
-  const [state, dispatch] = useReducer(editorReducer, null, (): EditorState => ({ draft: blank(), selected: 0 }));
+  const [history, send] = useReducer(editorHistoryReducer, null, () => initHistory({ draft: blank(), selected: 0 }));
+  const state = history.present;
+  const dispatch = (action: EditorAction) => send({ type: 'do', action, at: Date.now() });
+  const [issuesOpen, setIssuesOpen] = useState(false);
   const [load, setLoad] = useState<Load>(id ? { kind: 'loading' } : { kind: 'ready' });
   // The draft as it came from the server (or the blank new quiz): autosave skips it, restore compares to it.
   const [loaded, setLoaded] = useState<Draft | null>(() => (id ? null : state.draft));
@@ -54,7 +59,8 @@ export function Editor({ id, go }: { id: string | null; go: (page: AdminPage, re
     void api.quiz(id).then((r) => {
       if (!r.ok) return setLoad({ kind: 'error' });
       const { id: _id, ...draft } = r.data;
-      dispatch({ type: 'load', draft });
+      send({ type: 'reset', draft });
+      save.setVersion(r.version ?? null);
       setLoaded(draft);
       setLoad({ kind: 'ready' });
     });
@@ -62,13 +68,40 @@ export function Editor({ id, go }: { id: string | null; go: (page: AdminPage, re
 
   const { draft, selected } = state;
   const themeReady = useThemeStyles(draft.theme);
-  const validation = useMemo(() => validateQuiz(draft), [draft]);
-  const issues = validation.ok ? [] : validation.issues;
+  // Blank slides are not saved (see forServer), so their missing texts are not problems either.
+  const saving = useMemo(() => forServer(draft), [draft]);
+  const savable = useMemo(() => validateQuiz(saving).ok, [saving]);
+  const issues = useMemo(() => {
+    const r = validateQuiz(draft);
+    if (r.ok) return [];
+    const blank = saving === draft ? null : new Set(draft.questions.flatMap((q, i) => (isBlankSlide(q) ? [i] : [])));
+    if (!blank) return r.issues;
+    return r.issues.filter((i) => {
+      const { slide } = describeIssue(i, draft.questions);
+      return slide === null || !blank.has(slide);
+    });
+  }, [draft, saving]);
   const grouped = useMemo(() => issuesBySlide(issues), [issues]);
   const shown = useMemo(() => visibleIssues(issues, touched), [issues, touched]);
   const titleError = shown.find((i) => i.path === 'title')?.message;
-  const quizLevel = grouped.quiz.filter((i) => i.path !== 'title');
-  const save = useAutosave(id, draft, validation.ok, loaded);
+  const save = useAutosave(id, draft, savable, loaded);
+
+  useKeys({ undo: () => send({ type: 'undo' }), redo: () => send({ type: 'redo' }) });
+
+  // Takes the author to a problem: its slide, its field (unfolding a panel if needed), and its message.
+  const goTo = (issue: ValidationIssue) => {
+    const { slide } = describeIssue(issue, draft.questions);
+    if (slide !== null) dispatch({ type: 'select', index: slide });
+    setTouched(new Set(touched).add(issue.path));
+    setIssuesOpen(false);
+    const find = () => document.querySelector<HTMLElement>(`[name="${issue.path}"], [name^="${issue.path}."]`);
+    requestAnimationFrame(() => {
+      const el = find();
+      if (el) return el.focus();
+      if (!panels.settings) fold('settings');
+      requestAnimationFrame(() => find()?.focus());
+    });
+  };
 
   // Unsaved work from a previous visit (closed tab, server down) is offered back, never applied silently.
   useEffect(() => {
@@ -102,12 +135,13 @@ export function Editor({ id, go }: { id: string | null; go: (page: AdminPage, re
     );
   }
 
-  const playable = save.savedId !== null && save.status !== 'pending' && save.status !== 'saving' && validation.ok;
+  const playable = save.savedId !== null && save.status !== 'pending' && save.status !== 'saving' && save.status !== 'conflict' && savable;
+  const slideIssues = shown.filter((i) => describeIssue(i, draft.questions).slide === selected && TEXT_FIELD.test(i.path));
   const columns = `${panels.slides ? '15rem' : '3.5rem'} minmax(0, 1fr) ${panels.settings ? '20rem' : '3.5rem'}`;
 
   return (
     <div className={s.editor} onBlurCapture={touch} onChangeCapture={touch}>
-      <div>
+      <div className={s.head}>
         <header className={s.top}>
           {back}
           <input
@@ -121,6 +155,12 @@ export function Editor({ id, go }: { id: string | null; go: (page: AdminPage, re
             title={titleError}
             onChange={(e) => dispatch({ type: 'title', value: e.target.value })}
           />
+          {issues.length > 0 && (
+            <button className={s.issuesBtn} type="button" aria-expanded={issuesOpen} aria-controls="editor-issues" onClick={() => setIssuesOpen(!issuesOpen)}>
+              <WarnIcon />
+              {t.editor.issues(issues.length)}
+            </button>
+          )}
           <p className={s.saveStatus} data-status={save.status} role="status">
             {t.editor.status[save.status]}
             {(save.status === 'error' || save.status === 'offline') && (
@@ -128,6 +168,14 @@ export function Editor({ id, go }: { id: string | null; go: (page: AdminPage, re
             )}
           </p>
           <div className={s.topTools}>
+            <div className={s.history} role="group" aria-label={t.editor.history}>
+              <button className="btn btn-ghost btn-sm btn-icon" type="button" disabled={history.past.length === 0} aria-label={t.editor.undo} title={t.editor.undo} onClick={() => send({ type: 'undo' })}>
+                <ArrowIcon />
+              </button>
+              <button className="btn btn-ghost btn-sm btn-icon" type="button" disabled={history.future.length === 0} aria-label={t.editor.redo} title={t.editor.redo} onClick={() => send({ type: 'redo' })}>
+                <ArrowIcon flip />
+              </button>
+            </div>
             <SelectField label={t.editor.theme} hideLabel value={draft.theme} options={themeOptions} onChange={(v) => dispatch({ type: 'theme', value: v })} />
             <Check label={t.editor.shuffle} checked={draft.shuffleQuestions} onChange={(v) => dispatch({ type: 'shuffle', value: v })} />
             <div className={s.seg} role="group" aria-label={t.editor.preview}>
@@ -142,7 +190,30 @@ export function Editor({ id, go }: { id: string | null; go: (page: AdminPage, re
             )}
           </div>
         </header>
-        {titleError && <p className={s.alert} role="alert">{t.admin.titleLabel} : {titleError}</p>}
+        {issuesOpen && issues.length > 0 && (
+          <section id="editor-issues" className={s.issuesPanel} aria-label={t.editor.issuesTitle}>
+            <ul>
+              {issues.map((issue) => {
+                const where = describeIssue(issue, draft.questions);
+                return (
+                  <li key={issue.path}>
+                    <button type="button" onClick={() => goTo(issue)}>
+                      <span className={s.issueWhere}>{where.slide === null ? t.editor.wholeQuiz : t.editor.slideN(where.slide + 1)} · {where.field}</span>
+                      <span>{issue.message}</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
+        {save.conflict && (
+          <div className={s.restore} role="alert">
+            <span>{t.editor.conflict}</span>
+            <button className="btn btn-primary btn-sm" type="button" onClick={() => { const theirs = save.conflict!.draft; save.takeTheirs(); send({ type: 'reset', draft: theirs }); setLoaded(theirs); }}>{t.editor.takeTheirs}</button>
+            <button className="btn btn-secondary btn-sm" type="button" onClick={save.keepMine}>{t.editor.keepMine}</button>
+          </div>
+        )}
         {restore && (
           <div className={s.restore} role="alert">
             <span>{t.editor.restoreAsk(new Date(restore.savedAt).toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' }))}</span>
@@ -150,7 +221,6 @@ export function Editor({ id, go }: { id: string | null; go: (page: AdminPage, re
             <button className="btn btn-ghost btn-sm" type="button" onClick={() => { save.dropLocal(); setRestore(null); }}>{t.editor.discard}</button>
           </div>
         )}
-        {quizLevel.length > 0 && <p className={s.alert} role="alert">{quizLevel.map((i) => i.message).join(' ')}</p>}
       </div>
       <div className={s.body} style={{ gridTemplateColumns: columns }}>
         {panels.slides ? (
@@ -184,7 +254,17 @@ export function Editor({ id, go }: { id: string | null; go: (page: AdminPage, re
               )}
             </div>
           )}
-          <p className={s.stageHint}>{view === 'tv' ? t.editor.tvHint[q?.type ?? 'quiz'] : t.editor.phoneHint}</p>
+          {slideIssues.length > 0 ? (
+            <ul className={s.slideIssues}>
+              {slideIssues.map((issue) => (
+                <li key={issue.path} id={issueId(issue.path)}>
+                  <button type="button" onClick={() => goTo(issue)}>{describeIssue(issue, draft.questions).field} : {issue.message}</button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className={s.stageHint}>{q && isBlankSlide(q) && saving !== draft ? t.editor.blankSlide : view === 'tv' ? t.editor.tvHint[q?.type ?? 'quiz'] : t.editor.phoneHint}</p>
+          )}
         </main>
         {q && panels.settings ? (
           <SettingsPanel
@@ -214,5 +294,42 @@ export function Editor({ id, go }: { id: string | null; go: (page: AdminPage, re
         />
       )}
     </div>
+  );
+}
+
+/** Text fields typed on the slide: their messages show under the slide (the rest has its own place). */
+const TEXT_FIELD = /\.(question|title|body|unit|(options|accepted|items)\.\d+)$/;
+
+/** Ctrl+Z / Ctrl+Shift+Z (or Ctrl+Y) undo and redo the editor, also inside text fields. */
+function useKeys({ undo, redo }: { undo: () => void; redo: () => void }) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || e.altKey || document.querySelector('dialog[open]')) return;
+      const key = e.key.toLowerCase();
+      if (key === 'z' && !e.shiftKey) undo();
+      else if ((key === 'z' && e.shiftKey) || key === 'y') redo();
+      else return;
+      e.preventDefault();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+}
+
+function ArrowIcon({ flip }: { flip?: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={flip ? { transform: 'scaleX(-1)' } : undefined}>
+      <path d="M9 14 4 9l5-5" />
+      <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+    </svg>
+  );
+}
+
+function WarnIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 3 2 21h20L12 3z" />
+      <path d="M12 10v5M12 18h.01" />
+    </svg>
   );
 }

@@ -95,4 +95,7 @@ npm run e2e          # vraie partie : serveur + Chrome headless TV/téléphone +
   le thème de jeu va sur `<body>` (`useTheme`) ou sur un conteneur `data-theme` (aperçus de l'éditeur).
 - Télécommande : plus de QR sur la TV ; `GET /api/rooms` (admin) donne le lien `remotePath` de chaque partie.
 - Admin : `<dialog>` natif pour les modales ; la remise à zéro `* { margin: 0 }` impose `margin: auto` pour la centrer.
+- Éditeur : `PUT /api/quizzes/:id` avec `If-Match` (ETag = hash du quiz) → 409 + copie serveur si quelqu'un a enregistré entre-temps ;
+  sans `If-Match` (MCP, scripts) on écrase. Les diapos vides (`isBlankSlide`) ne partent pas au serveur (`forServer`).
+  Annulation : `history.ts` (frappe fusionnée par champ < 1 s), Ctrl+Z / Ctrl+Maj+Z interceptés même dans les champs.
 - Tests réseau : les clients doivent répondre au `ping` (`ack(true)`), sinon le RTT reste à 0.

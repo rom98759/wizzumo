@@ -1,4 +1,5 @@
 import type { KeyboardEvent } from 'react';
+import { issueId } from '../editor.ts';
 import c from './canvas.module.css';
 
 /**
@@ -31,7 +32,7 @@ export function InlineText({ value, onChange, name, label, placeholder, maxLengt
         maxLength={maxLength}
         aria-label={label}
         aria-invalid={!!error}
-        title={error}
+        aria-describedby={error ? issueId(name) : undefined}
         spellCheck
         onKeyDown={onKeyDown}
         onChange={(e) => onChange(multiline ? e.target.value : e.target.value.replace(/\n/g, ' '))}

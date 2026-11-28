@@ -1,5 +1,7 @@
 import type { Media, Question, QuestionType, Quiz } from '../../../shared/quiz.ts';
 import type { ValidationIssue } from '../../../shared/validation.ts';
+import { t } from '../i18n/fr.ts';
+import { initHistory, record, redo, undo, type History } from './history.ts';
 
 export type Draft = Omit<Quiz, 'id'>;
 export type EditorState = { draft: Draft; selected: number };
@@ -133,3 +135,101 @@ export function visibleIssues(issues: ValidationIssue[], touched: ReadonlySet<st
   const parts = [...touched];
   return issues.filter((i) => touched.has(i.path) || parts.some((p) => p.startsWith(`${i.path}.`)));
 }
+
+/** Typing merges into one undo step per field; clicks are steps of their own; moving around is not a step. */
+export function undoKey(action: EditorAction): string | null {
+  switch (action.type) {
+    case 'select':
+      return null;
+    case 'title':
+      return 'title';
+    case 'patch': {
+      const keys = Object.keys(action.changes).sort();
+      const typed = keys.every((k) => k !== 'correct' && k !== 'media');
+      return typed ? `patch:${action.index}:${keys.join(',')}` : '';
+    }
+    default:
+      return '';
+  }
+}
+
+const authorTexts = (q: Question): string[] => {
+  switch (q.type) {
+    case 'content':
+      return [q.title, q.body];
+    case 'quiz':
+    case 'poll':
+      return [q.question, ...q.options];
+    case 'open':
+      return [q.question, ...q.accepted];
+    case 'order':
+      return [q.question, ...q.items];
+    default:
+      return [q.question];
+  }
+};
+
+/** A slide the author added but has not written anything on yet. */
+export const isBlankSlide = (q: Question): boolean => q.media === null && authorTexts(q).every((x) => x.trim() === '');
+
+/** What goes to the server: blank slides would only make the whole quiz invalid, so they stay in the editor. */
+export function forServer(draft: Draft): Draft {
+  const questions = draft.questions.filter((q) => !isBlankSlide(q));
+  return questions.length === 0 || questions.length === draft.questions.length ? draft : { ...draft, questions };
+}
+
+const FIELD = /^(\w+)(?:\.(\d+))?/;
+
+/** Where a validator problem is, in the words the editor shows: the slide (null = the whole quiz) and the field. */
+export function describeIssue(issue: ValidationIssue, questions: Question[]): { slide: number | null; field: string } {
+  const m = SLIDE.exec(issue.path);
+  if (!m) return { slide: null, field: issue.path === 'title' ? t.editor.quizTitle : t.editor.slides };
+  const slide = Number(m[1]);
+  const q = questions[slide];
+  const f = FIELD.exec(m[2] ?? '');
+  const key = f?.[1] ?? '';
+  const n = f?.[2] === undefined ? null : Number(f[2]) + 1;
+  const e = t.editor;
+  const labels: Record<string, string> = {
+    question: q?.type === 'true_false' ? e.statement : e.question,
+    title: e.slideTitle,
+    body: e.body,
+    options: n ? e.option(n) : e.options,
+    accepted: n ? e.acceptedOne(n) : e.accepted,
+    items: n ? e.item(n) : e.items,
+    correct: q?.type === 'slider' ? e.target : e.correct,
+    min: e.min,
+    max: e.max,
+    step: e.step,
+    margin: e.margin,
+    unit: e.unit,
+    timeLimit: e.timeLimit,
+    readTime: e.readTime,
+    points: e.points,
+    media: e.image,
+  };
+  return { slide, field: labels[key] ?? e.slideN(slide + 1) };
+}
+
+export type HistoryAction =
+  | { type: 'do'; action: EditorAction; at: number }
+  | { type: 'undo' }
+  | { type: 'redo' }
+  | { type: 'reset'; draft: Draft };
+
+/** The editor state with undo: a load from the server starts a fresh history. */
+export function editorHistoryReducer(h: History<EditorState>, a: HistoryAction): History<EditorState> {
+  switch (a.type) {
+    case 'do':
+      return record(h, editorReducer(h.present, a.action), undoKey(a.action), a.at);
+    case 'undo':
+      return undo(h);
+    case 'redo':
+      return redo(h);
+    case 'reset':
+      return initHistory({ draft: a.draft, selected: 0 });
+  }
+}
+
+/** Id of the visible message of a field, for aria-describedby. */
+export const issueId = (path: string) => `issue-${path.replace(/\./g, '-')}`;

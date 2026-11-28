@@ -2,7 +2,7 @@ import type { Draft } from './editor.ts';
 
 type Clock = { setTimeout(fn: () => void, ms: number): unknown; clearTimeout(handle: unknown): void };
 
-export type SaveResult = 'saved' | 'error' | 'offline';
+export type SaveResult = 'saved' | 'error' | 'offline' | 'conflict';
 export type SaveStatus = 'pending' | 'saving' | SaveResult;
 
 /**
