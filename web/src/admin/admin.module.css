@@ -27,3 +27,10 @@
 .rowActions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .confirmText { font-weight: 600; margin-right: var(--space-2); }
 
+
+.table { width: 100%; border-collapse: collapse; }
+.table th { text-align: left; font-size: var(--step--1); color: var(--text-2); font-weight: 600; padding: var(--space-2) var(--space-3); border-bottom: 2px solid var(--border); }
+.table td { padding: var(--space-3); border-bottom: 1px solid var(--border); }
+.table tbody tr:hover { background: var(--surface); }
+.right { text-align: right !important; }
+.nowrap { white-space: nowrap; }

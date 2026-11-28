@@ -7,7 +7,8 @@ clavier/souris ou via une télécommande téléphone (`/host/remote`). UI en fra
 Statut : refonte plans 1 et 2 fusionnée dans `main` (2026-11-28), premier jalon jouable.
 - Plan 1 (fait) : serveur TypeScript — moteur, stockage, API HTTP, temps réel, simulation.
 - Plan 2 (fait) : app web unique `web/` (TV, joueur, télécommande), 5 thèmes, Docker, `TRUST_PROXY`, e2e.
-- Plan 3 : éditeur/admin de quiz, serveur MCP de génération de quiz, préparation publication.
+- Plan 3a (fait) : éditeur `/admin` (liste, import/export, éditeur diaporama, autosave + brouillons locaux,
+  images, historique). Plan 3 restant : serveur MCP de génération de quiz, préparation publication.
   Restes de l'ancienne version encore présents : `admin-app/`, `shared/components`, `shared/utils`,
   `shared/themes.js` (non utilisés par le nouveau code, à supprimer au plan 3). Attention :
   `shared/questionTypes/*.ts` est le NOUVEAU validateur par type (utilisé par `validation.ts`).
@@ -35,8 +36,11 @@ Aucune DB : parties en mémoire, quiz et historique en JSON dans `DATA_DIR` (dé
   pour compenser la latence, salle fermée 25 s après le départ du dernier contrôleur ou 6 h
   d'inactivité, codes erronés limités par IP, historique écrit au podium).
 - `web/` (React 18 + Vite, build → `public/`) : une SPA, routes `/` joueur, `/host` TV, `/host/remote`
-  télécommande (token dans le hash, effacé après lecture). `net/` (client socket, `useRoom`, sessions en
+  télécommande (token dans le hash, effacé après lecture), `/admin` éditeur, `/host?quiz=<id>` lance un quiz. `net/` (client socket, `useRoom`, sessions en
   `sessionStorage`), `player/`, `host/` (`Stage` aiguille les écrans de `host/screens/`), `remote/`,
+  `admin/` (`editor.ts` = modèle pur + reducer, `autosave.ts` = sauvegarde sans chevauchement + brouillons
+  `localStorage`, erreurs en direct via `validateQuiz` affichées une fois le champ touché ; `name` des champs
+  = chemin du validateur),
   `audio/` (sons Web Audio synthétisés, `sfx.ts` = données testées, `synth.ts` = lecture), `i18n/fr.ts`
   (tous les textes ; `factLine` a 2–3 variantes par situation), `ui/` (tokens, `themes/<id>.css` chargés à
   la demande par `useTheme`). Logique pure dans des `.ts` testés par `tests/web/`.
@@ -51,7 +55,7 @@ Node 24 obligatoire (via nvm : `nvm use 24`).
 npm install
 npm test             # node --test : moteur, stores, API, sockets, simulation 100 bots (~5 s)
 npm run check        # tsc --noEmit
-npm start            # serveur :3000 (affiche les URLs animateur/joueurs)
+npm start            # serveur :3000 (affiche les URLs animateur/quiz/joueurs)
 npm run sim -- --players 200 [--teams] [--delay 0-1000]
 npm run build        # front Vite → public/
 npm run size         # budget du bundle joueur (≤ 100 KB gzip), après build
@@ -80,5 +84,5 @@ npm run e2e          # vraie partie : serveur + Chrome headless TV/téléphone +
 - `ansVars(i)` pose `background`/`color` en style ; pour peindre seulement une partie, `ansColorVars(i)`.
 - Docker : le QR des joueurs est « à vérifier » dans un conteneur → `PUBLIC_URL` ou correction dans la salle
   d'attente. Sur le VPS : `HOST_BIND=127.0.0.1` (Docker contourne ufw).
-- Pas de page `/admin` pour l'instant (plan 3) : quiz en JSON dans `data/quizzes/`.
+- Admin : `<dialog>` natif pour les modales ; la remise à zéro `* { margin: 0 }` impose `margin: auto` pour la centrer.
 - Tests réseau : les clients doivent répondre au `ping` (`ack(true)`), sinon le RTT reste à 0.

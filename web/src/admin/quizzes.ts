@@ -1,6 +1,7 @@
 import type { ValidationIssue } from '../../../shared/validation.ts';
 import { LIMITS } from '../../../shared/validation.ts';
 import { t } from '../i18n/fr.ts';
+import type { HistoryEntry } from '../net/api.ts';
 
 /** "Question 3 : message" — the author fixes problems by slide, never by JSON path. */
 export function issueLines(issues: ValidationIssue[]): string[] {
@@ -29,4 +30,10 @@ export function uploadError(status: number): string {
   if (status === 400) return t.media.badType;
   if (status === 401) return t.picker.authLost;
   return status === 0 ? t.admin.networkError : t.admin.actionFailed;
+}
+
+export function gameSummary(g: HistoryEntry): { players: number; winner: string | null; score: number } {
+  const first = g.mode === 'teams' ? g.teams.find((x) => x.rank === 1) : g.players.find((p) => p.rank === 1);
+  if (!first) return { players: g.players.length, winner: null, score: 0 };
+  return { players: g.players.length, winner: 'avatar' in first ? `${first.avatar} ${first.name}` : first.name, score: first.score };
 }

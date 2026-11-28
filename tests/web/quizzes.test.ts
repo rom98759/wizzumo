@@ -33,3 +33,18 @@ test('image addresses: web links and uploaded files only', async () => {
   assert.match(uploadError(400), /PNG/);
   assert.notEqual(uploadError(0), uploadError(500));
 });
+
+test('a past game is summed up by its winner, player or team', async () => {
+  const { gameSummary } = await import('../../web/src/admin/quizzes.ts');
+  const base = { id: 'h1', quizId: 'q', quizTitle: 'Quiz', playedAt: '2026-11-28T20:00:00.000Z', teams: [] };
+  const players = [
+    { name: 'Léa', avatar: '🐱', score: 900, rank: 2, team: 'Les Chats' },
+    { name: 'Tom', avatar: '🐶', score: 1200, rank: 1, team: 'Les Chiens' },
+  ];
+  assert.deepEqual(gameSummary({ ...base, mode: 'solo', players }), { players: 2, winner: '🐶 Tom', score: 1200 });
+  assert.deepEqual(
+    gameSummary({ ...base, mode: 'teams', players, teams: [{ name: 'Les Chats', score: 900, rank: 2 }, { name: 'Les Chiens', score: 1200, rank: 1 }] }),
+    { players: 2, winner: 'Les Chiens', score: 1200 },
+  );
+  assert.deepEqual(gameSummary({ ...base, mode: 'solo', players: [] }), { players: 0, winner: null, score: 0 });
+});

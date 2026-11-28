@@ -10,6 +10,7 @@ sur ton Wi-Fi.
 - Correction avec la répartition anonyme des votes, classement animé, petites phrases drôles, podium et trophées.
 - 5 thèmes : neutre, Plateau télé, Kermesse, Copie corrigée, Stickers.
 - Animation au clavier, à la souris ou depuis une télécommande sur téléphone.
+- Éditeur de quiz en diaporama dans le navigateur (`/admin`), import/export JSON, historique.
 - Sons synthétisés dans le navigateur (aucun fichier audio), coupables à tout moment.
 
 ## Démarrer (Docker)
@@ -45,7 +46,7 @@ dans la salle d'attente ou fixe `PUBLIC_URL`.
 
 | Variable | Rôle |
 | --- | --- |
-| `ADMIN_PASSWORD` | Protège `/host` et l'API des quiz. Vide = ouvert à tout le réseau. |
+| `ADMIN_PASSWORD` | Protège `/host`, `/admin` et l'API des quiz. Vide = ouvert à tout le réseau. |
 | `SESSION_SECRET` | Signe le cookie de session (`openssl rand -hex 32`). Vide = reconnexion après chaque redémarrage. |
 | `PUBLIC_URL` | Adresse des joueurs (ex. `https://quiz.exemple.org`). Vide = détectée. |
 | `TRUST_PROXY` | Nombre de reverse proxys devant le serveur (`1` derrière Nginx Proxy Manager). |
@@ -58,8 +59,18 @@ Active le support WebSocket du proxy. Docker contourne ufw : n'expose pas le por
 
 ## Écrire un quiz
 
-L'éditeur visuel arrive plus tard ; en attendant, un quiz est un fichier JSON dans `data/quizzes/`
-(relu à chaque partie, pas besoin de redémarrer). Exemple complet : `examples/demo-tous-les-types.json`.
+Ouvre `/admin` (même mot de passe que `/host` s'il y en a un) :
+
+- **Mes quiz** : créer, modifier, dupliquer, supprimer, exporter en JSON, importer un fichier JSON,
+  et « Jouer » pour lancer directement la partie sur la TV.
+- **Éditeur** en diaporama : questions à gauche (glisser pour réordonner, contour rouge tant qu'une
+  question est incomplète), la question au centre, ses réglages à droite (type, temps, points, image).
+  Enregistrement automatique dès que le quiz est valide ; sinon le brouillon reste dans le navigateur
+  et est proposé à la réouverture.
+- **Historique** des 100 dernières parties terminées.
+
+Un quiz reste un simple fichier JSON dans `data/quizzes/`, modifiable à la main (relu à chaque partie,
+pas besoin de redémarrer). Exemple complet : `examples/demo-tous-les-types.json`.
 
 ```json
 {
