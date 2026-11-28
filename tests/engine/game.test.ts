@@ -312,3 +312,22 @@ test('mute is a host-only setting that notifies hosts', () => {
   assert.deepEqual(changes, ['hosts']);
   assert.equal('muted' in (game.playerView(playerId) ?? {}), false);
 });
+
+test('the leaderboard after each question can be switched off, even mid-game', () => {
+  const { game, changes, join } = setup(makeQuiz([Q.quiz(), Q.quiz(), Q.quiz()]));
+  const { playerId } = join('Léa') as { playerId: string };
+  assert.equal(game.hostView().showLeaderboard, true);
+  changes.length = 0;
+  game.setShowLeaderboard(false);
+  assert.deepEqual(changes, ['hosts']);
+  game.next();
+  game.submitAnswer(playerId, 0, { choices: [0] }, 0);
+  assert.equal(game.phase, 'reveal');
+  game.next();
+  assert.notEqual(game.phase, 'leaderboard');
+  assert.equal(game.hostView().phase === 'reading' || game.hostView().phase === 'answering', true);
+  game.setShowLeaderboard(true);
+  game.submitAnswer(playerId, 1, { choices: [0] }, 0);
+  game.next();
+  assert.equal(game.phase, 'leaderboard');
+});

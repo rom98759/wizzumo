@@ -29,7 +29,7 @@ export function Reveal({ view }: { view: RevealView }) {
         <span className={s.metaQ}>{q.question}</span>
       </div>
       <RevealBody q={q} reveal={view.reveal} shown={shown} players={view.players} />
-      {shown && factOnReveal(q.type, view.progress.index, view.progress.total) && (
+      {shown && factOnReveal(q.type, view.progress.index, view.progress.total, view.showLeaderboard) && (
         <Fact facts={view.facts} players={view.players} seed={view.progress.index} sub={false} small />
       )}
     </main>

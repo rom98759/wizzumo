@@ -28,6 +28,7 @@ export type ViewSource = {
   mode: GameMode;
   shuffleQuestions: boolean;
   muted: boolean;
+  showLeaderboard: boolean;
   paused: boolean;
   phase: Phase;
   index: number;
@@ -158,6 +159,7 @@ export function buildHostView(s: ViewSource): HostView {
     mode: s.mode,
     shuffleQuestions: s.shuffleQuestions,
     muted: s.muted,
+    showLeaderboard: s.showLeaderboard,
     paused: s.paused,
     players: s.entries(),
     teams: s.mode === 'teams' ? s.teamEntries() : [],

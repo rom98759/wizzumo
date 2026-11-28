@@ -92,6 +92,7 @@ export class Game {
   protected questions: Question[];
   protected shuffleQuestions: boolean;
   protected muted = false;
+  protected showLeaderboard = true;
   protected readonly players = new Map<string, PlayerState>();
   protected open: OpenQuestion | null = null;
   protected readonly answers = new Map<string, AnswerRecord>();
@@ -190,6 +191,13 @@ export class Game {
   setMuted(on: boolean): void {
     if (this.muted === on) return;
     this.muted = on;
+    this.notify('hosts');
+  }
+
+  /** Whether a standings screen follows each scored question; the remote may change it mid-game. */
+  setShowLeaderboard(on: boolean): void {
+    if (this.showLeaderboard === on) return;
+    this.showLeaderboard = on;
     this.notify('hosts');
   }
 
@@ -292,6 +300,7 @@ export class Game {
       mode: this._mode,
       shuffleQuestions: this.shuffleQuestions,
       muted: this.muted,
+      showLeaderboard: this.showLeaderboard,
       paused: this.paused,
       phase: this._phase,
       index: this.index,
@@ -450,7 +459,7 @@ export class Game {
       case 'reveal': {
         const q = this.questions[this.index];
         const isLast = this.index >= this.questions.length - 1;
-        if (q && isScored(q) && !isLast) this.enter('leaderboard');
+        if (q && isScored(q) && !isLast && this.showLeaderboard) this.enter('leaderboard');
         else this.goTo(this.index + 1);
         return true;
       }

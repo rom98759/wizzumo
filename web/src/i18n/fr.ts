@@ -43,7 +43,7 @@ export const t = {
     kick: 'Exclure',
     cancel: 'Annuler',
     shuffle: 'Mélanger les questions',
-    miniBoard: 'Mini classement',
+    leaderboard: 'Classement après chaque question',
     teamsMode: 'Jouer en équipes',
     solo: 'Jouer en solo',
     remote: 'Télécommande',

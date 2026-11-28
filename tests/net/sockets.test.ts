@@ -313,3 +313,14 @@ test('screen re-attach gets the remote link and its qr again', async (t) => {
   assert.equal(r.remoteUrl, created.remoteUrl);
   assert.match(r.remoteQr, /^data:image\/png;base64,/);
 });
+
+test('the remote switches the leaderboard screen off for the room', async (t) => {
+  const b = await boot();
+  t.after(b.close);
+  const { host, created } = await hostWithPlayer(b);
+  const remote = await b.client();
+  await call(remote, 'host:attach', { code: created.code, hostToken: created.hostToken, role: 'remote' });
+  remote.emit('host:settings', { leaderboard: 'no' });
+  remote.emit('host:settings', { leaderboard: false });
+  await until(() => host.views.findLast((v) => 'showLeaderboard' in v && v.showLeaderboard === false));
+});

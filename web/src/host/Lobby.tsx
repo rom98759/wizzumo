@@ -6,7 +6,6 @@ import { Avatar } from '../ui/Avatar.tsx';
 import { Field } from '../ui/Field.tsx';
 import { nextLabel } from './keys.ts';
 import s from './host.module.css';
-import type { TvPrefs } from './board.ts';
 import { TeamsPanel } from './TeamsPanel.tsx';
 
 type LobbyView = Extract<HostView, { phase: 'lobby' }>;
@@ -14,14 +13,12 @@ type LobbyView = Extract<HostView, { phase: 'lobby' }>;
 const spacedCode = (code: string) => `${code.slice(0, 3)} ${code.slice(3)}`;
 const displayUrl = (url: string) => url.replace(/^https?:\/\//, '').replace(/\/\?code=\d+$/, '');
 
-export function Lobby({ view, join, socket, onJoinInfo, onNext, prefs, onPrefs }: {
+export function Lobby({ view, join, socket, onJoinInfo, onNext }: {
   view: LobbyView;
   join: JoinInfo;
   socket: KClient;
   onJoinInfo: (j: JoinInfo) => void;
   onNext: () => void;
-  prefs: TvPrefs;
-  onPrefs: (p: TvPrefs) => void;
 }) {
   const [kickId, setKickId] = useState<string | null>(null);
   const [editUrl, setEditUrl] = useState(false);
@@ -71,14 +68,16 @@ export function Lobby({ view, join, socket, onJoinInfo, onNext, prefs, onPrefs }
 
       <div className={s.lobbyBar}>
         <span className={`${s.count} num`}>{t.lobby.players(players.length)}</span>
-        <label className={s.switch}>
-          <input type="checkbox" checked={view.shuffleQuestions} onChange={(e) => socket.emit('host:settings', { shuffleQuestions: e.target.checked })} />
-          {t.lobby.shuffle}
-        </label>
-        <label className={s.switch}>
-          <input type="checkbox" checked={prefs.miniBoard} onChange={(e) => onPrefs({ ...prefs, miniBoard: e.target.checked })} />
-          {t.lobby.miniBoard}
-        </label>
+        <div className={s.settings}>
+          <label className={s.switch}>
+            <input type="checkbox" checked={view.shuffleQuestions} onChange={(e) => socket.emit('host:settings', { shuffleQuestions: e.target.checked })} />
+            {t.lobby.shuffle}
+          </label>
+          <label className={s.switch}>
+            <input type="checkbox" checked={view.showLeaderboard} onChange={(e) => socket.emit('host:settings', { leaderboard: e.target.checked })} />
+            {t.lobby.leaderboard}
+          </label>
+        </div>
         <button className="btn btn-secondary btn-lg" type="button" onClick={() => socket.emit('host:settings', { mode: view.mode === 'teams' ? 'solo' : 'teams' })}>
           {view.mode === 'teams' ? t.lobby.solo : t.lobby.teamsMode}
         </button>

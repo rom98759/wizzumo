@@ -6,7 +6,6 @@ import { connect, emitAck, type KClient } from '../net/client.ts';
 import { createSession } from '../net/session.ts';
 import { useRoom } from '../net/useRoom.ts';
 import { useSfx } from '../audio/useSfx.ts';
-import { loadTvPrefs, saveTvPrefs, type TvPrefs } from './board.ts';
 import { hostAction } from './keys.ts';
 import { Lobby } from './Lobby.tsx';
 import { Login } from './Login.tsx';
@@ -35,11 +34,6 @@ export default function HostApp() {
   const [room, setRoom] = useState(() => session.loadHost());
   const [join, setJoin] = useState<JoinInfo | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [prefs, setPrefs] = useState(() => loadTvPrefs(localStorage));
-  const changePrefs = (p: TvPrefs) => {
-    saveTvPrefs(localStorage, p);
-    setPrefs(p);
-  };
 
   const checkAccess = useCallback(() => {
     setAccess('checking');
@@ -109,9 +103,9 @@ export default function HostApp() {
   return (
     <>
       {view.phase === 'lobby' ? (
-        <Lobby view={view} join={join} socket={socket} onJoinInfo={setJoin} onNext={() => socket.emit('host:next', { expected: 'lobby' })} prefs={prefs} onPrefs={changePrefs} />
+        <Lobby view={view} join={join} socket={socket} onJoinInfo={setJoin} onNext={() => socket.emit('host:next', { expected: 'lobby' })} />
       ) : (
-        <Stage view={view} socket={socket} miniBoard={prefs.miniBoard} />
+        <Stage view={view} socket={socket} />
       )}
       {!live.connected && <p className={s.banner} role="status">{t.reconnecting}</p>}
     </>

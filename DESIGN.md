@@ -103,19 +103,22 @@ Source : `design/04-assemblage.html`. Les autres thèmes redéfinissent les mêm
   `--page-image`/`--page-size` (décor). Police chargée à la demande. Contrastes vérifiés par `tests/web/themes.test.ts`.
   Plateau télé (Bungee, bleu roi/or), Kermesse (Alfa Slab One, kraft/tomate, tuiles pointillées),
   Copie corrigée (Caveat, Seyès, encre bleue/stylo rouge), Stickers (Rubik Mono One, contours + ombres dures).
-- Écrans TV de jeu (retours 2026-11-28) : mini classement animé à droite pendant question et correction
-  (5 lignes, +1 par 20 joueurs, max 7 ; masqué tant que personne n'a de points ; désactivable dans la salle
-  d'attente, préférence de la TV) ; correction = histogramme vertical anonyme des votes au-dessus des tuiles ;
-  la petite phrase vit sur l'écran classement (en haut), et en petit en bas de la correction seulement quand
-  aucun classement ne suit (sondage, dernière question) ; classement = « +N » gagnés + score qui défile.
+- Écrans TV de jeu (validés 2026-11-28) : pas de classement à côté de la question ni de la correction ;
+  un écran classement séparé après chaque question notée, réglable (« Classement après chaque question »,
+  salle d'attente et télécommande, modifiable en cours de partie) ; correction = histogramme vertical anonyme
+  des votes au-dessus des tuiles ; la petite phrase vit en haut de l'écran classement, et en petit en bas
+  de la correction seulement quand aucun classement ne suit (réglage coupé, sondage, dernière question) ;
+  classement = « +N » gagnés, score qui défile, lignes qui montent/descendent.
 
 ## Refusé (ne pas reproposer)
+- Mini classement à côté de la question / de la correction (2026-11-28) : « écran séparé ».
 - Arcade néon / pixel : déjà pris par le projet borne-arcade.
 
 ## Exceptions à la liste noire (choix assumés)
 - (aucune pour l'instant)
 
 ## Journal des retours
+- 2026-11-28 — écrans TV : « pas de classement sur la question, écran séparé et paramétrable ; parfait sinon » → validé.
 - 2026-11-28 — thèmes : « retoucher » → en fait les écrans : phrase « pas en bandeau, plutôt sur l'écran score,
   mieux là-bas » ; « il manque un score à l'écran » → mini top (plus de 3, selon le nombre de joueurs, animé,
   désactivable) ; votes anonymes en barres verticales ; classement animé montées/descentes + points.

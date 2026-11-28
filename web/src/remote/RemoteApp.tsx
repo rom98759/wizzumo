@@ -99,6 +99,10 @@ function Controls({ view, connected, socket }: { view: HostView; connected: bool
             </button>
           )}
         </div>
+        <label className={s.switch}>
+          <input type="checkbox" checked={view.showLeaderboard} onChange={(e) => socket.emit('host:settings', { leaderboard: e.target.checked })} />
+          {t.lobby.leaderboard}
+        </label>
         {confirmEnd ? (
           <div className={s.confirm} role="group" aria-label={t.remote.endAsk}>
             <p>{t.remote.endAsk}</p>
