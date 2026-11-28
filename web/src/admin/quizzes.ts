@@ -37,3 +37,22 @@ export function gameSummary(g: HistoryEntry): { players: number; winner: string 
   if (!first) return { players: g.players.length, winner: null, score: 0 };
   return { players: g.players.length, winner: 'avatar' in first ? `${first.avatar} ${first.name}` : first.name, score: first.score };
 }
+
+/** The server's JSON body limit (express `1mb`): bigger files are refused before being sent. */
+export const IMPORT_MAX_BYTES = 1024 * 1024;
+
+export function importError(status: number): string {
+  if (status === 413) return t.admin.importTooBig;
+  if (status === 401) return t.picker.authLost;
+  return status === 0 ? t.admin.networkError : t.admin.actionFailed;
+}
+
+export type QuizSort = 'recent' | 'title';
+const fold = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim();
+
+/** Search ignores accents and case; "recent" puts the last edited quiz first. */
+export function findQuizzes<Q extends { title: string; updatedAt: number }>(list: Q[], query: string, sort: QuizSort): Q[] {
+  const q = fold(query);
+  const found = q ? list.filter((x) => fold(x.title).includes(q)) : [...list];
+  return found.sort(sort === 'recent' ? (a, b) => b.updatedAt - a.updatedAt : (a, b) => a.title.localeCompare(b.title, 'fr', { sensitivity: 'base' }));
+}

@@ -29,7 +29,9 @@ test('create slugs and dedupes ids', () => {
     store.list().map((q) => q.id).sort(),
     [a.quiz.id, b.quiz.id, c.quiz.id].sort(),
   );
-  assert.deepEqual(store.list().find((q) => q.id === a.quiz.id), {
+  const { updatedAt, ...summary } = store.list().find((q) => q.id === a.quiz.id)!;
+  assert.equal(typeof updatedAt, 'number');
+  assert.deepEqual(summary, {
     id: a.quiz.id,
     title: 'Soirée Crêpes & Quiz !',
     theme: 'neutre',

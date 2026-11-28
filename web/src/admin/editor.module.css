@@ -122,6 +122,15 @@
 .library { list-style: none; padding: 0; width: 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr)); gap: var(--space-2); }
 .libraryItem { width: 100%; aspect-ratio: 4 / 3; padding: 0; border: 2px solid var(--border); border-radius: var(--radius-md); background: var(--surface-2); cursor: pointer; overflow: hidden; }
 .libraryItem:hover { border-color: var(--accent); }
+.libraryCell { position: relative; }
+.libraryDelete {
+  position: absolute; top: var(--space-1); right: var(--space-1); width: 32px; height: 32px; display: grid; place-items: center;
+  border: 0; border-radius: var(--radius-pill); background: var(--bg); color: var(--text); box-shadow: var(--shadow-1); cursor: pointer;
+  opacity: 0; transition: opacity var(--dur-fast) var(--ease-out);
+}
+.libraryCell:hover .libraryDelete, .libraryDelete:focus-visible { opacity: 1; }
+.libraryDelete:hover { color: var(--danger); }
+@media (hover: none) { .libraryDelete { opacity: 1; } }
 .libraryItem img { width: 100%; height: 100%; object-fit: cover; }
 
 /* fields */
@@ -147,6 +156,12 @@ textarea.input { resize: vertical; }
   .editor { height: auto; }
   .body { grid-template-columns: 1fr !important; }
   .slides, .settings, .rail { border: 0; }
-  .stage { height: 60vh; }
+  /* the slide first, the strip of slides under it, settings last: the canvas stays above the fold */
+  .stage { height: min(60vh, 70vw); order: 1; padding: var(--space-3); }
+  .slides, .rail:not(.railRight) { order: 2; }
+  .settings, .railRight { order: 3; }
+  .rail { grid-auto-flow: column; justify-content: start; padding: var(--space-2) var(--space-4); }
+  .railText { writing-mode: horizontal-tb; }
+  .thumbs { grid-auto-flow: column; grid-auto-columns: 168px; overflow-x: auto; padding-bottom: var(--space-2); }
   .topTools { margin-left: 0; flex-wrap: wrap; }
 }

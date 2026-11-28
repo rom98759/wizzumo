@@ -20,6 +20,26 @@ const IMAGE_TYPES: Record<string, string> = {
   'image/gif': '.gif',
   'image/webp': '.webp',
 };
+// What the first bytes of each accepted type must be: the declared type alone is the browser's word.
+const SIGNATURES: Record<string, (b: Buffer) => boolean> = {
+  '.png': (b) => b.subarray(0, 8).equals(Buffer.from('89504e470d0a1a0a', 'hex')),
+  '.jpg': (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff,
+  '.gif': (b) => ['GIF87a', 'GIF89a'].includes(b.subarray(0, 6).toString('latin1')),
+  '.webp': (b) => b.subarray(0, 4).toString('latin1') === 'RIFF' && b.subarray(8, 12).toString('latin1') === 'WEBP',
+};
+const MEDIA_NAME = /^[0-9a-f-]{36}\.(png|jpg|gif|webp)$/;
+
+function readHead(file: string): Buffer {
+  const fd = fs.openSync(file, 'r');
+  try {
+    const b = Buffer.alloc(12);
+    const n = fs.readSync(fd, b, 0, 12, 0);
+    return b.subarray(0, n);
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+
 // Inline styles stay allowed: React sets per-element style attributes (answer colours, scaled previews).
 // Images may come from any web address a quiz author pasted.
 const CSP = [
@@ -121,15 +141,33 @@ export function createApp({ cfg, quizzes, history, auth, rooms }: AppDeps): expr
   });
   app.post('/api/media', admin, upload.single('image'), (req, res) => {
     if (!req.file) return void res.status(400).json({ error: 'image_type' });
+    if (!SIGNATURES[path.extname(req.file.filename)]?.(readHead(req.file.path))) {
+      fs.rmSync(req.file.path, { force: true });
+      return void res.status(400).json({ error: 'image_type' });
+    }
     res.status(201).json({ url: `/uploads/${req.file.filename}` });
   });
   app.get('/api/media', admin, (_req, res) => {
+    const usage = quizzes.mediaUsage();
     const files = fs
       .readdirSync(uploadsDir)
       .filter((f) => Object.values(IMAGE_TYPES).includes(path.extname(f)))
-      .map((f) => ({ url: `/uploads/${f}`, uploadedAt: fs.statSync(path.join(uploadsDir, f)).mtimeMs }))
+      .map((f) => {
+        const url = `/uploads/${f}`;
+        return { url, uploadedAt: fs.statSync(path.join(uploadsDir, f)).mtimeMs, usedBy: usage.get(url) ?? [] };
+      })
       .sort((a, b) => b.uploadedAt - a.uploadedAt);
     res.json(files);
+  });
+  // An image a quiz still shows is kept: deleting it would leave a hole in the game.
+  app.delete('/api/media/:name', admin, (req, res) => {
+    const name = String(req.params.name ?? '');
+    const file = path.join(uploadsDir, name);
+    if (!MEDIA_NAME.test(name) || !fs.existsSync(file)) return void res.status(404).json({ error: 'not_found' });
+    const usedBy = quizzes.mediaUsage().get(`/uploads/${name}`) ?? [];
+    if (usedBy.length > 0) return void res.status(409).json({ error: 'in_use', usedBy });
+    fs.rmSync(file);
+    res.status(204).end();
   });
   app.use('/uploads', express.static(uploadsDir, { index: false, dotfiles: 'deny', maxAge: '7d' }));
 

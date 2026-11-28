@@ -2,7 +2,8 @@ import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { t } from '../i18n/fr.ts';
 import { api, type QuizSummary } from '../net/api.ts';
 import type { AdminPage } from '../router.ts';
-import { copyTitle, issueLines } from './quizzes.ts';
+import { SelectField, TextField } from './form.tsx';
+import { copyTitle, findQuizzes, IMPORT_MAX_BYTES, importError, issueLines, type QuizSort } from './quizzes.ts';
 import s from './admin.module.css';
 
 type State = { kind: 'loading' } | { kind: 'error' } | { kind: 'ready'; quizzes: QuizSummary[] };
@@ -14,6 +15,8 @@ export function QuizList({ go }: { go: (page: AdminPage) => void }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const file = useRef<HTMLInputElement>(null);
+  const [query, setQuery] = useState('');
+  const [sort, setSort] = useState<QuizSort>('recent');
 
   const load = () => {
     void api.quizzes().then((r) => setState(r.ok ? { kind: 'ready', quizzes: r.data } : { kind: 'error' }));
@@ -25,6 +28,7 @@ export function QuizList({ go }: { go: (page: AdminPage) => void }) {
     e.target.value = '';
     if (!f) return;
     setNotice(null);
+    if (f.size > IMPORT_MAX_BYTES) return setNotice({ kind: 'error', text: t.admin.importFailed(f.name), lines: [t.admin.importTooBig] });
     let data: unknown;
     try {
       data = JSON.parse(await f.text());
@@ -38,7 +42,7 @@ export function QuizList({ go }: { go: (page: AdminPage) => void }) {
       setNotice({ kind: 'ok', text: t.admin.imported(r.data.title) });
       return load();
     }
-    setNotice({ kind: 'error', text: t.admin.importFailed(f.name), lines: r.issues ? issueLines(r.issues) : [t.admin.networkError] });
+    setNotice({ kind: 'error', text: t.admin.importFailed(f.name), lines: r.issues ? issueLines(r.issues) : [importError(r.status)] });
   };
 
   const duplicate = async (id: string) => {
@@ -68,6 +72,8 @@ export function QuizList({ go }: { go: (page: AdminPage) => void }) {
     </div>
   );
 
+  const shown = state.kind === 'ready' ? findQuizzes(state.quizzes, query, sort) : [];
+
   return (
     <main className={s.page}>
       <div className={s.pageHead}>
@@ -95,8 +101,21 @@ export function QuizList({ go }: { go: (page: AdminPage) => void }) {
       )}
       {state.kind === 'ready' && state.quizzes.length === 0 && <p className={s.empty}>{t.admin.empty}</p>}
       {state.kind === 'ready' && state.quizzes.length > 0 && (
+        <div className={s.listTools}>
+          <TextField label={t.admin.search} hideLabel placeholder={t.admin.searchPlaceholder} value={query} onChange={setQuery} name="search" />
+          <SelectField
+            label={t.admin.sort}
+            hideLabel
+            value={sort}
+            options={[{ value: 'recent', label: t.admin.sortRecent }, { value: 'title', label: t.admin.sortTitle }]}
+            onChange={setSort}
+          />
+        </div>
+      )}
+      {shown.length === 0 && query.trim() !== '' && <p className={s.muted} role="status">{t.admin.noMatch(query.trim())}</p>}
+      {shown.length > 0 && (
         <ul className={s.quizRows}>
-          {state.quizzes.map((q) => (
+          {shown.map((q) => (
             <li key={q.id} className={s.quizRow}>
               <div className={s.quizInfo}>
                 <a

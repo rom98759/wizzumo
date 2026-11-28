@@ -26,7 +26,7 @@ export function slugify(title: string): string {
 /** Changes whenever the stored quiz changes: lets an editor tell that someone else saved since it loaded. */
 export const quizVersion = (quiz: Quiz): string => `"${createHash('sha256').update(JSON.stringify(quiz)).digest('base64url').slice(0, 22)}"`;
 
-export type QuizSummary = { id: string; title: string; theme: ThemeId; questionCount: number; types: QuestionType[] };
+export type QuizSummary = { id: string; title: string; theme: ThemeId; questionCount: number; types: QuestionType[]; updatedAt: number };
 type SaveResult = { ok: true; quiz: Quiz } | { ok: false; issues: ValidationIssue[] };
 
 export function createQuizStore(dataDir: string) {
@@ -51,7 +51,14 @@ export function createQuizStore(dataDir: string) {
     for (const id of ids) {
       const q = get(id);
       if (!q) continue;
-      out.push({ id, title: q.title, theme: q.theme, questionCount: q.questions.length, types: [...new Set(q.questions.map((x) => x.type))] });
+      out.push({
+        id,
+        title: q.title,
+        theme: q.theme,
+        questionCount: q.questions.length,
+        types: [...new Set(q.questions.map((x) => x.type))],
+        updatedAt: fs.statSync(fileOf(id)).mtimeMs,
+      });
     }
     return out;
   }
@@ -80,7 +87,18 @@ export function createQuizStore(dataDir: string) {
     return true;
   }
 
-  return { list, get, create, update, remove };
+  /** Titles of the quizzes that show each image, by URL. */
+  function mediaUsage(): Map<string, string[]> {
+    const usage = new Map<string, string[]>();
+    for (const { id } of list()) {
+      const q = get(id);
+      if (!q) continue;
+      for (const url of new Set(q.questions.flatMap((x) => (x.media ? [x.media.url] : [])))) usage.set(url, [...(usage.get(url) ?? []), q.title]);
+    }
+    return usage;
+  }
+
+  return { list, get, create, update, remove, mediaUsage };
 }
 
 export type QuizStore = ReturnType<typeof createQuizStore>;

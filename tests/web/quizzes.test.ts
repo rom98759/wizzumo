@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { copyTitle, issueLines } from '../../web/src/admin/quizzes.ts';
+import { copyTitle, findQuizzes, IMPORT_MAX_BYTES, importError, issueLines } from '../../web/src/admin/quizzes.ts';
 
 test('issue lines name the place of each problem in plain french', () => {
   assert.deepEqual(
@@ -47,4 +47,23 @@ test('a past game is summed up by its winner, player or team', async () => {
     { players: 2, winner: 'Les Chiens', score: 1200 },
   );
   assert.deepEqual(gameSummary({ ...base, mode: 'solo', players: [] }), { players: 0, winner: null, score: 0 });
+});
+
+test('a failed import says why: too big, server down, or something else', () => {
+  assert.match(importError(413), /trop lourd/);
+  assert.match(importError(0), /injoignable/);
+  assert.equal(importError(500), importError(418));
+  assert.ok(IMPORT_MAX_BYTES >= 1_000_000);
+});
+
+test('quizzes are found without caring about accents or case, recent first or by title', () => {
+  const list = [
+    { id: 'a', title: 'Géographie', updatedAt: 1 },
+    { id: 'b', title: 'cinéma', updatedAt: 3 },
+    { id: 'c', title: 'Histoire de France', updatedAt: 2 },
+  ];
+  assert.deepEqual(findQuizzes(list, '', 'recent').map((q) => q.id), ['b', 'c', 'a']);
+  assert.deepEqual(findQuizzes(list, '', 'title').map((q) => q.id), ['b', 'a', 'c']);
+  assert.deepEqual(findQuizzes(list, 'geo', 'recent').map((q) => q.id), ['a']);
+  assert.deepEqual(findQuizzes(list, '  CINEMA ', 'recent').map((q) => q.id), ['b']);
 });

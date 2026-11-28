@@ -234,3 +234,52 @@ test('a save based on an outdated copy is refused instead of overwriting the new
   // without If-Match (MCP, scripts) the save goes through as before
   assert.equal((await s.call('PUT', `/api/quizzes/${id}`, { ...quiz, title: 'Script' })).status, 200);
 });
+
+test('a file that only claims to be an image is refused and not kept', async (t) => {
+  const s = await start();
+  t.after(s.close);
+  const fake = new FormData();
+  fake.append('image', new Blob(['<html>pas une image</html>'], { type: 'image/png' }), 'faux.png');
+  assert.equal((await s.call('POST', '/api/media', fake)).status, 400);
+  assert.deepEqual(fs.readdirSync(path.join(s.dataDir, 'uploads')), []);
+});
+
+test('an image can be deleted unless a quiz still shows it', async (t) => {
+  const s = await start();
+  t.after(s.close);
+  const up = async () => {
+    const f = new FormData();
+    f.append('image', new Blob([PNG], { type: 'image/png' }), 'chat.png');
+    return ((await (await s.call('POST', '/api/media', f)).json()) as { url: string }).url;
+  };
+  const used = await up();
+  const free = await up();
+  const withImage = { ...quiz, questions: [{ ...quiz.questions[0], media: { type: 'image', url: used } }] };
+  await s.call('POST', '/api/quizzes', withImage);
+
+  const list = (await (await s.call('GET', '/api/media')).json()) as { url: string; usedBy: string[] }[];
+  assert.deepEqual(list.find((m) => m.url === used)?.usedBy, ['Mon quiz']);
+  assert.deepEqual(list.find((m) => m.url === free)?.usedBy, []);
+
+  const refused = await s.call('DELETE', `/api/media/${used.split('/').pop()}`);
+  assert.equal(refused.status, 409);
+  assert.deepEqual(((await refused.json()) as { usedBy: string[] }).usedBy, ['Mon quiz']);
+  assert.equal((await s.call('DELETE', `/api/media/${free.split('/').pop()}`)).status, 204);
+  assert.equal((await s.call('GET', free)).status, 404);
+  assert.equal((await s.call('DELETE', '/api/media/..%2Fquizzes%2Fmon-quiz.json')).status, 404);
+});
+
+test('the quiz list tells when each quiz was last changed', async (t) => {
+  const s = await start();
+  t.after(s.close);
+  await s.call('POST', '/api/quizzes', quiz);
+  const [q] = (await (await s.call('GET', '/api/quizzes')).json()) as { updatedAt: number }[];
+  assert.ok(typeof q!.updatedAt === 'number' && Math.abs(Date.now() - q!.updatedAt) < 60_000);
+});
+
+test('an import over the size limit answers 413, not a network failure', async (t) => {
+  const s = await start();
+  t.after(s.close);
+  const big = { ...quiz, filler: 'x'.repeat(1_100_000) };
+  assert.equal((await s.call('POST', '/api/quizzes/import', big)).status, 413);
+});

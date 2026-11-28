@@ -46,6 +46,7 @@ export function MediaPicker({ onPick, onClose }: { onPick: (url: string) => void
   const [urlError, setUrlError] = useState<string>();
   const [uploading, setUploading] = useState(false);
   const [uploadErr, setUploadErr] = useState<string>();
+  const [libNote, setLibNote] = useState<{ ok: boolean; text: string } | null>(null);
 
   const load = () => {
     setLibrary({ kind: 'loading' });
@@ -66,6 +67,15 @@ export function MediaPicker({ onPick, onClose }: { onPick: (url: string) => void
     setUploading(false);
     if (r.ok) onPick(r.data.url);
     else setUploadErr(uploadError(r.status));
+  };
+
+  // An image still shown by a quiz is not deleted: the author is told which quizzes use it.
+  const remove = async (m: MediaItem) => {
+    if (m.usedBy.length > 0) return setLibNote({ ok: false, text: t.media.inUse(m.usedBy) });
+    const r = await api.deleteMedia(m.url);
+    if (!r.ok) return setLibNote({ ok: false, text: uploadError(r.status) });
+    setLibNote({ ok: true, text: t.media.deleted });
+    if (library.kind === 'ready') setLibrary({ kind: 'ready', items: library.items.filter((x) => x.url !== m.url) });
   };
 
   const useUrl = (e: FormEvent) => {
@@ -95,6 +105,7 @@ export function MediaPicker({ onPick, onClose }: { onPick: (url: string) => void
 
       <section className={s.dialogPart}>
         <h3 className={s.label}>{t.media.library}</h3>
+        {libNote && <p className={libNote.ok ? s.help : s.err} role={libNote.ok ? 'status' : 'alert'}>{libNote.text}</p>}
         {library.kind === 'loading' && <p className={s.help}>{t.loading}</p>}
         {library.kind === 'error' && (
           <div className={s.inlineBtns}>
@@ -106,9 +117,12 @@ export function MediaPicker({ onPick, onClose }: { onPick: (url: string) => void
         {library.kind === 'ready' && library.items.length > 0 && (
           <ul className={s.library}>
             {library.items.map((m) => (
-              <li key={m.url}>
+              <li key={m.url} className={s.libraryCell}>
                 <button className={s.libraryItem} type="button" aria-label={t.media.pick} onClick={() => onPick(m.url)}>
                   <img src={m.url} alt="" loading="lazy" />
+                </button>
+                <button className={s.libraryDelete} type="button" aria-label={t.media.deleteImage} title={t.media.deleteImage} onClick={() => void remove(m)}>
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
                 </button>
               </li>
             ))}
