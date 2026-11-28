@@ -1,6 +1,6 @@
 node_modules
 docs/superpowers/
-public/
+/public/
 data/
 e2e-shots/
 .env
