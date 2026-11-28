@@ -26,7 +26,8 @@ export function loadConfig(env: NodeJS.ProcessEnv): Config {
     // without a fixed secret, sessions simply expire when the server restarts
     sessionSecret: env.SESSION_SECRET || randomBytes(32).toString('hex'),
     publicUrl: env.PUBLIC_URL || null,
-    inDocker: fs.existsSync('/.dockerenv'),
+    // with the host's network (compose.lan.yaml) the real interfaces are visible: detect as outside Docker
+    inDocker: fs.existsSync('/.dockerenv') && env.KL_HOST_NETWORK !== '1',
     webDir: path.resolve(env.WEB_DIR || path.join(ROOT, 'public')),
     trustProxy: env.TRUST_PROXY && Number.isInteger(hops) && hops >= 0 ? hops : 0,
   };

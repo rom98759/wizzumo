@@ -36,15 +36,21 @@ l'historique sont gardés dans `./data`.
 
 Sans Docker : Node.js 24, puis `npm install && npm run build && npm start`.
 
+**Adresse des joueurs trouvée toute seule (Linux)** : dans Docker, le conteneur ne voit pas l'adresse Wi-Fi
+du PC. Ajoute `COMPOSE_FILE=compose.yaml:compose.lan.yaml` dans `.env` : le conteneur partage alors le réseau
+du PC. Le pare-feu du PC s'applique désormais au jeu ; autorise le port depuis le réseau local, par exemple
+`sudo ufw allow from 192.168.1.0/24 to any port 3000 proto tcp`. À ne pas utiliser sur un serveur derrière un proxy.
+
 ## Jouer
 
-1. **TV** : `/host` → « Lancer ce quiz ». La salle d'attente affiche un QR code et un code à 6 chiffres.
+1. **TV** : `/host` → « Lancer ce quiz » (ou « Jouer » depuis `/admin`). Une petite fenêtre demande les options :
+   mélanger les questions, anonyme (pas de classement entre les questions), en équipes. La salle d'attente
+   n'affiche ensuite que le QR code, le code à 6 chiffres et les joueurs.
 2. **Joueurs** : même Wi-Fi, ils scannent le QR code (ou tapent l'adresse et le code), choisissent un pseudo
    et un avatar.
-3. **Réglages** dans la salle d'attente : mélanger les questions, classement après chaque question,
-   mode équipes (création, mélange, retrait d'équipes).
+3. **Équipes** (si choisi) : création, mélange et retrait d'équipes dans la salle d'attente.
 4. **Animer** :
-   - clavier : `Espace`/`Entrée` = suivant, `P` = pause, `M` = son, `F` = plein écran (rappelés en bas de l'écran) ;
+   - clavier : `Espace`/`Entrée` = suivant, `P` = pause, `M` = son, `F` = plein écran (les boutons du bas s'effacent pendant la partie et reviennent quand la souris bouge) ;
    - ou les boutons à l'écran ;
    - ou la **télécommande** : sur ton téléphone, ouvre `/admin` → « Parties en cours » → « Piloter »
      (rien ne s'affiche sur la TV, personne d'autre ne peut prendre la main). Suivant, pause, son, classement on/off, terminer, aperçu de la

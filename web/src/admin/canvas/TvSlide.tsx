@@ -83,7 +83,15 @@ export function TvSlide(props: SlideProps) {
 function SlideMedia({ q, readOnly, onImage }: SlideProps) {
   const [broken, setBroken] = useState<string | null>(null);
   if (q.media) {
-    if (broken === q.media.url) return <p className={c.mediaBroken}>{t.media.broken}</p>;
+    if (broken === q.media.url) {
+      // the message itself opens the picker: a broken image is fixed where it is seen
+      if (readOnly) return <p className={c.mediaBroken}>{t.media.broken}</p>;
+      return (
+        <button className={`${c.addImage} ${c.mediaBroken}`} type="button" onClick={onImage}>
+          {t.media.brokenFix}
+        </button>
+      );
+    }
     return (
       <Act ro={readOnly} className={c.mediaBtn} type="button" tabIndex={readOnly ? -1 : 0} aria-label={t.media.change} onClick={onImage}>
         <img className={c.media} src={q.media.url} alt="" onError={() => setBroken(q.media?.url ?? null)} />

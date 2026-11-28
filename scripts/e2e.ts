@@ -143,6 +143,10 @@ async function main() {
       `(() => { const card = [...document.querySelectorAll('li, article')].find((x) => x.textContent.includes(${JSON.stringify(QUIZ_TITLE)}) && x.querySelector('button')); card?.querySelector('button')?.click(); return !!card; })()`,
     );
     if (!launched) fail('quiz de démo introuvable sur /host');
+    await sleep(400);
+    await tv.shot('tv-launch-dialog');
+    // the launch dialog: keep the default options
+    await tv.eval(`document.querySelector('dialog[open] button[type=submit]')?.click()`);
     await sleep(1200);
     const host = JSON.parse((await tv.eval<string | null>("sessionStorage.getItem('kl:host')")) ?? 'null') as { code: string; hostToken: string } | null;
     if (!host) fail('la TV n’a pas créé de partie');

@@ -16,6 +16,8 @@ import { Stage } from './Stage.tsx';
 import { ModeToggle } from '../ui/ModeToggle.tsx';
 import { useTheme } from '../ui/useTheme.ts';
 import s from './host.module.css';
+import type { LaunchOptions } from '../router.ts';
+import { launchSettings } from '../ui/launch.ts';
 
 const session = createSession(sessionStorage);
 
@@ -28,7 +30,7 @@ function useTvScale() {
   }, []);
 }
 
-export default function HostApp({ quiz }: { quiz: string | null }) {
+export default function HostApp({ quiz, launch }: { quiz: string | null; launch: LaunchOptions | null }) {
   useTvScale();
   const socket = useMemo(connect, []);
   const [access, checkAccess] = useAccess();
@@ -49,10 +51,15 @@ export default function HostApp({ quiz }: { quiz: string | null }) {
   }, [room, socket]);
   const live = useRoom<HostView>(socket, attach);
 
-  const create = async (quizId: string) => {
+  const create = async (quizId: string, options: LaunchOptions | null) => {
     setError(null);
     const joinBase = savedJoinBase(localStorage);
-    const r = await emitAck(socket, 'host:create', { quizId, origin: location.origin, ...(joinBase ? { joinBase } : {}) });
+    const r = await emitAck(socket, 'host:create', {
+      quizId,
+      origin: location.origin,
+      ...(joinBase ? { joinBase } : {}),
+      ...(options ? { settings: launchSettings(options) } : {}),
+    });
     if (!r.ok) return setError(r.error === 'auth' ? t.picker.authLost : t.picker.createFailed);
     const saved = { code: r.code, hostToken: r.hostToken };
     session.saveHost(saved);
@@ -67,7 +74,7 @@ export default function HostApp({ quiz }: { quiz: string | null }) {
     if (access !== 'ok' || room || !id) return;
     autoStart.current = null;
     history.replaceState(null, '', '/host');
-    void create(id);
+    void create(id, launch);
   });
 
   const leave = () => {

@@ -2,10 +2,13 @@ import { useEffect, useState } from 'react';
 import { t } from '../i18n/fr.ts';
 import { api, type QuizSummary } from '../net/api.ts';
 import s from './host.module.css';
+import type { LaunchOptions } from '../router.ts';
+import { LaunchDialog } from '../ui/LaunchDialog.tsx';
 
 type State = { kind: 'loading' } | { kind: 'error' } | { kind: 'ready'; quizzes: QuizSummary[] };
 
-export function QuizPicker({ onPick, error }: { onPick: (quizId: string) => Promise<void>; error: string | null }) {
+export function QuizPicker({ onPick, error }: { onPick: (quizId: string, options: LaunchOptions) => Promise<void>; error: string | null }) {
+  const [asking, setAsking] = useState<QuizSummary | null>(null);
   const [state, setState] = useState<State>({ kind: 'loading' });
   const [busyId, setBusyId] = useState<string | null>(null);
   const load = () => {
@@ -14,9 +17,10 @@ export function QuizPicker({ onPick, error }: { onPick: (quizId: string) => Prom
   };
   useEffect(load, []);
 
-  const pick = async (id: string) => {
+  const pick = async (id: string, options: LaunchOptions) => {
+    setAsking(null);
     setBusyId(id);
-    await onPick(id);
+    await onPick(id, options);
     setBusyId(null);
   };
 
@@ -38,13 +42,14 @@ export function QuizPicker({ onPick, error }: { onPick: (quizId: string) => Prom
             <li key={q.id}>
               <span className={s.quizTitle}>{q.title}</span>
               <span className={`${s.muted} num`}>{t.picker.count(q.questionCount)}</span>
-              <button className="btn btn-primary" type="button" aria-busy={busyId === q.id} disabled={busyId !== null && busyId !== q.id} onClick={() => void pick(q.id)}>
+              <button className="btn btn-primary" type="button" aria-busy={busyId === q.id} disabled={busyId !== null && busyId !== q.id} onClick={() => setAsking(q)}>
                 {t.picker.start}
               </button>
             </li>
           ))}
         </ul>
       )}
+      {asking && <LaunchDialog quizTitle={asking.title} onLaunch={(o) => void pick(asking.id, o)} onClose={() => setAsking(null)} />}
     </main>
   );
 }

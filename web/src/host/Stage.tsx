@@ -12,6 +12,7 @@ import { Reveal } from './screens/Reveal.tsx';
 import { screenAnnouncement, screenKey } from '../ui/screen.ts';
 import { useScreenChange } from '../ui/useScreenChange.ts';
 import s from './host.module.css';
+import { useIdle } from '../ui/useIdle.ts';
 
 type InGame = Exclude<HostView, { phase: 'lobby' }>;
 
@@ -19,11 +20,14 @@ export function Stage({ view, socket }: { view: InGame; socket: KClient }) {
   const running = view.phase === 'reading' || view.phase === 'answering';
   const key = 'progress' in view ? view.progress.index : -1;
   const live = useScreenChange(screenKey(view), screenAnnouncement(view));
+  // Controls stay out of the picture until the mouse moves; a paused game keeps its pill in view.
+  const idle = useIdle(2500);
+  const hide = idle && !(view.paused && running);
   return (
-    <div className={s.stage}>
+    <div className={s.stage} data-idle={hide}>
       <p className="sr-only" role="status">{live}</p>
       <Screen view={view} key={`${view.phase}-${key}`} />
-      <div className={s.stageBar}>
+      <div className={s.stageBar} data-hidden={hide}>
         <button className="btn btn-ghost" type="button" aria-pressed={view.muted} onClick={() => socket.emit('host:settings', { muted: !view.muted })}>
           {view.muted ? t.tv.unmute : t.tv.mute}
         </button>

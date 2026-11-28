@@ -20,6 +20,8 @@ import { TvSlide } from './canvas/TvSlide.tsx';
 import type { LocalDraft } from './autosave.ts';
 import { useAutosave } from './useAutosave.ts';
 import s from './editor.module.css';
+import { launchPath } from '../router.ts';
+import { LaunchDialog } from '../ui/LaunchDialog.tsx';
 
 const themeOptions = THEME_IDS.map((value) => ({ value, label: t.themes[value] }));
 const blank = (): Draft => ({ title: '', theme: 'neutre', shuffleQuestions: false, questions: [newQuestion('quiz')] });
@@ -34,6 +36,7 @@ export function Editor({ id, go }: { id: string | null; go: (page: AdminPage, re
   const state = history.present;
   const dispatch = (action: EditorAction) => send({ type: 'do', action, at: Date.now() });
   const [issuesOpen, setIssuesOpen] = useState(false);
+  const [launching, setLaunching] = useState(false);
   const [load, setLoad] = useState<Load>(id ? { kind: 'loading' } : { kind: 'ready' });
   // The draft as it came from the server (or the blank new quiz): autosave skips it, restore compares to it.
   const [loaded, setLoaded] = useState<Draft | null>(() => (id ? null : state.draft));
@@ -184,7 +187,7 @@ export function Editor({ id, go }: { id: string | null; go: (page: AdminPage, re
             </div>
             <ModeToggle />
             {playable ? (
-              <a className="btn btn-primary btn-sm" href={`/host?quiz=${encodeURIComponent(save.savedId!)}`}>{t.admin.play}</a>
+              <button className="btn btn-primary btn-sm" type="button" onClick={() => setLaunching(true)}>{t.admin.play}</button>
             ) : (
               <button className="btn btn-primary btn-sm" type="button" disabled title={t.editor.playLater}>{t.admin.play}</button>
             )}
@@ -284,6 +287,9 @@ export function Editor({ id, go }: { id: string | null; go: (page: AdminPage, re
           </div>
         )}
       </div>
+      {launching && save.savedId && (
+        <LaunchDialog quizTitle={draft.title} onLaunch={(o) => location.assign(launchPath(save.savedId!, o))} onClose={() => setLaunching(false)} />
+      )}
       {picking && (
         <MediaPicker
           onClose={() => setPicking(false)}

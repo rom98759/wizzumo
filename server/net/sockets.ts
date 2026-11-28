@@ -236,6 +236,16 @@ export function attachSockets(io: IO, deps: SocketDeps): { closeAll(): void } {
 
   // ---- events ----
 
+  /** Game options, from the launch dialog (host:create) or the remote (host:settings); anything else is ignored. */
+  function applySettings(room: Room, raw: unknown): void {
+    if (!raw || typeof raw !== 'object') return;
+    const p = raw as Record<string, unknown>;
+    if (p.mode === 'solo' || p.mode === 'teams') room.game.setMode(p.mode as GameMode);
+    if (typeof p.shuffleQuestions === 'boolean') room.game.setShuffleQuestions(p.shuffleQuestions);
+    if (typeof p.muted === 'boolean') room.game.setMuted(p.muted);
+    if (typeof p.leaderboard === 'boolean') room.game.setShowLeaderboard(p.leaderboard);
+  }
+
   io.on('connection', (socket: KSocket) => {
     socket.data = { role: 'none', code: null, playerId: null, rtt: 0 };
 
@@ -292,6 +302,7 @@ export function attachSockets(io: IO, deps: SocketDeps): { closeAll(): void } {
       // the address this TV corrected in an earlier game wins over detection
       const saved = parseJoinBase(str(p.joinBase));
       room.join = saved ? { base: saved, certain: true } : room.detectedJoin;
+      applySettings(room, p.settings);
       attachController(socket, room);
       touch(room);
       return { ok: true, code: room.code, hostToken: room.hostToken, ...(await joinInfo(room)) };
@@ -322,10 +333,7 @@ export function attachSockets(io: IO, deps: SocketDeps): { closeAll(): void } {
     on(
       'host:settings',
       control((room, p) => {
-        if (p.mode === 'solo' || p.mode === 'teams') room.game.setMode(p.mode as GameMode);
-        if (typeof p.shuffleQuestions === 'boolean') room.game.setShuffleQuestions(p.shuffleQuestions);
-        if (typeof p.muted === 'boolean') room.game.setMuted(p.muted);
-        if (typeof p.leaderboard === 'boolean') room.game.setShowLeaderboard(p.leaderboard);
+        applySettings(room, p);
       }),
     );
     on('host:team:create', control((room, p) => void room.game.createTeam(str(p.name).trim() ? str(p.name) : null, str(p.color))));

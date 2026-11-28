@@ -106,7 +106,7 @@ export type JoinInfo = { joinUrl: string; joinUrlCertain: boolean; qr: string; r
 export type Empty = Record<never, never>;
 
 export type ClientToServer = {
-  'host:create': (p: { quizId: string; origin: string; joinBase?: string }, ack: Ack<JoinInfo & { code: string; hostToken: string }>) => void;
+  'host:create': (p: { quizId: string; origin: string; joinBase?: string; settings?: { mode?: GameMode; shuffleQuestions?: boolean; leaderboard?: boolean } }, ack: Ack<JoinInfo & { code: string; hostToken: string }>) => void;
   /** also returns the join info so a reloaded TV can redraw its QR code */
   'host:attach': (p: { code: string; hostToken: string; role: 'screen' | 'remote' }, ack: Ack<JoinInfo>) => void;
   'host:setJoinBase': (p: { base: string }, ack: Ack<JoinInfo>) => void;

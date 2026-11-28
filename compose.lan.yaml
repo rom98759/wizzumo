@@ -1,0 +1,12 @@
+# Local party on Linux: the container shares the PC's network, so the address shown to the players
+# (QR code) is the PC's real Wi-Fi address, found by itself.
+# Turn it on once with this line in .env:   COMPOSE_FILE=compose.yaml:compose.lan.yaml
+# The PC's firewall then applies to the game: allow the port from the local network, e.g.
+#   sudo ufw allow from 192.168.1.0/24 to any port 3000 proto tcp
+# Not for a server behind a reverse proxy: keep the default compose.yaml there.
+services:
+  kahoot:
+    network_mode: host
+    ports: !reset []
+    environment:
+      KL_HOST_NETWORK: "1"

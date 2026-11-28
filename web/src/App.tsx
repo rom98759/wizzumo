@@ -16,7 +16,7 @@ export function App() {
   return (
     <Suspense fallback={<p className="sr-only">{t.loading}</p>}>
       {route.name === 'player' && <PlayerApp initialCode={route.code} />}
-      {route.name === 'host' && <HostApp quiz={route.quiz} />}
+      {route.name === 'host' && <HostApp quiz={route.quiz} launch={route.launch} />}
       {route.name === 'remote' && <RemoteApp code={route.code} token={route.token} />}
       {route.name === 'admin' && <AdminApp initial={route.page} />}
       {route.name === 'notFound' && <NotFound />}

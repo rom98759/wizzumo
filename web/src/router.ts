@@ -2,17 +2,31 @@ import { t } from './i18n/fr.ts';
 
 export type Route =
   | { name: 'player'; code: string | null }
-  | { name: 'host'; quiz: string | null }
+  | { name: 'host'; quiz: string | null; launch: LaunchOptions | null }
   | { name: 'remote'; code: string | null; token: string | null }
   | { name: 'admin'; page: AdminPage }
   | { name: 'notFound' };
+
+/** Chosen in the "Jouer" dialog, before the game exists. */
+export type LaunchOptions = { shuffle: boolean; anonymous: boolean; teams: boolean };
+
+/** The TV page that starts `quizId` right away with these options. */
+export function launchPath(quizId: string, o: LaunchOptions): string {
+  const b = (v: boolean) => (v ? '1' : '0');
+  return `/host?quiz=${encodeURIComponent(quizId)}&shuffle=${b(o.shuffle)}&anonymous=${b(o.anonymous)}&teams=${b(o.teams)}`;
+}
 
 export type AdminPage = { view: 'list' } | { view: 'new' } | { view: 'history' } | { view: 'games' } | { view: 'edit'; id: string };
 
 export function parseRoute(pathname: string, search: string, hash: string): Route {
   const path = pathname.replace(/\/+$/, '') || '/';
   if (path === '/') return { name: 'player', code: new URLSearchParams(search).get('code') };
-  if (path === '/host') return { name: 'host', quiz: new URLSearchParams(search).get('quiz') };
+  if (path === '/host') {
+    const q = new URLSearchParams(search);
+    const flag = (k: string) => q.get(k) === '1';
+    const launch = q.has('shuffle') || q.has('anonymous') || q.has('teams') ? { shuffle: flag('shuffle'), anonymous: flag('anonymous'), teams: flag('teams') } : null;
+    return { name: 'host', quiz: q.get('quiz'), launch };
+  }
   if (path === '/admin' || path.startsWith('/admin/')) {
     const page = adminPage(path.slice('/admin'.length));
     return page ? { name: 'admin', page } : { name: 'notFound' };

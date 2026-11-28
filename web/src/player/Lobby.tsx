@@ -33,10 +33,18 @@ export function Lobby({ view, socket, compact, onToggleCompact }: { view: LobbyV
         <h1 className={s.title}>{t.lobby.inGame}</h1>
         <p className={s.hint}>{t.lobby.watchScreen} <span className="num">{t.lobby.players(view.playerCount)}</span></p>
       </div>
-      <label className={s.pref}>
-        <input type="checkbox" checked={compact} onChange={onToggleCompact} />
-        <span>{t.lobby.compactPref}<small>{t.lobby.compactHelp}</small></span>
-      </label>
+      {/* Two plain choices instead of a checkbox nobody understood */}
+      <fieldset className={s.pref}>
+        <legend>{t.lobby.displayTitle}</legend>
+        <label>
+          <input type="radio" name="display" checked={!compact} onChange={() => compact && onToggleCompact()} />
+          <span>{t.lobby.displayFull}<small>{t.lobby.displayFullHelp}</small></span>
+        </label>
+        <label>
+          <input type="radio" name="display" checked={compact} onChange={() => !compact && onToggleCompact()} />
+          <span>{t.lobby.displayShapes}<small>{t.lobby.displayShapesHelp}</small></span>
+        </label>
+      </fieldset>
       {view.mode === 'teams' && (
         <section className={s.teams} aria-labelledby="teams-title">
           <h2 id="teams-title" className={s.kind}>{t.lobby.teams}</h2>

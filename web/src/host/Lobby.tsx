@@ -69,19 +69,6 @@ export function Lobby({ view, join, socket, onJoinInfo, onNext }: {
 
       <div className={s.lobbyBar}>
         <span className={`${s.count} num`}>{t.lobby.players(players.length)}</span>
-        <div className={s.settings}>
-          <label className={s.switch}>
-            <input type="checkbox" checked={view.shuffleQuestions} onChange={(e) => socket.emit('host:settings', { shuffleQuestions: e.target.checked })} />
-            {t.lobby.shuffle}
-          </label>
-          <label className={s.switch}>
-            <input type="checkbox" checked={view.showLeaderboard} onChange={(e) => socket.emit('host:settings', { leaderboard: e.target.checked })} />
-            {t.lobby.leaderboard}
-          </label>
-        </div>
-        <button className="btn btn-secondary btn-lg" type="button" onClick={() => socket.emit('host:settings', { mode: view.mode === 'teams' ? 'solo' : 'teams' })}>
-          {view.mode === 'teams' ? t.lobby.solo : t.lobby.teamsMode}
-        </button>
         <button className="btn btn-primary btn-lg" type="button" disabled={players.length === 0} onClick={onNext}>{nextLabel('lobby')}</button>
       </div>
     </main>

@@ -360,3 +360,15 @@ test('a burst of answers reaches the screen as a few views, the last one complet
   const sent = host.views.slice(before).filter((v) => v.phase === 'answering').length;
   assert.ok(sent <= 6, `${sent} host views for 19 answers`);
 });
+
+test('the options chosen before launching apply to the new game', async (t) => {
+  const b = await boot();
+  t.after(b.close);
+  const host = await b.client();
+  const created = await call(host, 'host:create', { quizId: b.quizId, origin: 'http://localhost:3000', settings: { shuffleQuestions: true, leaderboard: false, mode: 'teams' } });
+  assert.equal(created.ok, true);
+  const v = (await until(() => host.views.findLast((x) => x.phase === 'lobby'))) as HostView & { phase: 'lobby' };
+  assert.equal(v.shuffleQuestions, true);
+  assert.equal(v.showLeaderboard, false);
+  assert.equal(v.mode, 'teams');
+});

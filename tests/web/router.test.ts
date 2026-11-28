@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { pageTitle, parseRoute } from '../../web/src/router.ts';
+import { launchPath, pageTitle, parseRoute } from '../../web/src/router.ts';
 
 test('player route reads the code from the query string', () => {
   assert.deepEqual(parseRoute('/', '?code=482913', ''), { name: 'player', code: '482913' });
@@ -8,9 +8,9 @@ test('player route reads the code from the query string', () => {
 });
 
 test('host and remote routes', () => {
-  assert.deepEqual(parseRoute('/host', '', ''), { name: 'host', quiz: null });
-  assert.deepEqual(parseRoute('/host/', '', ''), { name: 'host', quiz: null });
-  assert.deepEqual(parseRoute('/host', '?quiz=culture-generale', ''), { name: 'host', quiz: 'culture-generale' });
+  assert.deepEqual(parseRoute('/host', '', ''), { name: 'host', quiz: null, launch: null });
+  assert.deepEqual(parseRoute('/host/', '', ''), { name: 'host', quiz: null, launch: null });
+  assert.deepEqual(parseRoute('/host', '?quiz=culture-generale', ''), { name: 'host', quiz: 'culture-generale', launch: null });
   assert.deepEqual(parseRoute('/host/remote', '', '#code=482913&token=abc'), { name: 'remote', code: '482913', token: 'abc' });
   assert.deepEqual(parseRoute('/host/remote', '', ''), { name: 'remote', code: null, token: null });
 });
@@ -32,8 +32,19 @@ test('admin routes', () => {
 
 test('each page has its own tab title', () => {
   assert.equal(pageTitle({ name: 'player', code: null }), 'Rejoindre · Kahoot Local');
-  assert.equal(pageTitle({ name: 'host', quiz: null }), 'Écran TV · Kahoot Local');
+  assert.equal(pageTitle({ name: 'host', quiz: null, launch: null }), 'Écran TV · Kahoot Local');
   assert.equal(pageTitle({ name: 'admin', page: { view: 'history' } }), 'Historique · Kahoot Local');
   assert.equal(pageTitle({ name: 'admin', page: { view: 'edit', id: 'x' } }), 'Éditeur · Kahoot Local');
   assert.equal(pageTitle({ name: 'notFound' }), 'Page introuvable · Kahoot Local');
+});
+
+test('the launch link carries the game options chosen before playing', () => {
+  const path = launchPath('quiz du dimanche', { shuffle: true, anonymous: false, teams: true });
+  assert.equal(path, '/host?quiz=quiz%20du%20dimanche&shuffle=1&anonymous=0&teams=1');
+  const [pathname, search] = path.split('?') as [string, string];
+  assert.deepEqual(parseRoute(pathname, `?${search}`, ''), {
+    name: 'host',
+    quiz: 'quiz du dimanche',
+    launch: { shuffle: true, anonymous: false, teams: true },
+  });
 });

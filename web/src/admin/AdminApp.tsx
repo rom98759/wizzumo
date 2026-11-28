@@ -5,6 +5,7 @@ import { useAccess } from '../net/useAccess.ts';
 import { ModeToggle } from '../ui/ModeToggle.tsx';
 import { pageTitle, type AdminPage } from '../router.ts';
 import { Editor } from './Editor.tsx';
+import { LiveBanner } from './LiveBanner.tsx';
 import { History } from './History.tsx';
 import { LiveGames } from './LiveGames.tsx';
 import { adminPath, useAdminNav } from './nav.ts';
@@ -60,6 +61,7 @@ export default function AdminApp({ initial }: { initial: AdminPage }) {
         <ModeToggle />
         <a className="btn btn-secondary btn-sm" href="/host">{t.admin.toHost}</a>
       </header>
+      <LiveBanner onMany={() => go({ view: 'games' })} />
       {page.view === 'list' ? <QuizList go={go} /> : page.view === 'games' ? <LiveGames /> : <History />}
     </div>
   );
