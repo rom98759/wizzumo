@@ -127,8 +127,8 @@ test('a correct answer scores once with speed and latency compensation', () => {
   const a = join('Alice');
   join('Bob');
   game.next();
-  clock.advance(10_400);
-  game.submitAnswer(a.playerId, 0, { choices: [0] }, 400); // 10 s really spent
+  clock.advance(10_200);
+  game.submitAnswer(a.playerId, 0, { choices: [0] }, 200); // 10 s really spent
   game.next();
   assert.equal(game.getPlayer(a.playerId)?.score, 750);
 });
