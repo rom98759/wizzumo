@@ -165,3 +165,7 @@ npm run dev:web             # front Vite (avec `npm start` à côté pour le ser
 
 `npm run e2e` joue une vraie partie (TV + téléphone + bots) et enregistre des captures dans `e2e-shots/` ;
 `npm run sim -- --players 300` simule une grosse partie.
+
+## Licence
+
+MIT, voir [LICENSE](LICENSE).
