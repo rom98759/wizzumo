@@ -1,0 +1,27 @@
+import { LIMITS } from '../../shared/validation.ts';
+import { THEME_IDS } from '../../shared/themes.ts';
+
+/** The quiz JSON format, built from the validator's own limits so the two cannot drift apart. */
+export const QUIZ_FORMAT = `Quiz JSON format:
+{ "title": string (1-${LIMITS.title} chars), "theme": ${THEME_IDS.map((t) => `"${t}"`).join(' | ')} (default "neutre"),
+  "shuffleQuestions": boolean (default false), "questions": [1-${LIMITS.questions} slides] }
+
+Every scored slide has: "question" (1-${LIMITS.question} chars), optional "timeLimit" (seconds, ${LIMITS.timeLimit[0]}-${LIMITS.timeLimit[1]}, default 20),
+"readTime" (seconds the question shows before answers open, ${LIMITS.readTime[0]}-${LIMITS.readTime[1]}, default 3),
+"points" (0 = no points, 1 = normal, 2 = double; default 1), "media" (null or {"type":"image","url":"https://..."}).
+
+Slide types ("type" field):
+- "quiz": multiple choice. "options": 2-6 strings (max ${LIMITS.option} chars), "correct": array of 0-based option indexes (at least one),
+  "shuffleAnswers": boolean.
+- "true_false": statement to judge. "correct": 0 = true (Vrai), 1 = false (Faux).
+- "poll": opinion vote, no right answer, no points. "options": 2-6 strings, "allowMultiple": boolean.
+- "slider": guess a number. "min", "max" (min < max), "step" (> 0, at most 10000 steps), "correct" (between min and max),
+  "margin" (full points within ±margin), "unit" (max ${LIMITS.unit} chars, e.g. "km").
+- "open": short typed answer. "accepted": 1-${LIMITS.openAccepted} accepted answers (max ${LIMITS.openAnswer} chars each);
+  case, accents and extra spaces are ignored when comparing.
+- "order": put items in order. "items": 3-6 strings listed in the CORRECT order (the game shuffles them).
+- "content": an information slide between questions, no answer. "title" (max ${LIMITS.contentTitle} chars), "body" (max ${LIMITS.body} chars),
+  "media"; needs at least a title, a body or an image. No question/timeLimit/points.
+
+Tips: the game is played on a TV with phones as buzzers, in French by default; keep questions short enough to read
+from a sofa and answers short enough for a phone button. Mix types, and a light, funny tone suits party games.`;

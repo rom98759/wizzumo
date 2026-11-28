@@ -12,3 +12,6 @@ player-app
 .env
 .env.*
 !.env.example
+
+# MCP server package
+mcp

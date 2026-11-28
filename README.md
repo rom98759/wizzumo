@@ -11,6 +11,7 @@ sur ton Wi-Fi.
 - 5 thèmes : neutre, Plateau télé, Kermesse, Copie corrigée, Stickers.
 - Animation au clavier, à la souris ou depuis une télécommande sur téléphone.
 - Éditeur de quiz en diaporama dans le navigateur (`/admin`), import/export JSON, historique.
+- Génération de quiz par une IA (Claude Code, Claude Desktop…) via un serveur MCP (`mcp/`).
 - Sons synthétisés dans le navigateur (aucun fichier audio), coupables à tout moment.
 
 ## Démarrer (Docker)
@@ -95,6 +96,28 @@ Champs facultatifs par question : `timeLimit` et `readTime` (secondes), `points`
 `media` (`{ "type": "image", "url": "…" }`), `shuffleAnswers`, `allowMultiple` (sondage). Thèmes :
 `neutre`, `plateau`, `kermesse`, `copie`, `stickers`. Un fichier invalide est ignoré ; pour savoir
 pourquoi, envoie-le à `POST /api/quizzes/import`, qui répond avec les erreurs en français.
+
+## Générer des quiz avec une IA (MCP)
+
+`mcp/` est un serveur MCP (stdio) qui donne à un assistant IA cinq outils : `list_quizzes`, `get_quiz`,
+`create_quiz`, `update_quiz`, `delete_quiz`. Il passe par l'API du jeu : le serveur Kahoot Local doit
+tourner (Docker ou `npm start`). L'IA reçoit le format des 7 types ; si un quiz est invalide, elle reçoit
+la liste des erreurs et se corrige.
+
+```bash
+cd mcp && npm install
+# Claude Code (Node 24 en chemin absolu : le client lance le serveur sans ton shell nvm)
+claude mcp add kahoot -e KAHOOT_URL=http://localhost:3000 -- "$(nvm which 24)" "$PWD/src/index.ts"
+```
+
+| Variable | Rôle |
+| --- | --- |
+| `KAHOOT_URL` | Adresse du serveur Kahoot Local (défaut `http://localhost:3000`). |
+| `KAHOOT_PASSWORD_FILE` | Fichier (chmod 600) contenant `ADMIN_PASSWORD`, si le serveur en a un. |
+| `KAHOOT_PASSWORD` | Même chose en clair dans la config du client : à éviter, préfère le fichier. |
+
+Ensuite, demande par exemple : « Crée un quiz de 10 questions sur les années 90, types variés, ton drôle ».
+L'IA renvoie le lien pour le jouer (`/host?quiz=…`) et celui pour le retoucher dans l'éditeur.
 
 ## Développement
 

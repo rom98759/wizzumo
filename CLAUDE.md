@@ -8,7 +8,7 @@ Statut : refonte plans 1 et 2 fusionnée dans `main` (2026-11-28), premier jalon
 - Plan 1 (fait) : serveur TypeScript — moteur, stockage, API HTTP, temps réel, simulation.
 - Plan 2 (fait) : app web unique `web/` (TV, joueur, télécommande), 5 thèmes, Docker, `TRUST_PROXY`, e2e.
 - Plan 3a (fait) : éditeur `/admin` (liste, import/export, éditeur diaporama, autosave + brouillons locaux,
-  images, historique). Plan 3 restant : serveur MCP de génération de quiz, préparation publication.
+  images, historique). Plan 3b (fait) : serveur MCP `mcp/`. Reste : préparation publication.
   Restes de l'ancienne version encore présents : `admin-app/`, `shared/components`, `shared/utils`,
   `shared/themes.js` (non utilisés par le nouveau code, à supprimer au plan 3). Attention :
   `shared/questionTypes/*.ts` est le NOUVEAU validateur par type (utilisé par `validation.ts`).
@@ -46,6 +46,9 @@ Aucune DB : parties en mémoire, quiz et historique en JSON dans `DATA_DIR` (dé
   la demande par `useTheme`). Logique pure dans des `.ts` testés par `tests/web/`.
 - `server/createServer.ts` assemble tout ; `server/index.ts` = point d'entrée (config env, seed,
   arrêt propre SIGINT/SIGTERM).
+- `mcp/` : package séparé (SDK MCP officiel), serveur stdio qui appelle l'API HTTP (`api.ts`, login auto par
+  cookie) ; `tools.ts` = 5 outils purs testés par `tests/mcp/` contre la vraie app ; `guide.ts` = format des
+  quiz construit depuis `LIMITS`/`THEME_IDS` ; env `KAHOOT_URL`, `KAHOOT_PASSWORD_FILE`/`KAHOOT_PASSWORD`.
 - Variables d'env : `PORT`, `DATA_DIR`, `WEB_DIR`, `ADMIN_PASSWORD`, `SESSION_SECRET`, `PUBLIC_URL`,
   `TRUST_PROXY` (nombre de proxys de confiance devant le serveur, défaut 0 ; 1 derrière Nginx Proxy Manager).
 
@@ -61,6 +64,7 @@ npm run build        # front Vite → public/
 npm run size         # budget du bundle joueur (≤ 100 KB gzip), après build
 npm run dev:web      # Vite avec proxy vers le serveur :3000
 docker compose up -d --build   # image node:24-slim, données dans ./data, healthcheck /api/session
+cd mcp && npm install  # serveur MCP (stdio) ; npm run check dans mcp/ pour ses types
 npm run e2e          # vraie partie : serveur + Chrome headless TV/téléphone + bots, captures dans e2e-shots/
 ```
 
