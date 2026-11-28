@@ -106,6 +106,22 @@ test('public url is used for the join link', async (t) => {
   const changed = await call(host, 'host:setJoinBase', { base: 'http://192.168.1.50:3000/' });
   assert.equal(changed.joinUrl, `http://192.168.1.50:3000/?code=${created.code}`);
   assert.equal((await call(host, 'host:setJoinBase', { base: 'javascript:alert(1)' })).ok, false);
+  // a corrected address can be corrected again (typo), then put back to the detected one
+  const again = await call(host, 'host:setJoinBase', { base: 'http://192.168.1.51:3000' });
+  assert.equal(again.joinUrl, `http://192.168.1.51:3000/?code=${created.code}`);
+  const auto = await call(host, 'host:setJoinBase', { base: '' });
+  assert.equal(auto.joinUrl, `https://quiz.example.org/?code=${created.code}`);
+});
+
+test('the address corrected on this screen is reused by its next games', async (t) => {
+  const b = await boot();
+  t.after(b.close);
+  const host = await b.client();
+  const created = await call(host, 'host:create', { quizId: b.quizId, origin: 'http://localhost:3000', joinBase: 'http://192.168.1.50:3000/' });
+  assert.equal(created.joinUrl, `http://192.168.1.50:3000/?code=${created.code}`);
+  assert.equal(created.joinUrlCertain, true);
+  const bad = await call(host, 'host:create', { quizId: b.quizId, origin: 'http://192.168.1.9:3000', joinBase: 'javascript:alert(1)' });
+  assert.equal(bad.joinUrl, `http://192.168.1.9:3000/?code=${bad.code}`, 'an unusable saved address falls back to detection');
 });
 
 test('host create requires auth when password set', async (t) => {

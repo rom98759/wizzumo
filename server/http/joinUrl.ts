@@ -46,3 +46,15 @@ export function resolveJoinBase(p: {
   }
   return { base: `http://localhost:${p.port}`, certain: false };
 }
+
+/** An address typed on the TV: http(s) only, path kept, trailing slash dropped; null when unusable. */
+export function parseJoinBase(input: string): string | null {
+  let url: URL;
+  try {
+    url = new URL(input.trim());
+  } catch {
+    return null;
+  }
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
+  return `${url.origin}${url.pathname}`.replace(/\/+$/, '');
+}

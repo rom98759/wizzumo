@@ -7,6 +7,7 @@ import { Field } from '../ui/Field.tsx';
 import { nextLabel } from './keys.ts';
 import s from './host.module.css';
 import { TeamsPanel } from './TeamsPanel.tsx';
+import { rememberJoinBase } from './joinBase.ts';
 
 type LobbyView = Extract<HostView, { phase: 'lobby' }>;
 
@@ -32,10 +33,10 @@ export function Lobby({ view, join, socket, onJoinInfo, onNext }: {
         <img className={s.qr} src={join.qr} alt={t.lobby.qrAlt} />
         <p className={s.joinUrl}>{t.lobby.goTo(displayUrl(join.joinUrl))}</p>
         <p className={`${s.joinCode} num`} aria-label={t.lobby.codeLabel(view.code)}>{spacedCode(view.code)}</p>
-        {!join.joinUrlCertain && !editUrl && (
+        {!editUrl && (
           <p className={s.warn}>
-            {t.lobby.urlUncertain}{' '}
-            <button className="btn btn-ghost" type="button" onClick={() => setEditUrl(true)}>{t.lobby.fixUrl}</button>
+            {!join.joinUrlCertain && <>{t.lobby.urlUncertain}{' '}</>}
+            <button className="btn btn-ghost btn-sm" type="button" onClick={() => setEditUrl(true)}>{join.joinUrlCertain ? t.lobby.editUrl : t.lobby.fixUrl}</button>
           </p>
         )}
         {editUrl && <JoinBaseForm socket={socket} initial={join.joinUrl.replace(/\/\?code=\d+$/, '')} onDone={(j) => { if (j) onJoinInfo(j); setEditUrl(false); }} />}
@@ -97,6 +98,13 @@ function JoinBaseForm({ socket, initial, onDone }: { socket: KClient; initial: s
     const r = await emitAck(socket, 'host:setJoinBase', { base });
     setBusy(false);
     if (!r.ok) return setError(t.lobby.urlInvalid);
+    rememberJoinBase(localStorage, base.trim());
+    onDone(r);
+  }
+  async function automatic() {
+    const r = await emitAck(socket, 'host:setJoinBase', { base: '' });
+    if (!r.ok) return setError(t.lobby.urlInvalid);
+    rememberJoinBase(localStorage, null);
     onDone(r);
   }
   return (
@@ -104,6 +112,7 @@ function JoinBaseForm({ socket, initial, onDone }: { socket: KClient; initial: s
       <Field label={t.lobby.urlLabel} help={t.lobby.urlHelp} error={error} inputMode="url" value={base} onChange={(e) => setBase(e.target.value)} />
       <div className={s.row}>
         <button className="btn btn-secondary" type="button" onClick={() => onDone(null)}>{t.lobby.cancel}</button>
+        <button className="btn btn-ghost" type="button" onClick={() => void automatic()}>{t.lobby.autoUrl}</button>
         <button className="btn btn-primary" type="submit" aria-busy={busy}>{t.lobby.saveUrl}</button>
       </div>
     </form>

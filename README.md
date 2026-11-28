@@ -50,8 +50,9 @@ Sans Docker : Node.js 24, puis `npm install && npm run build && npm start`.
      (rien ne s'affiche sur la TV, personne d'autre ne peut prendre la main). Suivant, pause, son, classement on/off, terminer, aperçu de la
      question suivante.
 
-Si le QR code des joueurs pointe vers une mauvaise adresse (Docker, plusieurs cartes réseau), corrige-la
-dans la salle d'attente ou fixe `PUBLIC_URL`.
+Si le QR code des joueurs pointe vers une mauvaise adresse (Docker, plusieurs cartes réseau), clique
+« Modifier l'adresse » dans la salle d'attente : elle est gardée sur cette TV pour les parties suivantes
+(« Adresse automatique » revient à la détection). Ou fixe `PUBLIC_URL` une fois pour toutes.
 
 ## Configuration (`.env`)
 

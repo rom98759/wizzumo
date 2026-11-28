@@ -8,6 +8,7 @@ import { useRoom } from '../net/useRoom.ts';
 import { useSfx } from '../audio/useSfx.ts';
 import { toggleFullscreen } from './fullscreen.ts';
 import { hostAction } from './keys.ts';
+import { savedJoinBase } from './joinBase.ts';
 import { Lobby } from './Lobby.tsx';
 import { Login } from './Login.tsx';
 import { QuizPicker } from './QuizPicker.tsx';
@@ -50,7 +51,8 @@ export default function HostApp({ quiz }: { quiz: string | null }) {
 
   const create = async (quizId: string) => {
     setError(null);
-    const r = await emitAck(socket, 'host:create', { quizId, origin: location.origin });
+    const joinBase = savedJoinBase(localStorage);
+    const r = await emitAck(socket, 'host:create', { quizId, origin: location.origin, ...(joinBase ? { joinBase } : {}) });
     if (!r.ok) return setError(r.error === 'auth' ? t.picker.authLost : t.picker.createFailed);
     const saved = { code: r.code, hostToken: r.hostToken };
     session.saveHost(saved);

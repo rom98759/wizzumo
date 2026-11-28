@@ -10,7 +10,7 @@ import type { Clock } from '../engine/clock.ts';
 import type { ChangeScope } from '../engine/game.ts';
 import { TEAM_PRESETS } from '../engine/teams.ts';
 import type { Auth } from '../http/auth.ts';
-import { resolveJoinBase } from '../http/joinUrl.ts';
+import { parseJoinBase, resolveJoinBase } from '../http/joinUrl.ts';
 import { createRateLimiter } from '../http/rateLimit.ts';
 import type { HistoryStore } from '../store/historyStore.ts';
 import type { QuizStore } from '../store/quizStore.ts';
@@ -282,13 +282,16 @@ export function attachSockets(io: IO, deps: SocketDeps): { closeAll(): void } {
       const quiz = deps.quizzes.get(str(p.quizId));
       if (!quiz) return fail('quiz');
       const room = registry.create(quiz, onChange);
-      room.join = resolveJoinBase({
+      room.detectedJoin = resolveJoinBase({
         publicUrl: deps.cfg.publicUrl,
         hostOrigin: str(p.origin) || null,
         port: deps.port,
         inDocker: deps.cfg.inDocker,
         interfaces: (deps.interfaces ?? os.networkInterfaces)(),
       });
+      // the address this TV corrected in an earlier game wins over detection
+      const saved = parseJoinBase(str(p.joinBase));
+      room.join = saved ? { base: saved, certain: true } : room.detectedJoin;
       attachController(socket, room);
       touch(room);
       return { ok: true, code: room.code, hostToken: room.hostToken, ...(await joinInfo(room)) };
@@ -305,14 +308,14 @@ export function attachSockets(io: IO, deps: SocketDeps): { closeAll(): void } {
     on('host:setJoinBase', async (p) => {
       const room = controlled(socket);
       if (!room) return fail('role');
-      let url: URL;
-      try {
-        url = new URL(str(p.base));
-      } catch {
-        return fail('url');
+      // an empty address goes back to the detected one
+      if (str(p.base).trim() === '') {
+        room.join = room.detectedJoin;
+        return { ok: true, ...(await joinInfo(room)) };
       }
-      if (url.protocol !== 'http:' && url.protocol !== 'https:') return fail('url');
-      room.join = { base: `${url.origin}${url.pathname}`.replace(/\/+$/, ''), certain: true };
+      const base = parseJoinBase(str(p.base));
+      if (!base) return fail('url');
+      room.join = { base, certain: true };
       return { ok: true, ...(await joinInfo(room)) };
     });
 

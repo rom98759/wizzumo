@@ -14,6 +14,8 @@ export type Room = {
   /** playerId -> the one socket currently speaking for that player */
   playerSockets: Map<string, string>;
   join: { base: string; certain: boolean } | null;
+  /** what the server found by itself, to go back to after a manual correction */
+  detectedJoin: { base: string; certain: boolean } | null;
   hostGraceTimer: unknown;
   idleTimer: unknown;
   historySaved: boolean;
@@ -58,6 +60,7 @@ export function createRoomRegistry(deps: { clock: Clock; random?: () => number; 
       controllers: new Set(),
       playerSockets: new Map(),
       join: null,
+      detectedJoin: null,
       hostGraceTimer: null,
       idleTimer: null,
       historySaved: false,

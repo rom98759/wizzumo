@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type os from 'node:os';
-import { resolveJoinBase } from '../../server/http/joinUrl.ts';
+import { parseJoinBase, resolveJoinBase } from '../../server/http/joinUrl.ts';
 
 type Ifaces = NodeJS.Dict<os.NetworkInterfaceInfo[]>;
 
@@ -60,4 +60,12 @@ test('no usable interface gives localhost, uncertain', () => {
     base: 'http://localhost:3000',
     certain: false,
   });
+});
+
+test('a typed join address keeps its path, drops the trailing slash, and must be http(s)', () => {
+  assert.equal(parseJoinBase('http://192.168.1.50:3000/'), 'http://192.168.1.50:3000');
+  assert.equal(parseJoinBase(' https://quiz.example.org/soiree/ '), 'https://quiz.example.org/soiree');
+  assert.equal(parseJoinBase('javascript:alert(1)'), null);
+  assert.equal(parseJoinBase('192.168.1.50'), null);
+  assert.equal(parseJoinBase(''), null);
 });
