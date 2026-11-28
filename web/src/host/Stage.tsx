@@ -8,6 +8,8 @@ import { Paused } from './screens/Paused.tsx';
 import { Podium } from './screens/Podium.tsx';
 import { Question } from './screens/Question.tsx';
 import { Reveal } from './screens/Reveal.tsx';
+import { screenAnnouncement, screenKey } from '../ui/screen.ts';
+import { useScreenChange } from '../ui/useScreenChange.ts';
 import s from './host.module.css';
 
 type InGame = Exclude<HostView, { phase: 'lobby' }>;
@@ -15,8 +17,10 @@ type InGame = Exclude<HostView, { phase: 'lobby' }>;
 export function Stage({ view, socket }: { view: InGame; socket: KClient }) {
   const running = view.phase === 'reading' || view.phase === 'answering';
   const key = 'progress' in view ? view.progress.index : -1;
+  const live = useScreenChange(screenKey(view), screenAnnouncement(view));
   return (
     <div className={s.stage}>
+      <p className="sr-only" role="status">{live}</p>
       <Screen view={view} key={`${view.phase}-${key}`} />
       <div className={s.stageBar}>
         <button className={`btn btn-ghost ${s.mute}`} type="button" aria-pressed={view.muted} onClick={() => socket.emit('host:settings', { muted: !view.muted })}>

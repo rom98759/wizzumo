@@ -143,3 +143,8 @@ Source : `design/04-assemblage.html`. Les autres thèmes redéfinissent les mêm
 - 2026-11-27 — configurable : « thèmes + retouches ; plus tard ajouter des thèmes ensemble, pas libre » → noté.
 - 2026-11-27 — étape 1 : « tout est bien, ajoute un neutre, tout configurable ; le tabloïd pas sûr »
   → système de thèmes : neutre par défaut + 4 thèmes ; tabloïd en réserve.
+- 2026-11-28 — Accessibilité : `--text-3` passe à 4.5:1 minimum (testé sur `--bg` et `--surface`, tous thèmes) ;
+  `--focus` ≥ 3:1 sur `--bg`. Mauvaises réponses à la correction : plus d'opacité, la tuile perd son
+  remplissage (fond `--surface-2`, texte `--text`) et garde sa couleur en cadre. Anneau de focus des tuiles
+  joueur = espace `--bg` + anneau `--focus`. Changement d'écran : focus sur le `h1` si le focus est perdu,
+  sinon annonce dans une région `role=status`.

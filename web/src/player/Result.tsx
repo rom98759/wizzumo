@@ -21,7 +21,7 @@ export function Result({ view }: { view: RevealView }) {
   return (
     <Phone progress={view.progress} me={view.me}>
       <div className={`${s.result} ${s[tone]} num`} role="status">
-        <div className={s.big}>{r.title[tone](result.answered)}</div>
+        <h1 className={s.big}>{r.title[tone](result.answered)}</h1>
         {result.points > 0 && <div className={s.gain}>+&nbsp;{formatPoints(result.points)}</div>}
         {answer && <p>{r.answerWas(answer)}</p>}
         <div className={s.badgeLine}>

@@ -24,7 +24,9 @@
 }
 .shape { width: 40px; height: 40px; flex: none; fill: currentColor; }
 .ansText { flex: 1; }
-.ansDim { opacity: 0.32; }
+/* Wrong answers lose their fill, not their contrast: the colour stays as a frame, the text stays fully readable. */
+.ansDim { background: var(--surface-2); color: var(--text); box-shadow: inset 0 0 0 4px var(--ans); }
+.ansDim .shape { fill: var(--ans); }
 .ansOk { box-shadow: 0 0 0 6px var(--bg), 0 0 0 12px var(--success); }
 
 .timer { display: flex; align-items: center; gap: var(--space-5); }
@@ -104,7 +106,7 @@
 .barCol { width: 7rem; display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; gap: var(--space-2); transition: opacity var(--dur-base) var(--ease-out); }
 /* count sits on top of its bar; the bar takes its share of what is left under the count */
 .barTrack { width: 100%; height: 100%; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: var(--space-1); }
-.barDim { opacity: 0.32; }
+.barDim .bar { background: var(--surface-2); box-shadow: inset 0 0 0 3px var(--ans); }
 .barCount { font-size: var(--step-3); font-weight: 800; line-height: 1.2; }
 .bar {
   width: 100%; flex: 0 0 calc(var(--h) * (100% - 2.5em)); min-height: 6px;

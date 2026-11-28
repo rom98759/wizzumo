@@ -6,6 +6,7 @@ import { t } from '../i18n/fr.ts';
 import { fieldError } from './editor.ts';
 import { Check, NumberField } from './form.tsx';
 import { FoldButton } from './SlideList.tsx';
+import { useConfirmFocus } from './useConfirmFocus.ts';
 import s from './editor.module.css';
 
 export const TYPE_ORDER: QuestionType[] = ['quiz', 'true_false', 'poll', 'slider', 'open', 'order', 'content'];
@@ -38,6 +39,7 @@ export function SettingsPanel({ q, index, issues, patch, setType, onDuplicate, o
   image: ReactNode;
 }) {
   const [confirm, setConfirm] = useState(false);
+  const focus = useConfirmFocus(confirm);
   const err = (field: string) => fieldError(issues, index, field);
   return (
     <aside className={s.settings} aria-label={t.editor.settings}>
@@ -82,11 +84,11 @@ export function SettingsPanel({ q, index, issues, patch, setType, onDuplicate, o
             <span>{t.editor.deleteAsk}</span>
             <div className={s.inlineBtns}>
               <button className="btn btn-danger btn-sm" type="button" onClick={() => { setConfirm(false); onDelete(); }}>{t.admin.delete}</button>
-              <button className="btn btn-secondary btn-sm" type="button" onClick={() => setConfirm(false)}>{t.editor.cancel}</button>
+              <button ref={focus.cancel} className="btn btn-secondary btn-sm" type="button" onClick={() => setConfirm(false)}>{t.editor.cancel}</button>
             </div>
           </div>
         ) : (
-          <button className="btn btn-ghost btn-sm" type="button" onClick={() => setConfirm(true)}>{t.editor.delete}</button>
+          <button ref={focus.ask} className="btn btn-ghost btn-sm" type="button" onClick={() => setConfirm(true)}>{t.editor.delete}</button>
         )}
       </div>
     </aside>

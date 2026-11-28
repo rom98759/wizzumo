@@ -24,6 +24,7 @@ export function Reveal({ view }: { view: RevealView }) {
   const q = view.question;
   return (
     <main className={`${s.tv} ${s.revealGrid}`}>
+      <h1 className="sr-only">{t.remote.phase.reveal} : {q.question}</h1>
       <div className={`${s.meta} num`}>
         <span>{t.progress(view.progress.index + 1, view.progress.total)}</span>
         <span className={s.metaQ}>{q.question}</span>
@@ -60,7 +61,7 @@ function RevealBody({ q, reveal, shown, players }: { q: PublicQuestion; reveal: 
           </div>
           <div className={s.answers}>
             {options.map((o, i) => (
-              <div key={i} className={`${s.ans} ${s.ansSlim} ${tone(i)}`} style={ansVars(i)}>
+              <div key={i} className={`${s.ans} ${s.ansSlim} ${tone(i)}`} style={tone(i) === s.ansDim ? ansColorVars(i) : ansVars(i)}>
                 <Shape index={i} className={s.shape} />
                 <span className={s.ansText}>{o}</span>
                 <span className="sr-only">{t.tv.votes(reveal.counts[i] ?? 0)}</span>

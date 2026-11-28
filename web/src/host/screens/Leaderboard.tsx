@@ -23,6 +23,7 @@ export function Leaderboard({ view }: { view: LeaderboardView }) {
   const left = view.progress.total - view.progress.index - 1;
   return (
     <main className={`${s.tv} ${s.boardGrid}`}>
+      <h1 className="sr-only">{t.remote.phase.leaderboard}</h1>
       <Fact facts={view.facts} players={view.players} seed={view.progress.index} sub={false} />
       <Board rows={rows} />
       <div className={`${s.meta} num`}>

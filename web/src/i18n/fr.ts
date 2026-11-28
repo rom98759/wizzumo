@@ -243,6 +243,7 @@ export const t = {
     importNotJson: (name: string) => `« ${name} » n’est pas un fichier JSON lisible.`,
     importFailed: (name: string) => `« ${name} » n’a pas été importé :`,
     networkError: 'Serveur injoignable. Vérifie qu’il tourne puis réessaie.',
+    named: (action: string, title: string) => `${action} « ${title} »`,
     importTooBig: 'Fichier trop lourd (1 Mo maximum). Les images doivent être des liens, pas incluses dans le fichier.',
     search: 'Rechercher un quiz',
     searchPlaceholder: 'Rechercher…',

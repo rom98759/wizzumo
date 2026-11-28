@@ -14,6 +14,8 @@ import { Leaderboard, Podium } from './Standing.tsx';
 import s from './player.module.css';
 import { ModeToggle } from '../ui/ModeToggle.tsx';
 import { useTheme } from '../ui/useTheme.ts';
+import { screenAnnouncement, screenKey } from '../ui/screen.ts';
+import { useScreenChange } from '../ui/useScreenChange.ts';
 import { Closed, Status } from './Status.tsx';
 
 const session = createSession(sessionStorage);
@@ -66,11 +68,16 @@ export default function PlayerApp({ initialCode }: { initialCode: string | null 
     );
   }
 
-  const view = room.view;
+  return <InGame view={room.view} socket={socket} connected={room.connected} />;
+}
+
+function InGame({ view, socket, connected }: { view: PlayerView; socket: ReturnType<typeof connect>; connected: boolean }) {
+  const live = useScreenChange(screenKey(view), screenAnnouncement(view));
   return (
     <>
       <PlayerScreen view={view} socket={socket} />
-      {!room.connected && <p className={s.banner} role="status">{t.reconnecting}</p>}
+      <p className="sr-only" role="status">{live}</p>
+      {!connected && <p className={s.banner} role="status">{t.reconnecting}</p>}
     </>
   );
 }

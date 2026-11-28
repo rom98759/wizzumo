@@ -4,7 +4,7 @@
 [data-theme="copie"] {
   color-scheme: light;
   --bg: oklch(0.99 0.005 95); --surface: oklch(0.96 0.01 95); --surface-2: oklch(0.92 0.015 95); --border: oklch(0.85 0.05 240);
-  --text: oklch(0.35 0.12 265); --text-2: oklch(0.45 0.08 265); --text-3: oklch(0.56 0.06 265);
+  --text: oklch(0.35 0.12 265); --text-2: oklch(0.45 0.08 265); --text-3: oklch(0.5 0.06 265);
   --accent: oklch(0.55 0.21 28); --accent-hover: oklch(0.5 0.21 28); --accent-press: oklch(0.46 0.2 28); --accent-fg: oklch(0.99 0.005 95);
   --success: oklch(0.5 0.13 150); --success-soft: oklch(0.94 0.05 150);
   --danger: oklch(0.52 0.21 28); --danger-soft: oklch(0.95 0.03 28);

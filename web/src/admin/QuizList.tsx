@@ -23,6 +23,15 @@ export function QuizList({ go }: { go: (page: AdminPage) => void }) {
   };
   useEffect(load, []);
 
+  // The confirm replaces the row's buttons: keep the focus on the row instead of losing it to the page.
+  const lastConfirm = useRef<string | null>(null);
+  useEffect(() => {
+    const at = (attr: string, id: string) => document.querySelector<HTMLElement>(`[${attr}="${CSS.escape(id)}"]`);
+    if (confirmId) at('data-cancel', confirmId)?.focus();
+    else if (lastConfirm.current) (at('data-delete', lastConfirm.current) ?? document.querySelector<HTMLElement>('main h1'))?.focus();
+    lastConfirm.current = confirmId;
+  }, [confirmId]);
+
   const importFile = async (e: ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
     e.target.value = '';
@@ -77,7 +86,7 @@ export function QuizList({ go }: { go: (page: AdminPage) => void }) {
   return (
     <main className={s.page}>
       <div className={s.pageHead}>
-        <h1 className={s.h1}>{t.admin.quizzesTitle}</h1>
+        <h1 className={s.h1} tabIndex={-1}>{t.admin.quizzesTitle}</h1>
         {actions}
       </div>
 
@@ -134,15 +143,15 @@ export function QuizList({ go }: { go: (page: AdminPage) => void }) {
                 <div className={s.rowActions} role="group" aria-label={t.admin.deleteAsk(q.title)}>
                   <span className={s.confirmText}>{t.admin.deleteAsk(q.title)}</span>
                   <button className="btn btn-danger btn-sm" type="button" aria-busy={busy === q.id} onClick={() => void remove(q.id)}>{t.admin.delete}</button>
-                  <button className="btn btn-secondary btn-sm" type="button" onClick={() => setConfirmId(null)}>{t.lobby.cancel}</button>
+                  <button className="btn btn-secondary btn-sm" type="button" data-cancel={q.id} onClick={() => setConfirmId(null)}>{t.lobby.cancel}</button>
                 </div>
               ) : (
                 <div className={s.rowActions}>
-                  <a className="btn btn-secondary btn-sm" href={`/host?quiz=${encodeURIComponent(q.id)}`}>{t.admin.play}</a>
-                  <button className="btn btn-ghost btn-sm" type="button" onClick={() => go({ view: 'edit', id: q.id })}>{t.admin.edit}</button>
-                  <button className="btn btn-ghost btn-sm" type="button" aria-busy={busy === q.id} onClick={() => void duplicate(q.id)}>{t.admin.duplicate}</button>
-                  <a className="btn btn-ghost btn-sm" href={api.exportUrl(q.id)} download>{t.admin.export}</a>
-                  <button className="btn btn-ghost btn-sm" type="button" onClick={() => setConfirmId(q.id)}>{t.admin.delete}</button>
+                  <a className="btn btn-secondary btn-sm" href={`/host?quiz=${encodeURIComponent(q.id)}`} aria-label={t.admin.named(t.admin.play, q.title)}>{t.admin.play}</a>
+                  <button className="btn btn-ghost btn-sm" type="button" aria-label={t.admin.named(t.admin.edit, q.title)} onClick={() => go({ view: 'edit', id: q.id })}>{t.admin.edit}</button>
+                  <button className="btn btn-ghost btn-sm" type="button" aria-label={t.admin.named(t.admin.duplicate, q.title)} aria-busy={busy === q.id} onClick={() => void duplicate(q.id)}>{t.admin.duplicate}</button>
+                  <a className="btn btn-ghost btn-sm" href={api.exportUrl(q.id)} aria-label={t.admin.named(t.admin.export, q.title)} download>{t.admin.export}</a>
+                  <button className="btn btn-ghost btn-sm" type="button" data-delete={q.id} aria-label={t.admin.named(t.admin.delete, q.title)} onClick={() => setConfirmId(q.id)}>{t.admin.delete}</button>
                 </div>
               )}
             </li>
