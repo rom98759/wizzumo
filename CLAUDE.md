@@ -4,10 +4,9 @@
 Kahoot Local : alternative libre et gratuite à Kahoot, auto-hébergeable (Docker local, puis VPS).
 Écran principal sur TV, joueurs sur téléphone/tablette/PC, solo ou en équipes ; animateur au
 clavier/souris ou via une télécommande téléphone (`/host/remote`). UI en français uniquement.
-Statut : refonte complète en cours sur la branche `rewrite`.
+Statut : refonte plans 1 et 2 fusionnée dans `main` (2026-11-28), premier jalon jouable.
 - Plan 1 (fait) : serveur TypeScript — moteur, stockage, API HTTP, temps réel, simulation.
-- Plan 2 (fait, en attente du test réel de Romain avant merge sur `main`) : app web unique `web/`
-  (TV, joueur, télécommande), 5 thèmes, Docker, `TRUST_PROXY`, e2e.
+- Plan 2 (fait) : app web unique `web/` (TV, joueur, télécommande), 5 thèmes, Docker, `TRUST_PROXY`, e2e.
 - Plan 3 : éditeur/admin de quiz, serveur MCP de génération de quiz, préparation publication.
   Restes de l'ancienne version encore présents : `admin-app/`, `shared/components`, `shared/utils`,
   `shared/questionTypes`, `shared/themes.js` (non utilisés par le nouveau code, à supprimer au plan 3).
