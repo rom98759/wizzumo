@@ -73,6 +73,9 @@ npm run e2e          # vraie partie : serveur + Chrome headless TV/téléphone +
 - Cible : alias ssh `vps`, dossier `~/kahoot-local` (clone git du dépôt), `compose.vps.yaml` (aucun port publié, réseau externe
   `nginx-proxy-network`, conteneur `kahoot-local`). URL : https://quiz.caillier-romain.fr (DNS Cloudflare déjà en place).
 - `.env` sur le VPS uniquement (chmod 600) : `ADMIN_PASSWORD`, `SESSION_SECRET`, `PUBLIC_URL`, `TRUST_PROXY=2` (Cloudflare + NPM), `KAHOOT_UID`/`KAHOOT_GID`.
+- Quiz locaux copiés sur le VPS par `tar -C data -cf - quizzes uploads | ssh vps 'tar -C ~/kahoot-local/data -xf -'` (pas de rsync sur le VPS).
+- MCP : serveur `kahoot` = Docker local, serveur `kahoot-vps` (portée user) = `KAHOOT_URL=https://quiz.caillier-romain.fr`,
+  mot de passe lu dans `~/.config/kahoot-local/vps-admin-password` (chmod 600, copié depuis le `.env` du VPS).
 - Mise à jour : `ssh vps 'cd ~/kahoot-local && git pull --ff-only && docker compose -f compose.vps.yaml up -d --build'`.
 - Nginx Proxy Manager (UI sur 127.0.0.1:81 du VPS, via tunnel ssh) : hôte `quiz.caillier-romain.fr` → `http://kahoot-local:3000`,
   « Websockets Support » coché, certificat Let's Encrypt + Force SSL.
