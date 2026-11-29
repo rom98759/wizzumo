@@ -93,7 +93,7 @@ npm run e2e          # vraie partie : serveur + Chrome headless TV/téléphone +
   le thème de jeu va sur `<body>` (`useTheme`) ou sur un conteneur `data-theme` (aperçus de l'éditeur).
 - Télécommande : plus de QR sur la TV ; `GET /api/rooms` (admin) donne le lien `remotePath` de chaque partie.
   Les télécommandes sont aussi dans le salon `remote:<code>` et reçoivent `game.remoteView()` (= vue TV + `live`,
-  votes en direct) ; la TV ne reçoit jamais `live`. TV sans partie : `screen:wait` → petit nom ; le téléphone lance via
+  votes en direct, + `roster` : juste/faux de chaque joueur pendant les réponses) ; la TV ne reçoit jamais `live`. TV sans partie : `screen:wait` → petit nom ; le téléphone lance via
   `POST /api/screens/:label/launch` (sockets ↔ HTTP reliés par `screens` dans `createServer.ts`).
 - Sessions navigateur : `kl:host` (écran TV) et `kl:remote` (télécommande) séparés ; `/host?quiz=` crée toujours la partie demandée.
 - Admin : `<dialog>` natif pour les modales ; la remise à zéro `* { margin: 0 }` impose `margin: auto` pour la centrer.

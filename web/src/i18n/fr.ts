@@ -253,6 +253,10 @@ export const t = {
   },
   remote: {
     title: 'Télécommande',
+    who: 'Qui a trouvé',
+    whoLabel: 'Réponse de chaque joueur',
+    whoSummary: (right: number, wrong: number, waiting: number) => `${right} juste${right > 1 ? 's' : ''} · ${wrong} faux${waiting ? ` · ${waiting} réfléchi${waiting > 1 ? 'ssent' : 't'}` : ''}`,
+    status: { right: 'juste', partial: 'à moitié juste', wrong: 'faux', voted: 'a voté', waiting: 'réfléchit encore' } as Record<string, string>,
     expired: 'Lien de télécommande expiré',
     expiredHint: 'Reprends la main depuis « Parties en cours » : touche « Piloter » sur la partie de la TV.',
     toGames: 'Parties en cours',

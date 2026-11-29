@@ -88,7 +88,9 @@ export type HostView = HostCommon &
   );
 
 /** What the remote gets: the screen's view plus the answers as they arrive (votes, values, texts). */
-export type RemoteView = HostView & { live: Reveal | PollReveal | null };
+/** One player's answer as the remote sees it, before the reveal too; never sent to the TV or the phones. */
+export type RosterEntry = { id: string; name: string; avatar: string; status: 'waiting' | 'right' | 'partial' | 'wrong' | 'voted'; elapsedMs: number | null };
+export type RemoteView = HostView & { live: Reveal | PollReveal | null; roster: RosterEntry[] | null };
 
 type PlayerCommon = { code: string; quizTitle: string; theme: ThemeId; mode: GameMode; me: PlayerEntry; paused: boolean };
 

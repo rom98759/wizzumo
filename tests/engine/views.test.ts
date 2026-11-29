@@ -7,14 +7,15 @@ import { Q, makeQuiz } from '../helpers/quizzes.ts';
 
 function setup(questions: Record<string, unknown>[], playerCount = 2, random?: () => number) {
   const changes: ChangeScope[] = [];
-  const game = new Game({ code: '123456', quiz: makeQuiz(questions), clock: fakeClock(), onChange: (s) => changes.push(s), random });
+  const clock = fakeClock();
+  const game = new Game({ code: '123456', quiz: makeQuiz(questions), clock, onChange: (s) => changes.push(s), random });
   const ids: string[] = [];
   for (let i = 0; i < playerCount; i++) {
     const r = game.addPlayer({ name: `P${i}`, avatar: '🐱', color: '#ff0000' });
     assert.ok(r.ok);
     ids.push(r.playerId);
   }
-  return { game, ids, changes };
+  return { game, ids, changes, clock };
 }
 
 function pv<P extends PlayerView['phase']>(game: Game, id: string, phase: P): Extract<PlayerView, { phase: P }> {
@@ -266,4 +267,26 @@ test('the remote sees the votes as they come in, the TV screen does not', () => 
   game.next();
   game.next();
   assert.equal(game.remoteView().live, null, 'between questions there is nothing live');
+});
+
+test('the remote sees who is right or wrong while they answer, fastest first', () => {
+  const { game, ids, clock } = setup([Q.quiz(), Q.poll()], 3);
+  const [a, b, c] = ids as [string, string, string];
+  game.next();
+  clock.advance(1000);
+  game.submitAnswer(b, 0, { choices: [1] }, 0);
+  clock.advance(1000);
+  game.submitAnswer(a, 0, { choices: [0] }, 0);
+  const roster = game.remoteView().roster!;
+  assert.deepEqual(roster.map((r) => [r.id, r.status]), [[b, 'wrong'], [a, 'right'], [c, 'waiting']]);
+  assert.ok(!('roster' in game.hostView()), 'the TV never gets it');
+  const forC = pv(game, c, 'answering');
+  assert.ok(!JSON.stringify(forC).includes('"wrong"'), 'nor do the players');
+  game.submitAnswer(c, 0, { choices: [0] }, 0);
+  assert.equal(game.remoteView().phase, 'reveal');
+  assert.equal(game.remoteView().roster!.find((r) => r.id === c)!.status, 'right', 'still there at the reveal');
+  game.next();
+  game.next();
+  game.submitAnswer(a, 1, { choices: [1] }, 0);
+  assert.equal(game.remoteView().roster!.find((r) => r.id === a)!.status, 'voted', 'a poll has no right answer');
 });

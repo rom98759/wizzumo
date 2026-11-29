@@ -5,6 +5,7 @@ import type {
   GameMode,
   HostView,
   MyResult,
+  RosterEntry,
   Phase,
   PlayerEntry,
   PlayerView,
@@ -248,4 +249,26 @@ function myLine(s: ViewSource, playerId: string) {
     return { id: p.id, name: p.name, connected: p.connected, answered: r?.answered ?? false, accuracy: r?.accuracy ?? 0, elapsedMs: r?.elapsedMs ?? null };
   });
   return playerLine(playerId, { players });
+}
+
+/** Who answered what so far, judged right or wrong as they come in (fastest first, then who is still thinking). */
+export function liveRoster(s: ViewSource): RosterEntry[] | null {
+  const open = s.open;
+  if (!open) return null;
+  const q = open.question;
+  const answered: RosterEntry[] = [];
+  const waiting: RosterEntry[] = [];
+  for (const p of s.entries()) {
+    const rec = s.answers.get(p.id);
+    const base = { id: p.id, name: p.name, avatar: p.avatar };
+    if (!rec) {
+      if (p.connected) waiting.push({ ...base, status: 'waiting', elapsedMs: null });
+      continue;
+    }
+    const acc = q.type === 'poll' ? null : accuracy(q, rec.original);
+    const status = acc === null ? 'voted' : acc >= 1 ? 'right' : acc > 0 ? 'partial' : 'wrong';
+    answered.push({ ...base, status, elapsedMs: rec.elapsedMs });
+  }
+  answered.sort((a, b) => (a.elapsedMs ?? 0) - (b.elapsedMs ?? 0));
+  return [...answered, ...waiting];
 }

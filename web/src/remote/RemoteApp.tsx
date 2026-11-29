@@ -69,6 +69,7 @@ function Controls({ view, connected, socket }: { view: HostView; connected: bool
   const left = useCountdown('remainingMs' in view ? view.remainingMs : 0, `${view.phase}-${'progress' in view ? view.progress.index : -1}`, view.paused);
 
   const live = (view as Partial<RemoteView>).live ?? null;
+  const roster = (view as Partial<RemoteView>).roster ?? null;
   const code = view.code.replace(/(\d{3})(\d{3})/, '$1 $2');
 
   return (
@@ -96,7 +97,7 @@ function Controls({ view, connected, socket }: { view: HostView; connected: bool
       <section className={s.info} aria-live="polite">
         <p className={s.phase}>{t.remote.phase[view.phase]}{view.paused ? ` · ${t.status.paused}` : ''}</p>
         {current && <p className={s.question}>{current}</p>}
-        <LivePanel view={view} live={live} />
+        <LivePanel view={view} live={live} roster={roster} />
         {view.phase === 'lobby' && view.players.length === 0 && <p className={s.muted}>{t.remote.noPlayers}</p>}
         {view.phase !== 'podium' && (
           <div className={s.block}>

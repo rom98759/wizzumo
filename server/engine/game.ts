@@ -7,7 +7,8 @@ import type { Clock } from './clock.ts';
 import { sanitizeAvatar, sanitizeColor, sanitizeName } from './names.ts';
 import { MAX_TEAMS, TEAM_PRESETS, teamScore, type Team } from './teams.ts';
 import { computeAwards, computeFacts } from './facts.ts';
-import { buildHostView, buildPlayerView, computeReveal, type ViewSource } from './views.ts';
+import { buildHostView, buildPlayerView, computeReveal,
+  liveRoster, type ViewSource } from './views.ts';
 
 export type { GameMode, Phase };
 export type ChangeScope = 'all' | 'hosts' | { players: string[] };
@@ -294,8 +295,10 @@ export class Game {
 
   /** The host view plus live answers, for the remote only: the TV must not show votes before the reveal. */
   remoteView(): RemoteView {
-    const live = this._phase === 'reading' || this._phase === 'answering' ? computeReveal(this.viewSource()) : null;
-    return { ...this.hostView(), live };
+    const running = this._phase === 'reading' || this._phase === 'answering';
+    const source = this.viewSource();
+    const live = running ? computeReveal(source) : null;
+    return { ...this.hostView(), live, roster: running || this._phase === 'reveal' ? liveRoster(source) : null };
   }
 
   playerView(playerId: string): PlayerView | null {

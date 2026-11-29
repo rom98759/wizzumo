@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import type { HostView, PlayerEntry, PollReveal, PublicQuestion, Reveal } from '../../../shared/protocol.ts';
+import type { HostView, PlayerEntry, PollReveal, PublicQuestion, Reveal, RosterEntry } from '../../../shared/protocol.ts';
 import { TRUE_FALSE_OPTIONS } from '../../../shared/quiz.ts';
 import { formatPoints } from '../i18n/format.ts';
 import { t } from '../i18n/fr.ts';
@@ -14,7 +14,7 @@ const TOP = 5;
  * What the animator wants at a glance on the phone: the answers as they arrive (the TV keeps them
  * hidden until the reveal), then the standings.
  */
-export function LivePanel({ view, live }: { view: HostView; live: Reveal | PollReveal | null }) {
+export function LivePanel({ view, live, roster }: { view: HostView; live: Reveal | PollReveal | null; roster: RosterEntry[] | null }) {
   const tally = view.phase === 'reveal' ? view.reveal : live;
   const q = 'question' in view ? view.question : null;
   return (
@@ -25,6 +25,7 @@ export function LivePanel({ view, live }: { view: HostView; live: Reveal | PollR
           {t.tv.answered(view.answered, view.total)}
         </p>
       )}
+      {roster && roster.length > 0 && <Roster roster={roster} />}
       {q && tally && <Tally q={q} tally={tally} />}
       {(view.phase === 'leaderboard' || view.phase === 'podium' || view.phase === 'reveal') && <Top players={view.players} />}
       {view.phase === 'lobby' && view.players.length > 0 && (
@@ -89,6 +90,30 @@ function Tally({ q, tally }: { q: PublicQuestion; tally: Reveal | PollReveal }) 
     );
   }
   return <p className={`${s.muted} num`}>{t.remote.perfectOrder(tally.perfectCount)}</p>;
+}
+
+const MARK: Record<RosterEntry['status'], string> = { right: '✓', partial: '≈', wrong: '✕', voted: '●', waiting: '…' };
+
+/** Each player as they answer: right, wrong or still thinking. Only the remote ever sees this before the reveal. */
+function Roster({ roster }: { roster: RosterEntry[] }) {
+  const count = (st: RosterEntry['status']) => roster.filter((r) => r.status === st).length;
+  return (
+    <section className={s.tally} aria-label={t.remote.whoLabel}>
+      <h2 className={s.label}>
+        {t.remote.who}
+        <span className={`${s.whoSum} num`}>{t.remote.whoSummary(count('right') + count('partial'), count('wrong'), count('waiting'))}</span>
+      </h2>
+      <ul className={s.who}>
+        {roster.map((r) => (
+          <li key={r.id} data-status={r.status}>
+            <Avatar emoji={r.avatar} size="sm" />
+            <span className={s.voteText}>{r.name}</span>
+            <span className={s.whoMark} aria-label={t.remote.status[r.status]}>{MARK[r.status]}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
 }
 
 function Top({ players }: { players: PlayerEntry[] }) {
