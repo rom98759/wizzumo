@@ -1,5 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { besideIsBigger, mediaLayout, type MediaLayout } from '../../../../shared/media.ts';
+import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { mediaLayout, type MediaLayout, type SlideShape } from '../../../../shared/media.ts';
 import type { Media as MediaT } from '../../../../shared/quiz.ts';
 import { Media } from './Media.tsx';
 import s from './screens.module.css';
@@ -7,23 +7,13 @@ import s from './screens.module.css';
 const YOUTUBE_RATIO = 16 / 9;
 
 /** The layout a slide's media gets, once its shape is known (auto picks top or beside from it). */
-export type Placement = {
-  layout: MediaLayout | 'none';
-  ratio: number | null;
-  onRatio: (r: number) => void;
-  /** auto only: the media turned out too small above the answers, it goes beside instead */
-  onCramped: (() => void) | null;
-};
+export type Placement = { layout: MediaLayout | 'none'; ratio: number | null; onRatio: (r: number) => void };
 
-export function useMediaLayout(media: MediaT): Placement {
+/** Fixed by the slide's content (not by measuring the screen), so the TV, the editor and its thumbnails agree. */
+export function useMediaLayout(media: MediaT, shape: SlideShape): Placement {
   const [ratio, setRatio] = useState<number | null>(null);
-  const [cramped, setCramped] = useState(false);
-  const url = media?.url;
-  useEffect(() => setCramped(false), [url, media?.place]);
   const known = media?.type === 'youtube' ? YOUTUBE_RATIO : ratio;
-  const layout = media ? mediaLayout(media, known, cramped) : 'none';
-  const measured = media?.place === 'auto' && layout === 'top' && known !== null;
-  return { layout, ratio: known, onRatio: setRatio, onCramped: measured ? () => setCramped(true) : null };
+  return { layout: media ? mediaLayout(media, known, shape) : 'none', ratio: known, onRatio: setRatio };
 }
 
 /**
@@ -41,7 +31,7 @@ export function Placed({ media, place, text, below, paused, muted, editing }: {
   /** the editor draws its own media (with drop zones), only the layout is shared */
   editing?: (layout: MediaLayout | 'none', slot: (child: ReactNode) => ReactNode, onRatio: (r: number) => void) => ReactNode;
 }) {
-  const { layout, ratio, onRatio, onCramped } = place;
+  const { layout, ratio, onRatio } = place;
   const box = useRef<HTMLDivElement>(null);
   // beside a media the text has half the width: if it still overflows, everything in it gets smaller
   const [tight, setTight] = useState(false);
@@ -49,14 +39,6 @@ export function Placed({ media, place, text, below, paused, muted, editing }: {
     const col = box.current?.querySelector<HTMLElement>(`.${s.textCol}`);
     if (col && !tight && col.scrollHeight > col.clientHeight + 1) setTight(true);
   });
-  // measured before paint: the media never shows up small above the answers, then jumps
-  useLayoutEffect(() => {
-    const el = box.current;
-    const slotEl = el?.querySelector<HTMLElement>(`.${s.slot}`);
-    if (!onCramped || !el || !slotEl || ratio === null) return;
-    const gap = parseFloat(getComputedStyle(el).rowGap) || 0;
-    if (besideIsBigger(el.getBoundingClientRect(), slotEl.getBoundingClientRect(), ratio, gap * 1.5)) onCramped();
-  }, [onCramped, ratio, layout]);
   const slot = (child: ReactNode) => (
     <div className={s.slot} data-kind={media?.type} style={{ '--ratio': ratio ?? YOUTUBE_RATIO } as CSSProperties}>
       {child}

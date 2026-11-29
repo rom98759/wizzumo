@@ -1,12 +1,13 @@
 import { useRef, useState, type ButtonHTMLAttributes, type PointerEvent, type ReactNode } from 'react';
 import type { MediaLayout, MediaPlace } from '../../../../shared/media.ts';
+import { slideShape } from '../../host/slideShape.ts';
 import { Placed, useMediaLayout } from '../../host/screens/Placed.tsx';
 import { FIT, fitLevel, longest } from '../../ui/fit.ts';
 import type { Question } from '../../../../shared/quiz.ts';
 import { LIMITS, type ValidationIssue } from '../../../../shared/validation.ts';
 import sc from '../../host/screens/screens.module.css';
 import { t } from '../../i18n/fr.ts';
-import { Shape, ansVars } from '../../ui/Shape.tsx';
+import { Shape, ansColorVars } from '../../ui/Shape.tsx';
 import { fieldError } from '../editor.ts';
 import { InlineNumber, InlineText } from './InlineText.tsx';
 import { MediaThumb, SoundIcon } from '../MediaPicker.tsx';
@@ -36,7 +37,7 @@ export function TvSlide(props: SlideProps) {
   const err = (field: string) => fieldError(props.issues, index, field);
   const name = (field: string) => `questions.${index}.${field}`;
   const pointsNote = q.type === 'content' || q.type === 'poll' || q.points === 1 ? '' : ` · ${t.editor.pointsOptions[q.points]}`;
-  const place = useMediaLayout(q.media);
+  const place = useMediaLayout(q.media, slideShape(q));
   // while the picture is dragged: the zone under the pointer (null = none yet)
   const [drag, setDrag] = useState<MediaPlace | null | false>(false);
   const media = (layout: MediaLayout | 'none', slot: (child: ReactNode) => ReactNode, onRatio: (r: number) => void) => (
@@ -228,7 +229,7 @@ function Answers(props: SlideProps) {
         <div className={c.answersWrap}>
           <div className={sc.answers} data-fit={fitLevel(longest(q.options), FIT.tvAnswers)}>
             {q.options.map((o, i) => (
-              <div key={i} className={`${sc.ans} ${c.ans}`} style={ansVars(i)} data-ok={correct.includes(i)}>
+              <div key={i} className={`${sc.ans} ${c.ans}`} style={ansColorVars(i)} data-ok={q.type === 'quiz' && q.correct.length > 0 ? correct.includes(i) : undefined}>
                 <Shape index={i} className={sc.shape} />
                 <InlineText readOnly={readOnly} className={c.ansText} name={name(`options.${i}`)} label={t.editor.option(i + 1)} placeholder={t.editor.option(i + 1)} maxLength={LIMITS.option} value={o} error={err(`options.${i}`)} onChange={(v) => patch({ options: listSet(q.options, i, v) })} />
                 {q.type === 'quiz' && (
@@ -255,7 +256,7 @@ function Answers(props: SlideProps) {
       return (
         <div className={sc.answers}>
           {(['Vrai', 'Faux'] as const).map((label, i) => (
-            <Act ro={readOnly} key={label} type="button" className={`${sc.ans} ${c.ans} ${c.tfAns}`} style={ansVars(i)} data-ok={q.correct === i} aria-pressed={q.correct === i} aria-label={`${t.editor.correct} : ${label}`} onClick={() => patch({ correct: i })}>
+            <Act ro={readOnly} key={label} type="button" className={`${sc.ans} ${c.ans} ${c.tfAns}`} style={ansColorVars(i)} data-ok={q.correct === i} aria-pressed={q.correct === i} aria-label={`${t.editor.correct} : ${label}`} onClick={() => patch({ correct: i })}>
               <Shape index={i} className={sc.shape} />
               <span className={c.ansText}>{label}</span>
               <span className={c.tick} aria-hidden="true"><Check /></span>

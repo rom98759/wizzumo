@@ -4,6 +4,7 @@ import { TRUE_FALSE_OPTIONS } from '../../../../shared/quiz.ts';
 import { t } from '../../i18n/fr.ts';
 import { Shape, ansVars } from '../../ui/Shape.tsx';
 import { useCountdown } from '../../ui/useCountdown.ts';
+import { slideShape } from '../slideShape.ts';
 import { Placed, useMediaLayout } from './Placed.tsx';
 import s from './screens.module.css';
 
@@ -18,7 +19,7 @@ export function Question({ view, timeLimitKey }: { view: Running; timeLimitKey: 
   // The bar is relative to the remaining time when the phase started (that's all the view tells us).
   const ratio = view.remainingMs > 0 ? left / view.remainingMs : 0;
   const options = choiceOptions(q);
-  const place = useMediaLayout(q.media);
+  const place = useMediaLayout(q.media, slideShape(q));
   const answers =
     view.phase !== 'answering' ? null : options.length > 0 ? (
       <div className={s.answers} data-fit={fitLevel(longest(options), FIT.tvAnswers)}>

@@ -1,13 +1,14 @@
 import type { HostView } from '../../../../shared/protocol.ts';
 import { FIT, fitLevel } from '../../ui/fit.ts';
 import { t } from '../../i18n/fr.ts';
+import { slideShape } from '../slideShape.ts';
 import { Placed, useMediaLayout } from './Placed.tsx';
 import s from './screens.module.css';
 
 type ContentView = Extract<HostView, { phase: 'content' }>;
 
 export function Content({ view }: { view: ContentView }) {
-  const place = useMediaLayout(view.slide.media);
+  const place = useMediaLayout(view.slide.media, slideShape(view.slide));
   return (
     <main className={`${s.tv} ${s.contentGrid}`} data-layout={place.layout}>
       <div className={`${s.meta} num`}><span>{t.progress(view.progress.index + 1, view.progress.total)}</span></div>

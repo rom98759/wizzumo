@@ -5,35 +5,26 @@ export const MEDIA_PLACES = ['auto', 'top', 'left', 'right', 'full'] as const;
 export type MediaPlace = (typeof MEDIA_PLACES)[number];
 export type MediaLayout = Exclude<MediaPlace, 'auto'>;
 
-/** Width / height under which a picture reads better beside the question than above the answers. */
+/** Width / height under which a picture reads better beside the question than above it. */
 const TALL = 1.15;
+/** Width / height over which a picture needs the full width, even next to answers. */
+const PANORAMA = 2.2;
+
+/** What else the slide shows: answer tiles on the TV, and whether its text is long (body, long question). */
+export type SlideShape = { tiles: number; longText: boolean };
 
 /**
- * The layout actually drawn. `ratio` is the media's width / height, null until it is known
- * (a YouTube player is always 16:9). A sound is only a small player: it always sits on top.
+ * The layout actually drawn, the same on the TV, in the editor and in its thumbnails. `ratio` is the media's
+ * width / height, null until it is known. On a 16:9 screen a media beside the text is usually the bigger one:
+ * it goes on top only when it is wide and the slide has nothing but a short question. A sound is only a small
+ * player: it always sits on top.
  */
-export function mediaLayout(media: { type: MediaType; place: MediaPlace }, ratio: number | null, cramped = false): MediaLayout {
+export function mediaLayout(media: { type: MediaType; place: MediaPlace }, ratio: number | null, shape: SlideShape): MediaLayout {
   if (media.type === 'audio') return 'top';
   if (media.place !== 'auto') return media.place;
-  return cramped || (ratio !== null && ratio < TALL) ? 'right' : 'top';
-}
-
-type Box = { width: number; height: number };
-/** Area of a `ratio` (width / height) picture fitted inside a box. */
-const fitted = (box: Box, ratio: number) => {
-  const w = Math.min(box.width, box.height * ratio);
-  return Math.max(0, w) * Math.max(0, w / ratio);
-};
-/** Beside must show the media this much bigger to be worth moving it away from the answers. */
-const SIDE_GAIN = 1.15;
-
-/**
- * Auto placement, measured: true when the media, drawn above the answers in `slot`, would be clearly
- * smaller than in half of the `area` (long question, four answers on a short screen).
- */
-export function besideIsBigger(area: Box, slot: Box, ratio: number, gap: number): boolean {
-  const half = { width: (area.width - gap) / 2, height: area.height };
-  return fitted(half, ratio) > fitted(slot, ratio) * SIDE_GAIN;
+  if (ratio !== null && ratio < TALL) return 'right';
+  if (ratio !== null && ratio > PANORAMA) return 'top';
+  return shape.tiles === 0 && !shape.longText ? 'top' : 'right';
 }
 
 const YOUTUBE_HOSTS = new Set(['youtube.com', 'www.youtube.com', 'm.youtube.com', 'music.youtube.com', 'youtube-nocookie.com', 'www.youtube-nocookie.com']);

@@ -75,9 +75,11 @@
 .answersWrap { display: grid; gap: var(--space-3); align-content: start; }
 .ans { padding-right: var(--space-4); }
 .ansText { flex: 1; min-width: 0; }
-.ans[data-ok='true'] { box-shadow: 0 0 0 4px var(--bg), 0 0 0 8px var(--success); }
+.ans[data-ok='true'] { z-index: 1; box-shadow: 0 0 0 5px var(--bg), 0 0 0 11px var(--success), var(--shadow-1); }
+/* like the correction on the TV: the right answer keeps its colour, the others step back but stay editable */
+.ans[data-ok='false'] { background: color-mix(in oklch, var(--ans) 28%, var(--surface)); color: var(--text); box-shadow: inset 0 0 0 2px var(--border); }
+.ans[data-ok='false'] > svg:first-child { fill: var(--ans); }
 .tfAns { border: 0; cursor: pointer; font: inherit; font-size: var(--step-3); font-weight: 700; text-align: left; }
-.tfAns[data-ok='false'] { opacity: 0.45; }
 .tick {
   flex: none; width: 48px; height: 48px; padding: 10px; border-radius: var(--radius-pill); cursor: pointer;
   border: 3px solid currentColor; background: transparent; color: inherit; opacity: 0.55;

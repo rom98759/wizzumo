@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { besideIsBigger, clipSrc, guessMediaType, mediaLayout, youtubeEmbed, youtubeId, youtubeThumb } from '../../shared/media.ts';
+import { clipSrc, guessMediaType, mediaLayout, youtubeEmbed, youtubeId, youtubeThumb } from '../../shared/media.ts';
 import { validateQuiz } from '../../shared/validation.ts';
 
 test('reads the video id from every common YouTube link shape', () => {
@@ -71,21 +71,31 @@ test('the old sizes still load: full stays behind the slide, the others become a
   assert.equal(place('normal'), 'auto');
 });
 
-test('auto: wide pictures and videos go above the answers, tall ones beside the question', () => {
-  assert.equal(mediaLayout({ type: 'image', place: 'auto' }, 1280 / 808), 'top');
-  assert.equal(mediaLayout({ type: 'image', place: 'auto' }, 1280 / 2038), 'right');
-  assert.equal(mediaLayout({ type: 'image', place: 'auto' }, 1), 'right', 'a square is easier to read beside');
-  assert.equal(mediaLayout({ type: 'image', place: 'auto' }, null), 'top', 'until the picture is loaded');
-  assert.equal(mediaLayout({ type: 'youtube', place: 'auto' }, null), 'top');
-  assert.equal(mediaLayout({ type: 'video', place: 'auto' }, 9 / 16), 'right', 'a phone video');
+const bare = { tiles: 0, longText: false };
+const four = { tiles: 4, longText: false };
+
+test('auto: a wide media goes above a short question, a tall one beside it', () => {
+  assert.equal(mediaLayout({ type: 'image', place: 'auto' }, 1280 / 808, bare), 'top');
+  assert.equal(mediaLayout({ type: 'image', place: 'auto' }, 1280 / 2038, bare), 'right');
+  assert.equal(mediaLayout({ type: 'image', place: 'auto' }, 1, bare), 'right', 'a square is easier to read beside');
+  assert.equal(mediaLayout({ type: 'youtube', place: 'auto' }, 16 / 9, bare), 'top');
+  assert.equal(mediaLayout({ type: 'video', place: 'auto' }, 9 / 16, bare), 'right', 'a phone video');
+});
+
+test('auto: answer tiles or a long text push the media beside, where it stays big', () => {
+  assert.equal(mediaLayout({ type: 'image', place: 'auto' }, 1280 / 808, four), 'right');
+  assert.equal(mediaLayout({ type: 'youtube', place: 'auto' }, 16 / 9, { tiles: 2, longText: false }), 'right');
+  assert.equal(mediaLayout({ type: 'image', place: 'auto' }, 1280 / 808, { tiles: 0, longText: true }), 'right');
+  assert.equal(mediaLayout({ type: 'image', place: 'auto' }, 3, four), 'top', 'a panorama keeps the full width');
+  assert.equal(mediaLayout({ type: 'image', place: 'auto' }, null, four), 'right', 'decided before the picture loads');
 });
 
 test('a chosen place wins, except a sound which is only a small player', () => {
-  assert.equal(mediaLayout({ type: 'image', place: 'left' }, 2), 'left');
-  assert.equal(mediaLayout({ type: 'image', place: 'top' }, 0.5), 'top');
-  assert.equal(mediaLayout({ type: 'youtube', place: 'full' }, null), 'full');
-  assert.equal(mediaLayout({ type: 'audio', place: 'left' }, null), 'top');
-  assert.equal(mediaLayout({ type: 'audio', place: 'full' }, null), 'top');
+  assert.equal(mediaLayout({ type: 'image', place: 'left' }, 2, bare), 'left');
+  assert.equal(mediaLayout({ type: 'image', place: 'top' }, 0.5, four), 'top');
+  assert.equal(mediaLayout({ type: 'youtube', place: 'full' }, null, bare), 'full');
+  assert.equal(mediaLayout({ type: 'audio', place: 'left' }, null, bare), 'top');
+  assert.equal(mediaLayout({ type: 'audio', place: 'full' }, null, four), 'top');
 });
 
 test('refuses a bad YouTube link, an unknown place or a negative start', () => {
@@ -103,13 +113,4 @@ test('a clip that starts later gets a time fragment', () => {
   assert.equal(clipSrc('/uploads/a.mp3', 0), '/uploads/a.mp3');
   assert.equal(clipSrc('/uploads/a.mp3', 75), '/uploads/a.mp3#t=75');
   assert.equal(clipSrc('https://x.example/a.mp4#old', 5), 'https://x.example/a.mp4#t=5');
-});
-
-test('auto moves the media beside the question when the answers leave it too little height', () => {
-  const area = { width: 1120, height: 470 };
-  const wide = 1280 / 808;
-  assert.equal(besideIsBigger(area, { width: 1120, height: 60 }, wide, 48), true, 'four answers and a long question');
-  assert.equal(besideIsBigger(area, { width: 1120, height: 330 }, 3, 48), false, 'a panorama with room to spare stays on top');
-  assert.equal(mediaLayout({ type: 'image', place: 'auto' }, wide, true), 'right');
-  assert.equal(mediaLayout({ type: 'image', place: 'top' }, wide, true), 'top', 'a chosen place is never moved');
 });
