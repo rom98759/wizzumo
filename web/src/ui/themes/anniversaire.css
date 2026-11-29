@@ -14,7 +14,7 @@
   --ans-4: oklch(0.55 0.2 320); --on-ans-4: oklch(0.99 0 0);
   --focus: oklch(0.45 0.15 300);
   --font-display: "Chewy", var(--font);
-  --display-scale: 1.15;
+  --display-scale: 1.0;
   --tile-radius: 34% / 60% 60% 40% 40%;
   --tile-shadow: inset -8px -10px 0 oklch(0 0 0 / 0.12), inset 8px 8px 0 oklch(1 0 0 / 0.22);
   --page-image: url('./decor/e-cake.svg'), url('./decor/e-gift.svg'), url('./decor/anniversaire-bunting.svg'), url('./decor/anniversaire-confetti.svg');

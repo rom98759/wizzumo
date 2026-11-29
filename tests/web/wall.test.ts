@@ -48,3 +48,23 @@ test('tilt is small, stable per index, and not the same for everybody', () => {
 test('no ideas, no notes', () => {
   assert.deepEqual(layoutWall(0).notes, []);
 });
+
+import { dotRows, noteLevel } from '../../web/src/host/wall.ts';
+
+test('noteLevel gives short text the big size and long text a smaller one', () => {
+  assert.equal(noteLevel('Pizza'), 1);
+  assert.equal(noteLevel('Un week-end à Biarritz'), 2);
+  assert.equal(noteLevel('Un tour en montgolfière au-dessus des vignes'), 4);
+});
+
+test('noteLevel shrinks the text until the longest word is not cut', () => {
+  assert.ok(noteLevel('Raclette') >= 2, 'eight letters do not fit at the biggest size');
+  assert.ok(noteLevel('Barbecue') >= 2);
+  assert.equal(noteLevel('Un barbecue') >= 2, true);
+  assert.equal(noteLevel('Anticonstitutionnellement'), 4);
+  assert.equal(noteLevel(''), 1);
+});
+
+test('dotRows counts the lines of dots so the text can keep clear', () => {
+  assert.deepEqual([0, 1, 6, 7, 12, 13, 40].map((v) => dotRows(v)), [0, 1, 1, 2, 2, 3, 3]);
+});

@@ -35,7 +35,7 @@ export function Question({ view, timeLimitKey }: { view: Running; timeLimitKey: 
           {options.map((o, i) => (
             <div key={i} className={s.ans} style={ansVars(i)}>
               <Shape index={i} className={s.shape} />
-              {o}
+              <span className={s.ansText}>{o}</span>
             </div>
           ))}
         </div>

@@ -50,3 +50,25 @@ export function layoutWall(count: number, ratio = WALL_RATIO): Wall {
   }
   return { size, notes };
 }
+
+/** Text size per level (1 big … 4 small), in % of the note width; the CSS reads the same table. */
+export const NOTE_FONT_CW = [0, 20, 15, 12, 10] as const;
+/** Average width of a letter, in font sizes, for a bold display face (a little generous). */
+const GLYPH = 0.6;
+/** The room a word has inside a note, in % of its width (padding on both sides taken out). */
+const WORD_ROOM_CW = 88;
+
+/** Text level 1 (big) to 4 (small): by length, then smaller until the longest word fits without being cut. */
+export function noteLevel(text: string): 1 | 2 | 3 | 4 {
+  let level = text.length <= 12 ? 1 : text.length <= 26 ? 2 : text.length <= 42 ? 3 : 4;
+  const longest = Math.max(1, ...text.split(/\s+/).map((w) => Array.from(w).length));
+  while (level < 4 && longest * GLYPH * NOTE_FONT_CW[level]! > WORD_ROOM_CW) level += 1;
+  return level as 1 | 2 | 3 | 4;
+}
+
+/** Rows of vote dots a note shows (they sit at the bottom, so the text keeps clear of them). */
+export function dotRows(votes: number, shown = 12, perRow = 6): number {
+  if (votes <= 0) return 0;
+  // beyond `shown`, a "+N" count joins the dots
+  return Math.ceil((Math.min(votes, shown) + (votes > shown ? 1 : 0)) / perRow);
+}

@@ -15,6 +15,7 @@
   --focus: oklch(0.85 0.15 205);
   --font-display: "Unbounded Variable", var(--font);
   --display-scale: 0.78;
+  --note-scale: 0.8;
   --tile-radius: 14px;
   --tile-border: 1.5px solid oklch(1 0 0 / 0.35);
   --tile-shadow: 0 0 18px oklch(0.76 0.2 340 / 0.45);

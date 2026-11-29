@@ -14,7 +14,7 @@
   --ans-4: oklch(0.86 0.11 150); --on-ans-4: oklch(0.26 0.05 160);
   --focus: oklch(0.9 0.12 95);
   --font-display: "Gochi Hand", var(--font);
-  --display-scale: 1.25;
+  --display-scale: 1.05;
   --radius-lg: 6px;
   --tile-border: 2.5px dashed oklch(0.97 0.01 100 / 0.75);
   --page-image: url('./decor/e-star.svg'), url('./decor/e-pencil.svg'), url('./decor/e-ruler.svg'), linear-gradient(oklch(0.48 0.09 62), oklch(0.48 0.09 62)), linear-gradient(oklch(0.48 0.09 62), oklch(0.48 0.09 62)), linear-gradient(oklch(0.48 0.09 62), oklch(0.48 0.09 62)), linear-gradient(oklch(0.48 0.09 62), oklch(0.48 0.09 62)), radial-gradient(ellipse at 30% 20%, oklch(1 0 0 / 0.08), transparent 60%), radial-gradient(ellipse at 80% 90%, oklch(1 0 0 / 0.06), transparent 50%);

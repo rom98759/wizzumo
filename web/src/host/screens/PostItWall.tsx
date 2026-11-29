@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react';
 import { t } from '../../i18n/fr.ts';
 import { Avatar } from '../../ui/Avatar.tsx';
 import { ansVars } from '../../ui/Shape.tsx';
-import { WALL_RATIO, layoutWall } from '../wall.ts';
+import { WALL_RATIO, dotRows, layoutWall, noteLevel } from '../wall.ts';
 import s from './screens.module.css';
 
 export type WallIdea = { id: number; text: string; votes?: number; by?: { name: string; avatar: string }[] };
@@ -13,13 +13,6 @@ const DOTS_SHOWN = 12;
 const DOTS_TOTAL_MS = 2800;
 const DOT_STEP_MAX_MS = 160;
 const WIN_LEAD_MS = 350;
-
-/** Text size level 1 (big) to 4 (small): by length, and one step down when a single word is long (it cannot wrap). */
-const lengthClass = (text: string) => {
-  const byLength = text.length <= 12 ? 1 : text.length <= 26 ? 2 : text.length <= 42 ? 3 : 4;
-  const longestWord = Math.max(...text.split(/\s+/).map((w) => w.length));
-  return Math.min(4, byLength + (longestWord >= 9 ? 1 : 0));
-};
 
 /**
  * The ideas as sticky notes on a wall. Notes sit in arrival order (`id`), so the wall looks the same through the
@@ -62,7 +55,7 @@ export function PostItWall({ ideas, mode, still = false, ratio = WALL_RATIO, cla
                 data-winner={winner}
                 style={{ left: `${at.left}%`, top: `${at.top}%`, width: `${size}%`, '--tilt': `${at.tilt}deg`, '--win-delay': `${winDelay}ms`, ...ansVars(at.tone) } as CSSProperties}
               >
-                <span className={s.noteText} data-len={lengthClass(idea.text)}>{idea.text}</span>
+                <span className={s.noteText} data-len={noteLevel(idea.text)} style={{ '--rows': mode === 'result' ? dotRows(votes, DOTS_SHOWN) : 0 } as CSSProperties}>{idea.text}</span>
                 {mode === 'result' && votes > 0 && (
                   <span className={s.noteDots} aria-hidden="true">
                     {Array.from({ length: Math.min(votes, DOTS_SHOWN) }, (_, k) => (

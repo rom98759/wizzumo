@@ -16,5 +16,6 @@
   --shadow-1: 0 2px 8px oklch(0.15 0.08 262 / 0.5);
   --font-display: "Bungee", var(--font);
   --display-scale: 0.82;
+  --note-scale: 0.8;
   --radius-lg: 16px;
 }

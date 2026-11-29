@@ -15,6 +15,7 @@
   --focus: oklch(0.2 0.02 300);
   --font-display: "Rubik Mono One", var(--font);
   --display-scale: 0.72;
+  --note-scale: 0.72;
   --tile-border: 3px solid oklch(0.2 0.02 300);
   --tile-shadow: 5px 5px 0 oklch(0.2 0.02 300);
   --shadow-1: 4px 4px 0 oklch(0.2 0.02 300);
