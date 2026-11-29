@@ -182,11 +182,19 @@
 .resTitle { font-family: var(--font-display); font-size: calc(var(--step-5) * var(--display-scale)); font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
 .resSub { color: var(--text-2); font-size: var(--step-1); font-weight: 600; }
 .resBody { display: grid; grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem); gap: var(--space-6); min-height: 0; }
-.resTableWrap { min-height: 0; overflow: auto; }
-.resTable { border-collapse: separate; border-spacing: var(--space-1); font-size: var(--step-1); font-weight: 600; }
+.resTableWrap { min-height: 0; overflow: hidden; }
+.resTable { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: var(--space-1); font-size: var(--step-1); font-weight: 600; }
+/* fixed columns for who and how much; the questions share the rest of the width */
+.colRank { width: 2.5rem; }
+.colName { width: 13rem; }
+.colPts { width: 6rem; }
+.resTable[data-many='true'] { font-size: var(--step-0); border-spacing: 2px; }
+.resTable[data-many='true'] .resCell { height: 36px; border-radius: var(--radius-sm); }
+.resTable[data-many='true'] .resQ { font-size: var(--step--1); padding: 0; min-height: 32px; }
+.resTable[data-many='true'] tfoot td { font-size: var(--step--1); }
 .resTable thead th { position: sticky; top: 0; background: var(--bg); z-index: 1; }
 .resQ {
-  min-width: 48px; min-height: 40px; padding: 0 var(--space-2); border: 0; border-radius: var(--radius-md); cursor: pointer;
+  width: 100%; min-width: 0; min-height: 40px; padding: 0 var(--space-1); border: 0; border-radius: var(--radius-md); cursor: pointer;
   background: transparent; color: var(--text-2); font: 700 var(--step-0) var(--font);
   transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
 }
@@ -194,10 +202,10 @@
 .resQ:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .resPtsHead { color: var(--text-2); font-size: var(--step-0); text-align: right; padding-left: var(--space-3); }
 .resRank { color: var(--text-2); text-align: right; padding-right: var(--space-2); }
-.resName { text-align: left; white-space: nowrap; padding-right: var(--space-4); font-weight: 600; }
+.resName { text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: var(--space-2); font-weight: 600; }
 .resName > * { vertical-align: middle; }
 tr[data-first='true'] .resName { color: var(--accent); font-weight: 800; }
-.resCell { width: 48px; height: 44px; border-radius: var(--radius-md); text-align: center; font-weight: 800; }
+.resCell { height: 44px; overflow: hidden; border-radius: var(--radius-md); text-align: center; font-weight: 800; }
 .resCell[data-cell='right'] { background: var(--success); color: var(--bg); }
 .resCell[data-cell='partial'] { background: var(--ans-3); color: var(--on-ans-3); }
 .resCell[data-cell='wrong'] { background: var(--danger-soft); color: var(--danger); }

@@ -6,7 +6,7 @@ import { connect, emitAck, type KClient } from '../net/client.ts';
 import { createSession, screenStart } from '../net/session.ts';
 import { useAccess } from '../net/useAccess.ts';
 import { useRoom } from '../net/useRoom.ts';
-import { useSfx } from '../audio/useSfx.ts';
+import { useMusic } from '../audio/useMusic.ts';
 import { toggleFullscreen } from './fullscreen.ts';
 import { hostAction } from './keys.ts';
 import { savedJoinBase } from './joinBase.ts';
@@ -108,7 +108,7 @@ export default function HostApp({ quiz, launch, join: launchJoin }: { quiz: stri
   };
 
   useHostKeys(socket, live.view);
-  useSfx(live.view);
+  useMusic(live.view);
   useTheme(live.view?.theme);
 
   if (access === 'checking') return <main className={s.center}><p className={s.muted}>{t.loading}</p></main>;

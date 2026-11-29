@@ -42,7 +42,7 @@ Aucune DB : parties en mémoire, quiz et historique en JSON dans `DATA_DIR` (dé
   `editor.ts` = modèle pur + reducer, `autosave.ts` = sauvegarde sans chevauchement + brouillons
   `localStorage`, erreurs en direct via `validateQuiz` affichées une fois le champ touché ; `name` des champs
   = chemin du validateur),
-  `audio/` (sons Web Audio synthétisés, `sfx.ts` = données testées + `SAMPLES` = fichiers de `web/public/sfx/` qui remplacent un son s'ils se chargent, `synth.ts` = lecture), `i18n/fr.ts`
+  `audio/` (playlist de fond `music.ts` = morceaux CC0 de `web/public/music/` + règle `musicPlays` : coupée si TV muette ou si la diapo a vidéo/son/YouTube ; lecture `useMusic.ts` avec fondus ; plus aucun bip), `i18n/fr.ts`
   (tous les textes ; `factLine` a 2–3 variantes par situation), `ui/` (tokens, `themes/<id>.css` chargés à
   la demande par `useTheme`). Logique pure dans des `.ts` testés par `tests/web/`.
 - `server/createServer.ts` assemble tout ; `server/index.ts` = point d'entrée (config env, seed,
@@ -85,7 +85,7 @@ npm run e2e          # vraie partie : serveur + Chrome headless TV/téléphone +
 - Un redémarrage serveur efface les parties en cours (pas les quiz ni l'historique).
 - `qrcode` est typé par `server/types/qrcode.d.ts` (pas de `@types/qrcode`).
 - `npm run check` fait deux passes : la passe serveur/tests n'a pas les types DOM, donc un `.ts` de `web/`
-  importé par un test ne doit pas toucher au DOM (cf. `audio/sfx.ts` vs `synth.ts`, `host/reveal.ts`).
+  importé par un test ne doit pas toucher au DOM (cf. `audio/music.ts` vs `useMusic.ts`, `host/reveal.ts`).
 - `ansVars(i)` pose `background`/`color` en style ; pour peindre seulement une partie, `ansColorVars(i)`.
 - Docker : le QR des joueurs est « à vérifier » dans un conteneur → `PUBLIC_URL` ou correction dans la salle
   d'attente. Sur le VPS : `HOST_BIND=127.0.0.1` (Docker contourne ufw).
@@ -105,6 +105,7 @@ npm run e2e          # vraie partie : serveur + Chrome headless TV/téléphone +
   partagent la même clé d'écran dans `Stage` (le clip ne redémarre pas). CSP : `media-src` http(s), `frame-src` youtube-nocookie.
 - Réponses libres : `shared/text.ts` `answerMatches` (ligatures œ/æ, sans espaces ni tirets, fautes tolérées : 0 sous 5
   caractères ou avec un chiffre, 1 jusqu'à 8, 2 au-delà ; émoji comparés tels quels). Égalités = même rang (1, 2, 2, 4).
+- Téléphone : le résultat (« Bien vu ! ») attend `revealDelayMs()` + 300 ms (`Held` dans `PlayerApp`) pour ne pas devancer la TV.
 - Résultats de fin : le moteur garde chaque question notée (`log`, réponses dans l'ordre du quiz) ; `server/engine/results.ts`
   construit la grille + titres drôles + la question ouverte ; `host:results` { show: 'podium' | 'grid' | n } (TV ou télécommande),
   vue podium `results` / `graded` ; jamais envoyé aux joueurs. Navigation pure : `web/src/host/results.ts`.

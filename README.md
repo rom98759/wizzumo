@@ -189,4 +189,4 @@ MIT, voir [LICENSE](LICENSE).
 
 ## Crédits
 
-Son d'ouverture des réponses : « jingles_HIT03 » de [Kenney](https://kenney.nl) (CC0). Les autres sons sont synthétisés.
+Musique de fond : morceaux instrumentaux en CC0 (liste et auteurs dans `web/src/audio/music.ts`).

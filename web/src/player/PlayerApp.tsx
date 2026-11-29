@@ -1,6 +1,6 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { formatSeconds } from '../i18n/format.ts';
-import type { PlayerView } from '../../../shared/protocol.ts';
+import type { PlayerEntry, PlayerView, Progress } from '../../../shared/protocol.ts';
 import { t } from '../i18n/fr.ts';
 import { connect, emitAck } from '../net/client.ts';
 import { createSession } from '../net/session.ts';
@@ -18,6 +18,7 @@ import { screenAnnouncement, screenKey } from '../ui/screen.ts';
 import { useScreenChange } from '../ui/useScreenChange.ts';
 import { useOnline } from '../ui/useOnline.ts';
 import { Closed, Status } from './Status.tsx';
+import { revealDelayMs } from '../host/reveal.ts';
 
 const session = createSession(sessionStorage);
 
@@ -93,6 +94,14 @@ function PlayerScreen({ view, socket, onLeave }: { view: PlayerView; socket: Ret
     savePrefs(localStorage, { compact: !compact });
     setCompact(!compact);
   };
+  const sentScreen = (progress: Progress, me: PlayerEntry) => {
+    const mine = sent?.index === progress.index ? sent : null;
+    return (
+      <Status title={t.status.sent} hint={mine ? `${t.answer.sentIn(formatSeconds(mine.ms))}. ${t.status.sentHint}` : t.status.sentHint} progress={progress} me={me}>
+        {mine && <p className={s.recall}><span className={s.recallLabel}>{t.status.yourAnswer}</span> {mine.summary}</p>}
+      </Status>
+    );
+  };
   if (view.paused) return <Status title={t.status.paused} hint={t.status.pausedHint} me={view.me} />;
   switch (view.phase) {
     case 'lobby':
@@ -101,17 +110,19 @@ function PlayerScreen({ view, socket, onLeave }: { view: PlayerView; socket: Ret
       if (!view.answered) {
         return <Answer key={view.progress.index} view={view} socket={socket} compact={compact} onSent={(ms, summary) => setSent({ index: view.progress.index, ms, summary })} />;
       }
-      const mine = sent?.index === view.progress.index ? sent : null;
-      return (
-        <Status title={t.status.sent} hint={mine ? `${t.answer.sentIn(formatSeconds(mine.ms))}. ${t.status.sentHint}` : t.status.sentHint} progress={view.progress} me={view.me}>
-          {mine && <p className={s.recall}><span className={s.recallLabel}>{t.status.yourAnswer}</span> {mine.summary}</p>}
-        </Status>
-      );
+      return sentScreen(view.progress, view.me);
     }
     case 'reading':
       return <Status title={t.status.reading} progress={view.progress} me={view.me} />;
     case 'reveal':
-      return <Result view={view} />;
+      // the TV first grows the vote bars, then lights the right answer: the phone must not tell before it
+      return view.result.answered ? (
+        <Held key={view.progress.index} ms={revealDelayMs() + PHONE_LAG_MS} waiting={sentScreen(view.progress, view.me)}>
+          <Result view={view} />
+        </Held>
+      ) : (
+        <Result view={view} />
+      );
     case 'leaderboard':
       return <Leaderboard view={view} />;
     case 'podium':
@@ -119,4 +130,18 @@ function PlayerScreen({ view, socket, onLeave }: { view: PlayerView; socket: Ret
     case 'content':
       return <Status title={t.status.content} progress={view.progress} me={view.me} />;
   }
+}
+
+/** A little after the TV shows the right answer: the screens rarely receive the view at the same instant. */
+const PHONE_LAG_MS = 300;
+
+/** Shows `waiting` for `ms`, then the children. */
+function Held({ ms, waiting, children }: { ms: number; waiting: ReactNode; children: ReactNode }) {
+  const [ready, setReady] = useState(ms <= 0);
+  useEffect(() => {
+    if (ms <= 0) return;
+    const id = setTimeout(() => setReady(true), ms);
+    return () => clearTimeout(id);
+  }, [ms]);
+  return <>{ready ? children : waiting}</>;
 }

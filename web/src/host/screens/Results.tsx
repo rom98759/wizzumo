@@ -1,4 +1,3 @@
-import type { CSSProperties } from 'react';
 import type { GameResults, ResultCell, ResultsTarget } from '../../../../shared/protocol.ts';
 import { formatPoints, formatSeconds } from '../../i18n/format.ts';
 import { t } from '../../i18n/fr.ts';
@@ -11,9 +10,18 @@ import s from './screens.module.css';
 /** What a TV can show without scrolling; the remote and the titles still use everyone. */
 const GRID_ROWS = 8;
 const LIST_MAX = 12;
+/** past this, the grid's cells get smaller so every question still fits the width */
+const MANY_QUESTIONS = 14;
 const NAMES_SHOWN = 5;
 const MARK: Record<ResultCell, string> = { right: '✓', partial: '≈', wrong: '✕', none: '–' };
 type Show = (target: ResultsTarget) => void;
+
+/** Many questions: just the number; a great many: only every fifth, so the labels never overlap. */
+function headerLabel(n: number, count: number): string {
+  if (count <= MANY_QUESTIONS) return t.results.q(n);
+  if (count <= 2 * MANY_QUESTIONS + 2) return String(n);
+  return n === 1 || n % 5 === 0 ? String(n) : '';
+}
 
 /** End of game: the whole game as a grid, or one question with what everybody answered. */
 export function Results({ quizTitle, results, onShow }: { quizTitle: string; results: GameResults; onShow: Show }) {
@@ -30,13 +38,19 @@ function Grid({ quizTitle, results, onShow }: { quizTitle: string; results: Game
       </div>
       <div className={s.resBody}>
         <div className={s.resTableWrap}>
-          <table className={`${s.resTable} num`} style={{ '--cols': questions.length } as CSSProperties}>
+          <table className={`${s.resTable} num`} data-many={questions.length > MANY_QUESTIONS}>
+            <colgroup>
+              <col className={s.colRank} />
+              <col className={s.colName} />
+              {questions.map((_, i) => <col key={i} />)}
+              <col className={s.colPts} />
+            </colgroup>
             <thead>
               <tr>
                 <th /><th />
                 {questions.map((q, i) => (
                   <th key={i} scope="col">
-                    <button className={s.resQ} type="button" aria-label={t.results.openQuestion(q.n, q.title)} title={q.title} onClick={() => onShow(i)}>{t.results.q(q.n)}</button>
+                    <button className={s.resQ} type="button" aria-label={t.results.openQuestion(q.n, q.title)} title={q.title} onClick={() => onShow(i)}>{headerLabel(q.n, questions.length)}</button>
                   </th>
                 ))}
                 <th scope="col" className={s.resPtsHead}>{t.results.points}</th>
@@ -64,7 +78,7 @@ function Grid({ quizTitle, results, onShow }: { quizTitle: string; results: Game
               <tr>
                 <td /><td />
                 {questions.map((q, i) => (
-                  <td key={i} data-hard={q.right === 0}>{t.results.found(q.right, q.total)}</td>
+                  <td key={i} data-hard={q.right === 0} title={t.results.found(q.right, q.total)}>{questions.length > MANY_QUESTIONS ? q.right : t.results.found(q.right, q.total)}</td>
                 ))}
                 <td />
               </tr>
@@ -85,14 +99,14 @@ function Grid({ quizTitle, results, onShow }: { quizTitle: string; results: Game
                 {x.kind === 'fastest' && (
                   <div className={s.resTitleBtn}>
                     <b>{t.results.fastest}</b>
-                    <strong><Avatar emoji={x.avatar} size="sm" /> {x.name}</strong>
+                    <strong><Avatar emoji={x.avatar} size="sm" /><span className={s.ellipsis}>{x.name}</span></strong>
                     <span>{t.results.fastestLine(formatSeconds(x.avgMs))}</span>
                   </div>
                 )}
                 {x.kind === 'wrongStreak' && (
                   <div className={s.resTitleBtn}>
                     <b>{t.results.streak}</b>
-                    <strong><Avatar emoji={x.avatar} size="sm" /> {x.name}</strong>
+                    <strong><Avatar emoji={x.avatar} size="sm" /><span className={s.ellipsis}>{x.name}</span></strong>
                     <span>{t.results.streakLine(x.count)}</span>
                   </div>
                 )}

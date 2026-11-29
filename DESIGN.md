@@ -103,8 +103,8 @@ Source : `design/04-assemblage.html`. Les autres thèmes redéfinissent les mêm
   sur pavé accent, piste épaisse, pouce en anneau, boutons −/+ pas ; « Valider » sombre (`--text`) ; résultat plein écran
   `--success` / `--danger` / `--ans-3` (pas loin), texte `--bg`, pastille ✓/✕, +points géants, pastilles série et place ▲▼,
   petite phrase comparée au salon. Le choix « question / formes seules » se fait seulement dans la salle d'attente.
-- Sons (2026-11-29) : sons synthétisés gardés (les sons Kenney proposés jugés agaçants), sauf l'ouverture des réponses =
-  « jingles_HIT03 » (Kenney, CC0).
+- Sons (2026-11-29, révisé) : plus aucun bip ni jingle (jugés insupportables) ; à la place une playlist de musiques instrumentales
+  CC0 en fond sur la TV, coupée en fondu quand la diapo a sa propre vidéo / son / YouTube.
 - Avatars : émojis pour l'instant (contenu, pas icône d'UI) ; personnalisation plus tard.
 - Thèmes (étape 5, 2026-11-28) : un fichier `web/src/ui/themes/<id>.css` redéfinit tous les tokens couleur
   + `--font-display` (titres seulement, corps en Lexend), `--display-scale`, `--tile-border`, `--tile-shadow`,
