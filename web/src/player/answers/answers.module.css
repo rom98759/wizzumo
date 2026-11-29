@@ -20,6 +20,16 @@
 .tf .tile { grid-auto-flow: column; gap: var(--space-4); font-size: var(--step-3); }
 .tf .shape { width: var(--space-7); height: var(--space-7); }
 
+/* long texts and big numbers step down instead of overflowing the phone (ui/fit.ts) */
+/* never below 16 px on a phone: long texts get smaller shapes and tighter lines instead */
+.question[data-fit='1'], .question[data-fit='2'] { font-size: var(--step-0); line-height: 1.35; }
+.tiles[data-fit='1'] .tile, .tiles[data-fit='2'] .tile { font-weight: 600; line-height: 1.25; gap: var(--space-2); padding: var(--space-2); }
+.tiles[data-fit='1'] .shape { width: var(--space-7); height: var(--space-7); }
+.tiles[data-fit='2'] .shape { width: var(--space-6); height: var(--space-6); }
+.sliderVal[data-fit='1'] { font-size: var(--step-6); }
+.sliderVal[data-fit='2'] { font-size: var(--step-5); }
+.sliderVal[data-fit='3'] { font-size: var(--step-4); }
+
 /* the one way to send a typed or built answer: dark, chunky, under the thumb */
 .go, .step {
   min-height: 64px; border: 0; border-radius: var(--radius-xl); cursor: pointer; font: 800 var(--step-1) var(--font);

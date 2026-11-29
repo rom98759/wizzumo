@@ -1,4 +1,5 @@
 import type { HostView } from '../../../../shared/protocol.ts';
+import { FIT, fitLevel } from '../../ui/fit.ts';
 import { t } from '../../i18n/fr.ts';
 import { Media } from './Media.tsx';
 import s from './screens.module.css';
@@ -10,7 +11,7 @@ export function Content({ view }: { view: ContentView }) {
     <main className={`${s.tv} ${s.contentGrid}`} data-media={view.slide.media?.size}>
       <div className={`${s.meta} num`}><span>{t.progress(view.progress.index + 1, view.progress.total)}</span></div>
       <div className={s.contentBody}>
-        <h1 className={s.q}>{view.slide.title}</h1>
+        <h1 className={s.q} data-fit={fitLevel(view.slide.title, FIT.tvQuestion)}>{view.slide.title}</h1>
         {view.slide.body && <p className={s.contentText}>{view.slide.body}</p>}
       </div>
       <Media media={view.slide.media} paused={view.paused} muted={view.muted} />

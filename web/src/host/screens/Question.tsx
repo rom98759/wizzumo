@@ -1,4 +1,5 @@
 import type { HostView, PublicQuestion } from '../../../../shared/protocol.ts';
+import { FIT, fitLevel, longest } from '../../ui/fit.ts';
 import { TRUE_FALSE_OPTIONS } from '../../../../shared/quiz.ts';
 import { t } from '../../i18n/fr.ts';
 import { Shape, ansVars } from '../../ui/Shape.tsx';
@@ -24,11 +25,11 @@ export function Question({ view, timeLimitKey }: { view: Running; timeLimitKey: 
         <span>{view.phase === 'answering' ? t.tv.answered(view.answered, view.total) : t.tv.getReady}</span>
       </div>
       <div className={s.qBody}>
-        <h1 className={s.q}>{q.question}</h1>
+        <h1 className={s.q} data-fit={fitLevel(q.question, FIT.tvQuestion)}>{q.question}</h1>
         <Media media={q.media} paused={view.paused} muted={view.muted} />
       </div>
       {view.phase === 'answering' && options.length > 0 && (
-        <div className={s.answers}>
+        <div className={s.answers} data-fit={fitLevel(longest(options), FIT.tvAnswers)}>
           {options.map((o, i) => (
             <div key={i} className={s.ans} style={ansVars(i)}>
               <Shape index={i} className={s.shape} />

@@ -1,4 +1,5 @@
 import { useEffect, useState, type CSSProperties } from 'react';
+import { FIT, fitLevel, longest } from '../../ui/fit.ts';
 import type { HostView, PlayerEntry, PollReveal, PublicQuestion, Reveal as RevealT } from '../../../../shared/protocol.ts';
 import { t } from '../../i18n/fr.ts';
 import { Avatar } from '../../ui/Avatar.tsx';
@@ -59,7 +60,7 @@ function RevealBody({ q, reveal, shown, players }: { q: PublicQuestion; reveal: 
               </div>
             ))}
           </div>
-          <div className={s.answers}>
+          <div className={s.answers} data-fit={fitLevel(longest(options), FIT.tvAnswers)}>
             {options.map((o, i) => (
               <div key={i} className={`${s.ans} ${s.ansSlim} ${tone(i)}`} style={tone(i) === s.ansDim ? ansColorVars(i) : ansVars(i)}>
                 <Shape index={i} className={s.shape} />

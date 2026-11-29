@@ -1,4 +1,5 @@
 import { useState, type ButtonHTMLAttributes } from 'react';
+import { FIT, fitLevel, longest } from '../../ui/fit.ts';
 import type { Question } from '../../../../shared/quiz.ts';
 import { LIMITS, type ValidationIssue } from '../../../../shared/validation.ts';
 import sc from '../../host/screens/screens.module.css';
@@ -40,7 +41,7 @@ export function TvSlide(props: SlideProps) {
         <div className={`${sc.tv} ${sc.contentGrid} ${c.screen}`} data-media={q.media?.size}>
           <div className={`${sc.meta} num`}><span>{t.progress(index + 1, total)}</span><span>{t.editor.types.content}</span></div>
           <div className={sc.contentBody}>
-            <h1 className={sc.q}>
+            <h1 className={sc.q} data-fit={fitLevel(q.title, FIT.tvQuestion)}>
               <InlineText readOnly={readOnly} name={name('title')} label={t.editor.slideTitle} placeholder={t.editor.titlePlaceholder} maxLength={LIMITS.contentTitle} value={q.title} error={err('title')} onChange={(v) => props.patch({ title: v })} />
             </h1>
             <p className={sc.contentText}>
@@ -56,7 +57,7 @@ export function TvSlide(props: SlideProps) {
             <span>{t.editor.types[q.type]}{pointsNote}</span>
           </div>
           <div className={sc.qBody}>
-            <h1 className={sc.q}>
+            <h1 className={sc.q} data-fit={fitLevel(q.question, FIT.tvQuestion)}>
               <InlineText
                 readOnly={readOnly}
                 name={name('question')}
@@ -124,7 +125,7 @@ function Answers(props: SlideProps) {
       const correct = q.type === 'quiz' ? q.correct : [];
       return (
         <div className={c.answersWrap}>
-          <div className={sc.answers}>
+          <div className={sc.answers} data-fit={fitLevel(longest(q.options), FIT.tvAnswers)}>
             {q.options.map((o, i) => (
               <div key={i} className={`${sc.ans} ${c.ans}`} style={ansVars(i)} data-ok={correct.includes(i)}>
                 <Shape index={i} className={sc.shape} />

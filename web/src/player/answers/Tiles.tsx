@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { FIT, fitLevel, longest } from '../../ui/fit.ts';
 import { t } from '../../i18n/fr.ts';
 import { Shape, ansVars } from '../../ui/Shape.tsx';
 import { toggleChoice } from '../answer.ts';
@@ -24,7 +25,7 @@ export function Tiles({ options, multi, compact, trueFalse, busy, onSubmit }: {
   };
   return (
     <>
-      <div data-bleed className={`${s.tiles} ${trueFalse ? s.tf : ''} ${compact ? s.compact : ''}`}>
+      <div data-bleed data-fit={compact && !trueFalse ? 0 : fitLevel(longest(options), FIT.phoneAnswers)} className={`${s.tiles} ${trueFalse ? s.tf : ''} ${compact ? s.compact : ''}`}>
         {options.map((label, i) => (
           <button
             key={i}

@@ -1,4 +1,5 @@
 import { useState, type CSSProperties } from 'react';
+import { FIT, fitLevel } from '../../ui/fit.ts';
 import { t } from '../../i18n/fr.ts';
 import { formatValue as fmt, snapSlider } from '../answer.ts';
 import s from './answers.module.css';
@@ -9,7 +10,7 @@ export function Slider({ min, max, step, unit, busy, onSubmit }: { min: number; 
   const fill = `${((value - min) / (max - min)) * 100}%`;
   return (
     <div className={s.grow}>
-      <output className={`${s.sliderVal} num`} htmlFor="slider" aria-live="polite">
+      <output className={`${s.sliderVal} num`} data-fit={fitLevel(fmt(value), FIT.number)} htmlFor="slider" aria-live="polite">
         {fmt(value)}
         {unit && <span className={s.sliderUnit}>{unit}</span>}
       </output>
