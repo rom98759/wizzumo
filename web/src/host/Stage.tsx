@@ -3,6 +3,7 @@ import type { HostView } from '../../../shared/protocol.ts';
 import type { KClient } from '../net/client.ts';
 import { t } from '../i18n/fr.ts';
 import { toggleFullscreen } from './fullscreen.ts';
+import { SoundIcon } from '../ui/SoundIcon.tsx';
 import { nextLabel } from './keys.ts';
 import { Content } from './screens/Content.tsx';
 import { Leaderboard } from './screens/Leaderboard.tsx';
@@ -31,8 +32,8 @@ export function Stage({ view, socket }: { view: InGame; socket: KClient }) {
       {/* reading and answering are one screen: a clip keeps playing when the answers open */}
       <Screen view={view} key={`${view.phase === 'answering' ? 'reading' : view.phase}-${key}`} />
       <div className={s.stageBar}>
-        <button className="btn btn-ghost" type="button" aria-pressed={view.muted} onClick={() => socket.emit('host:settings', { muted: !view.muted })}>
-          {view.muted ? t.tv.unmute : t.tv.mute}
+        <button className="btn btn-ghost btn-icon" type="button" aria-label={view.muted ? t.tv.unmute : t.tv.mute} title={view.muted ? t.tv.unmute : t.tv.mute} onClick={() => socket.emit('host:settings', { muted: !view.muted })}>
+          <SoundIcon muted={view.muted} size={22} />
         </button>
         <button className="btn btn-ghost btn-icon" type="button" aria-label={t.tv.fullscreen} title={t.tv.fullscreen} onClick={() => toggleFullscreen()}>
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

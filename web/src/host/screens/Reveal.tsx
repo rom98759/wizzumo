@@ -65,7 +65,7 @@ function RevealBody({ q, reveal, shown, players }: { q: PublicQuestion; reveal: 
                 <Shape index={i} className={s.shape} />
                 <span className={s.ansText}>{o}</span>
                 <span className="sr-only">{t.tv.votes(reveal.counts[i] ?? 0)}</span>
-                {shown && correct?.includes(i) && <span className={s.check} aria-label={t.tv.rightAnswer}>✓</span>}
+                {shown && correct?.includes(i) && <span className={s.check} role="img" aria-label={t.tv.rightAnswer}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7" /></svg></span>}
               </div>
             ))}
           </div>

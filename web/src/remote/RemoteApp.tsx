@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
+import { SoundIcon } from '../ui/SoundIcon.tsx';
 import type { HostView, RemoteView } from '../../../shared/protocol.ts';
 import { LivePanel } from './LivePanel.tsx';
 import { hostAction, nextLabel } from '../host/keys.ts';
@@ -88,10 +89,7 @@ function Controls({ view, connected, socket }: { view: HostView; connected: bool
           </button>
         )}
         <button className="btn btn-ghost btn-sm btn-icon" type="button" aria-label={view.muted ? t.remote.unmute : t.remote.mute} title={view.muted ? t.remote.unmute : t.remote.mute} onClick={() => socket.emit('host:settings', { muted: !view.muted })}>
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M11 5 6 9H3v6h3l5 4z" />
-            {view.muted ? <path d="m22 9-6 6M16 9l6 6" /> : <path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14" />}
-          </svg>
+          <SoundIcon muted={view.muted} />
         </button>
       </header>
 
