@@ -1,8 +1,10 @@
+import type { CSSProperties } from 'react';
 import type { HostView } from '../../../../shared/protocol.ts';
 import { formatPoints } from '../../i18n/format.ts';
 import { awardLine, t } from '../../i18n/fr.ts';
 import { Avatar } from '../../ui/Avatar.tsx';
 import { nameOf } from './Fact.tsx';
+import { Confetti } from '../Confetti.tsx';
 import s from './screens.module.css';
 
 type PodiumView = Extract<HostView, { phase: 'podium' }>;
@@ -22,13 +24,14 @@ export function Podium({ view }: { view: PodiumView }) {
   return (
     <main className={`${s.tv} ${s.podiumGrid}`}>
       <h1 className="sr-only">{t.tv.podium}</h1>
+      <Confetti game={view.code} delayMs={DELAY[0]! + 700} />
       <div className={`${s.podium} num`}>
         {ORDER.map((place) => {
           const spot = ranked[place];
           if (!spot) return <div key={place} />;
           return (
-            <div key={spot.id} className={s.step} style={{ animationDelay: `${DELAY[place]}ms` }}>
-              {spot.avatar ? <Avatar emoji={spot.avatar} size="xl" /> : <span className={s.teamDotBig} style={{ background: spot.color }} aria-hidden="true" />}
+            <div key={spot.id} className={s.step} data-winner={place === 0} style={{ animationDelay: `${DELAY[place]}ms`, '--d': `${DELAY[place]}ms` } as CSSProperties}>
+              <span className={s.stepWho}>{spot.avatar ? <Avatar emoji={spot.avatar} size="xl" /> : <span className={s.teamDotBig} style={{ background: spot.color }} aria-hidden="true" />}</span>
               <span className={s.nm}>{spot.name}</span>
               <span className={s.stepPts}>{t.pts(formatPoints(spot.score))}</span>
               <div className={`${s.block} ${BLOCK[place]}`}>{spot.rank}</div>

@@ -151,7 +151,7 @@
 .step { display: grid; justify-items: center; gap: var(--space-2); animation: rise 600ms var(--ease-out) backwards; }
 .nm { font-family: var(--font-display); font-size: var(--step-3); font-weight: 800; text-align: center; max-width: 100%; overflow-wrap: anywhere; line-height: 1.1; text-wrap: balance; }
 .stepPts { color: var(--text-2); font-size: var(--step-1); font-weight: 600; }
-.block { width: 100%; display: grid; place-items: start center; padding-top: var(--space-4); border-radius: var(--radius-lg) var(--radius-lg) 0 0; font-family: var(--font-display); font-size: var(--step-6); font-weight: 800; }
+.block { transform-origin: bottom; animation: blockGrow 700ms var(--ease-out) backwards; animation-delay: var(--d, 0ms); width: 100%; display: grid; place-items: start center; padding-top: var(--space-4); border-radius: var(--radius-lg) var(--radius-lg) 0 0; font-family: var(--font-display); font-size: var(--step-6); font-weight: 800; }
 .p1b { height: clamp(4rem, calc(var(--tv-h, 100dvh) * 0.18), 11rem); background: var(--accent); color: var(--accent-fg); }
 .p2b { height: clamp(3rem, calc(var(--tv-h, 100dvh) * 0.13), 8rem); background: var(--surface-2); font-size: var(--step-5); }
 /* the lowest step is short: a smaller number, so it stays inside it */
@@ -175,8 +175,15 @@
 .pausedTitle { font-family: var(--font-display); font-size: var(--step-3); font-weight: 800; letter-spacing: -0.01em; }
 .paused .factSub { color: inherit; opacity: 1; font-size: var(--step-0); }
 
+@keyframes blockGrow { from { transform: scaleY(0); } }
+/* the winner's avatar hops once the others are in place, then gently bobs */
+.stepWho { display: grid; }
+.step[data-winner='true'] .stepWho { animation: winnerHop 900ms var(--ease-out) calc(var(--d, 0ms) + 700ms) backwards, winnerBob 2.4s ease-in-out calc(var(--d, 0ms) + 1700ms) infinite; }
+@keyframes winnerHop { 0% { transform: translateY(0) scale(1); } 35% { transform: translateY(-36px) scale(1.15); } 70% { transform: translateY(0) scale(0.95); } 100% { transform: translateY(0) scale(1); } }
+@keyframes winnerBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 @keyframes rise { from { opacity: 0; transform: translateY(24px); } }
 @keyframes fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .block, .step[data-winner='true'] .stepWho { animation: none; } }
 @media (prefers-reduced-motion: reduce) { .step, .facts, .awardsBox, .others, .orderShown, .rulerZone, .paused { animation: none; } .ans, .bar, .timerFill { transition: none; } .lineGain { animation: none; } }
 
 /* Reveal of a choice or poll: vote histogram above slimmer answer tiles. */
