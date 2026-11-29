@@ -26,6 +26,10 @@ test('builds a privacy-friendly embed that starts where asked', () => {
   assert.equal(u.pathname, '/embed/dQw4w9WgXcQ');
   assert.equal(u.searchParams.get('start'), '42');
   assert.equal(u.searchParams.get('autoplay'), '1');
+  // a browser only starts a video by itself when it is muted; the sound comes back once the page has had a touch or a key
+  assert.equal(u.searchParams.get('mute'), '1');
+  // no title, no controls, no suggestions: the slide is the interface
+  for (const [k, v] of Object.entries({ controls: '0', modestbranding: '1', iv_load_policy: '3', fs: '0', disablekb: '1', rel: '0' })) assert.equal(u.searchParams.get(k), v, k);
   assert.equal(youtubeThumb('dQw4w9WgXcQ'), 'https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg');
 });
 

@@ -51,7 +51,20 @@ export function youtubeId(link: string): string | null {
 
 /** The no-cookie player: nothing is stored on the TV until the video plays. */
 export function youtubeEmbed(id: string, start: number): string {
-  const q = new URLSearchParams({ autoplay: '1', start: String(start), rel: '0', playsinline: '1', enablejsapi: '1' });
+  const q = new URLSearchParams({
+    autoplay: '1',
+    mute: '1',
+    start: String(start),
+    controls: '0',
+    modestbranding: '1',
+    iv_load_policy: '3',
+    fs: '0',
+    disablekb: '1',
+    cc_load_policy: '0',
+    rel: '0',
+    playsinline: '1',
+    enablejsapi: '1',
+  });
   return `https://www.youtube-nocookie.com/embed/${id}?${q}`;
 }
 

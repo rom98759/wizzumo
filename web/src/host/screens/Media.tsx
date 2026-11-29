@@ -118,21 +118,35 @@ const YT_ORIGIN = 'https://www.youtube-nocookie.com';
 
 function YouTube({ id, start, className, paused, muted }: { id: string; start: number; className: string } & Required<Playback>) {
   const frame = useRef<HTMLIFrameElement>(null);
+  // the video always starts muted (the only way a browser lets it start alone); sound comes once the page has had a key or a touch
+  const [soundBlocked, setSoundBlocked] = useState(false);
   const command = (func: string) => frame.current?.contentWindow?.postMessage(JSON.stringify({ event: 'command', func, args: [] }), YT_ORIGIN);
+  const touched = () => (navigator as { userActivation?: { hasBeenActive: boolean } }).userActivation?.hasBeenActive ?? true;
   const sync = () => {
-    command(muted ? 'mute' : 'unMute');
+    const sound = !muted && touched();
+    command(sound ? 'unMute' : 'mute');
+    setSoundBlocked(!muted && !sound);
     command(paused ? 'pauseVideo' : 'playVideo');
   };
   useEffect(sync, [paused, muted]);
+  const unmute = () => {
+    command('unMute');
+    setSoundBlocked(false);
+  };
   return (
-    <iframe
-      ref={frame}
-      className={className}
-      src={youtubeEmbed(id, start)}
-      title={t.tv.youtube}
-      allow="autoplay; encrypted-media; picture-in-picture"
-      referrerPolicy="strict-origin-when-cross-origin"
-      onLoad={sync}
-    />
+    <div className={`${s.ytBox} ${className}`}>
+      <iframe
+        ref={frame}
+        className={s.ytFrame}
+        src={youtubeEmbed(id, start)}
+        title={t.tv.youtube}
+        allow="autoplay; encrypted-media; picture-in-picture"
+        referrerPolicy="strict-origin-when-cross-origin"
+        onLoad={sync}
+      />
+      {soundBlocked && (
+        <button className={`btn btn-secondary btn-lg ${s.mediaStart}`} type="button" onClick={unmute}>{t.tv.unmuteVideo}</button>
+      )}
+    </div>
   );
 }
