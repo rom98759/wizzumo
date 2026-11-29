@@ -24,6 +24,8 @@ Slide types ("type" field):
   "margin" (full points within ±margin), "unit" (max ${LIMITS.unit} chars, e.g. "km").
 - "open": short typed answer. "accepted": 1-${LIMITS.openAccepted} accepted answers (max ${LIMITS.openAnswer} chars each);
   case, accents and extra spaces are ignored when comparing.
+- "word_cloud": each player types up to "maxWords" (1-3, default 3) short words, the TV shows them as a cloud;
+  no right answer, no points. Great for icebreakers ("Un mot pour décrire…").
 - "order": put items in order. "items": 3-6 strings listed in the CORRECT order (the game shuffles them).
 - "content": an information slide between questions, no answer. "title" (max ${LIMITS.contentTitle} chars), "body" (max ${LIMITS.body} chars),
   "media"; needs at least a title, a body or an image. No question/timeLimit/points.

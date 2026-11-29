@@ -138,3 +138,7 @@
   background-color: var(--bg); color: var(--text); font: 400 var(--step-0)/1.5 var(--font);
 }
 .phoneScreen > main { min-height: 100%; height: 100%; }
+
+/* word cloud slide in the editor: a faded sample of the cloud, the real one comes from the players */
+.cloudSample { display: grid; grid-template-rows: 240px auto; gap: var(--space-2); }
+.cloudSample > :first-child { opacity: 0.45; }

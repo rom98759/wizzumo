@@ -13,6 +13,8 @@ export const LIMITS = {
   body: 500,
   contentTitle: 120,
   openAnswer: 30,
+  /** one word (or a short phrase) of a word cloud */
+  cloudWord: 30,
   openAccepted: 10,
   unit: 12,
   questions: 200,

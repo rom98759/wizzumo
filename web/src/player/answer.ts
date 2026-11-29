@@ -23,7 +23,7 @@ export function moveItem(order: number[], from: number, dir: -1 | 1): number[] {
   return next;
 }
 
-export type DraftAnswer = { choices?: number[]; value?: number; text?: string; order?: number[] };
+export type DraftAnswer = { choices?: number[]; value?: number; text?: string; order?: number[]; words?: string[] };
 
 /** The answer to send, or null while the draft cannot be submitted. */
 export function buildAnswer(q: PublicQuestion, d: DraftAnswer): Answer | null {
@@ -40,6 +40,10 @@ export function buildAnswer(q: PublicQuestion, d: DraftAnswer): Answer | null {
     }
     case 'order':
       return d.order && d.order.length === q.items.length ? { order: d.order } : null;
+    case 'word_cloud': {
+      const words = (d.words ?? []).map((w) => w.trim().slice(0, q.maxLength)).filter(Boolean).slice(0, q.maxWords);
+      return words.length > 0 ? { words } : null;
+    }
   }
 }
 
@@ -73,5 +77,6 @@ export function answerSummary(q: PublicQuestion, a: Answer): string {
   }
   if ('value' in a) return q.type === 'slider' && q.unit ? `${formatValue(a.value)} ${q.unit}` : formatValue(a.value);
   if ('text' in a) return `« ${a.text.trim()} »`;
+  if ('words' in a) return a.words.map((w) => `« ${w} »`).join(', ');
   return q.type === 'order' ? a.order.map((i) => q.items[i] ?? '?').join(' → ') : '';
 }

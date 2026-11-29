@@ -82,3 +82,13 @@
 .iconBtn svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .error { color: var(--danger); display: flex; gap: var(--space-2); align-items: center; }
 .push { margin-top: auto; }
+
+/* word cloud: the words kept so far, each removable */
+.words { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.wordChip, .wordAdd {
+  min-height: 44px; padding: 0 var(--space-4); border-radius: var(--radius-pill); font: 700 var(--step-0)/1 var(--font); cursor: pointer;
+}
+.wordChip { border: 0; background: var(--surface-2); color: var(--text); }
+.wordChip span { margin-left: var(--space-1); color: var(--text-2); }
+.wordAdd { border: 2px dashed var(--border); background: transparent; color: var(--text-2); }
+.wordChip:focus-visible, .wordAdd:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }

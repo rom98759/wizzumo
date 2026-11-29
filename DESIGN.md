@@ -169,3 +169,6 @@ Source : `design/04-assemblage.html`. Les autres thèmes redéfinissent les mêm
   sur une zone (Haut, Gauche, Droite, Fond, Auto) ; placement libre au pixel refusé (casse sur un autre écran). Correction et
   résultats de fin : vignette du média à côté de la question.
 - TV 1080p / 4K (2026-11-29) : l'écran entier est agrandi d'un bloc (zoom) au lieu de grossir seulement le texte ; même image qu'en 720p.
+- Nuage de mots (2026-11-29) : variante A « nuage classique » retenue (B podium refusé), en plus joli : vrai placement en spirale,
+  police d'affichage du thème, mots qui apparaissent du plus cité au moins cité ; couleurs limitées à accent/texte/texte secondaire
+  (les couleurs de réponses ne sont pas lisibles en texte sur tous les thèmes).

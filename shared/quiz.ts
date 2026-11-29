@@ -29,6 +29,8 @@ export type SliderQuestion = Base & {
   unit: string;
 };
 export type OpenQuestion = Base & { type: 'open'; accepted: string[] };
+/** no right answer: every player sends up to `maxWords` words, the TV draws them as a cloud */
+export type WordCloudQuestion = Base & { type: 'word_cloud'; maxWords: 1 | 2 | 3 };
 /** items are stored in the correct order */
 export type OrderQuestion = Base & { type: 'order'; items: string[] };
 
@@ -39,7 +41,8 @@ export type Question =
   | ContentSlide
   | SliderQuestion
   | OpenQuestion
-  | OrderQuestion;
+  | OrderQuestion
+  | WordCloudQuestion;
 export type QuestionType = Question['type'];
 export type ScoredQuestion = Exclude<Question, ContentSlide>;
 
@@ -51,6 +54,6 @@ export type Quiz = {
   questions: Question[];
 };
 
-export type Answer = { choices: number[] } | { value: number } | { text: string } | { order: number[] };
+export type Answer = { choices: number[] } | { value: number } | { text: string } | { order: number[] } | { words: string[] };
 
 export const TRUE_FALSE_OPTIONS = ['Vrai', 'Faux'] as const;

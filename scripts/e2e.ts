@@ -116,6 +116,8 @@ export function botAnswer(v: Extract<PlayerView, { phase: 'answering' }>, n: num
       return { text: ['Mercure', 'Vénus', 'mercure'][n % 3] };
     case 'order':
       return { order: q.items.map((_, i) => i).sort(() => Math.random() - 0.5) };
+    case 'word_cloud':
+      return { words: [['Plage', 'Montagne', 'Sieste'], ['plage', 'Apéro'], ['Soleil']][n % 3]! };
     default:
       return null;
   }

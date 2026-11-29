@@ -24,6 +24,7 @@ export function shownAnswer(q: AnswerableQuestion, a: Answer): AnswerShown {
   if ('choices' in a) return { kind: 'choice', labels: labels(q, a.choices) };
   if ('value' in a) return { kind: 'value', value: a.value, unit: q.type === 'slider' ? q.unit : '' };
   if ('text' in a) return { kind: 'text', text: a.text.trim() };
+  if ('words' in a) return { kind: 'text', text: a.words.join(', ') };
   return { kind: 'order', labels: labels(q, a.order) };
 }
 
@@ -41,6 +42,8 @@ function correctAnswer(q: AnswerableQuestion): AnswerShown {
       return { kind: 'order', labels: q.items.slice() };
     case 'poll':
       return { kind: 'choice', labels: [] };
+    case 'word_cloud':
+      return { kind: 'text', text: '' };
   }
 }
 

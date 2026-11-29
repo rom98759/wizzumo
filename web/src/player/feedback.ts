@@ -5,7 +5,7 @@ import { formatValue as num } from './answer.ts';
 export type Tone = 'ok' | 'partial' | 'ko' | 'neutral';
 
 export function resultTone(r: MyResult, q: PublicQuestion): Tone {
-  if (q.type === 'poll') return 'neutral';
+  if (q.type === 'poll' || q.type === 'word_cloud') return 'neutral';
   if (!r.answered || r.accuracy <= 0) return 'ko';
   return r.accuracy < 1 ? 'partial' : 'ok';
 }
@@ -31,5 +31,7 @@ export function correctText(q: PublicQuestion, reveal: Reveal | null): string | 
       return reveal.accepted[0] ?? null;
     case 'order':
       return q.type === 'order' ? reveal.correctOrder.map((i) => q.items[i]).join(' → ') : null;
+    case 'cloud':
+      return null;
   }
 }

@@ -89,6 +89,22 @@ function Tally({ q, tally }: { q: PublicQuestion; tally: Reveal | PollReveal }) 
       </section>
     );
   }
+  if (tally.kind === 'cloud') {
+    return (
+      <section className={s.tally} aria-label={t.remote.cloudWords(tally.words.length)}>
+        <h2 className={s.label}>{t.remote.cloudWords(tally.words.length)}</h2>
+        {tally.words.length === 0 && <p className={s.muted}>{t.remote.noAnswerYet}</p>}
+        <ul className={s.typed}>
+          {tally.words.slice(0, 12).map((w) => (
+            <li key={w.text}>
+              <span>{w.text}</span>
+              <span className="num">{w.count}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    );
+  }
   return <p className={`${s.muted} num`}>{t.remote.perfectOrder(tally.perfectCount)}</p>;
 }
 

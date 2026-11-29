@@ -17,6 +17,7 @@ export const Q = {
   content: (extra: Record<string, unknown> = {}) => ({ type: 'content', title: 'Pause', body: 'On souffle', ...extra }),
   slider: (extra: Record<string, unknown> = {}) => ({ type: 'slider', question: 'Combien ?', min: 0, max: 100, step: 1, correct: 50, margin: 10, ...fast, ...extra }),
   open: (extra: Record<string, unknown> = {}) => ({ type: 'open', question: 'Animal ?', accepted: ['Chat'], ...fast, ...extra }),
+  cloud: (extra: Record<string, unknown> = {}) => ({ type: 'word_cloud', question: 'Un mot pour Céline ?', ...fast, ...extra }),
   order: (extra: Record<string, unknown> = {}) => ({ type: 'order', question: 'Trier', items: ['un', 'deux', 'trois'], ...fast, ...extra }),
 };
 

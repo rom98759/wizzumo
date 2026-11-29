@@ -1,6 +1,7 @@
 import type { HostView, PollReveal, PublicQuestion, Reveal } from '../../../shared/protocol.ts';
 import type { Question, Quiz } from '../../../shared/quiz.ts';
 import { LIMITS } from '../../../shared/validation.ts';
+import { t } from '../i18n/fr.ts';
 
 /** One screen of the preview: the TV view it draws, and which slide of the quiz it belongs to. */
 export type PreviewStep = { slide: number; view: HostView };
@@ -22,6 +23,8 @@ function shown(q: Scored): PublicQuestion {
       return { type: 'open', ...base, maxLength: LIMITS.openAnswer };
     case 'order':
       return { type: 'order', ...base, items: q.items.slice() };
+    case 'word_cloud':
+      return { type: 'word_cloud', ...base, maxWords: q.maxWords, maxLength: LIMITS.cloudWord };
   }
 }
 
@@ -41,6 +44,9 @@ function correction(q: Scored): Reveal | PollReveal {
       return { kind: 'open', accepted: q.accepted.slice(), answers: [] };
     case 'order':
       return { kind: 'order', correctOrder: q.items.map((_, i) => i), perfectCount: 0 };
+    case 'word_cloud':
+      // a sample so the author sees what the cloud looks like before anyone plays
+      return { kind: 'cloud', words: t.editor.cloudSample.map(([text, count]) => ({ text, count })) };
   }
 }
 

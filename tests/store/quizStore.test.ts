@@ -131,7 +131,7 @@ test('examples are valid quizzes', () => {
     assert.ok(r.ok, `${f}: ${JSON.stringify(!r.ok && r.issues)}`);
     if (f.startsWith('demo')) {
       const types = new Set(r.quiz.questions.map((q) => q.type));
-      assert.deepEqual([...types].sort(), ['content', 'open', 'order', 'poll', 'quiz', 'slider', 'true_false']);
+      assert.deepEqual([...types].sort(), ['content', 'open', 'order', 'poll', 'quiz', 'slider', 'true_false', 'word_cloud']);
       assert.ok(r.quiz.questions.length >= 9);
     } else {
       assert.ok(r.quiz.questions.length >= 10);

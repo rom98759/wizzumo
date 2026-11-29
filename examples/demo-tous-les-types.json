@@ -30,6 +30,12 @@
       "timeLimit": 15
     },
     {
+      "type": "word_cloud",
+      "question": "Un mot pour décrire tes vacances idéales ?",
+      "maxWords": 3,
+      "timeLimit": 30
+    },
+    {
       "type": "slider",
       "question": "En quelle année la tour Eiffel a-t-elle été inaugurée ?",
       "min": 1850,

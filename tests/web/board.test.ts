@@ -16,4 +16,5 @@ test('the funny line stays on the reveal only when no leaderboard follows', () =
   assert.equal(factOnReveal('quiz', 9, 10, true), true);
   assert.equal(factOnReveal('poll', 3, 10, true), true);
   assert.equal(factOnReveal('quiz', 0, 10, false), true);
+  assert.equal(factOnReveal('word_cloud', 9, 10, false), false, 'the cloud takes the whole screen');
 });

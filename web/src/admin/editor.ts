@@ -24,6 +24,8 @@ export function newQuestion(type: QuestionType, from: Common = COMMON): Question
       return { type, ...from, accepted: [''] };
     case 'order':
       return { type, ...from, items: ['', '', ''] };
+    case 'word_cloud':
+      return { type, ...from, points: 0, maxWords: 3 };
     case 'content':
       return { type, title: from.question, body: '', media: from.media };
   }

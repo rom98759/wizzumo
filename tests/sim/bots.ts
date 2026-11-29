@@ -45,6 +45,8 @@ export function randomAnswer(q: PublicQuestion): Answer {
       return { text: ['bleu', 'Bleu !', 'vert', 'je sais pas'][pick(4)]! };
     case 'order':
       return { order: q.items.map((_, i) => i).sort(() => Math.random() - 0.5) };
+    case 'word_cloud':
+      return { words: [['Voix', 'voix', 'Diva', 'Québec', 'Titanic'][pick(5)]!] };
   }
 }
 

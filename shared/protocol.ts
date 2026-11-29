@@ -11,14 +11,17 @@ export type PublicQuestion =
   | { type: 'poll'; question: string; media: Media; options: string[]; multi: boolean }
   | { type: 'slider'; question: string; media: Media; min: number; max: number; step: number; unit: string }
   | { type: 'open'; question: string; media: Media; maxLength: number }
-  | { type: 'order'; question: string; media: Media; items: string[] };
+  | { type: 'order'; question: string; media: Media; items: string[] }
+  | { type: 'word_cloud'; question: string; media: Media; maxWords: number; maxLength: number };
 
 /** Indices are in display order. */
 export type Reveal =
   | { kind: 'choice'; correct: number[]; counts: number[]; pickedBy: string[][] }
   | { kind: 'slider'; correct: number; margin: number; values: { playerId: string; value: number }[] }
   | { kind: 'open'; accepted: string[]; answers: { text: string; count: number; correct: boolean }[] }
-  | { kind: 'order'; correctOrder: number[]; perfectCount: number };
+  | { kind: 'order'; correctOrder: number[]; perfectCount: number }
+  /** everyone's words, grouped (shared/cloud.ts); public: the whole room sees the cloud */
+  | { kind: 'cloud'; words: { text: string; count: number }[] };
 export type PollReveal = { kind: 'poll'; counts: number[]; pickedBy: string[][] };
 
 export type PlayerEntry = {

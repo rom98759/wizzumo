@@ -9,7 +9,7 @@ import { FoldButton } from './SlideList.tsx';
 import { useConfirmFocus } from './useConfirmFocus.ts';
 import s from './editor.module.css';
 
-export const TYPE_ORDER: QuestionType[] = ['quiz', 'true_false', 'poll', 'slider', 'open', 'order', 'content'];
+export const TYPE_ORDER: QuestionType[] = ['quiz', 'true_false', 'poll', 'slider', 'open', 'order', 'word_cloud', 'content'];
 const TIMES = [10, 20, 30, 60];
 const READ_TIMES = [0, 3, 5];
 
@@ -64,7 +64,7 @@ export function SettingsPanel({ q, index, total, issues, patch, setType, onMove,
           {!TIMES.includes(q.timeLimit) && (
             <NumberField name={`questions.${index}.timeLimit`} label={t.editor.timeLimitCustom} value={q.timeLimit} min={LIMITS.timeLimit[0]} max={LIMITS.timeLimit[1]} step={1} error={err('timeLimit')} onChange={(v) => patch({ timeLimit: v })} />
           )}
-          {q.type !== 'poll' && (
+          {q.type !== 'poll' && q.type !== 'word_cloud' && (
             <Pills label={t.editor.points} value={q.points} options={[0, 1, 2] as const} format={(v) => t.editor.pointsOptions[v]} onChange={(v) => patch({ points: v })} />
           )}
           <Pills label={t.editor.readTime} value={q.readTime} options={READ_TIMES.includes(q.readTime) ? READ_TIMES : [...READ_TIMES, q.readTime]} format={t.editor.seconds} onChange={(v) => patch({ readTime: v })} />
@@ -77,6 +77,9 @@ export function SettingsPanel({ q, index, total, issues, patch, setType, onMove,
         </div>
       )}
       {q.type === 'quiz' && <Check label={t.editor.shuffleAnswers} checked={q.shuffleAnswers} onChange={(v) => patch({ shuffleAnswers: v })} />}
+      {q.type === 'word_cloud' && (
+        <Pills label={t.editor.maxWords} value={q.maxWords} options={[1, 2, 3] as const} format={String} onChange={(v) => patch({ maxWords: v })} />
+      )}
       {q.type === 'poll' && <Check label={t.editor.allowMultiple} checked={q.allowMultiple} onChange={(v) => patch({ allowMultiple: v })} />}
       {image}
       <div className={s.slideActions}>

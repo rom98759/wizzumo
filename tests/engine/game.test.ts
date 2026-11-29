@@ -33,6 +33,8 @@ function anyAnswer(game: Game): Answer {
       return { text: 'chien' };
     case 'order':
       return { order: q.items.map((_, i) => i) };
+    case 'word_cloud':
+      return { words: ['chat'] };
   }
 }
 
@@ -442,4 +444,27 @@ test('next waits while the game is paused', () => {
   assert.equal(game.phase, 'answering');
   game.resume();
   assert.equal(game.next(), true);
+});
+
+test('word cloud: players send words, the reveal groups them, nobody scores and no leaderboard follows', () => {
+  const { game, join } = setup(makeQuiz([Q.cloud({ maxWords: 2 }), Q.quiz()]));
+  const a = join('Léa') as { playerId: string };
+  const b = join('Tom') as { playerId: string };
+  game.next();
+  assert.equal(game.phase, 'answering');
+  assert.deepEqual(game.submitAnswer(a.playerId, 0, { words: ['Voix', 'Diva', 'Québec'] }, 0), { ok: false, error: 'shape' }, 'more than maxWords');
+  assert.deepEqual(game.submitAnswer(a.playerId, 0, { words: ['  '] }, 0), { ok: false, error: 'shape' });
+  assert.deepEqual(game.submitAnswer(a.playerId, 0, { words: ['x'.repeat(31)] }, 0), { ok: false, error: 'shape' });
+  assert.deepEqual(game.submitAnswer(a.playerId, 0, { words: ['Voix', 'Diva'] }, 0), { ok: true });
+  assert.deepEqual(game.submitAnswer(b.playerId, 0, { words: ['voix'] }, 0), { ok: true });
+  assert.equal(game.phase, 'reveal');
+  const v = game.hostView();
+  assert.ok(v.phase === 'reveal');
+  assert.deepEqual(v.reveal, { kind: 'cloud', words: [{ text: 'Voix', count: 2 }, { text: 'Diva', count: 1 }] });
+  assert.deepEqual(v.players.map((p) => p.score), [0, 0]);
+  const pv = game.playerView(a.playerId);
+  assert.ok(pv?.phase === 'reveal');
+  assert.equal(pv.reveal?.kind, 'cloud');
+  game.next();
+  assert.equal(game.phase, 'answering', 'no leaderboard: straight to the next question');
 });

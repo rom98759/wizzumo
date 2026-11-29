@@ -2,6 +2,7 @@ import { useRef, useState, type ButtonHTMLAttributes, type PointerEvent, type Re
 import type { MediaLayout, MediaPlace } from '../../../../shared/media.ts';
 import { slideShape } from '../../host/slideShape.ts';
 import { Placed, useMediaLayout } from '../../host/screens/Placed.tsx';
+import { WordCloud } from '../../host/screens/WordCloud.tsx';
 import { FIT, fitLevel, longest } from '../../ui/fit.ts';
 import type { Question } from '../../../../shared/quiz.ts';
 import { LIMITS, type ValidationIssue } from '../../../../shared/validation.ts';
@@ -302,6 +303,14 @@ function Answers(props: SlideProps) {
             )}
           </ul>
           <ListError message={err('accepted')} readOnly={readOnly} />
+        </div>
+      );
+    case 'word_cloud':
+      // what the TV will look like once the players have typed: a sample cloud, faded, with a caption
+      return (
+        <div className={c.cloudSample}>
+          <WordCloud words={t.editor.cloudSample.map(([text, count]) => ({ text, count }))} />
+          <p className={c.caption}>{t.editor.cloudHint}</p>
         </div>
       );
     case 'order':

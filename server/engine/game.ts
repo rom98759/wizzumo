@@ -842,5 +842,12 @@ export function toOriginal(open: OpenQuestion, answer: Answer): Answer | null {
       if (answer.order.length !== q.items.length) return null;
       return { order: answer.order.map(map) };
     }
+    case 'word_cloud': {
+      if (!('words' in answer) || !Array.isArray(answer.words)) return null;
+      if (!answer.words.every((w) => typeof w === 'string')) return null;
+      const words = answer.words.map((w) => w.trim());
+      if (words.length === 0 || words.length > q.maxWords || words.some((w) => w.length === 0 || w.length > LIMITS.cloudWord)) return null;
+      return { words };
+    }
   }
 }

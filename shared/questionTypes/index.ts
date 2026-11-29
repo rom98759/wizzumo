@@ -7,6 +7,7 @@ import * as content from './content.ts';
 import * as slider from './slider.ts';
 import * as open from './open.ts';
 import * as order from './order.ts';
+import * as wordCloud from './wordCloud.ts';
 
 type Validator = (raw: Raw, path: string) => { value: Question; issues: ValidationIssue[] };
 
@@ -18,6 +19,7 @@ export const VALIDATORS: Record<QuestionType, Validator> = {
   slider: slider.validate,
   open: open.validate,
   order: order.validate,
+  word_cloud: wordCloud.validate,
 };
 
 export function isQuestionType(v: unknown): v is QuestionType {

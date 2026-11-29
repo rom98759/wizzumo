@@ -320,3 +320,16 @@ button.resTitleBtn:focus-visible { outline: 2px solid var(--focus); outline-offs
 }
 @keyframes resIn { from { opacity: 0; transform: translateY(var(--space-2)); } }
 .ellipsis { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* word cloud: words placed by host/cloud.ts, in % of this box and its container width */
+.cloud { position: relative; container-type: size; min-height: 0; min-width: 0; }
+.cloudWord {
+  position: absolute; transform: translate(-50%, -50%); white-space: nowrap; line-height: 1;
+  font-family: var(--font-display); font-weight: 800; letter-spacing: -0.01em; color: var(--text);
+  animation: cloudIn calc(var(--dur-base) * 2) var(--ease-out) both; animation-delay: calc(var(--i) * var(--dur-fast) / 2);
+}
+/* only colours tested readable on the page (themes.test.ts): accent, text, secondary text */
+.cloudWord[data-tone='0'] { color: var(--accent); }
+.cloudWord[data-tone='2'] { color: var(--text-2); }
+@keyframes cloudIn { from { opacity: 0; transform: translate(-50%, -50%) scale(0.6); } }
+@media (prefers-reduced-motion: reduce) { .cloudWord { animation: none; } }

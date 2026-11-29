@@ -7,6 +7,7 @@ import { Shape, ansColorVars, ansVars } from '../../ui/Shape.tsx';
 import { factOnReveal } from '../board.ts';
 import { cloudSizes, revealDelayMs, rulerRows, sliderPercent } from '../reveal.ts';
 import { Fact } from './Fact.tsx';
+import { WordCloud } from './WordCloud.tsx';
 import { MediaThumb } from './Media.tsx';
 import { choiceOptions } from './Question.tsx';
 import s from './screens.module.css';
@@ -44,6 +45,8 @@ export function Reveal({ view }: { view: RevealView }) {
 
 function RevealBody({ q, reveal, shown, players }: { q: PublicQuestion; reveal: RevealT | PollReveal; shown: boolean; players: PlayerEntry[] }) {
   switch (reveal.kind) {
+    case 'cloud':
+      return <WordCloud words={reveal.words} />;
     case 'choice':
     case 'poll': {
       const options = choiceOptions(q);
