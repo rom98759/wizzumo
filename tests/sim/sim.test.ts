@@ -7,9 +7,10 @@ import { createServer } from '../../server/createServer.ts';
 import { loadConfig } from '../../server/config.ts';
 import { createQuizStore } from '../../server/store/quizStore.ts';
 import { runSimulation, SIM_QUIZ } from './bots.ts';
+import { tempDir } from '../helpers/tempDir.ts';
 
 async function boot() {
-  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kl-sim-'));
+  const dataDir = tempDir('sim');
   const created = createQuizStore(dataDir).create(SIM_QUIZ);
   assert.ok(created.ok, JSON.stringify(created));
   const cfg = { ...loadConfig({}), dataDir, webDir: dataDir, port: 0, publicUrl: null };

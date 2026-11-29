@@ -9,13 +9,14 @@ import { createAuth } from '../../server/http/auth.ts';
 import { loadConfig, type Config } from '../../server/config.ts';
 import { createQuizStore } from '../../server/store/quizStore.ts';
 import { createHistoryStore } from '../../server/store/historyStore.ts';
+import { tempDir } from '../helpers/tempDir.ts';
 
 const quiz = { title: 'Mon quiz', questions: [{ type: 'quiz', question: 'Capitale ?', options: ['Paris', 'Lyon'], correct: [0] }] };
 // smallest valid PNG header bytes are enough: the server trusts the declared type only for the extension
 const PNG = Buffer.from('89504e470d0a1a0a0000000d49484452', 'hex');
 
 async function start(overrides: Partial<Config> = {}, rooms: AppDeps['rooms'] = () => []) {
-  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kl-http-'));
+  const dataDir = tempDir('http');
   const cfg: Config = { ...loadConfig({}), dataDir, ...overrides };
   const app = createApp({ cfg, quizzes: createQuizStore(dataDir), history: createHistoryStore(dataDir), auth: createAuth(cfg), rooms });
   const server = app.listen(0);
@@ -203,7 +204,7 @@ test('upload needs the admin cookie when a password is set', async (t) => {
 });
 
 test('spa fallback serves index for /host/remote', async (t) => {
-  const webDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kl-web-'));
+  const webDir = tempDir('web');
   fs.writeFileSync(path.join(webDir, 'index.html'), '<!doctype html><title>KL</title>');
   const s = await start({ webDir });
   t.after(s.close);

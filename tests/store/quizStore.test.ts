@@ -6,8 +6,9 @@ import path from 'node:path';
 import { createQuizStore, isValidId } from '../../server/store/quizStore.ts';
 import { seedExamples } from '../../server/store/seed.ts';
 import { validateQuiz } from '../../shared/validation.ts';
+import { tempDir } from '../helpers/tempDir.ts';
 
-const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'kl-store-'));
+const tmp = () => tempDir('store');
 const EXAMPLES = path.join(import.meta.dirname, '../../examples');
 
 const raw = (title: string) => ({

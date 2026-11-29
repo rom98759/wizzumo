@@ -8,6 +8,7 @@ import { createServer, type ServerOverrides } from '../../server/createServer.ts
 import { loadConfig, type Config } from '../../server/config.ts';
 import { createQuizStore } from '../../server/store/quizStore.ts';
 import type { CloseReason, HostView, PlayerView } from '../../shared/protocol.ts';
+import { tempDir } from '../helpers/tempDir.ts';
 
 type View = HostView | PlayerView;
 type Client = Socket & { views: View[]; closedWith: CloseReason | null };
@@ -21,8 +22,8 @@ const QUIZ = {
 };
 
 async function boot(cfgOverrides: Partial<Config> = {}, overrides: ServerOverrides = {}) {
-  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kl-net-'));
-  const webDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kl-web-'));
+  const dataDir = tempDir('net');
+  const webDir = tempDir('web');
   const cfg: Config = { ...loadConfig({}), dataDir, webDir, port: 0, publicUrl: null, ...cfgOverrides };
   const created = createQuizStore(dataDir).create(QUIZ);
   assert.ok(created.ok);

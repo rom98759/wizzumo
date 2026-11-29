@@ -4,8 +4,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createHistoryStore } from '../../server/store/historyStore.ts';
+import { tempDir } from '../helpers/tempDir.ts';
 
-const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'kl-history-'));
+const tmp = () => tempDir('history');
 
 const entry = (n: number) => ({
   quizId: 'q',

@@ -13,6 +13,7 @@ import { createKahootApi } from '../../mcp/src/api.ts';
 import { TOOLS, callTool } from '../../mcp/src/tools.ts';
 import { QUIZ_FORMAT } from '../../mcp/src/guide.ts';
 import { readConfig } from '../../mcp/src/config.ts';
+import { tempDir } from '../helpers/tempDir.ts';
 
 const quiz = {
   title: 'Capitales',
@@ -20,7 +21,7 @@ const quiz = {
 };
 
 async function start(overrides: Partial<Config> = {}) {
-  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kl-mcp-'));
+  const dataDir = tempDir('mcp');
   const cfg: Config = { ...loadConfig({}), dataDir, ...overrides };
   const app = createApp({ cfg, quizzes: createQuizStore(dataDir), history: createHistoryStore(dataDir), auth: createAuth(cfg), rooms: () => [] });
   const server = app.listen(0);
