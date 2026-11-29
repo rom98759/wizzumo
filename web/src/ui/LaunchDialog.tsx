@@ -4,6 +4,7 @@ import type { LaunchOptions } from '../router.ts';
 import { api } from '../net/api.ts';
 import { rememberJoinBase, savedJoinBase } from '../host/joinBase.ts';
 import { readLaunch, saveLaunch } from './launch.ts';
+import { otherScreens } from '../host/localScreens.ts';
 import s from './launch.module.css';
 
 /**
@@ -25,7 +26,8 @@ export function LaunchDialog({ quizTitle, onLaunch, onClose, offerScreens = fals
   const [candidates, setCandidates] = useState<string[]>([]);
   const [joinError, setJoinError] = useState(false);
   const [screens, setScreens] = useState<string[]>([]);
-  const [screen, setScreen] = useState<string | null>(null);
+  // which button sent the form: this device (null) or a waiting TV
+  const target = useRef<string | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
@@ -38,8 +40,7 @@ export function LaunchDialog({ quizTitle, onLaunch, onClose, offerScreens = fals
     if (offerScreens) {
       void api.screens().then((r) => {
         if (!r.ok) return;
-        setScreens(r.data.map((x) => x.label));
-        setScreen(r.data[0]?.label ?? null);
+        setScreens(otherScreens(r.data.map((x) => x.label), localStorage));
       });
     }
   }, [offerScreens]);
@@ -52,7 +53,7 @@ export function LaunchDialog({ quizTitle, onLaunch, onClose, offerScreens = fals
     rememberJoinBase(localStorage, typed || null);
     setBusy(true);
     setFailed(null);
-    const error = await onLaunch(o, typed || null, screen);
+    const error = await onLaunch(o, typed || null, target.current);
     setBusy(false);
     if (error) setFailed(error);
   };
@@ -60,21 +61,6 @@ export function LaunchDialog({ quizTitle, onLaunch, onClose, offerScreens = fals
     <dialog ref={dialog} className={s.dialog} aria-labelledby="launch-title" onClose={onClose}>
       <form className={s.form} onSubmit={submit}>
         <h2 id="launch-title" className={s.title}>{t.launch.title(quizTitle)}</h2>
-        {screens.length > 0 && (
-          <fieldset className={s.where}>
-            <legend className={s.label}>{t.launch.where}</legend>
-            {screens.map((label) => (
-              <label key={label} className={s.option}>
-                <input type="radio" name="where" checked={screen === label} onChange={() => setScreen(label)} />
-                <span><span className={s.label}>{t.launch.onScreen(label)}</span><span className={s.help}>{t.launch.onScreenHelp}</span></span>
-              </label>
-            ))}
-            <label className={s.option}>
-              <input type="radio" name="where" checked={screen === null} onChange={() => setScreen(null)} />
-              <span><span className={s.label}>{t.launch.here}</span><span className={s.help}>{t.launch.hereHelp}</span></span>
-            </label>
-          </fieldset>
-        )}
         <Option checked={o.shuffle} onChange={set('shuffle')} label={t.launch.shuffle} help={t.launch.shuffleHelp} />
         <Option checked={o.anonymous} onChange={set('anonymous')} label={t.launch.anonymous} help={t.launch.anonymousHelp} />
         <Option checked={o.teams} onChange={set('teams')} label={t.launch.teams} help={t.launch.teamsHelp} />
@@ -105,8 +91,19 @@ export function LaunchDialog({ quizTitle, onLaunch, onClose, offerScreens = fals
         {failed && <p className={s.error} role="alert">{failed}</p>}
         <div className={s.actions}>
           <button className="btn btn-ghost" type="button" onClick={() => dialog.current?.close()}>{t.launch.cancel}</button>
-          <button className="btn btn-primary btn-lg" type="submit" autoFocus aria-busy={busy}>{screen ? t.launch.goScreen(screen) : t.launch.go}</button>
+          <button className="btn btn-primary btn-lg" type="submit" autoFocus aria-busy={busy} disabled={busy} onClick={() => (target.current = null)}>{t.launch.go}</button>
         </div>
+        {/* a TV of another device waiting on /host: secondary, most evenings the game opens right here */}
+        {screens.length > 0 && (
+          <div className={s.elsewhere}>
+            <span className={s.help}>{t.launch.otherTv}</span>
+            {screens.map((label) => (
+              <button key={label} className={`btn btn-ghost btn-sm ${s.tvLink}`} type="submit" disabled={busy} onClick={() => (target.current = label)}>
+                {t.launch.goScreen(label)}
+              </button>
+            ))}
+          </div>
+        )}
       </form>
     </dialog>
   );

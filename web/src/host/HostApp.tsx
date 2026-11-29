@@ -7,6 +7,7 @@ import { createSession, screenStart } from '../net/session.ts';
 import { useAccess } from '../net/useAccess.ts';
 import { useRoom } from '../net/useRoom.ts';
 import { useMusic } from '../audio/useMusic.ts';
+import { forgetLocalScreen, rememberLocalScreen } from './localScreens.ts';
 import { toggleFullscreen } from './fullscreen.ts';
 import { hostAction } from './keys.ts';
 import { savedJoinBase } from './joinBase.ts';
@@ -80,6 +81,18 @@ export default function HostApp({ quiz, launch, join: launchJoin }: { quiz: stri
     void create(id, launch, launchJoin);
   });
 
+  // a waiting label of this tab is not offered as "another TV" by the launch dialog of this browser
+  useEffect(() => {
+    if (!screenLabel) return;
+    rememberLocalScreen(localStorage, screenLabel);
+    const forget = () => forgetLocalScreen(localStorage, screenLabel);
+    window.addEventListener('pagehide', forget);
+    return () => {
+      window.removeEventListener('pagehide', forget);
+      forget();
+    };
+  }, [screenLabel]);
+
   // No game yet: offer this screen to the phones, and take the game a phone launches on it.
   useEffect(() => {
     if (access !== 'ok' || room || autoStart.current) return;
@@ -91,12 +104,19 @@ export default function HostApp({ quiz, launch, join: launchJoin }: { quiz: stri
       setRoom(saved);
       setScreenLabel(null);
     };
+    // leaving the page says so at once: otherwise the server lists this TV until its connection times out
+    const leave = () => socket.disconnect();
+    const back = (e: PageTransitionEvent) => e.persisted && socket.connect();
     socket.on('connect', offer);
     socket.on('screen:launched', launched);
+    window.addEventListener('pagehide', leave);
+    window.addEventListener('pageshow', back);
     if (socket.connected) offer();
     return () => {
       socket.off('connect', offer);
       socket.off('screen:launched', launched);
+      window.removeEventListener('pagehide', leave);
+      window.removeEventListener('pageshow', back);
     };
   }, [access, room, socket]);
 
