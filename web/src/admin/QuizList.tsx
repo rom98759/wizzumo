@@ -7,6 +7,8 @@ import { copyTitle, findQuizzes, IMPORT_MAX_BYTES, importError, issueLines, type
 import s from './admin.module.css';
 import { LaunchDialog } from '../ui/LaunchDialog.tsx';
 import { startGame } from '../ui/openGame.ts';
+import { Preview } from './Preview.tsx';
+import type { Quiz } from '../../../shared/quiz.ts';
 
 type State = { kind: 'loading' } | { kind: 'error' } | { kind: 'ready'; quizzes: QuizSummary[] };
 type Notice = { kind: 'ok'; text: string } | { kind: 'error'; text: string; lines?: string[] };
@@ -19,6 +21,7 @@ export function QuizList({ go }: { go: (page: AdminPage) => void }) {
   const file = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
   const [launching, setLaunching] = useState<QuizSummary | null>(null);
+  const [previewing, setPreviewing] = useState<Quiz | null>(null);
   const [sort, setSort] = useState<QuizSort>('recent');
 
   const load = () => {
@@ -55,6 +58,14 @@ export function QuizList({ go }: { go: (page: AdminPage) => void }) {
       return load();
     }
     setNotice({ kind: 'error', text: t.admin.importFailed(f.name), lines: r.issues ? issueLines(r.issues) : [importError(r.status)] });
+  };
+
+  const preview = async (id: string) => {
+    setBusy(`preview-${id}`);
+    const r = await api.quiz(id);
+    setBusy(null);
+    if (!r.ok) return setNotice({ kind: 'error', text: t.admin.actionFailed });
+    setPreviewing(r.data);
   };
 
   const duplicate = async (id: string) => {
@@ -151,6 +162,7 @@ export function QuizList({ go }: { go: (page: AdminPage) => void }) {
               ) : (
                 <div className={s.rowActions}>
                   <button className="btn btn-secondary btn-sm" type="button" aria-label={t.admin.named(t.admin.play, q.title)} onClick={() => setLaunching(q)}>{t.admin.play}</button>
+                  <button className="btn btn-ghost btn-sm" type="button" aria-label={t.admin.named(t.editor.previewAll, q.title)} aria-busy={busy === `preview-${q.id}`} onClick={() => void preview(q.id)}>{t.editor.previewAll}</button>
                   <button className="btn btn-ghost btn-sm" type="button" aria-label={t.admin.named(t.admin.edit, q.title)} onClick={() => go({ view: 'edit', id: q.id })}>{t.admin.edit}</button>
                   <button className="btn btn-ghost btn-sm" type="button" aria-label={t.admin.named(t.admin.duplicate, q.title)} aria-busy={busy === q.id} onClick={() => void duplicate(q.id)}>{t.admin.duplicate}</button>
                   <a className="btn btn-ghost btn-sm" href={api.exportUrl(q.id)} aria-label={t.admin.named(t.admin.export, q.title)} download>{t.admin.export}</a>
@@ -161,6 +173,7 @@ export function QuizList({ go }: { go: (page: AdminPage) => void }) {
           ))}
         </ul>
       )}
+      {previewing && <Preview quiz={previewing} start={0} onClose={() => setPreviewing(null)} />}
       {launching && <LaunchDialog quizTitle={launching.title} offerScreens onLaunch={async (o, join, screen) => { const error = await startGame(launching.id, o, join, screen); if (!error) setLaunching(null); return error; }} onClose={() => setLaunching(null)} />}
     </main>
   );

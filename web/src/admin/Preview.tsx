@@ -5,6 +5,7 @@ import { Question } from '../host/screens/Question.tsx';
 import { Reveal } from '../host/screens/Reveal.tsx';
 import { t } from '../i18n/fr.ts';
 import { Scaled } from './canvas/Scaled.tsx';
+import { useThemeStyles } from '../ui/useTheme.ts';
 import { previewSteps, stepAt, type PreviewStep } from './preview.ts';
 import c from './canvas/canvas.module.css';
 import s from './editor.module.css';
@@ -18,6 +19,8 @@ export function Preview({ quiz, start, onClose }: { quiz: Pick<Quiz, 'title' | '
   const steps = useMemo(() => previewSteps(quiz), [quiz]);
   const [at, setAt] = useState(() => stepAt(steps, start));
   const step = steps[at];
+  // opened from the quiz list too, where nothing has loaded the quiz's theme yet
+  const themeReady = useThemeStyles(quiz.theme);
   const go = (d: number) => setAt((i) => Math.min(steps.length - 1, Math.max(0, i + d)));
   useEffect(() => dialog.current?.showModal(), []);
   const onKey = (e: KeyboardEvent) => {
@@ -30,7 +33,7 @@ export function Preview({ quiz, start, onClose }: { quiz: Pick<Quiz, 'title' | '
   return (
     <dialog ref={dialog} className={s.preview} aria-label={t.editor.previewTitle(quiz.title)} onKeyDown={onKey} onClose={() => onClose(step?.slide ?? start)}>
       <div className={s.previewStage} data-theme={quiz.theme}>
-        {step && (
+        {step && themeReady && (
           <Scaled w={1280} h={720}>
             <div className={`${c.tv} ${s.previewTv}`}>
               <Screen step={step} key={at} />
