@@ -5,6 +5,7 @@ import type {
   GameMode,
   HostView,
   MyResult,
+  MusicState,
   GameResults,
   RosterEntry,
   Phase,
@@ -31,6 +32,7 @@ export type ViewSource = {
   mode: GameMode;
   shuffleQuestions: boolean;
   muted: boolean;
+  music: MusicState;
   showLeaderboard: boolean;
   paused: boolean;
   phase: Phase;
@@ -166,6 +168,7 @@ export function buildHostView(s: ViewSource): HostView {
     mode: s.mode,
     shuffleQuestions: s.shuffleQuestions,
     muted: s.muted,
+    music: s.music,
     showLeaderboard: s.showLeaderboard,
     paused: s.paused,
     players: s.entries(),

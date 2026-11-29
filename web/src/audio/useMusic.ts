@@ -1,36 +1,34 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { HostView } from '../../../shared/protocol.ts';
-import { MUSIC_VOLUME, PLAYLIST, musicPlays, nextTrack, shuffled } from './music.ts';
+import { trackUrl } from '../../../shared/music.ts';
+import { MUSIC_VOLUME, currentTrack, musicPlays } from './music.ts';
 
 const FADE_MS = 700;
 const STEP_MS = 50;
 
 /**
- * Background playlist on the TV. Browsers only allow sound after a first touch on the page:
- * until then the music waits, and starts on the first click or key press.
+ * Background playlist on the TV. The room decides which track plays (so the remote can show and skip it);
+ * this hook plays it, fades between tracks and asks for the next one when a track ends.
+ * Browsers only allow sound after a first touch on the page: until then the music waits.
+ * Returns whether the music is actually audible, for the "now playing" label.
  */
-export function useMusic(view: HostView | null) {
+export function useMusic(view: HostView | null, onEnded: (track: number) => void): boolean {
   const audio = useRef<HTMLAudioElement | null>(null);
-  const order = useRef<number[]>([]);
-  const at = useRef(0);
   const fade = useRef<number | null>(null);
   const want = useRef(false);
-  const wanted = !!view && PLAYLIST.length > 0 && musicPlays(view as Parameters<typeof musicPlays>[0]);
+  const ended = useRef(onEnded);
+  ended.current = onEnded;
+  const [audible, setAudible] = useState(false);
+  const track = view ? view.music.track : null;
+  const wanted = !!view && musicPlays(view as Parameters<typeof musicPlays>[0]);
 
   const element = () => {
     if (!audio.current) {
       const a = new Audio();
       a.preload = 'auto';
       a.volume = 0;
-      order.current = shuffled(PLAYLIST.length);
-      a.src = PLAYLIST[order.current[0]!]!.url;
-      a.onended = () => {
-        const next = nextTrack(at.current, PLAYLIST.length);
-        if (next === null) return;
-        at.current = next;
-        a.src = PLAYLIST[order.current[next]!]!.url;
-        if (want.current) void a.play().catch(() => undefined);
-      };
+      a.onplaying = () => setAudible(true);
+      a.onpause = () => setAudible(false);
       audio.current = a;
     }
     return audio.current;
@@ -53,12 +51,27 @@ export function useMusic(view: HostView | null) {
 
   const start = () => {
     const a = element();
+    if (!a.src) return;
     a.play().then(() => rampTo(MUSIC_VOLUME), () => undefined);
   };
 
+  // a new track: fade the old one out, then start the new one if the music should play
+  useEffect(() => {
+    if (!view || track === null) return;
+    const a = element();
+    const url = trackUrl(currentTrack(view)!);
+    if (a.src.endsWith(url)) return;
+    const load = () => {
+      a.src = url;
+      a.onended = () => ended.current(track);
+      if (want.current) start();
+    };
+    if (a.paused || a.volume === 0) load();
+    else rampTo(0, load);
+  }, [track]);
+
   useEffect(() => {
     want.current = wanted;
-    if (PLAYLIST.length === 0) return;
     if (wanted) start();
     else if (audio.current) rampTo(0, () => audio.current?.pause());
   }, [wanted]);
@@ -74,4 +87,6 @@ export function useMusic(view: HostView | null) {
       audio.current?.pause();
     };
   }, []);
+
+  return audible && wanted;
 }

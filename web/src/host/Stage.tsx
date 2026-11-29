@@ -4,6 +4,7 @@ import type { KClient } from '../net/client.ts';
 import { t } from '../i18n/fr.ts';
 import { toggleFullscreen } from './fullscreen.ts';
 import { SoundIcon } from '../ui/SoundIcon.tsx';
+import { MusicControls } from './MusicControls.tsx';
 import { nextLabel } from './keys.ts';
 import { Content } from './screens/Content.tsx';
 import { Leaderboard } from './screens/Leaderboard.tsx';
@@ -19,7 +20,7 @@ import { useIdle } from '../ui/useIdle.ts';
 
 type InGame = Exclude<HostView, { phase: 'lobby' }>;
 
-export function Stage({ view, socket }: { view: InGame; socket: KClient }) {
+export function Stage({ view, socket, audible }: { view: InGame; socket: KClient; audible: boolean }) {
   const running = view.phase === 'reading' || view.phase === 'answering';
   const key = 'progress' in view ? view.progress.index : -1;
   const live = useScreenChange(screenKey(view), screenAnnouncement(view));
@@ -41,6 +42,7 @@ export function Stage({ view, socket }: { view: InGame; socket: KClient }) {
             <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" />
           </svg>
         </button>
+        <MusicControls view={view} socket={socket} audible={audible} />
         {view.paused && running && <Paused />}
         {/* sound and full screen stay at hand; the game controls fade out while the mouse rests */}
         <div className={s.fading} data-hidden={hide}>

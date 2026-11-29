@@ -28,4 +28,6 @@ test('every phase but the podium has a next label', () => {
 test('f toggles full screen anywhere', () => {
   assert.equal(hostAction('f', 'lobby', 0), 'fullscreen');
   assert.equal(hostAction('F', 'podium', 3), 'fullscreen');
+  assert.equal(hostAction('n', 'answering', 3), 'nextTrack');
+  assert.equal(hostAction('N', 'lobby', 0), 'nextTrack');
 });

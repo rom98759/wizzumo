@@ -1,5 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { SoundIcon } from '../ui/SoundIcon.tsx';
+import { SkipIcon } from '../ui/MusicIcon.tsx';
+import { currentTrack } from '../audio/music.ts';
 import type { HostView, RemoteView, ResultsTarget } from '../../../shared/protocol.ts';
 import { resultsShown, stepResults } from '../host/results.ts';
 import { RemoteResults } from './RemoteResults.tsx';
@@ -74,6 +76,7 @@ function Controls({ view, connected, socket }: { view: HostView; connected: bool
   const roster = (view as Partial<RemoteView>).roster ?? null;
   const shownNow = view.phase === 'podium' ? resultsShown(view.results) : 'podium';
   const show = (target: ResultsTarget) => socket.emit('host:results', { show: target });
+  const track = currentTrack(view);
   const code = view.code.replace(/(\d{3})(\d{3})/, '$1 $2');
 
   return (
@@ -112,6 +115,20 @@ function Controls({ view, connected, socket }: { view: HostView; connected: bool
         )}
         <details className={s.more}>
           <summary>{t.remote.more}</summary>
+          <div className={s.musicRow}>
+            <label className={s.switch}>
+              <input type="checkbox" checked={view.music.on} onChange={(e) => socket.emit('host:settings', { music: e.target.checked })} />
+              {t.remote.music}
+            </label>
+            {view.music.on && track && (
+              <>
+                <span className={s.trackName}>{t.tv.nowPlaying(track.title, track.author)}</span>
+                <button className="btn btn-secondary btn-sm" type="button" onClick={() => socket.emit('host:music:skip', { from: view.music.track! })}>
+                  <SkipIcon size={16} /> {t.remote.nextTrack}
+                </button>
+              </>
+            )}
+          </div>
           <label className={s.switch}>
             <input type="checkbox" checked={view.showLeaderboard} onChange={(e) => socket.emit('host:settings', { leaderboard: e.target.checked })} />
             {t.lobby.leaderboard}

@@ -10,18 +10,20 @@ import { TeamsPanel } from './TeamsPanel.tsx';
 import { rememberJoinBase } from './joinBase.ts';
 import { toggleFullscreen } from './fullscreen.ts';
 import { SoundIcon } from '../ui/SoundIcon.tsx';
+import { MusicControls } from './MusicControls.tsx';
 
 type LobbyView = Extract<HostView, { phase: 'lobby' }>;
 
 const spacedCode = (code: string) => `${code.slice(0, 3)} ${code.slice(3)}`;
 const displayUrl = (url: string) => url.replace(/^https?:\/\//, '').replace(/\/\?code=\d+$/, '');
 
-export function Lobby({ view, join, socket, onJoinInfo, onNext }: {
+export function Lobby({ view, join, socket, onJoinInfo, onNext, audible }: {
   view: LobbyView;
   join: JoinInfo;
   socket: KClient;
   onJoinInfo: (j: JoinInfo) => void;
   onNext: () => void;
+  audible: boolean;
 }) {
   const [settings, setSettings] = useState(false);
   const { players } = view;
@@ -83,6 +85,7 @@ export function Lobby({ view, join, socket, onJoinInfo, onNext }: {
               <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" />
             </svg>
           </button>
+          <MusicControls view={view} socket={socket} audible={audible} />
           {settings && (
             <div className={s.popover} role="dialog" aria-label={t.lobby.urlLabel} onKeyDown={(e) => e.key === 'Escape' && setSettings(false)}>
               {!join.joinUrlCertain && <p className={s.muted}>{t.lobby.urlUncertain}</p>}

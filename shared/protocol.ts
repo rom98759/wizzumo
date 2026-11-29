@@ -61,6 +61,8 @@ export type MyLine =
   | { kind: 'late' };
 export type MyResult = { answered: boolean; accuracy: number; points: number; streak: number; score: number; rank: number; line: MyLine | null };
 
+export type MusicState = { on: boolean; track: number | null };
+
 type HostCommon = {
   code: string;
   quizTitle: string;
@@ -68,6 +70,8 @@ type HostCommon = {
   mode: GameMode;
   shuffleQuestions: boolean;
   muted: boolean;
+  /** background music on the TV; `track` indexes TRACKS (shared/music.ts), null when there is none */
+  music: MusicState;
   /** a standings screen after each scored question */
   showLeaderboard: boolean;
   paused: boolean;
@@ -152,7 +156,9 @@ export type ClientToServer = {
   'host:setJoinBase': (p: { base: string }, ack: Ack<JoinInfo>) => void;
   /** a TV page with no game offers itself to the phones; `label` is shown on it */
   'screen:wait': (p: { origin: string }, ack: Ack<{ label: string }>) => void;
-  'host:settings': (p: { mode?: GameMode; shuffleQuestions?: boolean; muted?: boolean; leaderboard?: boolean }) => void;
+  'host:settings': (p: { mode?: GameMode; shuffleQuestions?: boolean; muted?: boolean; music?: boolean; leaderboard?: boolean }) => void;
+  /** next track, if `from` is still the one playing (the TV sends it when a track ends) */
+  'host:music:skip': (p: { from: number }) => void;
   'host:team:create': (p: { name?: string; color?: string }) => void;
   'host:team:delete': (p: { teamId: string }) => void;
   'host:team:shuffle': (p: { count?: number }) => void;

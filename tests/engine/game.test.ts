@@ -4,6 +4,7 @@ import { Game, type GameOptions } from '../../server/engine/game.ts';
 import type { Answer } from '../../shared/quiz.ts';
 import { fakeClock } from '../helpers/fakeClock.ts';
 import { Q, allTypesQuiz, makeQuiz } from '../helpers/quizzes.ts';
+import { TRACKS } from '../../shared/music.ts';
 
 function setup(quiz = allTypesQuiz(), opts: Partial<GameOptions> = {}) {
   const clock = fakeClock();
@@ -380,6 +381,36 @@ test('mute is a host-only setting that notifies hosts', () => {
   assert.equal(game.hostView().muted, true);
   assert.deepEqual(changes, ['hosts']);
   assert.equal('muted' in (game.playerView(playerId) ?? {}), false);
+});
+
+test('music: on by default, a shuffled track, skip moves on only from the track shown', () => {
+  const { game, changes, join } = setup();
+  const { playerId } = join('Léa') as { playerId: string };
+  const first = game.hostView().music;
+  assert.equal(first.on, true);
+  assert.ok(first.track !== null && first.track >= 0 && first.track < TRACKS.length);
+  changes.length = 0;
+  game.skipTrack(first.track);
+  const second = game.hostView().music.track;
+  assert.notEqual(second, first.track);
+  assert.deepEqual(changes, ['hosts']);
+  // a late "ended" from the TV and a remote tap on the same track skip once, not twice
+  game.skipTrack(first.track);
+  assert.equal(game.hostView().music.track, second);
+  game.setMusic(false);
+  assert.deepEqual(game.hostView().music, { on: false, track: second });
+  assert.equal('music' in (game.playerView(playerId) ?? {}), false);
+});
+
+test('music: the whole playlist plays before a track comes back', () => {
+  const { game } = setup();
+  const seen = new Set<number>();
+  for (let i = 0; i < TRACKS.length; i++) {
+    const at = game.hostView().music.track!;
+    seen.add(at);
+    game.skipTrack(at);
+  }
+  assert.equal(seen.size, TRACKS.length);
 });
 
 test('the leaderboard after each question can be switched off, even mid-game', () => {

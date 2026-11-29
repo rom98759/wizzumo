@@ -8,6 +8,7 @@ import { sanitizeAvatar, sanitizeColor, sanitizeName } from './names.ts';
 import { MAX_TEAMS, TEAM_PRESETS, teamScore, type Team } from './teams.ts';
 import { computeAwards, computeFacts } from './facts.ts';
 import { buildResults, type QuestionLog } from './results.ts';
+import { TRACKS } from '../../shared/music.ts';
 import { buildHostView, buildPlayerView, computeReveal,
   liveRoster, type ViewSource } from './views.ts';
 
@@ -94,6 +95,10 @@ export class Game {
   protected questions: Question[];
   protected shuffleQuestions: boolean;
   protected muted = false;
+  protected musicOn = true;
+  /** play order of TRACKS, shuffled once per game */
+  protected musicOrder: number[] = [];
+  protected musicAt = 0;
   protected showLeaderboard = true;
   protected readonly players = new Map<string, PlayerState>();
   protected open: OpenQuestion | null = null;
@@ -129,6 +134,7 @@ export class Game {
     this.graceMs = opts.graceMs ?? DEFAULT_GRACE_MS;
     this.maxPlayers = opts.maxPlayers ?? DEFAULT_MAX_PLAYERS;
     this.random = opts.random ?? Math.random;
+    this.musicOrder = shuffle(TRACKS.map((_, i) => i), this.random);
     this.questions = opts.quiz.questions;
     this.shuffleQuestions = opts.quiz.shuffleQuestions;
   }
@@ -197,6 +203,22 @@ export class Game {
   setMuted(on: boolean): void {
     if (this.muted === on) return;
     this.muted = on;
+    this.notify('hosts');
+  }
+
+  setMusic(on: boolean): void {
+    if (this.musicOn === on) return;
+    this.musicOn = on;
+    this.notify('hosts');
+  }
+
+  /**
+   * Next track, only if `from` is still the one playing: the TV's "ended" and a remote tap
+   * can arrive for the same track, and must not skip two.
+   */
+  skipTrack(from: number): void {
+    if (this.musicOrder.length === 0 || this.musicOrder[this.musicAt] !== from) return;
+    this.musicAt = (this.musicAt + 1) % this.musicOrder.length;
     this.notify('hosts');
   }
 
@@ -326,6 +348,7 @@ export class Game {
       mode: this._mode,
       shuffleQuestions: this.shuffleQuestions,
       muted: this.muted,
+      music: { on: this.musicOn, track: this.musicOrder[this.musicAt] ?? null },
       showLeaderboard: this.showLeaderboard,
       paused: this.paused,
       phase: this._phase,

@@ -64,6 +64,13 @@
 /* settings, sound and full screen: small, side by side, out of the way */
 .tools { position: relative; display: flex; align-items: center; gap: var(--space-1); margin-right: auto; }
 .gear { position: relative; }
+/* the track title, for a few seconds after it starts */
+.nowPlaying {
+  max-width: 24ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-left: var(--space-2);
+  color: var(--text-2); font-size: var(--step--1); opacity: 0; transition: opacity var(--dur-base) var(--ease-out);
+}
+.nowPlaying[data-shown='true'] { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .nowPlaying { transition: none; } }
 .gear[data-alert='true']::after {
   content: ''; position: absolute; top: 6px; right: 6px; width: 10px; height: 10px; border-radius: var(--radius-pill);
   background: var(--accent); box-shadow: 0 0 0 2px var(--bg);

@@ -42,7 +42,7 @@ Aucune DB : parties en mémoire, quiz et historique en JSON dans `DATA_DIR` (dé
   `editor.ts` = modèle pur + reducer, `autosave.ts` = sauvegarde sans chevauchement + brouillons
   `localStorage`, erreurs en direct via `validateQuiz` affichées une fois le champ touché ; `name` des champs
   = chemin du validateur),
-  `audio/` (playlist de fond `music.ts` = morceaux CC0 de `web/public/music/` + règle `musicPlays` : coupée si TV muette ou si la diapo a vidéo/son/YouTube ; lecture `useMusic.ts` avec fondus ; plus aucun bip), `i18n/fr.ts`
+  `audio/` (morceaux CC0 listés dans `shared/music.ts`, fichiers dans `web/public/music/` ; le moteur choisit le morceau (`music: {on, track}`, ordre mélangé par partie, `host:music:skip {from}` ignoré si ce n'est plus le morceau en cours) pour que TV et télécommande soient d'accord ; règle `musicPlays` : coupée si musique off, TV muette ou diapo avec vidéo/son/YouTube ; lecture `useMusic.ts` avec fondus, demande le suivant à la fin d'un morceau ; plus aucun bip), `i18n/fr.ts`
   (tous les textes ; `factLine` a 2–3 variantes par situation), `ui/` (tokens, `themes/<id>.css` chargés à
   la demande par `useTheme`). Logique pure dans des `.ts` testés par `tests/web/`.
 - `server/createServer.ts` assemble tout ; `server/index.ts` = point d'entrée (config env, seed,

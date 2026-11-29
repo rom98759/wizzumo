@@ -108,7 +108,7 @@ export default function HostApp({ quiz, launch, join: launchJoin }: { quiz: stri
   };
 
   useHostKeys(socket, live.view);
-  useMusic(live.view);
+  const audible = useMusic(live.view, (track) => socket.emit('host:music:skip', { from: track }));
   useTheme(live.view?.theme);
 
   if (access === 'checking') return <main className={s.center}><p className={s.muted}>{t.loading}</p></main>;
@@ -141,9 +141,9 @@ export default function HostApp({ quiz, launch, join: launchJoin }: { quiz: stri
   return (
     <>
       {view.phase === 'lobby' ? (
-        <Lobby view={view} join={join} socket={socket} onJoinInfo={setJoin} onNext={() => socket.emit('host:next', { expected: 'lobby' })} />
+        <Lobby view={view} join={join} socket={socket} onJoinInfo={setJoin} onNext={() => socket.emit('host:next', { expected: 'lobby' })} audible={audible} />
       ) : (
-        <Stage view={view} socket={socket} />
+        <Stage view={view} socket={socket} audible={audible} />
       )}
       {!live.connected && <p className={s.banner} role="status">{t.reconnecting}</p>}
     </>
@@ -175,6 +175,7 @@ function useHostKeys(socket: KClient, view: HostView | null) {
       if (action === 'pause') socket.emit(view.paused ? 'host:resume' : 'host:pause');
       if (action === 'mute') socket.emit('host:settings', { muted: !view.muted });
       if (action === 'fullscreen') toggleFullscreen();
+      if (action === 'nextTrack' && view.music.on && view.music.track !== null) socket.emit('host:music:skip', { from: view.music.track });
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);

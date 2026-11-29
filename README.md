@@ -189,4 +189,24 @@ MIT, voir [LICENSE](LICENSE).
 
 ## Crédits
 
-Musique de fond : morceaux instrumentaux en CC0 (liste et auteurs dans `web/src/audio/music.ts`).
+Musique de fond : 18 morceaux instrumentaux en **CC0** (domaine public), trouvés sur [OpenGameArt](https://opengameart.org),
+volumes égalisés et réencodés en Ogg Vorbis (`web/public/music/`, liste dans `shared/music.ts`). Merci à leurs auteurs :
+
+- *Apple Cider* : Zane Little Music
+- *Bossa Nova* : Joth
+- *Bossa Shop Theme, in Low-Fi and HD* : SpringySpringo
+- *Bossa Town* : KarateStudios
+- *Chill Main Menu music* : HaelDB
+- *Cozy Puzzle In-Game 1* : MintoDog
+- *Enchanted Tiki 86* : cynicmusic
+- *Feel good island* : HaelDB
+- *FreeJazz Medley Loop* : sauer2
+- *Funky Disco Beats to Boogie/Woogie to* : Fupi
+- *Funky Hip Hop Lofi Jam* : omfgdude
+- *Gumdrop's Rose-Cheeked Countenance* : Spring Spring
+- *Happy Clappy Loop* : OwlishMedia
+- *Happy Loop* : wipics
+- *Mad Bossa* : Spring Spring
+- *Shop Theme* : CleytonKauffman
+- *Two Left Socks* : congusbongus
+- *Which Brand Of Mustard Shall I Buy* : congusbongus

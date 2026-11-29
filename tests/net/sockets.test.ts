@@ -320,6 +320,21 @@ test('remote mute reaches the screen and ignores non-boolean values', async (t) 
   assert.equal(host.views.some((v) => 'muted' in v && (v as { muted: unknown }).muted === 'yes'), false);
 });
 
+test('the remote turns the music off and skips a track; bad payloads are ignored', async (t) => {
+  const b = await boot();
+  t.after(b.close);
+  const { host, created } = await hostWithPlayer(b);
+  const remote = await b.client();
+  await call(remote, 'host:attach', { code: created.code, hostToken: created.hostToken, role: 'remote' });
+  const start = (host.views.findLast((v) => 'music' in v) as HostView).music.track!;
+  remote.emit('host:music:skip', { from: 'x' });
+  remote.emit('host:music:skip', { from: start });
+  await until(() => host.views.findLast((v) => 'music' in v && v.music.track !== start));
+  remote.emit('host:settings', { music: 'no' });
+  remote.emit('host:settings', { music: false });
+  await until(() => host.views.findLast((v) => 'music' in v && v.music.on === false));
+});
+
 test('screen re-attach gets the remote link again', async (t) => {
   const b = await boot();
   t.after(b.close);
