@@ -23,3 +23,12 @@ export const SFX: Record<SfxName, Note[]> = {
   ],
   join: seq([880, 1320], 0.06, 0.08, 'sine', 0.12),
 };
+
+/**
+ * Recorded sounds that replace a synthesised one when the file loads (else the notes above play).
+ * tension: "jingles_HIT03" by Kenney (kenney.nl, CC0), loudness-normalised.
+ * gain: matched by ear to the synthesised sounds, which peak far below a normalised file.
+ */
+export const SAMPLES: Partial<Record<SfxName, { url: string; gain: number }>> = {
+  tension: { url: '/sfx/tension.ogg', gain: 0.4 },
+};

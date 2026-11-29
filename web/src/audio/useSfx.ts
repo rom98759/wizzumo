@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react';
 import type { HostView } from '../../../shared/protocol.ts';
 import { revealDelayMs } from '../host/reveal.ts';
-import type { SfxName } from './sfx.ts';
-import { lobbyLoop, play } from './synth.ts';
+import { SAMPLES, type SfxName } from './sfx.ts';
+import { lobbyLoop, play, playBuffer } from './synth.ts';
 
 /**
  * Browsers only allow sound after a user gesture: the first click or key press on the TV unlocks it.
@@ -11,6 +11,7 @@ import { lobbyLoop, play } from './synth.ts';
 export function useSfx(view: HostView | null) {
   const ctx = useRef<AudioContext | null>(null);
   const out = useRef<GainNode | null>(null);
+  const buffers = useRef(new Map<SfxName, AudioBuffer>());
   const muted = view?.muted ?? false;
 
   useEffect(() => {
@@ -19,6 +20,7 @@ export function useSfx(view: HostView | null) {
         ctx.current = new AudioContext();
         out.current = ctx.current.createGain();
         out.current.connect(ctx.current.destination);
+        loadSamples(ctx.current, buffers.current);
       }
       void ctx.current.resume();
     };
@@ -35,7 +37,10 @@ export function useSfx(view: HostView | null) {
   }, [muted]);
 
   const fire = (name: SfxName) => {
-    if (ctx.current && out.current && !muted && ctx.current.state === 'running') play(ctx.current, name, out.current);
+    if (!ctx.current || !out.current || muted || ctx.current.state !== 'running') return;
+    const buffer = buffers.current.get(name);
+    if (buffer) playBuffer(ctx.current, buffer, SAMPLES[name]?.gain ?? 1, out.current);
+    else play(ctx.current, name, out.current);
   };
 
   const phase = view?.phase;
@@ -78,4 +83,15 @@ export function useSfx(view: HostView | null) {
     return () => clearInterval(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase, index, remaining, view?.paused]);
+}
+
+/** A file that fails to load or decode just leaves the synthesised sound in place. */
+function loadSamples(ctx: AudioContext, into: Map<SfxName, AudioBuffer>): void {
+  for (const [name, sample] of Object.entries(SAMPLES) as [SfxName, { url: string }][]) {
+    void fetch(sample.url)
+      .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
+      .then((data) => ctx.decodeAudioData(data))
+      .then((buffer) => into.set(name, buffer))
+      .catch(() => undefined);
+  }
 }

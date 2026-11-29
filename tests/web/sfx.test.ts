@@ -14,3 +14,12 @@ test('every sound note stays in a safe, audible range', () => {
     }
   }
 });
+
+test('every recorded sound is shipped with the app and played softer than full scale', async () => {
+  const { SAMPLES } = await import('../../web/src/audio/sfx.ts');
+  const fs = await import('node:fs');
+  for (const [name, s] of Object.entries(SAMPLES)) {
+    assert.ok(fs.existsSync(`web/public${s!.url}`), `${name}: web/public${s!.url}`);
+    assert.ok(s!.gain > 0 && s!.gain <= 1, name);
+  }
+});

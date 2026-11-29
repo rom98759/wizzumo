@@ -17,6 +17,15 @@ export function play(ctx: AudioContext, name: SfxName, out: AudioNode = ctx.dest
   }
 }
 
+export function playBuffer(ctx: AudioContext, buffer: AudioBuffer, gain: number, out: AudioNode = ctx.destination): void {
+  const src = ctx.createBufferSource();
+  const g = ctx.createGain();
+  src.buffer = buffer;
+  g.gain.value = gain;
+  src.connect(g).connect(out);
+  src.start(ctx.currentTime + 0.01);
+}
+
 const LOOP_BASS = [131, 165, 196, 165, 147, 175, 220, 175];
 
 /** Soft waiting-room bass line; returns a stop function. */
