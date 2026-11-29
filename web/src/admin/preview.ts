@@ -1,0 +1,76 @@
+import type { HostView, PollReveal, PublicQuestion, Reveal } from '../../../shared/protocol.ts';
+import type { Question, Quiz } from '../../../shared/quiz.ts';
+import { LIMITS } from '../../../shared/validation.ts';
+
+/** One screen of the preview: the TV view it draws, and which slide of the quiz it belongs to. */
+export type PreviewStep = { slide: number; view: HostView };
+type Scored = Exclude<Question, { type: 'content' }>;
+
+/** The question as the TV shows it; the preview keeps the quiz's own answer order. */
+function shown(q: Scored): PublicQuestion {
+  const base = { question: q.question, media: q.media };
+  switch (q.type) {
+    case 'quiz':
+      return { type: 'quiz', ...base, options: q.options.slice(), multi: q.correct.length > 1 };
+    case 'true_false':
+      return { type: 'true_false', ...base };
+    case 'poll':
+      return { type: 'poll', ...base, options: q.options.slice(), multi: q.allowMultiple };
+    case 'slider':
+      return { type: 'slider', ...base, min: q.min, max: q.max, step: q.step, unit: q.unit };
+    case 'open':
+      return { type: 'open', ...base, maxLength: LIMITS.openAnswer };
+    case 'order':
+      return { type: 'order', ...base, items: q.items.slice() };
+  }
+}
+
+/** The correction with nobody having answered yet. */
+function correction(q: Scored): Reveal | PollReveal {
+  const empty = (n: number) => ({ counts: Array<number>(n).fill(0), pickedBy: Array.from({ length: n }, () => [] as string[]) });
+  switch (q.type) {
+    case 'quiz':
+      return { kind: 'choice', correct: q.correct.slice().sort((a, b) => a - b), ...empty(q.options.length) };
+    case 'true_false':
+      return { kind: 'choice', correct: [q.correct], ...empty(2) };
+    case 'poll':
+      return { kind: 'poll', ...empty(q.options.length) };
+    case 'slider':
+      return { kind: 'slider', correct: q.correct, margin: q.margin, values: [] };
+    case 'open':
+      return { kind: 'open', accepted: q.accepted.slice(), answers: [] };
+    case 'order':
+      return { kind: 'order', correctOrder: q.items.map((_, i) => i), perfectCount: 0 };
+  }
+}
+
+/** Every screen of the quiz in game order, built from the quiz alone: no game, no players. */
+export function previewSteps(quiz: Pick<Quiz, 'title' | 'theme' | 'questions'>): PreviewStep[] {
+  const total = quiz.questions.length;
+  const common = {
+    code: '',
+    quizTitle: quiz.title,
+    theme: quiz.theme,
+    mode: 'solo' as const,
+    shuffleQuestions: false,
+    muted: false,
+    music: { on: false, track: null },
+    showLeaderboard: true,
+    paused: false,
+    players: [],
+    teams: [],
+    nextQuestion: null,
+  };
+  return quiz.questions.flatMap((q, slide): PreviewStep[] => {
+    const progress = { index: slide, total };
+    if (q.type === 'content') return [{ slide, view: { ...common, phase: 'content', progress, slide: q } }];
+    const question = shown(q);
+    return [
+      { slide, view: { ...common, phase: 'answering', progress, question, remainingMs: q.timeLimit * 1000, answered: 0, total: 0 } },
+      { slide, view: { ...common, phase: 'reveal', progress, question, reveal: correction(q), facts: [] } },
+    ];
+  });
+}
+
+/** First step of a slide, or the start when it is out of range. */
+export const stepAt = (steps: PreviewStep[], slide: number) => Math.max(0, steps.findIndex((s) => s.slide === slide));

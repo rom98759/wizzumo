@@ -39,7 +39,7 @@ Aucune DB : parties en mémoire, quiz et historique en JSON dans `DATA_DIR` (dé
   `admin/` (éditeur façon Google Slides : `canvas/TvSlide.tsx` = la vraie diapo TV, classes de
   `host/screens/screens.module.css`, textes tapés sur place, posée à 1280×720 puis réduite par `canvas/Scaled.tsx` ;
   mêmes composants en lecture seule pour les vignettes ; `canvas/PhoneSlide.tsx` = composants du joueur ;
-  `editor.ts` = modèle pur + reducer, `autosave.ts` = sauvegarde sans chevauchement + brouillons
+  `editor.ts` = modèle pur + reducer, `Preview.tsx` + `preview.ts` = bouton « Aperçu » : les vrais écrans TV (question puis correction) construits depuis le brouillon, sans partie, flèches/espace pour avancer, `autosave.ts` = sauvegarde sans chevauchement + brouillons
   `localStorage`, erreurs en direct via `validateQuiz` affichées une fois le champ touché ; `name` des champs
   = chemin du validateur),
   `audio/` (morceaux CC0 listés dans `shared/music.ts`, fichiers dans `web/public/music/` ; le moteur choisit le morceau (`music: {on, track}`, ordre mélangé par partie, `host:music:skip {from}` ignoré si ce n'est plus le morceau en cours) pour que TV et télécommande soient d'accord ; règle `musicPlays` : coupée si musique off, TV muette ou diapo avec vidéo/son/YouTube ; lecture `useMusic.ts` avec fondus, demande le suivant à la fin d'un morceau ; plus aucun bip), `i18n/fr.ts`

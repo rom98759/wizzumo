@@ -169,3 +169,16 @@ textarea.input { resize: vertical; }
   .thumbs { grid-auto-flow: column; grid-auto-columns: 168px; overflow-x: auto; padding-bottom: var(--space-2); }
   .topTools { margin-left: 0; flex-wrap: wrap; }
 }
+
+/* full-screen preview: the real TV screens, one after the other */
+.preview {
+  width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: var(--space-4);
+  border: 0; background: var(--bg); color: var(--text);
+  display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: var(--space-4);
+}
+.preview:not([open]) { display: none; }
+.preview::backdrop { background: var(--bg); }
+.previewStage { min-height: 0; min-width: 0; display: grid; }
+.previewTv > * { height: 100%; }
+.previewBar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-3); }
+.previewWhere { min-width: 16ch; text-align: center; font-weight: 700; color: var(--text-2); }

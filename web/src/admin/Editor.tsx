@@ -16,6 +16,7 @@ import { FoldButton, SlideList } from './SlideList.tsx';
 import { PANELS_KEY, readPanels, type Panels } from './canvas/model.ts';
 import { PhoneSlide } from './canvas/PhoneSlide.tsx';
 import { Scaled } from './canvas/Scaled.tsx';
+import { Preview } from './Preview.tsx';
 import { TvSlide } from './canvas/TvSlide.tsx';
 import type { LocalDraft } from './autosave.ts';
 import { useAutosave } from './useAutosave.ts';
@@ -37,6 +38,7 @@ export function Editor({ id, go }: { id: string | null; go: (page: AdminPage, re
   const dispatch = (action: EditorAction) => send({ type: 'do', action, at: Date.now() });
   const [issuesOpen, setIssuesOpen] = useState(false);
   const [launching, setLaunching] = useState(false);
+  const [previewing, setPreviewing] = useState(false);
   const [load, setLoad] = useState<Load>(id ? { kind: 'loading' } : { kind: 'ready' });
   // The draft as it came from the server (or the blank new quiz): autosave skips it, restore compares to it.
   const [loaded, setLoaded] = useState<Draft | null>(() => (id ? null : state.draft));
@@ -192,6 +194,7 @@ export function Editor({ id, go }: { id: string | null; go: (page: AdminPage, re
               <button type="button" aria-pressed={view === 'phone'} onClick={() => setView('phone')}>{t.editor.phone}</button>
             </div>
             <ModeToggle />
+            <button className="btn btn-secondary btn-sm" type="button" title={t.editor.previewAllHelp} disabled={draft.questions.length === 0} onClick={() => setPreviewing(true)}>{t.editor.previewAll}</button>
             {playable ? (
               <button className="btn btn-primary btn-sm" type="button" onClick={() => setLaunching(true)}>{t.admin.play}</button>
             ) : (
@@ -295,6 +298,16 @@ export function Editor({ id, go }: { id: string | null; go: (page: AdminPage, re
           </div>
         )}
       </div>
+      {previewing && (
+        <Preview
+          quiz={draft}
+          start={selected}
+          onClose={(slide) => {
+            setPreviewing(false);
+            dispatch({ type: 'select', index: slide });
+          }}
+        />
+      )}
       {launching && save.savedId && (
         <LaunchDialog quizTitle={draft.title} offerScreens onLaunch={async (o, join, screen) => { const error = await startGame(save.savedId!, o, join, screen); if (!error) setLaunching(false); return error; }} onClose={() => setLaunching(false)} />
       )}

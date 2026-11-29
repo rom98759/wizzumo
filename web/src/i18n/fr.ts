@@ -442,6 +442,13 @@ export const t = {
     soundCard: 'Extrait audio',
   },
   editor: {
+    previewAll: 'Aperçu',
+    previewAllHelp: 'Faire défiler le quiz comme à la TV, sans lancer de partie',
+    previewTitle: (quiz: string) => `Aperçu de « ${quiz} »`,
+    previewPrev: 'Précédent',
+    previewNext: 'Suivant',
+    previewClose: 'Fermer (Échap)',
+    previewKinds: { question: 'question', reveal: 'correction', content: 'diapo' },
     back: 'Mes quiz',
     quizTitle: 'Titre du quiz',
     quizTitlePlaceholder: 'Culture générale entre amis',

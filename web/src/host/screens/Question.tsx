@@ -37,7 +37,8 @@ export function Question({ view, timeLimitKey }: { view: Running; timeLimitKey: 
     <main className={`${s.tv} ${s.qGrid}`} data-layout={place.layout}>
       <div className={`${s.meta} num`}>
         <span>{t.progress(view.progress.index + 1, view.progress.total)}</span>
-        <span>{view.phase === 'answering' ? t.tv.answered(view.answered, view.total) : t.tv.getReady}</span>
+        {/* no players (the editor's preview): nothing to count */}
+        <span>{view.phase === 'answering' ? (view.total > 0 ? t.tv.answered(view.answered, view.total) : '') : t.tv.getReady}</span>
       </div>
       <Placed
         media={q.media}

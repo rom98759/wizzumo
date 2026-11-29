@@ -1,0 +1,66 @@
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import type { Quiz } from '../../../shared/quiz.ts';
+import { Content } from '../host/screens/Content.tsx';
+import { Question } from '../host/screens/Question.tsx';
+import { Reveal } from '../host/screens/Reveal.tsx';
+import { t } from '../i18n/fr.ts';
+import { Scaled } from './canvas/Scaled.tsx';
+import { previewSteps, stepAt, type PreviewStep } from './preview.ts';
+import c from './canvas/canvas.module.css';
+import s from './editor.module.css';
+
+/**
+ * The quiz as the TV will show it, screen after screen (question, then its correction), without
+ * starting a game. Arrows, space or the buttons move; Escape closes, back on the slide last seen.
+ */
+export function Preview({ quiz, start, onClose }: { quiz: Pick<Quiz, 'title' | 'theme' | 'questions'>; start: number; onClose: (slide: number) => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const steps = useMemo(() => previewSteps(quiz), [quiz]);
+  const [at, setAt] = useState(() => stepAt(steps, start));
+  const step = steps[at];
+  const go = (d: number) => setAt((i) => Math.min(steps.length - 1, Math.max(0, i + d)));
+  useEffect(() => dialog.current?.showModal(), []);
+  const onKey = (e: KeyboardEvent) => {
+    const move = { ArrowRight: 1, ArrowDown: 1, PageDown: 1, ' ': 1, ArrowLeft: -1, ArrowUp: -1, PageUp: -1 }[e.key];
+    if (move === undefined) return;
+    e.preventDefault();
+    go(move);
+  };
+  const kind = step ? (step.view.phase === 'reveal' ? t.editor.previewKinds.reveal : step.view.phase === 'content' ? t.editor.previewKinds.content : t.editor.previewKinds.question) : '';
+  return (
+    <dialog ref={dialog} className={s.preview} aria-label={t.editor.previewTitle(quiz.title)} onKeyDown={onKey} onClose={() => onClose(step?.slide ?? start)}>
+      <div className={s.previewStage} data-theme={quiz.theme}>
+        {step && (
+          <Scaled w={1280} h={720}>
+            <div className={`${c.tv} ${s.previewTv}`}>
+              <Screen step={step} key={at} />
+            </div>
+          </Scaled>
+        )}
+      </div>
+      <div className={s.previewBar}>
+        <button className="btn btn-secondary" type="button" disabled={at === 0} onClick={() => go(-1)}>← {t.editor.previewPrev}</button>
+        <p className={`${s.previewWhere} num`} aria-live="polite">
+          {step ? `${t.progress(step.slide + 1, quiz.questions.length)} · ${kind}` : ''}
+        </p>
+        <button className="btn btn-primary" type="button" autoFocus disabled={at === steps.length - 1} onClick={() => go(1)}>{t.editor.previewNext} →</button>
+        <button className="btn btn-ghost" type="button" onClick={() => dialog.current?.close()}>{t.editor.previewClose}</button>
+      </div>
+    </dialog>
+  );
+}
+
+function Screen({ step }: { step: PreviewStep }) {
+  const v = step.view;
+  switch (v.phase) {
+    case 'reading':
+    case 'answering':
+      return <Question view={v} timeLimitKey={String(step.slide)} />;
+    case 'reveal':
+      return <Reveal view={v} />;
+    case 'content':
+      return <Content view={v} />;
+    default:
+      return null;
+  }
+}
