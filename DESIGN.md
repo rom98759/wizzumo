@@ -168,3 +168,4 @@ Source : `design/04-assemblage.html`. Les autres thèmes redéfinissent les mêm
   (portrait, ou quand la place mesurée l'affiche plus grand), ou en fond avec textes sur cartes. Dans l'éditeur on glisse l'image
   sur une zone (Haut, Gauche, Droite, Fond, Auto) ; placement libre au pixel refusé (casse sur un autre écran). Correction et
   résultats de fin : vignette du média à côté de la question.
+- TV 1080p / 4K (2026-11-29) : l'écran entier est agrandi d'un bloc (zoom) au lieu de grossir seulement le texte ; même image qu'en 720p.

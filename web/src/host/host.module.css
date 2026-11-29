@@ -1,4 +1,4 @@
-.center { min-height: 100dvh; display: grid; place-items: center; padding: var(--space-6); }
+.center { min-height: var(--tv-h, 100dvh); display: grid; place-items: center; padding: var(--space-6); }
 .card { width: min(100%, 28rem); display: grid; gap: var(--space-5); }
 .page { max-width: 64rem; margin: 0 auto; padding: var(--space-8) var(--space-6); display: grid; gap: var(--space-6); align-content: start; }
 .h1 { font-family: var(--font-display); font-size: calc(var(--step-4) * var(--display-scale)); font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; text-wrap: balance; }
@@ -22,15 +22,15 @@
 
 /* lobby: QR + code on the left, players on the right (layout A); the page is exactly one screen, only the player list scrolls */
 .lobby {
-  height: 100dvh; padding: var(--space-6) var(--space-8) 0; display: grid; gap: var(--space-5) var(--space-8); overflow: hidden;
+  height: var(--tv-h, 100dvh); padding: var(--space-6) var(--space-8) 0; display: grid; gap: var(--space-5) var(--space-8); overflow: hidden;
   grid-template-columns: minmax(16rem, 25rem) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto;
 }
 .lobbyTitle { grid-column: 1 / -1; font-family: var(--font-display); font-size: calc(var(--step-4) * var(--display-scale)); font-weight: 800; line-height: 1.1; text-wrap: balance; }
 .join { display: grid; gap: var(--space-3); align-content: start; min-height: 0; }
 /* QR and code shrink with the screen height, so nothing below them is ever pushed off */
-.qr { width: min(100%, 17.5rem, 36vh); aspect-ratio: 1; padding: var(--space-3); background: oklch(1 0 0); border-radius: var(--radius-lg); image-rendering: pixelated; }
+.qr { width: min(100%, 17.5rem, calc(var(--tv-h, 100dvh) * 0.36)); aspect-ratio: 1; padding: var(--space-3); background: oklch(1 0 0); border-radius: var(--radius-lg); image-rendering: pixelated; }
 .joinUrl { font-size: var(--step-2); font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
-.joinCode { font-family: var(--font-display); font-size: min(calc(var(--step-7) * 1.35), 14vh); font-weight: 800; letter-spacing: 0.04em; line-height: 1; white-space: nowrap; }
+.joinCode { font-family: var(--font-display); font-size: min(calc(var(--step-7) * 1.35), calc(var(--tv-h, 100dvh) * 0.14)); font-weight: 800; letter-spacing: 0.04em; line-height: 1; white-space: nowrap; }
 .right { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: var(--space-4); min-height: 0; }
 .right:has(> :nth-child(3)) { grid-template-rows: auto minmax(0, 1fr) auto; }
 .playersTitle { font-size: var(--step-1); font-weight: 700; color: var(--text-2); display: flex; gap: var(--space-2); align-items: baseline; }
@@ -76,7 +76,7 @@
   background: var(--accent); box-shadow: 0 0 0 2px var(--bg);
 }
 .popover {
-  position: absolute; left: 0; bottom: calc(100% + var(--space-3)); z-index: 2; width: min(32rem, calc(100vw - 2 * var(--space-6)));
+  position: absolute; left: 0; bottom: calc(100% + var(--space-3)); z-index: 2; width: min(32rem, calc(var(--tv-w, 100vw) - 2 * var(--space-6)));
   display: grid; gap: var(--space-3); padding: var(--space-5); border-radius: var(--radius-lg); background: var(--bg); box-shadow: var(--shadow-1), 0 0 0 1px var(--border);
 }
 @media (prefers-reduced-motion: reduce) { .chip { animation: none; } }
@@ -95,11 +95,12 @@
 .teamDot { width: var(--space-4); height: var(--space-4); border-radius: var(--radius-pill); flex: none; }
 
 @media (max-width: 800px) {
-  .lobby { grid-template-columns: 1fr; grid-template-rows: none; height: auto; min-height: 100dvh; overflow: visible; padding: var(--space-6) var(--space-5) 0; }
-  .players { max-height: 50dvh; }
+  .lobby { grid-template-columns: 1fr; grid-template-rows: none; height: auto; min-height: var(--tv-h, 100dvh); overflow: visible; padding: var(--space-6) var(--space-5) 0; }
+  .players { max-height: calc(var(--tv-h, 100dvh) / 2); }
   .lobbyBar { flex-wrap: wrap; }
 }
-.stage { position: relative; isolation: isolate; height: 100dvh; display: grid; grid-template-rows: minmax(0, 1fr) auto; overflow: hidden; }
+/* the game screens are enlarged as a whole on big TVs (zoom.ts): their heights use --tv-h, not 100dvh */
+.stage { position: relative; isolation: isolate; height: var(--tv-h, 100dvh); display: grid; grid-template-rows: minmax(0, 1fr) auto; overflow: hidden; }
 /* a full-screen media runs behind the control bar too: its controls get solid backgrounds */
 .stage:has([data-layout='full']) .stageBar :global(.btn-ghost), .stage:has([data-layout='full']) .keysHint { background: var(--surface); }
 .stage:has([data-layout='full']) .keysHint { padding: var(--space-1) var(--space-3); border-radius: var(--radius-md); }

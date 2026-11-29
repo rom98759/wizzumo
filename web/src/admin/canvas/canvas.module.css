@@ -4,7 +4,9 @@
 .inner { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
 
 /* One TV screen: the quiz theme comes from the data-theme attribute on a parent. */
+/* the TV screens are drawn at 1280×720 here: their screen-height sizes follow the slide, not the window */
 .tv {
+  --tv-h: 720px; --tv-w: 1280px;
   position: relative; isolation: isolate;
   width: 100%; height: 100%; overflow: hidden; border-radius: var(--radius-lg);
   background-color: var(--bg); background-image: var(--page-image); background-size: var(--page-size);

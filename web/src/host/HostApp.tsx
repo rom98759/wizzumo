@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { resultsKey, resultsShown } from './results.ts';
 import type { HostView, JoinInfo } from '../../../shared/protocol.ts';
 import { t } from '../i18n/fr.ts';
@@ -8,6 +8,7 @@ import { useAccess } from '../net/useAccess.ts';
 import { useRoom } from '../net/useRoom.ts';
 import { useMusic } from '../audio/useMusic.ts';
 import { forgetLocalScreen, rememberLocalScreen } from './localScreens.ts';
+import { tvZoom } from './zoom.ts';
 import { toggleFullscreen } from './fullscreen.ts';
 import { hostAction } from './keys.ts';
 import { savedJoinBase } from './joinBase.ts';
@@ -23,17 +24,19 @@ import { launchSettings } from '../ui/launch.ts';
 
 const session = createSession(sessionStorage);
 
-/** The TV scales its rem-based type with the screen width (16px at 1280, 24px at 1920). */
-function useTvScale() {
-  useEffect(() => {
-    const root = document.documentElement;
-    root.classList.add('tv-scale');
-    return () => root.classList.remove('tv-scale');
-  }, []);
+type HostProps = { quiz: string | null; launch: LaunchOptions | null; join: string | null };
+
+/** Every TV screen is drawn for 1280×720 and enlarged as a whole on a bigger screen (zoom.ts). */
+export default function HostApp(props: HostProps) {
+  const zoom = useTvZoom();
+  return (
+    <div style={{ zoom, '--tv-h': `calc(100dvh / ${zoom})`, '--tv-w': `calc(100vw / ${zoom})` } as CSSProperties}>
+      <HostScreens {...props} />
+    </div>
+  );
 }
 
-export default function HostApp({ quiz, launch, join: launchJoin }: { quiz: string | null; launch: LaunchOptions | null; join: string | null }) {
-  useTvScale();
+function HostScreens({ quiz, launch, join: launchJoin }: HostProps) {
   const socket = useMemo(connect, []);
   const [access, checkAccess] = useAccess();
   const [room, setRoom] = useState(() => screenStart(quiz, session.loadHost()));
@@ -168,6 +171,17 @@ export default function HostApp({ quiz, launch, join: launchJoin }: { quiz: stri
       {!live.connected && <p className={s.banner} role="status">{t.reconnecting}</p>}
     </>
   );
+}
+
+/** Follows the window size: see tvZoom. */
+function useTvZoom(): number {
+  const [z, setZ] = useState(() => tvZoom(innerWidth, innerHeight));
+  useEffect(() => {
+    const update = () => setZ(tvZoom(innerWidth, innerHeight));
+    window.addEventListener('resize', update);
+    return () => window.removeEventListener('resize', update);
+  }, []);
+  return z;
 }
 
 function useHostKeys(socket: KClient, view: HostView | null) {
