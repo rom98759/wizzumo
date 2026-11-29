@@ -5,6 +5,7 @@ import type {
   GameMode,
   HostView,
   MyResult,
+  GameResults,
   RosterEntry,
   Phase,
   PlayerEntry,
@@ -47,6 +48,10 @@ export type ViewSource = {
   entry(id: string): PlayerEntry | undefined;
   teamEntries(): TeamEntry[];
   reveal(): Reveal | PollReveal | null;
+  /** null while the podium itself is shown */
+  gameResults(): GameResults | null;
+  /** scored questions played so far */
+  graded: number;
 };
 
 export function publicQuestion(q: Exclude<Question, ContentSlide>, display: number[] | null): PublicQuestion {
@@ -190,7 +195,7 @@ export function buildHostView(s: ViewSource): HostView {
     case 'content':
       return { ...common, phase: 'content', progress: progress(s), slide: s.questions[s.index] as ContentSlide };
     case 'podium':
-      return { ...common, phase: 'podium', awards: s.awards };
+      return { ...common, phase: 'podium', awards: s.awards, graded: s.graded, results: s.gameResults() };
   }
 }
 

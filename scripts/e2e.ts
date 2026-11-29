@@ -236,6 +236,16 @@ async function main() {
     if (last?.phase !== 'podium') fail(`la partie n’a pas atteint le podium (phase : ${last?.phase})`);
     const history = JSON.parse(fs.readFileSync(path.join(dataDir, 'history.json'), 'utf8')) as unknown[];
     if (history.length !== 1) fail('l’historique n’a pas été écrit');
+    // end-of-game results: the grid, then the hardest question with everybody's answers
+    remote.emit('host:results', { show: 'grid' });
+    await sleep(1200);
+    if (!(await tv.eval<string>('document.body.innerText')).includes('Les résultats')) fail('la grille des résultats ne s’affiche pas');
+    const end = THEME ? `${THEME}-` : '';
+    await tv.shot(`${end}tv-results-grid`);
+    remote.emit('host:results', { show: 2 });
+    await sleep(1200);
+    await tv.shot(`${end}tv-results-question`);
+    await phone.shot(`${end}phone-results`);
     console.log(`OK : podium atteint, ${seen.size} écrans capturés dans ${OUT}`);
   } finally {
     sockets.forEach((s) => s.close());

@@ -1,0 +1,63 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { buildResults, type QuestionLog } from '../../server/engine/results.ts';
+import type { AnswerableQuestion } from '../../server/engine/game.ts';
+
+const base = { media: null, timeLimit: 20, readTime: 0, points: 1 as const };
+const quiz = (question: string, correct: number): AnswerableQuestion => ({ ...base, type: 'quiz', question, options: ['Rome', 'Milan', 'Nice'], correct: [correct], shuffleAnswers: false });
+const slider: AnswerableQuestion = { ...base, type: 'slider', question: 'Année ?', min: 1700, max: 1900, step: 1, correct: 1789, margin: 5, unit: 'an' };
+const players = [
+  { id: 'a', name: 'Léa', avatar: '🐱', rank: 1, score: 2000 },
+  { id: 'b', name: 'Tom', avatar: '🐶', rank: 2, score: 900 },
+  { id: 'c', name: 'Gérard', avatar: '🦊', rank: 3, score: 0 },
+];
+const ans = (playerId: string, answer: QuestionLog['answers'][number]['answer'], accuracy: number, elapsedMs: number) => ({ playerId, answer, accuracy, points: accuracy * 900, elapsedMs });
+const log: QuestionLog[] = [
+  { n: 1, question: quiz('Capitale de l’Italie ?', 0), answers: [ans('a', { choices: [0] }, 1, 1000), ans('b', { choices: [0] }, 1, 3000), ans('c', { choices: [1] }, 0, 2000)] },
+  { n: 3, question: slider, answers: [ans('a', { value: 1789 }, 1, 2000), ans('c', { value: 1900 }, 0, 4000)] },
+  { n: 4, question: quiz('Ville du sud ?', 2), answers: [ans('b', { choices: [1] }, 0, 1500), ans('c', { choices: [0] }, 0, 900)] },
+];
+
+test('the grid has one row per player in rank order and one cell per scored question', () => {
+  const r = buildResults(log, players, null);
+  assert.deepEqual(r.questions.map((q) => [q.n, q.right, q.total]), [[1, 2, 3], [3, 1, 3], [4, 0, 3]]);
+  assert.deepEqual(r.players.map((p) => [p.name, p.cells]), [
+    ['Léa', ['right', 'right', 'none']],
+    ['Tom', ['right', 'none', 'wrong']],
+    ['Gérard', ['wrong', 'wrong', 'wrong']],
+  ]);
+  assert.deepEqual(r.questions[0]!.correct, { kind: 'choice', labels: ['Rome'] });
+  assert.deepEqual(r.questions[1]!.correct, { kind: 'value', value: 1789, unit: 'an' });
+  assert.equal(r.focus, null);
+});
+
+test('a question in focus lists what everybody answered, in the quiz’s own words, fastest first', () => {
+  const r = buildResults(log, players, 0);
+  assert.equal(r.focus!.question, 0);
+  assert.deepEqual(r.focus!.answers.map((a) => [a.name, a.answer, a.cell]), [
+    ['Léa', { kind: 'choice', labels: ['Rome'] }, 'right'],
+    ['Gérard', { kind: 'choice', labels: ['Milan'] }, 'wrong'],
+    ['Tom', { kind: 'choice', labels: ['Rome'] }, 'right'],
+  ]);
+  const missing = buildResults(log, players, 1).focus!.answers.find((a) => a.name === 'Tom')!;
+  assert.deepEqual([missing.answer, missing.cell], [null, 'none'], 'no answer is shown as such');
+});
+
+test('not answering is not a run of wrong answers', () => {
+  const silent = [{ id: 'z', name: 'Zoé', avatar: '🐭', rank: 1, score: 0 }];
+  assert.deepEqual(buildResults(log, silent, null).titles.filter((x) => x.kind === 'wrongStreak'), []);
+});
+
+test('titles: the question nobody found, the fastest gun, the longest run of misses', () => {
+  const r = buildResults(log, players, null);
+  assert.deepEqual(r.titles, [
+    { kind: 'hardest', question: 2, title: 'Ville du sud ?', right: 0, total: 3 },
+    { kind: 'fastest', name: 'Léa', avatar: '🐱', avgMs: 1500 },
+    { kind: 'wrongStreak', name: 'Gérard', avatar: '🦊', count: 3 },
+  ]);
+});
+
+test('a focus out of range or an empty game gives nothing to show', () => {
+  assert.equal(buildResults(log, players, 9).focus, null);
+  assert.deepEqual(buildResults([], players, null).titles, []);
+});

@@ -1,6 +1,8 @@
 import { useCallback, useMemo, useState } from 'react';
 import { SoundIcon } from '../ui/SoundIcon.tsx';
-import type { HostView, RemoteView } from '../../../shared/protocol.ts';
+import type { HostView, RemoteView, ResultsTarget } from '../../../shared/protocol.ts';
+import { resultsShown, stepResults } from '../host/results.ts';
+import { RemoteResults } from './RemoteResults.tsx';
 import { LivePanel } from './LivePanel.tsx';
 import { hostAction, nextLabel } from '../host/keys.ts';
 import { t } from '../i18n/fr.ts';
@@ -70,6 +72,8 @@ function Controls({ view, connected, socket }: { view: HostView; connected: bool
 
   const live = (view as Partial<RemoteView>).live ?? null;
   const roster = (view as Partial<RemoteView>).roster ?? null;
+  const shownNow = view.phase === 'podium' ? resultsShown(view.results) : 'podium';
+  const show = (target: ResultsTarget) => socket.emit('host:results', { show: target });
   const code = view.code.replace(/(\d{3})(\d{3})/, '$1 $2');
 
   return (
@@ -98,6 +102,7 @@ function Controls({ view, connected, socket }: { view: HostView; connected: bool
         <p className={s.phase}>{t.remote.phase[view.phase]}{view.paused ? ` · ${t.status.paused}` : ''}</p>
         {current && <p className={s.question}>{current}</p>}
         <LivePanel view={view} live={live} roster={roster} />
+        {view.phase === 'podium' && view.results && <RemoteResults results={view.results} onShow={show} />}
         {view.phase === 'lobby' && view.players.length === 0 && <p className={s.muted}>{t.remote.noPlayers}</p>}
         {view.phase !== 'podium' && (
           <div className={s.block}>
@@ -132,6 +137,16 @@ function Controls({ view, connected, socket }: { view: HostView; connected: bool
             <div className={s.row} role="group" aria-label={t.remote.endAsk}>
               <button className="btn btn-secondary btn-lg" type="button" onClick={() => setConfirmEnd(false)}>{t.remote.cancel}</button>
               <button className="btn btn-danger btn-lg" type="button" onClick={() => socket.emit('host:end')}>{t.remote.endConfirm}</button>
+            </div>
+          ) : view.graded > 0 ? (
+            <div className={s.dockCol}>
+              <button className={`btn btn-primary ${s.next}`} type="button" disabled={!connected} onClick={() => show(stepResults(shownNow, 1, view.graded) ?? 'grid')}>
+                {shownNow === 'podium' ? t.results.open : shownNow === 'grid' ? t.remote.firstQuestion : shownNow + 1 >= view.graded ? t.results.grid : t.results.next}
+              </button>
+              <div className={s.row}>
+                {shownNow !== 'podium' && <button className="btn btn-secondary" type="button" onClick={() => show('podium')}>{t.results.back}</button>}
+                <button className="btn btn-ghost" type="button" onClick={() => setConfirmEnd(true)}>{t.remote.end}</button>
+              </div>
             </div>
           ) : (
             <button className={`btn btn-secondary ${s.next}`} type="button" onClick={() => setConfirmEnd(true)}>{t.remote.end}</button>

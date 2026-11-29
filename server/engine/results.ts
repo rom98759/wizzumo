@@ -1,0 +1,115 @@
+import type { AnswerShown, GameResults, ResultCell, ResultsAnswer, ResultsTitle } from '../../shared/protocol.ts';
+import { TRUE_FALSE_OPTIONS, type Answer } from '../../shared/quiz.ts';
+import type { AnswerableQuestion } from './game.ts';
+
+/** One scored question as it was played: `n` is its number among the scored questions, answers keep the quiz's own order. */
+export type QuestionLog = {
+  n: number;
+  question: AnswerableQuestion;
+  answers: { playerId: string; answer: Answer; accuracy: number; points: number; elapsedMs: number }[];
+};
+type Player = { id: string; name: string; avatar: string; rank: number; score: number };
+
+const FASTEST_MIN_RIGHT = 2;
+const STREAK_MIN = 3;
+
+const cellOf = (accuracy: number): ResultCell => (accuracy >= 1 ? 'right' : accuracy > 0 ? 'partial' : 'wrong');
+
+function labels(q: AnswerableQuestion, indexes: number[]): string[] {
+  const options: readonly string[] = q.type === 'true_false' ? TRUE_FALSE_OPTIONS : 'options' in q ? q.options : q.type === 'order' ? q.items : [];
+  return indexes.map((i) => options[i] ?? '?');
+}
+
+export function shownAnswer(q: AnswerableQuestion, a: Answer): AnswerShown {
+  if ('choices' in a) return { kind: 'choice', labels: labels(q, a.choices) };
+  if ('value' in a) return { kind: 'value', value: a.value, unit: q.type === 'slider' ? q.unit : '' };
+  if ('text' in a) return { kind: 'text', text: a.text.trim() };
+  return { kind: 'order', labels: labels(q, a.order) };
+}
+
+function correctAnswer(q: AnswerableQuestion): AnswerShown {
+  switch (q.type) {
+    case 'quiz':
+      return { kind: 'choice', labels: labels(q, q.correct) };
+    case 'true_false':
+      return { kind: 'choice', labels: labels(q, [q.correct]) };
+    case 'slider':
+      return { kind: 'value', value: q.correct, unit: q.unit };
+    case 'open':
+      return { kind: 'text', text: q.accepted[0] ?? '' };
+    case 'order':
+      return { kind: 'order', labels: q.items.slice() };
+    case 'poll':
+      return { kind: 'choice', labels: [] };
+  }
+}
+
+/** Results of a finished game, built from the questions as they were played. */
+export function buildResults(log: QuestionLog[], players: Player[], focus: number | null): GameResults {
+  const byRank = [...players].sort((a, b) => a.rank - b.rank);
+  const total = byRank.length;
+  const rows = byRank.map((p) => ({
+    ...p,
+    cells: log.map((q): ResultCell => {
+      const a = q.answers.find((x) => x.playerId === p.id);
+      return a ? cellOf(a.accuracy) : 'none';
+    }),
+  }));
+  const questions = log.map((q) => ({
+    n: q.n,
+    title: q.question.question,
+    right: q.answers.filter((a) => a.accuracy > 0).length,
+    total,
+    correct: correctAnswer(q.question),
+  }));
+
+  const focused = focus !== null ? log[focus] : undefined;
+  let focusView: GameResults['focus'] = null;
+  if (focused) {
+    const answered: ResultsAnswer[] = [];
+    const missing: ResultsAnswer[] = [];
+    for (const p of byRank) {
+      const a = focused.answers.find((x) => x.playerId === p.id);
+      const who = { id: p.id, name: p.name, avatar: p.avatar };
+      if (a) answered.push({ ...who, answer: shownAnswer(focused.question, a.answer), cell: cellOf(a.accuracy), elapsedMs: a.elapsedMs, points: a.points });
+      else missing.push({ ...who, answer: null, cell: 'none', elapsedMs: null, points: 0 });
+    }
+    answered.sort((x, y) => (x.elapsedMs ?? 0) - (y.elapsedMs ?? 0));
+    focusView = { question: focus!, answers: [...answered, ...missing] };
+  }
+
+  return { questions, players: rows.map(({ id, name, avatar, rank, score, cells }) => ({ id, name, avatar, rank, score, cells })), titles: titles(log, questions, rows), focus: focusView };
+}
+
+function titles(log: QuestionLog[], questions: GameResults['questions'], rows: (Player & { cells: ResultCell[] })[]): ResultsTitle[] {
+  const out: ResultsTitle[] = [];
+  if (questions.length >= 2) {
+    let hardest = 0;
+    questions.forEach((q, i) => {
+      if (q.right / q.total < questions[hardest]!.right / questions[hardest]!.total) hardest = i;
+    });
+    const h = questions[hardest]!;
+    if (h.right < h.total) out.push({ kind: 'hardest', question: hardest, title: h.title, right: h.right, total: h.total });
+  }
+  let fastest: { p: Player; avgMs: number } | null = null;
+  for (const p of rows) {
+    const times = log.flatMap((q) => q.answers.filter((a) => a.playerId === p.id && a.accuracy > 0).map((a) => a.elapsedMs));
+    if (times.length < FASTEST_MIN_RIGHT) continue;
+    const avgMs = Math.round(times.reduce((x, y) => x + y, 0) / times.length);
+    if (!fastest || avgMs < fastest.avgMs) fastest = { p, avgMs };
+  }
+  if (fastest) out.push({ kind: 'fastest', name: fastest.p.name, avatar: fastest.p.avatar, avgMs: fastest.avgMs });
+  let streak: { p: Player; count: number } | null = null;
+  for (const p of rows) {
+    let run = 0;
+    let best = 0;
+    for (const c of p.cells) {
+      // a question left unanswered is not a wrong answer: it breaks the run
+      run = c === 'wrong' ? run + 1 : 0;
+      best = Math.max(best, run);
+    }
+    if (best >= STREAK_MIN && (!streak || best > streak.count)) streak = { p, count: best };
+  }
+  if (streak) out.push({ kind: 'wrongStreak', name: streak.p.name, avatar: streak.p.avatar, count: streak.count });
+  return out;
+}

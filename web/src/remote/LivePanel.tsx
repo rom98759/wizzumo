@@ -27,7 +27,7 @@ export function LivePanel({ view, live, roster }: { view: HostView; live: Reveal
       )}
       {roster && roster.length > 0 && <Roster roster={roster} />}
       {q && tally && <Tally q={q} tally={tally} />}
-      {(view.phase === 'leaderboard' || view.phase === 'podium' || view.phase === 'reveal') && <Top players={view.players} />}
+      {(view.phase === 'leaderboard' || (view.phase === 'podium' && !view.results) || view.phase === 'reveal') && <Top players={view.players} />}
       {view.phase === 'lobby' && view.players.length > 0 && (
         <ul className={s.lobbyPlayers} aria-label={t.lobby.playersLabel}>
           {view.players.map((p) => (

@@ -290,3 +290,26 @@ test('the remote sees who is right or wrong while they answer, fastest first', (
   game.submitAnswer(a, 1, { choices: [1] }, 0);
   assert.equal(game.remoteView().roster!.find((r) => r.id === a)!.status, 'voted', 'a poll has no right answer');
 });
+
+test('on the podium the TV can open the results grid, one question, then go back', () => {
+  const { game, ids } = setup([Q.quiz(), Q.poll(), Q.quiz()], 2);
+  const [a, b] = ids as [string, string];
+  game.next();
+  game.submitAnswer(a, 0, { choices: [0] }, 0);
+  game.submitAnswer(b, 0, { choices: [1] }, 0);
+  while (game.hostView().phase !== 'podium') game.next();
+  assert.ok(game.showResults('grid'));
+  const grid = hv(game, 'podium').results!;
+  assert.equal(grid.questions.length, 2, 'the poll is not graded');
+  assert.deepEqual(grid.players.find((p) => p.id === a)!.cells, ['right', 'none']);
+  assert.equal(grid.focus, null);
+  assert.ok(game.showResults(0));
+  assert.deepEqual(hv(game, 'podium').results!.focus!.answers.map((x) => x.cell), ['right', 'wrong']);
+  const remote = game.remoteView();
+  assert.equal(remote.phase === 'podium' ? remote.results?.focus?.question : null, 0, 'the remote follows');
+  assert.equal(remote.phase === 'podium' ? remote.graded : null, 2);
+  assert.equal(game.showResults(5), false, 'no such question');
+  assert.ok(!JSON.stringify(pv(game, a, 'podium')).includes('"cells"'), 'phones never get it');
+  assert.ok(game.showResults('podium'));
+  assert.equal(hv(game, 'podium').results, null);
+});

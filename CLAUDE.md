@@ -105,5 +105,8 @@ npm run e2e          # vraie partie : serveur + Chrome headless TV/téléphone +
   partagent la même clé d'écran dans `Stage` (le clip ne redémarre pas). CSP : `media-src` http(s), `frame-src` youtube-nocookie.
 - Réponses libres : `shared/text.ts` `answerMatches` (ligatures œ/æ, sans espaces ni tirets, fautes tolérées : 0 sous 5
   caractères ou avec un chiffre, 1 jusqu'à 8, 2 au-delà ; émoji comparés tels quels). Égalités = même rang (1, 2, 2, 4).
+- Résultats de fin : le moteur garde chaque question notée (`log`, réponses dans l'ordre du quiz) ; `server/engine/results.ts`
+  construit la grille + titres drôles + la question ouverte ; `host:results` { show: 'podium' | 'grid' | n } (TV ou télécommande),
+  vue podium `results` / `graded` ; jamais envoyé aux joueurs. Navigation pure : `web/src/host/results.ts`.
 - Vues TV : les mises à jour « N ont répondu » sont groupées toutes les 250 ms (`HOST_UPDATE_MS`), les changements de phase partent tout de suite.
 - Tests réseau : les clients doivent répondre au `ping` (`ack(true)`), sinon le RTT reste à 0.

@@ -1,12 +1,13 @@
 import { randomUUID } from 'node:crypto';
 import type { Answer, ContentSlide, Question, Quiz } from '../../shared/quiz.ts';
-import type { Award, Fact, GameMode, HostView, Phase, RemoteView, PlayerEntry, PlayerView, PollReveal, Reveal, TeamEntry } from '../../shared/protocol.ts';
+import type { Award, Fact, GameMode, HostView, Phase, RemoteView, PlayerEntry, PlayerView, PollReveal, Reveal, ResultsTarget, TeamEntry, GameResults } from '../../shared/protocol.ts';
 import { LIMITS } from '../../shared/validation.ts';
 import { accuracy, answeredElapsedMs, isScored, points } from '../../shared/scoring.ts';
 import type { Clock } from './clock.ts';
 import { sanitizeAvatar, sanitizeColor, sanitizeName } from './names.ts';
 import { MAX_TEAMS, TEAM_PRESETS, teamScore, type Team } from './teams.ts';
 import { computeAwards, computeFacts } from './facts.ts';
+import { buildResults, type QuestionLog } from './results.ts';
 import { buildHostView, buildPlayerView, computeReveal,
   liveRoster, type ViewSource } from './views.ts';
 
@@ -108,7 +109,10 @@ export class Game {
   protected pollCount = 0;
   protected scoredCount = 0;
   protected readonly teamRanks = new Map<string, { rank: number; prevRank: number }>();
-  private cache: { entries?: PlayerEntry[]; byId?: Map<string, PlayerEntry>; teams?: TeamEntry[]; reveal?: Reveal | PollReveal | null } = {};
+  /** every scored question as it was played, for the end-of-game results */
+  private readonly log: QuestionLog[] = [];
+  private resultsShown: ResultsTarget = 'podium';
+  private cache: { entries?: PlayerEntry[]; byId?: Map<string, PlayerEntry>; teams?: TeamEntry[]; reveal?: Reveal | PollReveal | null; gameResults?: GameResults } = {};
 
   private timer: unknown = null;
   private pausedAt: number | null = null;
@@ -289,6 +293,16 @@ export class Game {
     this.onChange(scope);
   }
 
+  /** On the podium, switch the TV between the podium, the results grid and one question's answers. */
+  showResults(target: ResultsTarget): boolean {
+    if (this._phase !== 'podium') return false;
+    if (typeof target === 'number' && (!Number.isInteger(target) || target < 0 || target >= this.log.length)) return false;
+    if (target === this.resultsShown) return false;
+    this.resultsShown = target;
+    this.notify('hosts');
+    return true;
+  }
+
   hostView(): HostView {
     return buildHostView(this.viewSource());
   }
@@ -331,6 +345,11 @@ export class Game {
         return this.cache.byId.get(id);
       },
       teamEntries: () => (this.cache.teams ??= this.buildTeamEntries()),
+      graded: this.log.length,
+      gameResults: () => {
+        if (this._phase !== 'podium' || this.resultsShown === 'podium') return null;
+        return (this.cache.gameResults ??= buildResults(this.log, this.cache.entries ??= this.buildEntries(), typeof this.resultsShown === 'number' ? this.resultsShown : null));
+      },
       reveal: () => {
         if (this.cache.reveal === undefined) this.cache.reveal = this._phase === 'reveal' ? computeReveal({ open: this.open, answers: this.answers, results: this.results }) : null;
         return this.cache.reveal;
@@ -614,6 +633,19 @@ export class Game {
       results.set(p.id, { answered: !!rec, accuracy: acc, points: pts, elapsedMs: rec?.elapsedMs ?? null });
     }
     this.results = results;
+    if (scored) {
+      this.log.push({
+        n: this.log.length + 1,
+        question: q,
+        answers: [...this.answers].map(([playerId, rec]) => ({
+          playerId,
+          answer: rec.original,
+          accuracy: results.get(playerId)?.accuracy ?? 0,
+          points: results.get(playerId)?.points ?? 0,
+          elapsedMs: rec.elapsedMs,
+        })),
+      });
+    }
     if (teamBefore) this.teamGains = new Map(this.teamStandings().map((st) => [st.id, st.score - (teamBefore.get(st.id) ?? 0)]));
     if (scored) {
       const firstScored = this.scoredCount === 0;

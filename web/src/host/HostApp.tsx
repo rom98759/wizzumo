@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { resultsKey, resultsShown } from './results.ts';
 import type { HostView, JoinInfo } from '../../../shared/protocol.ts';
 import { t } from '../i18n/fr.ts';
 import { connect, emitAck, type KClient } from '../net/client.ts';
@@ -159,6 +160,13 @@ function useHostKeys(socket: KClient, view: HostView | null) {
       // A button focused by the keyboard keeps Space/Enter; one merely clicked with the mouse must not
       // swallow the host's next keypress (e.g. Space re-shuffling teams instead of starting the game).
       if (target?.closest('button, a') && target.matches(':focus-visible')) return;
+      if (view.phase === 'podium') {
+        const show = resultsKey(e.key, resultsShown(view.results), view.graded);
+        if (show !== null) {
+          e.preventDefault();
+          return void socket.emit('host:results', { show });
+        }
+      }
       const action = hostAction(e.key, view.phase, view.players.length);
       // Space during a pause does nothing: the button says "Reprendre" first
       if (!action || (action === 'next' && view.paused)) return;

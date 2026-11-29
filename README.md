@@ -94,6 +94,8 @@ Ouvre `/admin` (même mot de passe que `/host` s'il y en a un) :
   normale, grande ou plein écran, avec un début d'extrait en secondes. La TV lance vidéo et son toute seule ;
   si le navigateur refuse le son avant qu'on ait touché la TV, un bouton « Activer le son » apparaît.
   YouTube demande internet sur la TV. Derrière un proxy, autoriser des envois jusqu'à 200 Mo.
+- **Résultats de fin** : depuis le podium (bouton, Espace ou télécommande), une grille joueurs × questions avec des titres drôles ;
+  un clic sur une question montre ce que chaque joueur a répondu, puis question suivante / précédente / vue d'ensemble.
 - **Historique** des 100 dernières parties terminées.
 
 Un quiz reste un simple fichier JSON dans `data/quizzes/`, modifiable à la main (relu à chaque partie,

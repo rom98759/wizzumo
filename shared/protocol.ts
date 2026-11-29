@@ -84,8 +84,31 @@ export type HostView = HostCommon &
     | { phase: 'reveal'; progress: Progress; question: PublicQuestion; reveal: Reveal | PollReveal; facts: Fact[] }
     | { phase: 'leaderboard'; progress: Progress; facts: Fact[] }
     | { phase: 'content'; progress: Progress; slide: ContentSlide }
-    | { phase: 'podium'; awards: Award[] }
+    | { phase: 'podium'; awards: Award[]; graded: number; results: GameResults | null }
   );
+
+/** An answer as shown in the end-of-game results, in the quiz's own order (not a player's shuffled one). */
+export type AnswerShown =
+  | { kind: 'choice'; labels: string[] }
+  | { kind: 'value'; value: number; unit: string }
+  | { kind: 'text'; text: string }
+  | { kind: 'order'; labels: string[] };
+export type ResultCell = 'right' | 'partial' | 'wrong' | 'none';
+export type ResultsQuestion = { n: number; title: string; right: number; total: number; correct: AnswerShown };
+export type ResultsAnswer = { id: string; name: string; avatar: string; answer: AnswerShown | null; cell: ResultCell; elapsedMs: number | null; points: number };
+export type ResultsTitle =
+  | { kind: 'hardest'; question: number; title: string; right: number; total: number }
+  | { kind: 'fastest'; name: string; avatar: string; avgMs: number }
+  | { kind: 'wrongStreak'; name: string; avatar: string; count: number };
+/** The whole game at a glance (grid), or one question with every player's answer (`focus`). */
+export type GameResults = {
+  questions: ResultsQuestion[];
+  players: { id: string; name: string; avatar: string; rank: number; score: number; cells: ResultCell[] }[];
+  titles: ResultsTitle[];
+  focus: { question: number; answers: ResultsAnswer[] } | null;
+};
+/** What the podium shows: the podium itself, the results grid, or one question (index into `questions`). */
+export type ResultsTarget = 'podium' | 'grid' | number;
 
 /** What the remote gets: the screen's view plus the answers as they arrive (votes, values, texts). */
 /** One player's answer as the remote sees it, before the reveal too; never sent to the TV or the phones. */
@@ -135,6 +158,7 @@ export type ClientToServer = {
   'host:team:shuffle': (p: { count?: number }) => void;
   'host:kick': (p: { playerId: string }) => void;
   'host:next': (p: { expected: Phase }) => void;
+  'host:results': (p: { show: ResultsTarget }) => void;
   'host:pause': () => void;
   'host:resume': () => void;
   'host:end': () => void;

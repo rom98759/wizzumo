@@ -155,3 +155,6 @@ Source : `design/04-assemblage.html`. Les autres thèmes redéfinissent les mêm
   remplissage (fond `--surface-2`, texte `--text`) et garde sa couleur en cadre. Anneau de focus des tuiles
   joueur = espace `--bg` + anneau `--focus`. Changement d'écran : focus sur le `h1` si le focus est perdu,
   sinon annonce dans une région `role=status`.
+- Résultats de fin (2026-11-29, mélange A+B validé par Romain) : grille joueurs × questions (vert juste, moutarde à moitié,
+  rose faux, gris pas répondu), « n/total » sous chaque question, titres drôles à droite ; clic sur une question = diapo
+  question + bonne réponse + réponse de chaque joueur (plus rapide d'abord), précédente / suivante / vue d'ensemble. Pas de petite phrase.

@@ -394,6 +394,14 @@ export function attachSockets(io: IO, deps: SocketDeps): { closeAll(): void; scr
         room.game.next(expected);
       }),
     );
+    on(
+      'host:results',
+      control((room, p) => {
+        const show = p.show;
+        if (show !== 'podium' && show !== 'grid' && typeof show !== 'number') return fail('show');
+        room.game.showResults(show);
+      }),
+    );
     on('host:pause', control((room) => void room.game.pause()));
     on('host:resume', control((room) => void room.game.resume()));
     on('host:end', control((room) => close(room.code, 'hostLeft')));

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { HostView } from '../../../shared/protocol.ts';
+import type { HostView, ResultsTarget } from '../../../shared/protocol.ts';
 import type { KClient } from '../net/client.ts';
 import { t } from '../i18n/fr.ts';
 import { toggleFullscreen } from './fullscreen.ts';
@@ -11,6 +11,7 @@ import { Paused } from './screens/Paused.tsx';
 import { Podium } from './screens/Podium.tsx';
 import { Question } from './screens/Question.tsx';
 import { Reveal } from './screens/Reveal.tsx';
+import { Results } from './screens/Results.tsx';
 import { screenAnnouncement, screenKey } from '../ui/screen.ts';
 import { useScreenChange } from '../ui/useScreenChange.ts';
 import s from './host.module.css';
@@ -30,7 +31,7 @@ export function Stage({ view, socket }: { view: InGame; socket: KClient }) {
     <div className={s.stage} data-idle={hide}>
       <p className="sr-only" role="status">{live}</p>
       {/* reading and answering are one screen: a clip keeps playing when the answers open */}
-      <Screen view={view} key={`${view.phase === 'answering' ? 'reading' : view.phase}-${key}`} />
+      <Screen view={view} key={`${view.phase === 'answering' ? 'reading' : view.phase}-${key}`} onResults={(show) => socket.emit('host:results', { show })} />
       <div className={s.stageBar}>
         <button className="btn btn-ghost btn-icon" type="button" aria-label={view.muted ? t.tv.unmute : t.tv.mute} title={view.muted ? t.tv.unmute : t.tv.mute} onClick={() => socket.emit('host:settings', { muted: !view.muted })}>
           <SoundIcon muted={view.muted} size={22} />
@@ -55,6 +56,11 @@ export function Stage({ view, socket }: { view: InGame; socket: KClient }) {
             {view.paused ? t.tv.resume : t.tv.pause}
           </button>
         )}
+        {view.phase === 'podium' && view.graded > 0 && (
+          <button className={`btn ${view.results ? 'btn-secondary' : 'btn-primary btn-lg'}`} type="button" onClick={() => socket.emit('host:results', { show: view.results ? 'podium' : 'grid' })}>
+            {view.results ? t.results.back : t.results.open}
+          </button>
+        )}
         {view.phase === 'podium' ? (
           confirmEnd ? (
             <span className={s.endAsk} role="group" aria-label={t.remote.endAsk}>
@@ -75,7 +81,7 @@ export function Stage({ view, socket }: { view: InGame; socket: KClient }) {
   );
 }
 
-function Screen({ view }: { view: InGame }) {
+function Screen({ view, onResults }: { view: InGame; onResults: (show: ResultsTarget) => void }) {
   switch (view.phase) {
     case 'reading':
     case 'answering':
@@ -87,6 +93,6 @@ function Screen({ view }: { view: InGame }) {
     case 'content':
       return <Content view={view} />;
     case 'podium':
-      return <Podium view={view} />;
+      return view.results ? <Results quizTitle={view.quizTitle} results={view.results} onShow={onResults} /> : <Podium view={view} />;
   }
 }

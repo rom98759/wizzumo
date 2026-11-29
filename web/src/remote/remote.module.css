@@ -70,3 +70,16 @@
 [data-status='partial'] .whoMark { background: var(--ans-3); color: var(--on-ans-3); }
 [data-status='wrong'] .whoMark { background: var(--danger); color: var(--bg); }
 .whoSum { margin-left: var(--space-2); font-weight: 600; }
+/* end-of-game results driven from the phone */
+.dockCol { display: grid; gap: var(--space-2); }
+.resList { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-2); }
+.resList button {
+  width: 100%; min-height: 48px; display: flex; align-items: center; gap: var(--space-3); padding: 0 var(--space-3); border: 0;
+  border-radius: var(--radius-md); background: var(--surface); color: var(--text); font: 600 var(--step-0) var(--font); text-align: left; cursor: pointer;
+}
+.resList button:hover { background: var(--surface-2); }
+.resList button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.resN { color: var(--text-2); font-weight: 700; }
+.resList [data-hard='true'] { color: var(--danger); }
+.resRight { justify-self: start; padding: var(--space-2) var(--space-4); border-radius: var(--radius-md); background: var(--success); color: var(--bg); font-weight: 800; overflow-wrap: anywhere; }
+.who small { color: var(--text-2); font-weight: 600; }
