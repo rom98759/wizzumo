@@ -1,8 +1,8 @@
-import type { MediaSize, MediaType } from './media.ts';
+import type { MediaPlace, MediaType } from './media.ts';
 import type { ThemeId } from './themes.ts';
 
 /** start: seconds into a video or audio clip where playback begins (0 for images). */
-export type Media = { type: MediaType; url: string; size: MediaSize; start: number } | null;
+export type Media = { type: MediaType; url: string; place: MediaPlace; start: number } | null;
 
 type Base = {
   question: string;

@@ -1,13 +1,12 @@
 .tv { padding: var(--space-7) var(--space-8) var(--space-5); display: grid; gap: var(--space-6); min-height: 0; }
-.qGrid { grid-template-rows: auto minmax(0, 1fr) auto auto; }
+.qGrid { grid-template-rows: auto minmax(0, 1fr) auto; }
 .revealGrid { grid-template-rows: auto minmax(0, 1fr) auto; }
 .boardGrid { grid-template-rows: auto minmax(0, 1fr) auto; }
 .podiumGrid { grid-template-rows: minmax(0, 1fr) auto auto; }
-.contentGrid { grid-template-rows: auto auto 1fr; }
+.contentGrid { grid-template-rows: auto minmax(0, 1fr); }
 
 .meta { display: flex; justify-content: space-between; gap: var(--space-6); color: var(--text-2); font-size: var(--step-1); font-weight: 600; }
 .metaQ { text-align: right; max-width: 60ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.qBody { display: grid; gap: var(--space-5); align-content: safe center; justify-items: start; min-height: 0; }
 .q { font-family: var(--font-display); font-size: calc(var(--step-6) * var(--display-scale)); font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; text-wrap: balance; max-width: 28ch; }
 /* long questions and answers step down the type scale (ui/fit.ts) instead of overflowing the screen */
 .q[data-fit='1'] { font-size: calc(var(--step-5) * var(--display-scale)); }
@@ -18,28 +17,58 @@
 .answers[data-fit='3'] .ans { font-size: var(--step-0); line-height: 1.3; }
 .hintBig { font-size: var(--step-3); color: var(--text-2); font-weight: 600; }
 
-.media { max-height: 32vh; max-width: 100%; border-radius: var(--radius-lg); object-fit: contain; display: block; }
-.mediaBroken { height: 32vh; }
-.mediaFrame { height: 32vh; width: auto; max-width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: var(--radius-lg); background: var(--surface-2); }
-/* large: question on the left, the media fills the rest of the height on the right */
-[data-media='large'] .qBody { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); grid-template-rows: minmax(0, 1fr); align-items: center; justify-items: stretch; }
-[data-media='large'] .qBody > .media, [data-media='large'] .mediaBroken, [data-media='large'] .mediaFrame, [data-media='large'] .mediaBox { width: 100%; height: 100%; max-height: 100%; object-fit: contain; }
-[data-media='large'] .mediaFrame { height: auto; max-height: 100%; }
-[data-media='large'] .mediaBox .media { width: 100%; height: 100%; max-height: 100%; }
-[data-media='large'] .sound { align-self: center; }
-.mediaBox { position: relative; display: grid; place-items: center; justify-self: start; max-width: 100%; }
+/* a slide's text + media + answers (Placed.tsx): the media gets exactly the room left, never more */
+.placed { display: grid; gap: var(--space-5); min-height: 0; min-width: 0; grid-template-rows: minmax(0, 1fr) auto; }
+.text { display: grid; gap: var(--space-4); align-content: safe center; justify-items: start; min-width: 0; min-height: 0; }
+.placed[data-layout='full'] > .text { align-content: start; }
+.placed[data-layout='top'] { grid-template-rows: auto minmax(0, 1fr) auto; }
+.placed[data-layout='top'][data-kind='audio'] { grid-template-rows: auto auto minmax(0, 1fr); }
+.placed[data-layout='top'][data-kind='audio'] > .below { align-self: end; }
+/* beside: the text column reads first, the media takes the other half of the screen */
+.placed[data-layout='left'], .placed[data-layout='right'] { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); column-gap: var(--space-7); }
+.placed[data-layout='left'] > .slot { order: -1; }
+/* with answers the text needs the wider half */
+.placed[data-layout='right'][data-below='true'] { grid-template-columns: minmax(0, 5fr) minmax(0, 4fr); }
+.placed[data-layout='left'][data-below='true'] { grid-template-columns: minmax(0, 4fr) minmax(0, 5fr); }
+.textCol { display: grid; gap: var(--space-5); align-content: safe center; justify-items: stretch; min-width: 0; min-height: 0; }
+.textCol .q[data-fit='0'] { font-size: calc(var(--step-5) * var(--display-scale)); }
+[data-below='true'] .textCol .q[data-fit='0'], [data-below='true'] .textCol .q[data-fit='1'] { font-size: calc(var(--step-4) * var(--display-scale)); }
+.textCol .answers { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+.textCol .ans { min-height: 56px; padding-block: var(--space-2); }
+.textCol .answers[data-fit='0'] .ans { font-size: var(--step-2); }
+/* still too long for the column (measured): one more step down */
+[data-tight='true'] .textCol .q { font-size: calc(var(--step-3) * var(--display-scale)); }
+[data-tight='true'] .textCol .ans { min-height: 48px; font-size: var(--step-1); }
+[data-tight='true'] .textCol { gap: var(--space-3); }
+.below { min-width: 0; }
+.slot { container-type: size; min-width: 0; min-height: 0; display: grid; place-items: center; }
+.slot[data-kind='audio'] { container-type: normal; place-items: start; }
+/* the media's own shape, as large as the slot allows */
+.media { display: block; border-radius: var(--radius-lg); }
+.slot .media { width: min(100cqw, 100cqh * var(--ratio)); height: auto; }
+.slot .mediaBox { width: min(100cqw, 100cqh * var(--ratio)); }
+.slot .mediaBox .media { width: 100%; }
+.mediaFrame { border: 0; border-radius: var(--radius-lg); background: var(--surface-2); aspect-ratio: 16 / 9; }
+.slot .mediaFrame { width: min(100cqw, 100cqh * 16 / 9); height: auto; }
+.mediaBroken { width: 100%; height: 100%; min-height: 64px; border-radius: var(--radius-lg); background: var(--surface-2); }
+.mediaBox { position: relative; display: grid; place-items: center; max-width: 100%; }
 .mediaStart { position: absolute; left: 50%; bottom: var(--space-5); transform: translateX(-50%); background: var(--surface); }
 /* over a full-screen video the button sits in the slide itself, above the media layer */
 .mediaStartInline { position: static; transform: none; justify-self: start; }
-/* full screen: the media fills the slide behind everything; texts sit on solid cards to stay readable */
+/* behind: the media fills the slide; texts sit on solid cards to stay readable */
 .mediaFull, .media.mediaFull {
   position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; max-height: none; max-width: none;
   border-radius: 0; object-fit: cover;
 }
 .mediaFull .media { width: 100%; height: 100%; max-height: none; border-radius: 0; object-fit: cover; }
-[data-media='full'] .q, [data-media='full'] .contentText, [data-media='full'] .hintBig { background: var(--surface); padding: var(--space-3) var(--space-5); border-radius: var(--radius-lg); }
-[data-media='full'] .meta, [data-media='full'] .timer { background: var(--surface); padding: var(--space-2) var(--space-4); border-radius: var(--radius-lg); }
-[data-media='large'] .q, [data-media='full'] .q { font-size: calc(var(--step-5) * var(--display-scale)); }
+[data-layout='full'] .q, [data-layout='full'] .contentText, [data-layout='full'] .hintBig { background: var(--surface); padding: var(--space-3) var(--space-5); border-radius: var(--radius-lg); }
+[data-layout='full'] .meta, [data-layout='full'] .timer { background: var(--surface); padding: var(--space-2) var(--space-4); border-radius: var(--radius-lg); }
+[data-layout='full'] .q[data-fit='0'] { font-size: calc(var(--step-5) * var(--display-scale)); }
+/* a small still of the media next to the question once it is answered */
+.metaAsk { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+.metaThumb { height: 72px; aspect-ratio: 4 / 3; }
+.resThumb { height: 120px; max-width: 100%; aspect-ratio: 4 / 3; justify-self: start; }
+.thumb { display: block; flex: none; object-fit: cover; border-radius: var(--radius-md); background: var(--surface-2); }
 /* a sound has no picture: a card says something is playing and how far along it is */
 .sound {
   position: relative; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: var(--space-2) var(--space-4);
@@ -132,7 +161,6 @@
 .award b { overflow-wrap: anywhere; }
 .others li { min-width: 0; max-width: 18rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; }
 
-.contentBody { display: grid; gap: var(--space-4); }
 .contentText { font-size: var(--step-3); max-width: 50ch; text-wrap: pretty; color: var(--text-2); }
 
 /* a pill in the bottom bar: the question stays fully readable while the game waits */

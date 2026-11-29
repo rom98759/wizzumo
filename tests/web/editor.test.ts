@@ -30,7 +30,7 @@ test('a new question of every type only lacks the texts the author has to write'
 });
 
 test('changing type keeps text, image and timing and stays valid', () => {
-  const quiz = { ...fill(newQuestion('quiz')), question: 'Capitale ?', timeLimit: 42, media: { type: 'image' as const, url: '/uploads/a.png', size: 'normal' as const, start: 0 } } as Question;
+  const quiz = { ...fill(newQuestion('quiz')), question: 'Capitale ?', timeLimit: 42, media: { type: 'image' as const, url: '/uploads/a.png', place: 'auto' as const, start: 0 } } as Question;
   for (const type of TYPES) {
     const q = changeType(quiz, type);
     assert.equal(q.type, type);
@@ -128,7 +128,7 @@ test('a slide with nothing written is blank, one word is enough to make it count
   }
   const q = newQuestion('quiz') as Extract<Question, { type: 'quiz' }>;
   assert.equal(isBlankSlide({ ...q, options: ['', 'Paris'] }), false);
-  assert.equal(isBlankSlide({ ...q, media: { type: 'image', url: '/uploads/a.png', size: 'normal', start: 0 } }), false);
+  assert.equal(isBlankSlide({ ...q, media: { type: 'image', url: '/uploads/a.png', place: 'auto', start: 0 } }), false);
 });
 
 test('blank slides are left out of what is saved, so they never block the rest', () => {

@@ -1,8 +1,40 @@
 export const MEDIA_TYPES = ['image', 'video', 'audio', 'youtube'] as const;
 export type MediaType = (typeof MEDIA_TYPES)[number];
-/** normal = beside the question, large = most of the screen, full = behind everything. */
-export const MEDIA_SIZES = ['normal', 'large', 'full'] as const;
-export type MediaSize = (typeof MEDIA_SIZES)[number];
+/** Where the media goes on the TV: auto picks top or right from its shape; full = behind the whole slide. */
+export const MEDIA_PLACES = ['auto', 'top', 'left', 'right', 'full'] as const;
+export type MediaPlace = (typeof MEDIA_PLACES)[number];
+export type MediaLayout = Exclude<MediaPlace, 'auto'>;
+
+/** Width / height under which a picture reads better beside the question than above the answers. */
+const TALL = 1.15;
+
+/**
+ * The layout actually drawn. `ratio` is the media's width / height, null until it is known
+ * (a YouTube player is always 16:9). A sound is only a small player: it always sits on top.
+ */
+export function mediaLayout(media: { type: MediaType; place: MediaPlace }, ratio: number | null, cramped = false): MediaLayout {
+  if (media.type === 'audio') return 'top';
+  if (media.place !== 'auto') return media.place;
+  return cramped || (ratio !== null && ratio < TALL) ? 'right' : 'top';
+}
+
+type Box = { width: number; height: number };
+/** Area of a `ratio` (width / height) picture fitted inside a box. */
+const fitted = (box: Box, ratio: number) => {
+  const w = Math.min(box.width, box.height * ratio);
+  return Math.max(0, w) * Math.max(0, w / ratio);
+};
+/** Beside must show the media this much bigger to be worth moving it away from the answers. */
+const SIDE_GAIN = 1.15;
+
+/**
+ * Auto placement, measured: true when the media, drawn above the answers in `slot`, would be clearly
+ * smaller than in half of the `area` (long question, four answers on a short screen).
+ */
+export function besideIsBigger(area: Box, slot: Box, ratio: number, gap: number): boolean {
+  const half = { width: (area.width - gap) / 2, height: area.height };
+  return fitted(half, ratio) > fitted(slot, ratio) * SIDE_GAIN;
+}
 
 const YOUTUBE_HOSTS = new Set(['youtube.com', 'www.youtube.com', 'm.youtube.com', 'music.youtube.com', 'youtube-nocookie.com', 'www.youtube-nocookie.com']);
 const VIDEO_ID = /^[\w-]{11}$/;

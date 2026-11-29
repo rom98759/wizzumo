@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
-import { guessMediaType, youtubeId, youtubeThumb, type MediaType } from '../../../shared/media.ts';
+import { MEDIA_PLACES, guessMediaType, youtubeId, youtubeThumb, type MediaType } from '../../../shared/media.ts';
 import type { Media } from '../../../shared/quiz.ts';
 import { LIMITS } from '../../../shared/validation.ts';
 import { t } from '../i18n/fr.ts';
@@ -10,13 +10,13 @@ import { Pills } from './SettingsPanel.tsx';
 import s from './editor.module.css';
 
 export type Picked = { type: MediaType; url: string };
-const SIZES = ['normal', 'large', 'full'] as const;
+
 const ACCEPT = 'image/png,image/jpeg,image/gif,image/webp,video/mp4,video/webm,audio/mpeg,audio/ogg,audio/wav,audio/mp4,audio/x-m4a,.mp3,.m4a';
 
-/** A newly picked media keeps the size and start already chosen for the slide. */
-export const withPicked = (old: Media, p: Picked): NonNullable<Media> => ({ size: old?.size ?? 'normal', start: old?.start ?? 0, ...p });
+/** A newly picked media keeps the place and start already chosen for the slide. */
+export const withPicked = (old: Media, p: Picked): NonNullable<Media> => ({ place: old?.place ?? 'auto', start: old?.start ?? 0, ...p });
 
-/** Media of the current slide in the settings column: preview, size on the TV, clip start, change, remove. */
+/** Media of the current slide in the settings column: preview, place on the TV, clip start, change, remove. */
 export function MediaField({ media, name, startError, onChange }: { media: Media; name: string; startError?: string; onChange: (m: Media) => void }) {
   const [open, setOpen] = useState(false);
   return (
@@ -29,8 +29,8 @@ export function MediaField({ media, name, startError, onChange }: { media: Media
       </div>
       {media && media.type !== 'audio' && (
         <>
-          <Pills label={t.media.size} value={media.size} options={SIZES} format={(v) => t.media.sizes[v]!} onChange={(size) => onChange({ ...media, size })} />
-          <span className={s.help}>{t.media.sizeHelp[media.size]}</span>
+          <Pills label={t.media.place} value={media.place} options={MEDIA_PLACES} format={(v) => t.media.places[v]} onChange={(place) => onChange({ ...media, place })} />
+          <span className={s.help}>{t.media.placeHelp[media.place]}</span>
         </>
       )}
       {media && media.type !== 'image' && (
@@ -50,17 +50,21 @@ export function MediaField({ media, name, startError, onChange }: { media: Media
 }
 
 /** A still view of any media: an image, a video's first frame, a YouTube cover or a sound card. */
-export function MediaThumb({ media, className, controls = false }: { media: Picked; className?: string; controls?: boolean }) {
-  const [broken, setBroken] = useState(false);
-  useEffect(() => setBroken(false), [media.url]);
+export function MediaThumb({ media, className, controls = false, onRatio, onBroken }: { media: Picked; className?: string; controls?: boolean; onRatio?: (r: number) => void; onBroken?: () => void }) {
+  const [broken, setBrokenState] = useState(false);
+  const setBroken = (b: boolean) => {
+    setBrokenState(b);
+    if (b) onBroken?.();
+  };
+  useEffect(() => setBrokenState(false), [media.url]);
   if (broken) return <p className={s.err}>{t.media.broken}</p>;
   switch (media.type) {
     case 'image':
-      return <img className={className} src={media.url} alt="" loading="lazy" onError={() => setBroken(true)} />;
+      return <img className={className} src={media.url} alt="" loading="lazy" onLoad={(e) => e.currentTarget.naturalHeight > 0 && onRatio?.(e.currentTarget.naturalWidth / e.currentTarget.naturalHeight)} onError={() => setBroken(true)} />;
     case 'youtube':
       return <img className={className} src={youtubeThumb(youtubeId(media.url) ?? '')} alt="" loading="lazy" onError={() => setBroken(true)} />;
     case 'video':
-      return <video className={className} src={media.url} preload="metadata" muted playsInline controls={controls} onError={() => setBroken(true)} />;
+      return <video className={className} src={media.url} preload="metadata" muted playsInline controls={controls} onLoadedMetadata={(e) => e.currentTarget.videoHeight > 0 && onRatio?.(e.currentTarget.videoWidth / e.currentTarget.videoHeight)} onError={() => setBroken(true)} />;
     case 'audio':
       return controls ? (
         <audio className={s.audioPreview} src={media.url} preload="metadata" controls onError={() => setBroken(true)} />

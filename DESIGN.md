@@ -163,3 +163,8 @@ Source : `design/04-assemblage.html`. Les autres thèmes redéfinissent les mêm
   joueurs à droite en liste qui défile, dernier arrivé en premier, × = exclusion immédiate (pas de confirmation) ;
   en bas à gauche ⚙ (adresse des joueurs, point d'alerte si incertaine) + son + plein écran côte à côte, plus de lien « Modifier l'adresse ».
 - Textes longs : `ui/fit.ts` réduit la taille selon la longueur (TV, éditeur, téléphone, résultats).
+- Médias (2026-11-29, retour Romain : « derrière le texte, moche ») : variante retenue = mélange auto + libre. Le média prend
+  exactement la place libre (plus de hauteur fixe) : au-dessus des réponses (photo/vidéo en largeur), à côté de la question
+  (portrait, ou quand la place mesurée l'affiche plus grand), ou en fond avec textes sur cartes. Dans l'éditeur on glisse l'image
+  sur une zone (Haut, Gauche, Droite, Fond, Auto) ; placement libre au pixel refusé (casse sur un autre écran). Correction et
+  résultats de fin : vignette du média à côté de la question.

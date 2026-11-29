@@ -98,7 +98,7 @@ export type AnswerShown =
   | { kind: 'text'; text: string }
   | { kind: 'order'; labels: string[] };
 export type ResultCell = 'right' | 'partial' | 'wrong' | 'none';
-export type ResultsQuestion = { n: number; title: string; right: number; total: number; correct: AnswerShown };
+export type ResultsQuestion = { n: number; title: string; media: Media; right: number; total: number; correct: AnswerShown };
 export type ResultsAnswer = { id: string; name: string; avatar: string; answer: AnswerShown | null; cell: ResultCell; elapsedMs: number | null; points: number };
 export type ResultsTitle =
   | { kind: 'hardest'; question: number; title: string; right: number; total: number }

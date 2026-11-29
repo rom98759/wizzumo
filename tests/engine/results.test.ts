@@ -31,6 +31,12 @@ test('the grid has one row per player in rank order and one cell per scored ques
   assert.equal(r.focus, null);
 });
 
+test('each question keeps its media, so the results can show it again', () => {
+  const photo = { type: 'image' as const, url: '/uploads/rome.jpg', place: 'auto' as const, start: 0 };
+  const r = buildResults([{ ...log[0]!, question: { ...quiz('Capitale ?', 0), media: photo } }, log[1]!], players, null);
+  assert.deepEqual(r.questions.map((q) => q.media), [photo, null]);
+});
+
 test('a question in focus lists what everybody answered, in the quiz’s own words, fastest first', () => {
   const r = buildResults(log, players, 0);
   assert.equal(r.focus!.question, 0);

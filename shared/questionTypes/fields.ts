@@ -1,4 +1,4 @@
-import { MEDIA_SIZES, MEDIA_TYPES, youtubeId, type MediaSize, type MediaType } from '../media.ts';
+import { MEDIA_PLACES, MEDIA_TYPES, youtubeId, type MediaPlace, type MediaType } from '../media.ts';
 import type { Media } from '../quiz.ts';
 
 export type ValidationIssue = { path: string; message: string };
@@ -116,17 +116,18 @@ export function reader(raw: Raw, path: string, issues: ValidationIssue[]) {
       const url = m.url.trim();
       if (url.length > LIMITS.url) fail('media.url', 'Adresse trop longue.');
       else if (type === 'youtube' && !youtubeId(url)) fail('media.url', 'Lien YouTube non reconnu.');
-      let size: MediaSize = 'normal';
-      if (m.size !== undefined) {
-        if (MEDIA_SIZES.includes(m.size as MediaSize)) size = m.size as MediaSize;
-        else fail('media.size', 'Taille inconnue (normale, grande ou plein écran).');
+      // quizzes saved before placements had a size: full stays behind the slide, the rest is placed automatically
+      let place: MediaPlace = m.size === 'full' ? 'full' : 'auto';
+      if (m.place !== undefined) {
+        if (MEDIA_PLACES.includes(m.place as MediaPlace)) place = m.place as MediaPlace;
+        else fail('media.place', 'Placement inconnu (auto, haut, gauche, droite ou fond).');
       }
       let start = 0;
       if (m.start !== undefined) {
         if (typeof m.start === 'number' && Number.isInteger(m.start) && m.start >= 0 && m.start <= LIMITS.mediaStart) start = m.start;
         else fail('media.start', `Début en secondes, entre 0 et ${LIMITS.mediaStart}.`);
       }
-      return { type: type ?? 'image', url, size, start };
+      return { type: type ?? 'image', url, place, start };
     },
   };
 }

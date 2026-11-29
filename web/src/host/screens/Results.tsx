@@ -5,6 +5,7 @@ import { formatValue } from '../../player/answer.ts';
 import { Avatar } from '../../ui/Avatar.tsx';
 import { groupAnswers, shownText } from '../results.ts';
 import { FIT, fitLevel } from '../../ui/fit.ts';
+import { MediaThumb } from './Media.tsx';
 import s from './screens.module.css';
 
 /** What a TV can show without scrolling; the remote and the titles still use everyone. */
@@ -136,6 +137,7 @@ function Focus({ results, focus, onShow }: { results: GameResults; focus: NonNul
       </div>
       <div className={s.resCard}>
         <div className={s.resAsk}>
+          <MediaThumb media={q.media} className={s.resThumb} />
           <p className={s.resKicker}>{t.results.questionN(q.n)}</p>
           <h1 className={s.resQuestion} data-fit={fitLevel(q.title, FIT.resultsQuestion)}>{q.title}</h1>
           <p className={s.resRight} data-fit={fitLevel(shownText(q.correct, formatValue), FIT.resultsAnswer)}><span aria-hidden="true">✓</span> <span className="sr-only">{t.results.answer} :</span>{shownText(q.correct, formatValue)}</p>

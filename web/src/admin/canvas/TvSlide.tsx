@@ -1,4 +1,6 @@
-import { useState, type ButtonHTMLAttributes } from 'react';
+import { useRef, useState, type ButtonHTMLAttributes, type PointerEvent, type ReactNode } from 'react';
+import type { MediaLayout, MediaPlace } from '../../../../shared/media.ts';
+import { Placed, useMediaLayout } from '../../host/screens/Placed.tsx';
 import { FIT, fitLevel, longest } from '../../ui/fit.ts';
 import type { Question } from '../../../../shared/quiz.ts';
 import { LIMITS, type ValidationIssue } from '../../../../shared/validation.ts';
@@ -34,84 +36,183 @@ export function TvSlide(props: SlideProps) {
   const err = (field: string) => fieldError(props.issues, index, field);
   const name = (field: string) => `questions.${index}.${field}`;
   const pointsNote = q.type === 'content' || q.type === 'poll' || q.points === 1 ? '' : ` · ${t.editor.pointsOptions[q.points]}`;
+  const place = useMediaLayout(q.media);
+  // while the picture is dragged: the zone under the pointer (null = none yet)
+  const [drag, setDrag] = useState<MediaPlace | null | false>(false);
+  const media = (layout: MediaLayout | 'none', slot: (child: ReactNode) => ReactNode, onRatio: (r: number) => void) => (
+    <SlideMedia {...props} layout={layout} slot={slot} onRatio={onRatio} onDrag={setDrag} />
+  );
 
   return (
     <div className={`${c.tv} ${readOnly ? c.readOnly : ''}`}>
       {q.type === 'content' ? (
-        <div className={`${sc.tv} ${sc.contentGrid} ${c.screen}`} data-media={q.media?.size}>
+        <div className={`${sc.tv} ${sc.contentGrid} ${c.screen}`} data-layout={place.layout}>
           <div className={`${sc.meta} num`}><span>{t.progress(index + 1, total)}</span><span>{t.editor.types.content}</span></div>
-          <div className={sc.contentBody}>
-            <h1 className={sc.q} data-fit={fitLevel(q.title, FIT.tvQuestion)}>
-              <InlineText readOnly={readOnly} name={name('title')} label={t.editor.slideTitle} placeholder={t.editor.titlePlaceholder} maxLength={LIMITS.contentTitle} value={q.title} error={err('title')} onChange={(v) => props.patch({ title: v })} />
-            </h1>
-            <p className={sc.contentText}>
-              <InlineText readOnly={readOnly} multiline name={name('body')} label={t.editor.body} placeholder={t.editor.bodyPlaceholder} maxLength={LIMITS.body} value={q.body} error={err('body')} onChange={(v) => props.patch({ body: v })} />
-            </p>
-          </div>
-          <SlideMedia {...props} />
+          <Placed
+            media={q.media}
+            place={place}
+            text={
+              <>
+                <h1 className={sc.q} data-fit={fitLevel(q.title, FIT.tvQuestion)}>
+                  <InlineText readOnly={readOnly} name={name('title')} label={t.editor.slideTitle} placeholder={t.editor.titlePlaceholder} maxLength={LIMITS.contentTitle} value={q.title} error={err('title')} onChange={(v) => props.patch({ title: v })} />
+                </h1>
+                <p className={sc.contentText}>
+                  <InlineText readOnly={readOnly} multiline name={name('body')} label={t.editor.body} placeholder={t.editor.bodyPlaceholder} maxLength={LIMITS.body} value={q.body} error={err('body')} onChange={(v) => props.patch({ body: v })} />
+                </p>
+                {!q.media && !readOnly && <AddMedia onImage={props.onImage} />}
+              </>
+            }
+            editing={media}
+          />
+          {drag !== false && <Zones over={drag} />}
         </div>
       ) : (
-        <div className={`${sc.tv} ${sc.qGrid} ${c.screen} ${c.qScreen}`} data-media={q.media?.size}>
+        <div className={`${sc.tv} ${sc.qGrid} ${c.screen} ${c.qScreen}`} data-layout={place.layout}>
           <div className={`${sc.meta} num`}>
             <span>{t.progress(index + 1, total)}</span>
             <span>{t.editor.types[q.type]}{pointsNote}</span>
           </div>
-          <div className={sc.qBody}>
-            <h1 className={sc.q} data-fit={fitLevel(q.question, FIT.tvQuestion)}>
-              <InlineText
-                readOnly={readOnly}
-                name={name('question')}
-                label={q.type === 'true_false' ? t.editor.statement : t.editor.question}
-                placeholder={q.type === 'true_false' ? t.editor.statementPlaceholder : t.editor.questionPlaceholder}
-                maxLength={LIMITS.question}
-                value={q.question}
-                error={err('question')}
-                onChange={(v) => props.patch({ question: v })}
-              />
-            </h1>
-            <SlideMedia {...props} />
-          </div>
-          <Answers {...props} />
+          <Placed
+            media={q.media}
+            place={place}
+            text={
+              <>
+                <h1 className={sc.q} data-fit={fitLevel(q.question, FIT.tvQuestion)}>
+                  <InlineText
+                    readOnly={readOnly}
+                    name={name('question')}
+                    label={q.type === 'true_false' ? t.editor.statement : t.editor.question}
+                    placeholder={q.type === 'true_false' ? t.editor.statementPlaceholder : t.editor.questionPlaceholder}
+                    maxLength={LIMITS.question}
+                    value={q.question}
+                    error={err('question')}
+                    onChange={(v) => props.patch({ question: v })}
+                  />
+                </h1>
+                {!q.media && !readOnly && <AddMedia onImage={props.onImage} />}
+              </>
+            }
+            below={<Answers {...props} />}
+            editing={media}
+          />
           <div className={sc.timer} aria-hidden="true">
             <div className={sc.timerTrack}><div className={sc.timerFill} /></div>
             <span className={`${sc.timerS} num`}>{q.timeLimit}</span>
           </div>
+          {drag !== false && <Zones over={drag} />}
         </div>
       )}
     </div>
   );
 }
 
-function SlideMedia({ q, readOnly, onImage }: SlideProps) {
-  const [broken, setBroken] = useState<string | null>(null);
-  const m = q.media;
-  if (m) {
-    if (broken === m.url) {
-      // the message itself opens the picker: a broken media is fixed where it is seen
-      if (readOnly) return <p className={c.mediaBroken}>{t.media.broken}</p>;
-      return (
-        <button className={`${c.addImage} ${c.mediaBroken}`} type="button" onClick={onImage}>
-          {t.media.brokenFix}
-        </button>
-      );
-    }
-    const full = m.size === 'full' && m.type !== 'audio';
-    return (
-      <Act ro={readOnly} className={`${c.mediaBtn} ${full ? `${sc.mediaFull} ${c.mediaBtnFull}` : ''}`} type="button" tabIndex={readOnly ? -1 : 0} aria-label={t.media.change} onClick={onImage}>
-        {m.type === 'audio' ? (
-          <span className={sc.sound}>
-            <SoundIcon />
-            <span className={sc.soundLabel}>{t.tv.listen}</span>
-            <span className={sc.soundTrack} aria-hidden="true" />
-          </span>
-        ) : (
-          <MediaThumb media={m} className={c.media} />
-        )}
-      </Act>
-    );
-  }
-  if (readOnly) return null;
+function AddMedia({ onImage }: { onImage?: () => void }) {
   return <button className={c.addImage} type="button" onClick={onImage}>{t.editor.addImage}</button>;
+}
+
+/** Past this many pixels the pointer drags the picture instead of clicking it. */
+const DRAG_PX = 6;
+const zoneAt = (x: number, y: number) => ((document.elementFromPoint(x, y)?.closest('[data-zone]') as HTMLElement | null)?.dataset.zone as MediaPlace | undefined) ?? null;
+
+/**
+ * The slide's media in the editor. A click opens the picker; a drag shows the zones of the slide
+ * and dropping on one sets where the media goes (the settings column has the same choices as buttons).
+ */
+function SlideMedia({ q, readOnly, onImage, patch, layout, slot, onRatio, onDrag }: SlideProps & {
+  layout: MediaLayout | 'none';
+  slot: (child: ReactNode) => ReactNode;
+  onRatio: (r: number) => void;
+  onDrag: (over: MediaPlace | null | false) => void;
+}) {
+  const [broken, setBroken] = useState<string | null>(null);
+  const press = useRef<{ x: number; y: number; dragging: boolean; over: MediaPlace | null } | null>(null);
+  const moved = useRef(false);
+  const m = q.media;
+  if (!m) return null;
+  if (broken === m.url) {
+    // the message itself opens the picker: a broken media is fixed where it is seen
+    const msg = readOnly ? <p className={c.mediaBroken}>{t.media.broken}</p> : <button className={`${c.addImage} ${c.mediaBroken}`} type="button" onClick={onImage}>{t.media.brokenFix}</button>;
+    return layout === 'full' ? msg : slot(msg);
+  }
+  const full = layout === 'full';
+  const canDrag = !readOnly && m.type !== 'audio';
+  const drag = canDrag
+    ? {
+        onPointerDown: (e: PointerEvent<HTMLButtonElement>) => {
+          if (e.button !== 0) return;
+          press.current = { x: e.clientX, y: e.clientY, dragging: false, over: null };
+          moved.current = false;
+          try {
+            e.currentTarget.setPointerCapture(e.pointerId);
+          } catch {
+            // a pointer that is already gone: the drag simply ends with it
+          }
+        },
+        onPointerMove: (e: PointerEvent<HTMLButtonElement>) => {
+          const p = press.current;
+          if (!p) return;
+          if (!p.dragging && Math.hypot(e.clientX - p.x, e.clientY - p.y) < DRAG_PX) return;
+          p.dragging = true;
+          moved.current = true;
+          const over = zoneAt(e.clientX, e.clientY);
+          if (over !== p.over || !p.dragging) p.over = over;
+          onDrag(over);
+        },
+        onPointerUp: () => {
+          const p = press.current;
+          press.current = null;
+          if (!p?.dragging) return;
+          onDrag(false);
+          if (p.over && p.over !== m.place) patch({ media: { ...m, place: p.over } });
+        },
+        onPointerCancel: () => {
+          press.current = null;
+          onDrag(false);
+        },
+      }
+    : {};
+  const button = (
+    <Act
+      ro={readOnly}
+      className={`${c.mediaBtn} ${full ? `${sc.mediaFull} ${c.mediaBtnFull}` : ''}`}
+      type="button"
+      tabIndex={readOnly ? -1 : 0}
+      aria-label={t.media.change}
+      title={canDrag ? t.media.dragHint : undefined}
+      data-drag={canDrag}
+      onClick={() => (moved.current ? (moved.current = false) : onImage?.())}
+      {...drag}
+    >
+      {m.type === 'audio' ? (
+        <span className={sc.sound}>
+          <SoundIcon />
+          <span className={sc.soundLabel}>{t.tv.listen}</span>
+          <span className={sc.soundTrack} aria-hidden="true" />
+        </span>
+      ) : (
+        <MediaThumb media={m} className={sc.media} onRatio={onRatio} onBroken={() => setBroken(m.url)} />
+      )}
+    </Act>
+  );
+  return full ? button : slot(button);
+}
+
+/** Where the picture can be dropped, drawn over the slide while it is dragged. */
+function Zones({ over }: { over: MediaPlace | null }) {
+  const zone = (place: MediaPlace) => (
+    <div className={c.zone} data-zone={place} data-place={place} data-hot={over === place}>
+      {t.media.places[place]}
+    </div>
+  );
+  return (
+    <div className={c.zones} aria-hidden="true">
+      {zone('top')}
+      {zone('left')}
+      {zone('full')}
+      {zone('right')}
+      {zone('auto')}
+    </div>
+  );
 }
 
 function Answers(props: SlideProps) {
@@ -245,7 +346,7 @@ const Cross = () => (
 );
 
 /** A real button on the editable slide, a plain span on a thumbnail (which is itself a button). */
-function Act({ ro, children, ...rest }: { ro: boolean | undefined; 'data-ok'?: boolean } & ButtonHTMLAttributes<HTMLButtonElement>) {
+function Act({ ro, children, ...rest }: { ro: boolean | undefined; 'data-ok'?: boolean; 'data-drag'?: boolean } & ButtonHTMLAttributes<HTMLButtonElement>) {
   if (ro) return <span className={rest.className} style={rest.style} aria-pressed={rest['aria-pressed']} data-ok={rest['data-ok']}>{children}</span>;
   return <button {...rest}>{children}</button>;
 }

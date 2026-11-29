@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { clipSrc, youtubeEmbed, youtubeId } from '../../../../shared/media.ts';
+import { clipSrc, youtubeEmbed, youtubeId, youtubeThumb } from '../../../../shared/media.ts';
 import type { Media as MediaT } from '../../../../shared/quiz.ts';
 import { t } from '../../i18n/fr.ts';
 import s from './screens.module.css';
@@ -11,23 +11,42 @@ type Playback = { paused?: boolean; muted?: boolean };
  * follow the game's pause and the TV's sound button; a browser that refuses to play sound
  * before anyone touched the TV gets a button instead of silence.
  */
-export function Media({ media, paused = false, muted = false }: { media: MediaT } & Playback) {
+export function Media({ media, full = false, paused = false, muted = false, onRatio }: { media: MediaT; full?: boolean; onRatio?: (r: number) => void } & Playback) {
   const [broken, setBroken] = useState(false);
   if (!media) return null;
-  const full = media.size === 'full' ? (s.mediaFull ?? '') : '';
+  const fullClass = full ? (s.mediaFull ?? '') : '';
   if (broken) return <div className={s.mediaBroken} aria-hidden="true" />;
   switch (media.type) {
     case 'image':
-      return <img className={`${s.media} ${full}`} src={media.url} alt="" onError={() => setBroken(true)} />;
+      return (
+        <img
+          className={`${s.media} ${fullClass}`}
+          src={media.url}
+          alt=""
+          onLoad={(e) => e.currentTarget.naturalHeight > 0 && onRatio?.(e.currentTarget.naturalWidth / e.currentTarget.naturalHeight)}
+          onError={() => setBroken(true)}
+        />
+      );
     case 'youtube':
-      return <YouTube id={youtubeId(media.url) ?? ''} start={media.start} className={`${s.mediaFrame} ${full}`} paused={paused} muted={muted} />;
+      return <YouTube id={youtubeId(media.url) ?? ''} start={media.start} className={`${s.mediaFrame} ${fullClass}`} paused={paused} muted={muted} />;
     case 'video':
     case 'audio':
-      return <Clip media={media} className={full} paused={paused} muted={muted} onBroken={() => setBroken(true)} />;
+      return <Clip media={media} className={fullClass} paused={paused} muted={muted} onBroken={() => setBroken(true)} onRatio={onRatio} />;
   }
 }
 
-function Clip({ media, className, paused, muted, onBroken }: { media: NonNullable<MediaT>; className: string; onBroken: () => void } & Required<Playback>) {
+/** A small still of the media, to remind which question this was (correction, end results). Nothing for a sound. */
+export function MediaThumb({ media, className }: { media: MediaT; className?: string }) {
+  const [broken, setBroken] = useState(false);
+  if (!media || broken || media.type === 'audio') return null;
+  const cls = `${s.thumb} ${className ?? ''}`;
+  if (media.type === 'video') return <video className={cls} src={clipSrc(media.url, media.start)} muted playsInline preload="metadata" aria-hidden="true" onError={() => setBroken(true)} />;
+  const id = media.type === 'youtube' ? youtubeId(media.url) : null;
+  const src = media.type === 'youtube' ? (id ? youtubeThumb(id) : '') : media.url;
+  return <img className={cls} src={src} alt="" onError={() => setBroken(true)} />;
+}
+
+function Clip({ media, className, paused, muted, onBroken, onRatio }: { media: NonNullable<MediaT>; className: string; onBroken: () => void; onRatio?: (r: number) => void } & Required<Playback>) {
   const el = useRef<HTMLVideoElement & HTMLAudioElement>(null);
   const [blocked, setBlocked] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -75,7 +94,7 @@ function Clip({ media, className, paused, muted, onBroken }: { media: NonNullabl
     return (
       <>
         <div className={`${s.mediaBox} ${className}`}>
-          <video ref={el} className={s.media} src={clipSrc(media.url, media.start)} playsInline preload="auto" onError={onBroken} />
+          <video ref={el} className={s.media} src={clipSrc(media.url, media.start)} playsInline preload="auto" onError={onBroken} onLoadedMetadata={(e) => e.currentTarget.videoHeight > 0 && onRatio?.(e.currentTarget.videoWidth / e.currentTarget.videoHeight)} />
           {!className && button}
         </div>
         {className && button}

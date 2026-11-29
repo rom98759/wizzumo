@@ -1,3 +1,4 @@
+import type { MediaPlace } from '../../../shared/media.ts';
 import type { Award, Fact, MyLine } from '../../../shared/protocol.ts';
 import { formatSeconds } from './format.ts';
 
@@ -429,9 +430,17 @@ export const t = {
     broken: 'Média introuvable : vérifie l’adresse ou choisis-en un autre.',
     brokenFix: 'Média introuvable : clique ici pour en choisir un autre',
     kinds: { image: 'image', video: 'vidéo', audio: 'son', youtube: 'YouTube' } as Record<string, string>,
-    size: 'Taille sur la TV',
-    sizes: { normal: 'Normale', large: 'Grande', full: 'Plein écran' } as Record<string, string>,
-    sizeHelp: { normal: 'À côté de la question.', large: 'Prend presque tout l’écran.', full: 'Derrière toute la diapo ; les textes restent lisibles sur des cartes.' } as Record<string, string>,
+    place: 'Place sur la TV',
+    places: { auto: 'Auto', top: 'Haut', left: 'Gauche', right: 'Droite', full: 'Fond' } as Record<MediaPlace, string>,
+    placeHelp: {
+      auto: 'Au-dessus des réponses si elle est en largeur, à côté de la question si elle est en hauteur.',
+      top: 'Entre la question et les réponses, aussi grande que la place le permet.',
+      left: 'À gauche, la question et les réponses à droite.',
+      right: 'À droite, la question et les réponses à gauche.',
+      full: 'Derrière toute la diapo ; les textes restent lisibles sur des cartes.',
+    } as Record<MediaPlace, string>,
+    dragHint: 'Glisse l’image sur une zone pour la placer, ou clique pour la changer.',
+    dropOn: (where: string) => `Placer : ${where}`,
     start: 'Début de l’extrait (secondes)',
     startHelp: 'La TV le lance tout seul à l’affichage de la question.',
     soundCard: 'Extrait audio',

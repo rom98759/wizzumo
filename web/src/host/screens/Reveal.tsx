@@ -7,6 +7,7 @@ import { Shape, ansColorVars, ansVars } from '../../ui/Shape.tsx';
 import { factOnReveal } from '../board.ts';
 import { cloudSizes, revealDelayMs, rulerRows, sliderPercent } from '../reveal.ts';
 import { Fact } from './Fact.tsx';
+import { MediaThumb } from './Media.tsx';
 import { choiceOptions } from './Question.tsx';
 import s from './screens.module.css';
 import { formatValue as num } from '../../player/answer.ts';
@@ -28,7 +29,10 @@ export function Reveal({ view }: { view: RevealView }) {
       <h1 className="sr-only">{t.remote.phase.reveal} : {q.question}</h1>
       <div className={`${s.meta} num`}>
         <span>{t.progress(view.progress.index + 1, view.progress.total)}</span>
-        <span className={s.metaQ}>{q.question}</span>
+        <span className={s.metaAsk}>
+          <MediaThumb media={q.media} className={s.metaThumb} />
+          <span className={s.metaQ}>{q.question}</span>
+        </span>
       </div>
       <RevealBody q={q} reveal={view.reveal} shown={shown} players={view.players} />
       {shown && factOnReveal(q.type, view.progress.index, view.progress.total, view.showLeaderboard) && (

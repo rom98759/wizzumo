@@ -100,7 +100,7 @@ npm run e2e          # vraie partie : serveur + Chrome headless TV/téléphone +
 - Éditeur : `PUT /api/quizzes/:id` avec `If-Match` (ETag = hash du quiz) → 409 + copie serveur si quelqu'un a enregistré entre-temps ;
   sans `If-Match` (MCP, scripts) on écrase. Les diapos vides (`isBlankSlide`) ne partent pas au serveur (`forServer`).
   Annulation : `history.ts` (frappe fusionnée par champ < 1 s), Ctrl+Z / Ctrl+Maj+Z interceptés même dans les champs.
-- Médias : `shared/media.ts` (types, tailles, `youtubeId`, `clipSrc`) ; envois vérifiés par signature (images 8 Mo, vidéo/son
+- Médias : `shared/media.ts` (types, `place` auto/top/left/right/full — l'ancien `size` est relu : full → full, sinon auto —, `mediaLayout` + `besideIsBigger` : en auto, au-dessus si large, à côté si en hauteur ou si la place mesurée l'affiche plus grand, `youtubeId`, `clipSrc`) ; TV et éditeur partagent `host/screens/Placed.tsx` (le média prend exactement la place libre, jamais par-dessus le texte ; colonne de texte resserrée si elle déborde) ; éditeur : glisser l'image sur une zone ou boutons « Place sur la TV » ; correction et résultats de fin : vignette `MediaThumb` ; envois vérifiés par signature (images 8 Mo, vidéo/son
   200 Mo) ; TV : `host/screens/Media.tsx` suit pause et muet, bouton si l'autoplay avec son est refusé ; lecture et réponses
   partagent la même clé d'écran dans `Stage` (le clip ne redémarre pas). CSP : `media-src` http(s), `frame-src` youtube-nocookie.
 - Réponses libres : `shared/text.ts` `answerMatches` (ligatures œ/æ, sans espaces ni tirets, fautes tolérées : 0 sous 5
