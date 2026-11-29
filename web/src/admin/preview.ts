@@ -34,6 +34,9 @@ function shown(q: Scored): PublicQuestion {
       return { type: 'scale', ...base, scale: q.scale, low: q.low, high: q.high };
     case 'pin':
       return { type: 'pin', ...base, board: q.board };
+    case 'brainstorm':
+      // made-up ideas so the author sees the wall before anyone plays
+      return { type: 'brainstorm', ...base, stage: 'ideas', maxIdeas: q.maxIdeas, maxLength: LIMITS.idea, votes: q.votes, ideas: t.editor.ideaSample.map(([text], id) => ({ id, text })) };
   }
 }
 
@@ -58,6 +61,8 @@ function correction(q: Scored): Reveal | PollReveal {
       return { kind: 'cloud', words: t.editor.cloudSample.map(([text, count]) => ({ text, count })) };
     case 'scale':
       return { kind: 'scale', counts: scaleSample(q.scale) };
+    case 'brainstorm':
+      return { kind: 'brainstorm', ideas: t.editor.ideaSample.map(([text, votes], id) => ({ id, text, votes, authors: [] })) };
     case 'pin':
       return { kind: 'pin', target: q.target, radius: q.radius, unit: q.board.kind === 'map' ? 'km' : '%', label: q.label, pins: [] };
   }
@@ -78,6 +83,7 @@ export function previewSteps(quiz: Pick<Quiz, 'title' | 'theme' | 'questions'>):
     showLeaderboard: true,
     autoAdvance: 0,
     autoNext: null,
+    authors: false,
     paused: false,
     players: [],
     teams: [],

@@ -33,6 +33,12 @@ const PATHS: Record<QuestionType | 'phone', ReactNode> = {
   ),
   word_cloud: <path d="M7 18a4 4 0 0 1 0-8 5 5 0 0 1 9.5-1A4 4 0 0 1 17 18z" />,
   scale: <path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" />,
+  brainstorm: (
+    <>
+      <path d="M5 4h14v10l-6 6H5z" />
+      <path d="M13 20v-6h6M8.5 9h7" />
+    </>
+  ),
   pin: (
     <>
       <path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z" />

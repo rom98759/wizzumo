@@ -9,9 +9,10 @@ import { answerSummary, buildAnswer, type DraftAnswer } from './answer.ts';
 import s from './answers/answers.module.css';
 import { OpenText } from './answers/OpenText.tsx';
 import { Order } from './answers/Order.tsx';
-import { Words } from './answers/Words.tsx';
+import { IDEA_LABELS, Words } from './answers/Words.tsx';
 import { ScaleKeys } from './answers/ScaleKeys.tsx';
 import { PinPad } from './answers/PinPad.tsx';
+import { VotePad } from './answers/VotePad.tsx';
 import { Slider } from './answers/Slider.tsx';
 import { Tiles } from './answers/Tiles.tsx';
 import { Phone, TimerRing } from './Phone.tsx';
@@ -30,6 +31,7 @@ export function Answer({ view, socket, compact, onSent }: {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
   const left = useCountdown(view.remainingMs, `${view.progress.index}`, view.paused);
+  const brainstorm = q.type === 'brainstorm' ? q : null;
 
   async function send(draft: DraftAnswer) {
     const answer: AnswerValue | null = buildAnswer(q, draft);
@@ -60,6 +62,8 @@ export function Answer({ view, socket, compact, onSent }: {
       {q.type === 'pin' && <PinPad board={q.board} busy={busy} onSubmit={(point) => send({ point })} />}
       {q.type === 'scale' && <ScaleKeys scale={q.scale} low={q.low} high={q.high} busy={busy} onSubmit={(value) => send({ value })} />}
       {q.type === 'word_cloud' && <Words max={q.maxWords} maxLength={q.maxLength} busy={busy} onSubmit={(words) => send({ words })} />}
+      {brainstorm?.stage === 'ideas' && <Words max={brainstorm.maxIdeas} maxLength={brainstorm.maxLength} labels={IDEA_LABELS} busy={busy} onSubmit={(ideas) => send({ ideas })} />}
+      {brainstorm?.stage === 'vote' && <VotePad ideas={brainstorm.ideas} votes={brainstorm.votes} busy={busy} onSubmit={(votes) => send({ votes })} />}
       {error && <p className={s.error} role="alert">{error}</p>}
     </Phone>
   );

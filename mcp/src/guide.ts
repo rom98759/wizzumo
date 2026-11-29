@@ -26,6 +26,10 @@ Slide types ("type" field):
   case, accents and extra spaces are ignored when comparing.
 - "word_cloud": each player types up to "maxWords" (1-3, default 3) short words, the TV shows them as a cloud;
   no right answer, no points. Great for icebreakers ("Un mot pour décrire…").
+- "brainstorm": two rounds, no right answer, no points. Round 1 ("timeLimit" seconds): each player sends up to "maxIdeas" (1-3, default 3)
+  ideas (max ${LIMITS.idea} chars each) that appear as sticky notes on the TV; the same idea typed twice is one note. Round 2 ("voteTime"
+  seconds, ${LIMITS.voteTime[0]}-${LIMITS.voteTime[1]}, default 30): each player spends "votes" (1-5, default 3) votes on the others' ideas, never their own.
+  The ranking is shown at the end; authors stay hidden unless the animator shows them from the remote. Suggest "timeLimit" 60.
 - "scale": opinion on a scale, no right answer, no points. "scale": "1-5" (default) or "0-10" (NPS: the TV shows the net
   promoter score), "low"/"high": optional words under the smallest/largest value (max ${LIMITS.scaleLabel} chars,
   e.g. "Pas du tout" / "Fan absolu"). The TV shows one bar per value and the average.

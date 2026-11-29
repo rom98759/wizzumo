@@ -15,7 +15,9 @@ export type PublicQuestion =
   | { type: 'word_cloud'; question: string; media: Media; maxWords: number; maxLength: number }
   | { type: 'scale'; question: string; media: Media; scale: Scale; low: string; high: string }
   /** the board only: the target stays on the server until the reveal */
-  | { type: 'pin'; question: string; media: Media; board: PinBoard };
+  | { type: 'pin'; question: string; media: Media; board: PinBoard }
+  /** `ideas` fills in as they arrive (TV, remote); a phone is offered the vote round's ideas minus its own */
+  | { type: 'brainstorm'; question: string; media: Media; stage: 'ideas' | 'vote'; maxIdeas: number; maxLength: number; votes: number; ideas: { id: number; text: string }[] };
 
 /** Indices are in display order. */
 export type Reveal =
@@ -28,6 +30,8 @@ export type Reveal =
   /** how many picked each value of the scale, in scale order (shared/scale.ts derives average and NPS) */
   | { kind: 'scale'; counts: number[] }
   /** every pin, farthest first (the TV drops them in that order); a phone gets only its own */
+  /** the ideas ranked by votes; `authors` (player ids) stays empty until the remote chooses to show them */
+  | { kind: 'brainstorm'; ideas: { id: number; text: string; votes: number; authors: string[] }[] }
   | { kind: 'pin'; target: { x: number; y: number }; radius: number; unit: 'km' | '%'; label: string; pins: { playerId: string; x: number; y: number; distance: number }[] };
 export type PollReveal = { kind: 'poll'; counts: number[]; pickedBy: string[][] };
 
@@ -90,6 +94,8 @@ type HostCommon = {
   autoAdvance: number;
   /** the automatic step still to come (time left and whole delay), for the TV's « suite dans… » */
   autoNext: { remainingMs: number; totalMs: number } | null;
+  /** the authors of the brainstorm ideas are shown with the ranking (the remote decides) */
+  authors: boolean;
   paused: boolean;
   players: PlayerEntry[];
   teams: TeamEntry[];
@@ -118,7 +124,9 @@ export type ResultCell = 'right' | 'partial' | 'wrong' | 'none';
 export type OpinionShown =
   | { kind: 'poll'; options: string[]; counts: number[]; voters: number }
   | { kind: 'cloud'; words: { text: string; count: number }[]; voters: number }
-  | { kind: 'scale'; scale: Scale; low: string; high: string; counts: number[]; voters: number };
+  | { kind: 'scale'; scale: Scale; low: string; high: string; counts: number[]; voters: number }
+  /** ranked by votes; `authors` is empty unless the remote chose to show them */
+  | { kind: 'brainstorm'; ideas: { text: string; votes: number; authors: { name: string; avatar: string }[] }[]; voters: number };
 /** `n` numbers the scored questions only; an opinion question has `n: null`, `correct: null` and its tally in `opinion`. */
 export type ResultsQuestion = { n: number | null; title: string; media: Media; right: number; total: number; correct: AnswerShown | null; opinion: OpinionShown | null };
 export type ResultsAnswer = { id: string; name: string; avatar: string; answer: AnswerShown | null; cell: ResultCell; elapsedMs: number | null; points: number };
@@ -180,7 +188,7 @@ export type ClientToServer = {
   'host:setJoinBase': (p: { base: string }, ack: Ack<JoinInfo>) => void;
   /** a TV page with no game offers itself to the phones; `label` is shown on it */
   'screen:wait': (p: { origin: string }, ack: Ack<{ label: string }>) => void;
-  'host:settings': (p: { mode?: GameMode; shuffleQuestions?: boolean; muted?: boolean; music?: boolean; reactions?: boolean; leaderboard?: boolean; autoAdvance?: number }) => void;
+  'host:settings': (p: { mode?: GameMode; shuffleQuestions?: boolean; muted?: boolean; music?: boolean; reactions?: boolean; leaderboard?: boolean; autoAdvance?: number; authors?: boolean }) => void;
   /** next track, if `from` is still the one playing (the TV sends it when a track ends) */
   'host:music:skip': (p: { from: number }) => void;
   'host:team:create': (p: { name?: string; color?: string }) => void;

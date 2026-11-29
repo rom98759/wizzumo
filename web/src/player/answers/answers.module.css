@@ -124,3 +124,25 @@
 /* which kind of question this is, above it */
 .mode { display: flex; align-items: center; gap: var(--space-2); color: var(--text-2); font-size: var(--step--1); font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; }
 .modeChip { margin-left: var(--space-1); padding: 2px var(--space-2); border-radius: var(--radius-pill); background: var(--surface-2); color: var(--text-2); font-size: var(--step--1); letter-spacing: 0; text-transform: none; }
+
+/* brainstorm vote: the ideas as sticky notes, a dot sticks on the ones you pick */
+.voteLead { display: grid; gap: var(--space-1); font-weight: 700; text-wrap: balance; }
+.voteLeft { font-weight: 600; color: var(--text-2); font-size: var(--step--1); }
+.voteBar { position: sticky; bottom: 0; display: grid; gap: var(--space-2); padding-block: var(--space-3); background: var(--bg); box-shadow: 0 calc(-1 * var(--space-3)) var(--space-3) var(--bg); }
+.voteEmpty { color: var(--text-2); text-wrap: pretty; padding: var(--space-5) 0; }
+.notes { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
+.note {
+  position: relative; width: 100%; min-height: 64px; border: var(--tile-border); border-radius: var(--radius-sm); cursor: pointer;
+  padding: var(--space-3) calc(var(--space-6) + var(--space-3)) var(--space-3) var(--space-4); text-align: left; font: 700 var(--step-0) var(--font); line-height: 1.2;
+  box-shadow: var(--tile-shadow), inset 0 calc(-1 * var(--space-1)) 0 var(--press-shade);
+  transition: transform var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
+}
+.note:nth-child(odd) { transform: rotate(-0.6deg); }
+.note:disabled { cursor: default; }
+.note:disabled:not([aria-pressed="true"]) { opacity: 0.45; }
+.note[aria-pressed="true"] { box-shadow: inset 0 0 0 4px var(--bg), inset 0 -2px 0 var(--press-shade); }
+.note:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+.noteText { overflow-wrap: anywhere; }
+.noteDot { position: absolute; right: var(--space-3); top: 50%; width: var(--space-5); height: var(--space-5); margin-top: calc(var(--space-5) / -2); border-radius: 50%; border: 2px dashed currentColor; opacity: 0.55; }
+.noteDot[data-on="true"] { border: 0; background: currentColor; opacity: 1; box-shadow: 0 0 0 3px var(--bg); }
+@media (prefers-reduced-motion: reduce) { .note { transition: none; } }

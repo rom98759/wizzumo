@@ -46,6 +46,7 @@ export function RemoteResults({ results, onShow }: { results: GameResults; onSho
           ))}
         </ul>
       )}
+      {q.opinion?.kind === 'brainstorm' && <p className={s.voteText}>{q.opinion.ideas.slice(0, 12).map((i) => `${i.text} (${i.votes})`).join(' · ') || t.results.noIdeas}</p>}
       {q.opinion?.kind === 'cloud' && <p className={s.voteText}>{q.opinion.words.slice(0, 12).map((w) => `${w.text} (${w.count})`).join(' · ') || t.results.noWords}</p>}
       <ul className={s.who}>
         {focus.answers.map((a) => (

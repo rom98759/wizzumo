@@ -5,7 +5,7 @@ import { t } from '../i18n/fr.ts';
 import { toggleFullscreen } from './fullscreen.ts';
 import { SoundIcon } from '../ui/SoundIcon.tsx';
 import { MusicControls } from './MusicControls.tsx';
-import { nextLabel } from './keys.ts';
+import { isIdeaRound, nextLabel } from './keys.ts';
 import { Content } from './screens/Content.tsx';
 import { Leaderboard } from './screens/Leaderboard.tsx';
 import { NextIn } from './NextIn.tsx';
@@ -77,7 +77,7 @@ export function Stage({ view, socket, audible }: { view: InGame; socket: KClient
           )
         ) : (
           // a paused question waits for "Reprendre": no reveal behind the pause
-          <button className="btn btn-primary btn-lg" type="button" disabled={view.paused && running} onClick={() => socket.emit('host:next', { expected: view.phase })}>{nextLabel(view.phase)}</button>
+          <button className="btn btn-primary btn-lg" type="button" disabled={view.paused && running} onClick={() => socket.emit('host:next', { expected: view.phase })}>{nextLabel(view.phase, isIdeaRound(view))}</button>
         )}
         </div>
       </div>

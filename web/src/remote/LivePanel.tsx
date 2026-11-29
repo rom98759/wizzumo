@@ -16,8 +16,9 @@ const TOP = 5;
  * What the animator wants at a glance on the phone: the answers as they arrive (the TV keeps them
  * hidden until the reveal), then the standings.
  */
-export function LivePanel({ view, live, roster }: { view: HostView; live: Reveal | PollReveal | null; roster: RosterEntry[] | null }) {
-  const tally = view.phase === 'reveal' ? view.reveal : live;
+export function LivePanel({ view, live, roster, onAuthors }: { view: HostView; live: Reveal | PollReveal | null; roster: RosterEntry[] | null; onAuthors: (on: boolean) => void }) {
+  // a brainstorm's live tally names the authors even once the TV shows the result: the animator decides what the TV shows
+  const tally = live?.kind === 'brainstorm' ? live : view.phase === 'reveal' ? view.reveal : live;
   const q = 'question' in view ? view.question : null;
   return (
     <>
@@ -26,6 +27,14 @@ export function LivePanel({ view, live, roster }: { view: HostView; live: Reveal
           <span className={s.answeredBar} style={{ '--p': view.total ? view.answered / view.total : 0 } as CSSProperties} aria-hidden="true" />
           {t.tv.answered(view.answered, view.total)}
         </p>
+      )}
+      {q?.type === 'brainstorm' && (view.phase === 'answering' || view.phase === 'reveal') && (
+        <div className={s.block}>
+          <button className="btn btn-secondary" type="button" aria-pressed={view.authors} onClick={() => onAuthors(!view.authors)}>
+            {view.authors ? t.remote.authorsHide : t.remote.authorsShow}
+          </button>
+          <p className={s.muted}>{t.remote.authorsHint}</p>
+        </div>
       )}
       {roster && roster.length > 0 && <Roster roster={roster} />}
       {q && tally && <Tally q={q} tally={tally} players={view.players} />}
@@ -85,6 +94,23 @@ function Tally({ q, tally, players }: { q: PublicQuestion; tally: Reveal | PollR
             <li key={a.text} data-ok={a.correct}>
               <span>{a.text}</span>
               <span className="num">{a.count}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    );
+  }
+  if (tally.kind === 'brainstorm') {
+    const name = (id: string) => players.find((p) => p.id === id)?.name ?? '';
+    return (
+      <section className={s.tally} aria-label={t.remote.ideasLive(tally.ideas.length)}>
+        <h2 className={s.label}>{t.remote.ideasLive(tally.ideas.length)}</h2>
+        {tally.ideas.length === 0 && <p className={s.muted}>{t.remote.noAnswerYet}</p>}
+        <ul className={s.typed}>
+          {tally.ideas.slice(0, 12).map((i) => (
+            <li key={i.id}>
+              <span>{i.text}{i.authors.length > 0 ? ` · ${i.authors.map(name).join(', ')}` : ''}</span>
+              <span className="num">{i.votes}</span>
             </li>
           ))}
         </ul>

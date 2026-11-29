@@ -36,6 +36,7 @@ export function correctText(q: PublicQuestion, reveal: Reveal | null): string | 
       return reveal.label || null;
     case 'cloud':
     case 'scale':
+    case 'brainstorm':
       return null;
   }
 }

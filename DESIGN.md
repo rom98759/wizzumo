@@ -110,6 +110,11 @@ Source : `design/04-assemblage.html`. Les autres thèmes redéfinissent les mêm
   note (la plus donnée en accent), mots des extrémités dessous, carte à droite avec la moyenne géante « 3,8 / 5 » ou le score NPS signé
   (vert si > 0, rouge si < 0) et les trois groupes ; en 0–10 barres rouge (0–6) / gris `--text-3` (7–8) / vert (9–10). Téléphone :
   une grosse touche par note, envoi au toucher (5 en haut ; pavé 4 × 3 en 0–10, mots des extrémités sous le pavé).
+- Remue-méninges (2026-11-29, **vue 1 · mur libre** choisie, tableau regroupé en tas refusé ; premier jet « liste de cartes / une carte à la fois » refusé : « vrais post-it ») :
+  de vrais post-it carrés, un peu inclinés, aux couleurs de réponses du thème (`ansVars`, jamais de couleur en dur), posés sur une grille centrée
+  qui se resserre avec le nombre d'idées (`host/wall.ts`, 24 au plus) ; le dernier arrivé a un liseré. Vote = pastilles (disque `--text` cerclé `--bg`) invisibles pendant le vote,
+  collées une à une à la correction (les moins votées d'abord), la ou les plus votées avancent en grand ; auteurs cachés par défaut (avatars en coin de post-it
+  quand la télécommande les montre). Téléphone : champ des idées (comme le nuage) puis liste de post-it à toucher, barre « Valider » collée en bas.
 - Épingle sur carte / image (2026-11-29, piste **B · du plus loin au plus près** choisie pour la TV et le téléphone ; cartes intégrées, OpenStreetMap plus tard) :
   TV = carte qui garde ses proportions, épingles (avatars) qui tombent du plus loin au plus près en 3 s avec liste des distances à droite, puis cercle vert,
   nom de l'endroit et gagnant ; téléphone = mire fixe au centre, la carte glisse dessous, +/− ou deux doigts pour zoomer, bouton « Ici ! ».

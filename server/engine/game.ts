@@ -6,6 +6,7 @@ import { accuracy, answeredElapsedMs, isScored, points } from '../../shared/scor
 import { isOnScale } from '../../shared/scale.ts';
 import { AUTO_ADVANCE_S } from '../../shared/auto.ts';
 import { PIN_DROP_MS, isPoint } from '../../shared/pin.ts';
+import { MAX_IDEAS, MIN_IDEAS_TO_VOTE, addIdeas, cleanVotes, rankIdeas, votableIdeas, type Idea } from '../../shared/brainstorm.ts';
 import type { Clock } from './clock.ts';
 import { sanitizeAvatar, sanitizeColor, sanitizeName } from './names.ts';
 import { MAX_TEAMS, TEAM_PRESETS, teamScore, type Team } from './teams.ts';
@@ -122,6 +123,11 @@ export class Game {
   protected readonly teamRanks = new Map<string, { rank: number; prevRank: number }>();
   /** every scored question as it was played, for the end-of-game results */
   private readonly log: QuestionLog[] = [];
+  /** brainstorm: which round is running, the ideas sent so far and each player's votes (reset with every question) */
+  protected stage: 'ideas' | 'vote' = 'ideas';
+  protected ideas: Idea[] = [];
+  protected readonly votes = new Map<string, number[]>();
+  protected showAuthorsOn = false;
   private resultsShown: ResultsTarget = 'podium';
   private cache: { entries?: PlayerEntry[]; byId?: Map<string, PlayerEntry>; teams?: TeamEntry[]; reveal?: Reveal | PollReveal | null; gameResults?: GameResults } = {};
 
@@ -261,6 +267,17 @@ export class Game {
     this.notify('hosts');
   }
 
+  get showAuthors(): boolean {
+    return this.showAuthorsOn;
+  }
+
+  /** Whether the ranking of a brainstorm names who had each idea; the remote decides, even after the reveal. */
+  setShowAuthors(on: boolean): void {
+    if (this.showAuthorsOn === on) return;
+    this.showAuthorsOn = on;
+    this.notify('all');
+  }
+
   /** Whether a standings screen follows each scored question; the remote may change it mid-game. */
   setShowLeaderboard(on: boolean): void {
     if (this.showLeaderboard === on) return;
@@ -333,6 +350,7 @@ export class Game {
     if (p.graceTimer !== null) this.clock.clearTimeout(p.graceTimer);
     this.players.delete(playerId);
     this.answers.delete(playerId);
+    this.votes.delete(playerId);
     for (const other of this.players.values()) {
       if (other.rank > p.rank) other.rank -= 1;
       if (p.prevRank > 0 && other.prevRank > p.prevRank) other.prevRank -= 1;
@@ -372,7 +390,9 @@ export class Game {
   remoteView(): RemoteView {
     const running = this._phase === 'reading' || this._phase === 'answering';
     const source = this.viewSource();
-    const live = running ? computeReveal(source) : null;
+    // the remote always sees who had which idea, and keeps seeing the tally after the reveal (it picks what the TV shows)
+    const brainstorm = this._phase === 'reveal' && this.open?.question.type === 'brainstorm';
+    const live = running || brainstorm ? computeReveal({ ...source, showAuthors: true }) : null;
     return { ...this.hostView(), live, roster: running || this._phase === 'reveal' ? liveRoster(source) : null };
   }
 
@@ -390,6 +410,8 @@ export class Game {
       reactions: this.reactionsOn,
       music: { on: this.musicOn, track: this.musicOrder[this.musicAt] ?? null },
       showLeaderboard: this.showLeaderboard,
+      showAuthors: this.showAuthorsOn,
+      brainstorm: { stage: this.stage, ideas: this.ideas, votes: this.votes },
       paused: this.paused,
       phase: this._phase,
       index: this.index,
@@ -414,10 +436,10 @@ export class Game {
       graded: this.log.length,
       gameResults: () => {
         if (this._phase !== 'podium' || this.resultsShown === 'podium') return null;
-        return (this.cache.gameResults ??= buildResults(this.log, this.cache.entries ??= this.buildEntries(), typeof this.resultsShown === 'number' ? this.resultsShown : null));
+        return (this.cache.gameResults ??= buildResults(this.log, this.cache.entries ??= this.buildEntries(), typeof this.resultsShown === 'number' ? this.resultsShown : null, this.showAuthorsOn));
       },
       reveal: () => {
-        if (this.cache.reveal === undefined) this.cache.reveal = this._phase === 'reveal' ? computeReveal({ open: this.open, answers: this.answers, results: this.results }) : null;
+        if (this.cache.reveal === undefined) this.cache.reveal = this._phase === 'reveal' ? computeReveal({ open: this.open, answers: this.answers, results: this.results, brainstorm: { stage: this.stage, ideas: this.ideas, votes: this.votes }, showAuthors: this.showAuthorsOn }) : null;
         return this.cache.reveal;
       },
     };
@@ -554,7 +576,9 @@ export class Game {
         this.openAnswers();
         return true;
       case 'answering':
-        this.reveal();
+        // a brainstorm has two rounds: the animator ends the ideas first, then the vote
+        if (this.open?.question.type === 'brainstorm' && this.stage === 'ideas') this.endIdeas();
+        else this.reveal();
         return true;
       case 'reveal': {
         const q = this.questions[this.index];
@@ -616,6 +640,9 @@ export class Game {
     this.open = null;
     this.results = new Map();
     this.facts = [];
+    this.stage = 'ideas';
+    this.ideas = [];
+    this.votes.clear();
     const q = this.questions[i];
     this.display = q ? this.displayPermutation(q) : null;
     if (!q) {
@@ -663,7 +690,21 @@ export class Game {
     const q = this.questions[this.index];
     if (!q || q.type === 'content') return;
     this.open = { index: this.index, question: q, displayToOriginal: this.display, openedAt: this.clock.now() };
-    this.enter('answering', { ms: q.timeLimit * 1000, fn: () => this.reveal() });
+    this.enter('answering', { ms: q.timeLimit * 1000, fn: () => (q.type === 'brainstorm' ? this.endIdeas() : this.reveal()) });
+  }
+
+  /** Closes the ideas of a brainstorm and opens the vote on them; with too few ideas there is nothing to vote on. */
+  private endIdeas(): void {
+    const q = this.open?.question;
+    if (this._phase !== 'answering' || q?.type !== 'brainstorm' || this.stage !== 'ideas') return;
+    if (this.ideas.length < MIN_IDEAS_TO_VOTE) {
+      this.reveal();
+      return;
+    }
+    this.stage = 'vote';
+    this.startTimer(q.voteTime * 1000, () => this.reveal());
+    this.notify('all');
+    this.maybeAutoReveal();
   }
 
   private reveal(): void {
@@ -704,6 +745,7 @@ export class Game {
     this.log.push({
       n: scored ? this.log.filter((l) => l.n !== null).length + 1 : null,
       question: q,
+      ideas: q.type === 'brainstorm' ? rankIdeas(this.ideas, this.votes) : undefined,
       answers: [...this.answers].map(([playerId, rec]) => ({
         playerId,
         answer: rec.original,
@@ -778,7 +820,17 @@ export class Game {
   private maybeAutoReveal(): void {
     if (this._phase !== 'answering' || this.paused) return;
     const connected = [...this.players.values()].filter((p) => p.connected);
-    if (connected.length > 0 && connected.every((p) => this.answers.has(p.id))) this.reveal();
+    if (connected.length === 0) return;
+    if (this.open?.question.type === 'brainstorm') {
+      if (this.stage === 'ideas') {
+        if (this.ideas.length >= MAX_IDEAS || connected.every((p) => this.answers.has(p.id))) this.endIdeas();
+      } else if (connected.filter((p) => votableIdeas(this.ideas, p.id).length > 0).every((p) => this.votes.has(p.id))) {
+        // whoever has nothing to vote for (all the ideas are theirs) is not waited for
+        this.reveal();
+      }
+      return;
+    }
+    if (connected.every((p) => this.answers.has(p.id))) this.reveal();
   }
 
   // ---- answers ----
@@ -792,6 +844,17 @@ export class Game {
     if (!this.players.has(playerId)) return { ok: false, error: 'unknown' };
     if (questionIndex !== this.index) return { ok: false, error: 'stale' };
     if (this._phase !== 'answering' || !this.open || this.paused) return { ok: false, error: 'phase' };
+    const q = this.open.question;
+    if (q.type === 'brainstorm' && this.stage === 'vote') {
+      if (this.votes.has(playerId)) return { ok: false, error: 'duplicate' };
+      const votes = 'votes' in answer ? cleanVotes(this.ideas, playerId, answer.votes, q.votes) : null;
+      if (!votes) return { ok: false, error: 'shape' };
+      this.votes.set(playerId, votes);
+      this.notify({ players: [playerId] });
+      this.notify('hosts');
+      this.maybeAutoReveal();
+      return { ok: true };
+    }
     if (this.answers.has(playerId)) return { ok: false, error: 'duplicate' };
     const original = toOriginal(this.open, answer);
     if (!original) return { ok: false, error: 'shape' };
@@ -803,6 +866,7 @@ export class Game {
       receivedAt,
       elapsedMs: answeredElapsedMs({ openedAt: this.open.openedAt, receivedAt, rttMs }),
     });
+    if ('ideas' in original) this.ideas = addIdeas(this.ideas, playerId, original.ideas);
     this.notify({ players: [playerId] });
     this.notify('hosts');
     this.maybeAutoReveal();
@@ -915,6 +979,12 @@ export function toOriginal(open: OpenQuestion, answer: Answer): Answer | null {
       const words = answer.words.map((w) => w.trim());
       if (words.length === 0 || words.length > q.maxWords || words.some((w) => w.length === 0 || w.length > LIMITS.cloudWord)) return null;
       return { words };
+    }
+    case 'brainstorm': {
+      if (!('ideas' in answer) || !Array.isArray(answer.ideas) || !answer.ideas.every((w) => typeof w === 'string')) return null;
+      const ideas = answer.ideas.map((w) => w.trim());
+      if (ideas.length === 0 || ideas.length > q.maxIdeas || ideas.some((w) => w.length === 0 || w.length > LIMITS.idea)) return null;
+      return { ideas };
     }
     case 'scale':
       return 'value' in answer && isOnScale(q.scale, answer.value) ? { value: answer.value } : null;

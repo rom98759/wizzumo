@@ -3,6 +3,7 @@ import { groupWords } from '../../shared/cloud.ts';
 import { tallyScale } from '../../shared/scale.ts';
 import { pinDistance } from '../../shared/pin.ts';
 import { TRUE_FALSE_OPTIONS, type Answer } from '../../shared/quiz.ts';
+import type { RankedIdea } from '../../shared/brainstorm.ts';
 import type { AnswerableQuestion } from './game.ts';
 
 /** One question as it was played: `n` is its number among the scored questions (null for an opinion question), answers keep the quiz's own order. */
@@ -10,6 +11,8 @@ export type QuestionLog = {
   n: number | null;
   question: AnswerableQuestion;
   answers: { playerId: string; answer: Answer; accuracy: number; points: number; elapsedMs: number }[];
+  /** a brainstorm: its ideas ranked by votes */
+  ideas?: RankedIdea[];
 };
 type Player = { id: string; name: string; avatar: string; rank: number; score: number };
 
@@ -24,6 +27,8 @@ function labels(q: AnswerableQuestion, indexes: number[]): string[] {
 }
 
 export function shownAnswer(q: AnswerableQuestion, a: Answer): AnswerShown {
+  if ('ideas' in a) return { kind: 'text', text: a.ideas.join(', ') };
+  if ('votes' in a) return { kind: 'text', text: '' };
   if ('x' in a) {
     const d = q.type === 'pin' ? pinDistance(q.board, a, q.target) : { value: 0, unit: '' };
     return { kind: 'value', value: d.value, unit: d.unit };
@@ -35,8 +40,13 @@ export function shownAnswer(q: AnswerableQuestion, a: Answer): AnswerShown {
   return { kind: 'order', labels: labels(q, a.order) };
 }
 
-function opinionOf(q: AnswerableQuestion, answers: QuestionLog['answers']): OpinionShown | null {
+function opinionOf(entry: QuestionLog, who: Map<string, { name: string; avatar: string }> | null): OpinionShown | null {
+  const { question: q, answers } = entry;
   const voters = answers.length;
+  if (q.type === 'brainstorm') {
+    const ideas = (entry.ideas ?? []).map((i) => ({ text: i.text, votes: i.votes, authors: who ? i.authors.flatMap((id) => (who.has(id) ? [who.get(id)!] : [])) : [] }));
+    return { kind: 'brainstorm', ideas, voters };
+  }
   if (q.type === 'poll') {
     const counts = q.options.map(() => 0);
     for (const a of answers) if ('choices' in a.answer) for (const c of a.answer.choices) if (c in counts) counts[c]! += 1;
@@ -64,6 +74,7 @@ function correctAnswer(q: AnswerableQuestion): AnswerShown | null {
     case 'poll':
     case 'word_cloud':
     case 'scale':
+    case 'brainstorm':
       return null;
   }
 }
@@ -71,7 +82,8 @@ function correctAnswer(q: AnswerableQuestion): AnswerShown | null {
 const isOpinion = (q: QuestionLog) => q.n === null;
 
 /** Results of a finished game, built from the questions as they were played. */
-export function buildResults(log: QuestionLog[], players: Player[], focus: number | null): GameResults {
+export function buildResults(log: QuestionLog[], players: Player[], focus: number | null, showAuthors = false): GameResults {
+  const who = showAuthors ? new Map(players.map((p) => [p.id, { name: p.name, avatar: p.avatar }])) : null;
   const byRank = [...players].sort((a, b) => a.rank - b.rank);
   const total = byRank.length;
   const rows = byRank.map((p) => ({
@@ -89,7 +101,7 @@ export function buildResults(log: QuestionLog[], players: Player[], focus: numbe
     right: q.answers.filter((a) => a.accuracy > 0).length,
     total,
     correct: correctAnswer(q.question),
-    opinion: opinionOf(q.question, q.answers),
+    opinion: opinionOf(q, who),
   }));
 
   const focused = focus !== null ? log[focus] : undefined;

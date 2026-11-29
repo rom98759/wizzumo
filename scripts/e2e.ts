@@ -122,6 +122,11 @@ export function botAnswer(v: Extract<PlayerView, { phase: 'answering' }>, n: num
       return { value: q.scale === '1-5' ? [4, 5, 3, 4, 2][n % 5]! : [9, 10, 7, 6, 8][n % 5]! };
     case 'pin':
       return { x: [0.36, 0.42, 0.3, 0.55][n % 4]!, y: [0.58, 0.5, 0.66, 0.3][n % 4]! };
+    case 'brainstorm': {
+      if (q.stage === 'ideas') return { ideas: [['Rando', 'Karting'], ['karting', 'Barbecue'], ['Escape game']][n % 3]! };
+      const picks = q.ideas.filter((_, i) => (i + n) % 2 === 0).slice(0, q.votes).map((i) => i.id);
+      return picks.length > 0 ? { votes: picks } : q.ideas[0] ? { votes: [q.ideas[0].id] } : null;
+    }
     default:
       return null;
   }
@@ -183,10 +188,13 @@ async function main() {
       await new Promise<void>((r) => s.once('connect', () => r()));
       const r = await s.emitWithAck('player:join', { code: host!.code, name, avatar, color: '#d9472b' });
       if (!r.ok) fail(`le bot ${name} n’a pas pu rejoindre : ${r.error}`);
-      const done = new Set<number>();
+      const done = new Set<string>();
       s.on('view', (v: PlayerView) => {
-        if (v.phase !== 'answering' || v.answered || done.has(v.progress.index)) return;
-        done.add(v.progress.index);
+        if (v.phase !== 'answering' || v.answered) return;
+        // a brainstorm is answered twice: its ideas, then its vote
+        const round = `${v.progress.index}${v.question.type === 'brainstorm' ? v.question.stage : ''}`;
+        if (done.has(round)) return;
+        done.add(round);
         const answer = botAnswer(v, n);
         if (answer) setTimeout(() => s.emit('player:answer', { questionIndex: v.progress.index, answer }, () => {}), 200 + n * 200);
       });
@@ -209,7 +217,7 @@ async function main() {
       await sleep(250);
       const v = view as HostView | null;
       if (!v) continue;
-      const key = `${'progress' in v ? v.progress.index : 'x'}-${v.phase}`;
+      const key = `${'progress' in v ? v.progress.index : 'x'}-${v.phase}${v.phase === 'answering' && v.question.type === 'brainstorm' ? v.question.stage : ''}`;
       if (v.phase === 'lobby') {
         if (v.players.length >= 4) remote.emit('host:next', { expected: 'lobby' });
         continue;
@@ -233,6 +241,8 @@ async function main() {
       await phone.shot(`${prefix}phone-${key}`);
       if (v.phase === 'podium' || key === UNTIL) break;
       remote.emit('host:next', { expected: v.phase });
+      // after the ideas the vote opens: wait for it to be on screen before the next capture
+      if (v.phase === 'answering') await sleep(600);
     }
     const last = view as HostView | null;
     if (UNTIL) {

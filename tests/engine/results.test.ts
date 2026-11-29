@@ -114,3 +114,41 @@ test('a pin question shows each answer as its distance and the place as the righ
   assert.deepEqual(r.questions[0]!.correct, { kind: 'text', text: 'Angoulême' });
   assert.deepEqual(r.focus!.answers[0]!.answer, { kind: 'value', value: 10, unit: '%' });
 });
+
+const brainstorm: AnswerableQuestion = { ...base, type: 'brainstorm', question: 'Quel cadeau ?', maxIdeas: 2, votes: 2, voteTime: 20 } as AnswerableQuestion;
+const brainLog: QuestionLog = {
+  n: null,
+  question: brainstorm,
+  answers: [ans('a', { ideas: ['Vélo', 'Enceinte'] }, 0, 900), ans('b', { ideas: ['Dîner'] }, 0, 1200)],
+  ideas: [
+    { id: 2, text: 'Dîner', authors: ['b'], votes: 2 },
+    { id: 0, text: 'Vélo', authors: ['a'], votes: 1 },
+    { id: 1, text: 'Enceinte', authors: ['a'], votes: 0 },
+  ],
+};
+
+test('a brainstorm is an opinion page: ideas ranked by votes, authors named only when the remote shows them', () => {
+  const hidden = buildResults([log[0]!, brainLog], players, null);
+  assert.deepEqual(hidden.questions[1]!.opinion, {
+    kind: 'brainstorm',
+    ideas: [{ text: 'Dîner', votes: 2, authors: [] }, { text: 'Vélo', votes: 1, authors: [] }, { text: 'Enceinte', votes: 0, authors: [] }],
+    voters: 2,
+  });
+  assert.equal(hidden.questions[1]!.n, null);
+  const shown = buildResults([log[0]!, brainLog], players, null, true);
+  assert.deepEqual(shown.questions[1]!.opinion, {
+    kind: 'brainstorm',
+    ideas: [
+      { text: 'Dîner', votes: 2, authors: [{ name: 'Tom', avatar: '🐶' }] },
+      { text: 'Vélo', votes: 1, authors: [{ name: 'Léa', avatar: '🐱' }] },
+      { text: 'Enceinte', votes: 0, authors: [{ name: 'Léa', avatar: '🐱' }] },
+    ],
+    voters: 2,
+  });
+  // who sent what is still listed on the question's own page, as for a cloud
+  assert.deepEqual(buildResults([log[0]!, brainLog], players, 1).focus!.answers.map((a) => [a.name, a.answer]), [
+    ['Léa', { kind: 'text', text: 'Vélo, Enceinte' }],
+    ['Tom', { kind: 'text', text: 'Dîner' }],
+    ['Gérard', null],
+  ]);
+});

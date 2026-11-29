@@ -34,6 +34,7 @@ export function accuracy(q: Question, a: Answer): number {
     case 'poll':
     case 'word_cloud':
     case 'scale':
+    case 'brainstorm':
     case 'content':
       return 0;
   }

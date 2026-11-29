@@ -14,9 +14,10 @@ import { FoldButton } from './SlideList.tsx';
 import { useConfirmFocus } from './useConfirmFocus.ts';
 import s from './editor.module.css';
 
-export const TYPE_ORDER: QuestionType[] = ['quiz', 'true_false', 'poll', 'slider', 'open', 'order', 'pin', 'word_cloud', 'scale', 'content'];
+export const TYPE_ORDER: QuestionType[] = ['quiz', 'true_false', 'poll', 'slider', 'open', 'order', 'pin', 'word_cloud', 'brainstorm', 'scale', 'content'];
 const TIMES = [10, 20, 30, 60];
 const READ_TIMES = [0, 3, 5];
+const VOTE_TIMES = [15, 30, 60];
 
 /** One row of mutually exclusive choices; the active one is pressed. */
 export function Pills<V extends string | number>({ label, value, options, format, onChange }: { label: string; value: V; options: readonly V[]; format: (v: V) => string; onChange: (v: V) => void }) {
@@ -66,7 +67,7 @@ export function SettingsPanel({ q, index, total, issues, patch, setType, onMove,
       </div>
       {q.type !== 'content' && (
         <>
-          <Pills label={t.editor.timeLimit} value={TIMES.includes(q.timeLimit) ? q.timeLimit : -1} options={[...TIMES, -1]} format={(v) => (v === -1 ? t.editor.otherTime : t.editor.seconds(v))} onChange={(v) => patch({ timeLimit: v === -1 ? (TIMES.includes(q.timeLimit) ? 45 : q.timeLimit) : v })} />
+          <Pills label={q.type === 'brainstorm' ? t.editor.ideaTime : t.editor.timeLimit} value={TIMES.includes(q.timeLimit) ? q.timeLimit : -1} options={[...TIMES, -1]} format={(v) => (v === -1 ? t.editor.otherTime : t.editor.seconds(v))} onChange={(v) => patch({ timeLimit: v === -1 ? (TIMES.includes(q.timeLimit) ? 45 : q.timeLimit) : v })} />
           {!TIMES.includes(q.timeLimit) && (
             <NumberField name={`questions.${index}.timeLimit`} label={t.editor.timeLimitCustom} value={q.timeLimit} min={LIMITS.timeLimit[0]} max={LIMITS.timeLimit[1]} step={1} error={err('timeLimit')} onChange={(v) => patch({ timeLimit: v })} />
           )}
@@ -85,6 +86,13 @@ export function SettingsPanel({ q, index, total, issues, patch, setType, onMove,
       {q.type === 'quiz' && <Check label={t.editor.shuffleAnswers} checked={q.shuffleAnswers} onChange={(v) => patch({ shuffleAnswers: v })} />}
       {q.type === 'word_cloud' && (
         <Pills label={t.editor.maxWords} value={q.maxWords} options={[1, 2, 3] as const} format={String} onChange={(v) => patch({ maxWords: v })} />
+      )}
+      {q.type === 'brainstorm' && (
+        <>
+          <Pills label={t.editor.maxIdeas} value={q.maxIdeas} options={[1, 2, 3] as const} format={String} onChange={(v) => patch({ maxIdeas: v })} />
+          <Pills label={t.editor.brainstormVotes} value={q.votes} options={[1, 2, 3, 4, 5] as const} format={String} onChange={(v) => patch({ votes: v })} />
+          <Pills label={t.editor.voteTime} value={q.voteTime} options={VOTE_TIMES.includes(q.voteTime) ? VOTE_TIMES : [...VOTE_TIMES, q.voteTime].sort((a, b) => a - b)} format={t.editor.seconds} onChange={(v) => patch({ voteTime: v })} />
+        </>
       )}
       {q.type === 'scale' && (
         <>

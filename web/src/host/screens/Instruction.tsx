@@ -13,6 +13,8 @@ export function howTo(q: PublicQuestion): string {
       return q.multi ? t.tv.howTo.pollMulti : t.tv.howTo.poll;
     case 'word_cloud':
       return t.tv.howTo.word_cloud(q.maxWords);
+    case 'brainstorm':
+      return t.tv.howTo.brainstorm(q.stage, q.maxIdeas, q.votes);
     default:
       return t.tv.howTo[q.type];
   }

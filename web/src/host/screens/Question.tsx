@@ -9,6 +9,7 @@ import { Placed, useMediaLayout } from './Placed.tsx';
 import s from './screens.module.css';
 import { Board } from './Board.tsx';
 import { Instruction } from './Instruction.tsx';
+import { PostItWall } from './PostItWall.tsx';
 
 type Running = Extract<HostView, { phase: 'reading' | 'answering' }>;
 
@@ -41,6 +42,8 @@ export function Question({ view, timeLimitKey }: { view: Running; timeLimitKey: 
       ) : q.type === 'pin' ? (
         // everybody looks at the same map while choosing on their phone
         <Board board={q.board} className={s.qBoard} />
+      ) : q.type === 'brainstorm' ? (
+        <PostItWall ideas={q.ideas} mode={q.stage} ratio={3.4} className={s.qWall} />
       ) : null}
     </div>
   );
@@ -49,14 +52,14 @@ export function Question({ view, timeLimitKey }: { view: Running; timeLimitKey: 
       <div className={`${s.meta} num`}>
         <span>{t.progress(view.progress.index + 1, view.progress.total)}</span>
         {/* no players (the editor's preview): nothing to count */}
-        <span>{view.phase === 'answering' ? (view.total > 0 ? t.tv.answered(view.answered, view.total) : '') : t.tv.getReady}</span>
+        <span>{view.phase === 'answering' ? (view.total > 0 ? (q.type === 'brainstorm' && q.stage === 'vote' ? t.tv.voted(view.answered, view.total) : t.tv.answered(view.answered, view.total)) : '') : t.tv.getReady}</span>
       </div>
       <Placed
         media={q.media}
         place={place}
         paused={view.paused}
         muted={view.muted}
-        text={<h1 className={s.q} data-fit={fitLevel(q.question, FIT.tvQuestion)}>{q.question}</h1>}
+        text={<h1 className={s.q} data-fit={q.type === 'brainstorm' && !reading ? Math.max(2, fitLevel(q.question, FIT.tvQuestion)) : fitLevel(q.question, FIT.tvQuestion)}>{q.question}</h1>}
         below={answers || null}
       />
       <div className={s.timer} aria-hidden={view.phase === 'reading'}>

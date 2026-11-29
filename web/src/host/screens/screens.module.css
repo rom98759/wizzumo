@@ -461,3 +461,39 @@ button.resTitleBtn:focus-visible { outline: 2px solid var(--focus); outline-offs
 .resAnswers[data-opinion='true'] li { grid-template-columns: minmax(0, 10rem) minmax(0, 1fr) auto; }
 .resAnswers[data-opinion='true'][data-density='dense'] li { grid-template-columns: minmax(0, 9rem) minmax(0, 1fr) auto; }
 .resAnswers[data-opinion='true'][data-density='two'] li { grid-template-columns: minmax(0, 7rem) minmax(0, 1fr); }
+
+/* brainstorm wall: notes placed by host/wall.ts, in % of this box (its ratio is WALL_RATIO) */
+.wallArea { container-type: size; min-height: 0; min-width: 0; display: grid; align-items: center; justify-items: center; }
+.wall { position: relative; width: min(100cqw, calc(100cqh * var(--ratio))); aspect-ratio: var(--ratio); list-style: none; padding: 0; margin: 0; }
+.note {
+  position: absolute; aspect-ratio: 1; container-type: inline-size; display: grid; place-items: center;
+  border-radius: var(--radius-sm); box-shadow: var(--shadow-1), 0 0.5cqh 1.2cqh oklch(0 0 0 / 0.22);
+  transform: rotate(var(--tilt));
+  transition: left calc(var(--dur-base) * 2) var(--ease-out), top calc(var(--dur-base) * 2) var(--ease-out), width calc(var(--dur-base) * 2) var(--ease-out);
+}
+.noteText {
+  max-width: 100%; padding: 5cqw; box-sizing: border-box; text-align: center; text-wrap: balance; overflow-wrap: anywhere;
+  font-family: var(--font-display); font-weight: 700; line-height: 1.08;
+}
+.noteText[data-len='1'] { font-size: 20cqw; }
+.noteText[data-len='2'] { font-size: 15cqw; }
+.noteText[data-len='3'] { font-size: 12cqw; }
+.noteText[data-len='4'] { font-size: 10cqw; }
+.note[data-fresh='true'] { outline: 0.7cqw solid var(--text); outline-offset: 0.5cqw; }
+.noteDots { position: absolute; right: 5cqw; bottom: 4cqw; max-width: 82%; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 3cqw; }
+.noteDots b { font-size: 11cqw; line-height: 1; }
+.noteDot { width: 9cqw; height: 9cqw; border-radius: 50%; background: var(--text); box-shadow: 0 0 0 1cqw var(--bg); }
+.noteBy { position: absolute; left: 5cqw; top: 4cqw; display: flex; gap: 1cqw; font-size: 12cqw; line-height: 1; }
+.note[data-winner='true'] { z-index: 2; }
+@media (prefers-reduced-motion: no-preference) {
+  .note { animation: noteIn calc(var(--dur-base) * 2.5) var(--ease-out) backwards; }
+  .wallArea[data-still='true'] .note, .wallArea[data-still='true'] .noteDot { animation: none; }
+  .noteDot { animation: dotIn calc(var(--dur-base) * 1.2) var(--ease-out) backwards; animation-delay: var(--d); }
+  .note[data-winner='true'] { animation: noteWin calc(var(--dur-base) * 3) var(--ease-out) both; animation-delay: var(--win-delay); }
+  .wallArea[data-still='true'] .note[data-winner='true'] { animation: none; transform: rotate(var(--tilt)) scale(1.12); }
+}
+@media (prefers-reduced-motion: reduce) { .note[data-winner='true'] { transform: rotate(var(--tilt)) scale(1.12); } }
+@keyframes noteIn { from { opacity: 0; transform: rotate(calc(var(--tilt) + 9deg)) translateY(-35%) scale(1.2); } }
+@keyframes dotIn { from { opacity: 0; transform: scale(2.6); } }
+@keyframes noteWin { from { transform: rotate(var(--tilt)) scale(1); } to { transform: rotate(var(--tilt)) scale(1.18); } }
+.qWall { height: calc(var(--tv-h, 720px) * 0.38); }

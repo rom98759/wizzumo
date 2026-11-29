@@ -24,7 +24,7 @@ export function moveItem(order: number[], from: number, dir: -1 | 1): number[] {
   return next;
 }
 
-export type DraftAnswer = { choices?: number[]; value?: number; text?: string; order?: number[]; words?: string[]; point?: { x: number; y: number } };
+export type DraftAnswer = { choices?: number[]; value?: number; text?: string; order?: number[]; words?: string[]; point?: { x: number; y: number }; ideas?: string[]; votes?: number[] };
 
 /** The answer to send, or null while the draft cannot be submitted. */
 export function buildAnswer(q: PublicQuestion, d: DraftAnswer): Answer | null {
@@ -47,6 +47,11 @@ export function buildAnswer(q: PublicQuestion, d: DraftAnswer): Answer | null {
     }
     case 'scale':
       return typeof d.value === 'number' ? { value: d.value } : null;
+    case 'brainstorm': {
+      if (q.stage === 'vote') return d.votes && d.votes.length > 0 ? { votes: d.votes.slice(0, q.votes) } : null;
+      const ideas = (d.ideas ?? []).map((w) => w.trim().slice(0, q.maxLength)).filter(Boolean).slice(0, q.maxIdeas);
+      return ideas.length > 0 ? { ideas } : null;
+    }
     case 'pin':
       return d.point ? { x: d.point.x, y: d.point.y } : null;
   }
@@ -83,6 +88,8 @@ export function answerSummary(q: PublicQuestion, a: Answer): string {
   if ('value' in a) return q.type === 'slider' && q.unit ? `${formatValue(a.value)} ${q.unit}` : formatValue(a.value);
   if ('text' in a) return `« ${a.text.trim()} »`;
   if ('words' in a) return a.words.map((w) => `« ${w} »`).join(', ');
+  if ('ideas' in a) return a.ideas.map((w) => `« ${w} »`).join(', ');
+  if ('votes' in a) return t.answer.votesSent(a.votes.length);
   if ('x' in a) return t.answer.pinPlaced;
-  return q.type === 'order' ? a.order.map((i) => q.items[i] ?? '?').join(' → ') : '';
+  return q.type === 'order' && 'order' in a ? a.order.map((i) => q.items[i] ?? '?').join(' → ') : '';
 }

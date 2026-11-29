@@ -29,6 +29,8 @@ export function newQuestion(type: QuestionType, from: Common = COMMON): Question
       return { type, ...from, points: 0, maxWords: 3 };
     case 'pin':
       return { type, ...from, board: { kind: 'map', map: 'france' }, target: { x: 0.5, y: 0.5 }, radius: MAPS.france.radius, label: '' };
+    case 'brainstorm':
+      return { type, ...from, points: 0, timeLimit: Math.max(from.timeLimit, 60), maxIdeas: 3, votes: 3, voteTime: 30 };
     case 'scale':
       return { type, ...from, points: 0, scale: '1-5', low: t.editor.scaleLowDefault, high: t.editor.scaleHighDefault };
     case 'content':

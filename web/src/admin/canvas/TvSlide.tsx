@@ -3,6 +3,7 @@ import type { MediaLayout, MediaPlace } from '../../../../shared/media.ts';
 import { slideShape } from '../../host/slideShape.ts';
 import { Placed, useMediaLayout } from '../../host/screens/Placed.tsx';
 import { WordCloud } from '../../host/screens/WordCloud.tsx';
+import { PostItWall } from '../../host/screens/PostItWall.tsx';
 import { ScaleBars } from '../../host/screens/ScaleBars.tsx';
 import { scaleSample } from '../preview.ts';
 import { Board, BoardSvg } from '../../host/screens/Board.tsx';
@@ -339,6 +340,14 @@ function Answers(props: SlideProps) {
         <div className={c.cloudSample}>
           <ScaleBars scale={q.scale} low={q.low} high={q.high} counts={scaleSample(q.scale)} />
           <p className={c.caption}>{t.editor.scaleHint}</p>
+        </div>
+      );
+    case 'brainstorm':
+      // what the TV will look like once the players have voted: made-up ideas and votes, faded, with a caption
+      return (
+        <div className={c.cloudSample}>
+          <PostItWall mode="result" still ideas={t.editor.ideaSample.map(([text, votes], id) => ({ id, text, votes }))} />
+          <p className={c.caption}>{t.editor.brainstormHint}</p>
         </div>
       );
     case 'word_cloud':

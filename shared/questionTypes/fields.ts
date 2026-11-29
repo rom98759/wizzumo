@@ -19,6 +19,10 @@ export const LIMITS = {
   scaleLabel: 30,
   /** the place a pin question is about (« Angoulême ») */
   pinLabel: 60,
+  /** one idea of a brainstorm (a post-it) */
+  idea: 60,
+  /** seconds the vote round of a brainstorm lasts */
+  voteTime: [10, 120],
   openAccepted: 10,
   unit: 12,
   questions: 200,

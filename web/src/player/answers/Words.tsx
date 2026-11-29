@@ -3,11 +3,15 @@ import { t } from '../../i18n/fr.ts';
 import { Field } from '../../ui/Field.tsx';
 import s from './answers.module.css';
 
+type Labels = { one: string; many: (max: number) => string; help: (n: number) => string; add: string; remove: (w: string) => string; send: (n: number, max: number) => string; validate: string };
+export const WORD_LABELS: Labels = { one: t.answer.wordLabel, many: t.answer.wordsLabel, help: t.answer.openHelp, add: t.answer.addWord, remove: t.answer.removeWord, send: t.answer.sendWords, validate: t.answer.validate };
+export const IDEA_LABELS: Labels = { one: t.answer.ideaLabel, many: t.answer.ideasLabel, help: (n) => `${t.answer.ideaHelp} ${t.answer.openHelp(n)}`, add: t.answer.addIdea, remove: t.answer.removeIdea, send: t.answer.sendIdeas, validate: t.answer.validate };
+
 /**
  * Up to `max` words for the cloud: Enter (or « Ajouter ») keeps a word as a chip, « Envoyer » sends the chips
  * plus whatever is still typed. With one word allowed it is a plain field.
  */
-export function Words({ max, maxLength, busy, onSubmit }: { max: number; maxLength: number; busy: boolean; onSubmit: (words: string[]) => void }) {
+export function Words({ max, maxLength, busy, onSubmit, labels = WORD_LABELS }: { max: number; maxLength: number; busy: boolean; onSubmit: (words: string[]) => void; labels?: Labels }) {
   const [words, setWords] = useState<string[]>([]);
   const [text, setText] = useState('');
   const typed = text.trim();
@@ -25,8 +29,8 @@ export function Words({ max, maxLength, busy, onSubmit }: { max: number; maxLeng
   return (
     <form className={s.grow} onSubmit={submit}>
       <Field
-        label={max > 1 ? t.answer.wordsLabel(max) : t.answer.wordLabel}
-        help={t.answer.openHelp(maxLength)}
+        label={max > 1 ? labels.many(max) : labels.one}
+        help={labels.help(maxLength)}
         maxLength={maxLength}
         autoComplete="off"
         autoFocus
@@ -44,15 +48,15 @@ export function Words({ max, maxLength, busy, onSubmit }: { max: number; maxLeng
       {max > 1 && (
         <div className={s.words}>
           {words.map((w, i) => (
-            <button key={`${w}-${i}`} type="button" className={s.wordChip} aria-label={t.answer.removeWord(w)} onClick={() => setWords(words.filter((_, j) => j !== i))}>
+            <button key={`${w}-${i}`} type="button" className={s.wordChip} aria-label={labels.remove(w)} onClick={() => setWords(words.filter((_, j) => j !== i))}>
               {w} <span aria-hidden="true">×</span>
             </button>
           ))}
-          {canAdd && <button type="button" className={s.wordAdd} onClick={add}>+ {t.answer.addWord}</button>}
+          {canAdd && <button type="button" className={s.wordAdd} onClick={add}>+ {labels.add}</button>}
         </div>
       )}
       <button className={s.go} type="submit" disabled={all.length === 0} aria-busy={busy}>
-        {max > 1 ? t.answer.sendWords(Math.min(all.length, max), max) : t.answer.validate}
+        {max > 1 ? labels.send(Math.min(all.length, max), max) : labels.validate}
       </button>
     </form>
   );

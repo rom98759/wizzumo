@@ -7,7 +7,7 @@ import type { HostView, RemoteView, ResultsTarget } from '../../../shared/protoc
 import { resultsShown, stepResults } from '../host/results.ts';
 import { RemoteResults } from './RemoteResults.tsx';
 import { LivePanel } from './LivePanel.tsx';
-import { hostAction, nextLabel } from '../host/keys.ts';
+import { hostAction, isIdeaRound, nextLabel } from '../host/keys.ts';
 import { t } from '../i18n/fr.ts';
 import { connect, emitAck } from '../net/client.ts';
 import { createSession } from '../net/session.ts';
@@ -105,7 +105,7 @@ function Controls({ view, connected, socket }: { view: HostView; connected: bool
       <section className={s.info} aria-live="polite">
         <p className={s.phase}>{t.remote.phase[view.phase]}{view.paused ? ` · ${t.status.paused}` : ''}</p>
         {current && <p className={s.question}>{current}</p>}
-        <LivePanel view={view} live={live} roster={roster} />
+        <LivePanel view={view} live={live} roster={roster} onAuthors={(on) => socket.emit('host:settings', { authors: on })} />
         {view.phase === 'podium' && view.results && <RemoteResults results={view.results} onShow={show} />}
         {view.phase === 'lobby' && view.players.length === 0 && <p className={s.muted}>{t.remote.noPlayers}</p>}
         {view.phase !== 'podium' && (
@@ -188,7 +188,7 @@ function Controls({ view, connected, socket }: { view: HostView; connected: bool
           <button className={`btn btn-primary ${s.next}`} type="button" disabled={!connected} onClick={() => socket.emit('host:resume')}>{t.tv.resume}</button>
         ) : (
           <button className={`btn btn-primary ${s.next}`} type="button" disabled={!canNext || !connected} onClick={() => socket.emit('host:next', { expected: view.phase })}>
-            {nextLabel(view.phase)}
+            {nextLabel(view.phase, isIdeaRound(view))}
           </button>
         )}
       </footer>

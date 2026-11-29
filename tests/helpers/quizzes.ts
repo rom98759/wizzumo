@@ -20,6 +20,7 @@ export const Q = {
   cloud: (extra: Record<string, unknown> = {}) => ({ type: 'word_cloud', question: 'Un mot pour Céline ?', ...fast, ...extra }),
   scale: (extra: Record<string, unknown> = {}) => ({ type: 'scale', question: 'Tu aimes Céline ?', low: 'Pas du tout', high: 'Fan absolue', ...fast, ...extra }),
   pin: (extra: Record<string, unknown> = {}) => ({ type: 'pin', question: 'Où est Angoulême ?', board: { kind: 'map', map: 'france' }, target: { x: 0.4, y: 0.6 }, label: 'Angoulême', ...fast, ...extra }),
+  brainstorm: (extra: Record<string, unknown> = {}) => ({ type: 'brainstorm', question: 'Quel cadeau ?', maxIdeas: 2, votes: 2, voteTime: 15, ...fast, timeLimit: 20, ...extra }),
   order: (extra: Record<string, unknown> = {}) => ({ type: 'order', question: 'Trier', items: ['un', 'deux', 'trois'], ...fast, ...extra }),
 };
 

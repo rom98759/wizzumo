@@ -115,7 +115,8 @@ function PlayerScreen({ view, socket, onLeave }: { view: PlayerView; socket: Ret
       return <Lobby view={view} socket={socket} compact={compact} onToggleCompact={toggleCompact} />;
     case 'answering': {
       if (!view.answered) {
-        return <Answer key={view.progress.index} view={view} socket={socket} compact={compact} onSent={(ms, summary) => setSent({ index: view.progress.index, ms, summary })} />;
+        // a brainstorm is answered twice (ideas, then votes): each round is a fresh screen
+        return <Answer key={`${view.progress.index}:${view.question.type === 'brainstorm' ? view.question.stage : ''}`} view={view} socket={socket} compact={compact} onSent={(ms, summary) => setSent({ index: view.progress.index, ms, summary })} />;
       }
       return sentScreen(view.progress, view.me);
     }

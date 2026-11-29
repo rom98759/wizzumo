@@ -10,6 +10,7 @@ import { Fact } from './Fact.tsx';
 import { WordCloud } from './WordCloud.tsx';
 import { ScaleBars } from './ScaleBars.tsx';
 import { PinRevealView } from './PinReveal.tsx';
+import { PostItWall } from './PostItWall.tsx';
 import { MediaThumb } from './Media.tsx';
 import { choiceOptions } from './Question.tsx';
 import s from './screens.module.css';
@@ -65,6 +66,8 @@ function RevealBody({ q, reveal, shown, players }: { q: PublicQuestion; reveal: 
   switch (reveal.kind) {
     case 'cloud':
       return <WordCloud words={reveal.words} />;
+    case 'brainstorm':
+      return <PostItWall mode="result" ideas={reveal.ideas.map((i) => ({ id: i.id, text: i.text, votes: i.votes, by: i.authors.flatMap((id) => players.find((p) => p.id === id) ?? []).map((p) => ({ name: p.name, avatar: p.avatar })) }))} />;
     case 'pin':
       return q.type === 'pin' ? <PinRevealView board={q.board} reveal={reveal} players={players} /> : null;
     case 'scale':

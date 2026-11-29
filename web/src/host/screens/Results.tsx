@@ -9,6 +9,7 @@ import { FIT, fitLevel } from '../../ui/fit.ts';
 import { MediaThumb } from './Media.tsx';
 import { WordCloud } from './WordCloud.tsx';
 import { ScaleBars } from './ScaleBars.tsx';
+import { PostItWall } from './PostItWall.tsx';
 import { Shape, ansColorVars } from '../../ui/Shape.tsx';
 import s from './screens.module.css';
 
@@ -227,6 +228,10 @@ function Answers({ answers, opinion = false }: { answers: NonNullable<GameResult
 /** An opinion question: the tally only, never who said what. */
 function Opinion({ opinion }: { opinion: OpinionShown }) {
   if (opinion.kind === 'scale') return <ScaleBars scale={opinion.scale} low={opinion.low} high={opinion.high} counts={opinion.counts} narrow />;
+  if (opinion.kind === 'brainstorm') {
+    // ranked: the wall is laid out in rank order, the most voted note first
+    return <PostItWall mode="result" still ratio={2} ideas={opinion.ideas.map((i, id) => ({ id, text: i.text, votes: i.votes, by: i.authors }))} />;
+  }
   if (opinion.kind === 'cloud') {
     return <div className={s.resCloud}>{opinion.words.length > 0 ? <WordCloud words={opinion.words} /> : <p className={s.hintBig}>{t.results.noWords}</p>}</div>;
   }

@@ -51,6 +51,8 @@ export function randomAnswer(q: PublicQuestion): Answer {
       return { value: (q.scale === '1-5' ? 1 : 0) + pick(q.scale === '1-5' ? 5 : 11) };
     case 'pin':
       return { x: Math.random(), y: Math.random() };
+    case 'brainstorm':
+      return q.stage === 'ideas' ? { ideas: [['Vélo', 'Dîner', 'Voyage', 'Enceinte', 'Tablier', 'Photos'][pick(6)]!] } : { votes: q.ideas.length > 0 ? [q.ideas[pick(q.ideas.length)]!.id] : [] };
   }
 }
 
@@ -101,11 +103,14 @@ export async function runSimulation(p: SimParams): Promise<SimResult> {
     const bot = async (i: number) => {
       const s = await connect(p.url);
       sockets.push(s);
-      const answered = new Set<number>();
+      const answered = new Set<string>();
       s.on('view', (v: PlayerView) => {
-        if (v.phase !== 'answering' || v.answered || answered.has(v.progress.index)) return;
+        if (v.phase !== 'answering' || v.answered) return;
         const index = v.progress.index;
-        answered.add(index);
+        // a brainstorm is answered twice: its ideas, then its vote
+        const round = `${index}:${v.question.type === 'brainstorm' ? v.question.stage : ''}`;
+        if (answered.has(round)) return;
+        answered.add(round);
         const [lo, hi] = p.answerDelayMs;
         const t = setTimeout(async () => {
           timers.delete(t);

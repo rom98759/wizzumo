@@ -36,6 +36,14 @@
       "timeLimit": 30
     },
     {
+      "type": "brainstorm",
+      "question": "Quelle activité pour le prochain week-end entre amis ?",
+      "maxIdeas": 2,
+      "votes": 3,
+      "voteTime": 30,
+      "timeLimit": 60
+    },
+    {
       "type": "pin",
       "question": "Où se trouve Angoulême, capitale de la BD ?",
       "board": { "kind": "map", "map": "france" },

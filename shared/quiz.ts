@@ -31,6 +31,11 @@ export type SliderQuestion = Base & {
 export type OpenQuestion = Base & { type: 'open'; accepted: string[] };
 /** no right answer: every player sends up to `maxWords` words, the TV draws them as a cloud */
 export type WordCloudQuestion = Base & { type: 'word_cloud'; maxWords: 1 | 2 | 3 };
+/**
+ * no right answer, two rounds: every player sends up to `maxIdeas` ideas (`timeLimit` seconds), then spends
+ * `votes` votes on other people's ideas (`voteTime` seconds); the ideas are ranked by votes
+ */
+export type BrainstormQuestion = Base & { type: 'brainstorm'; maxIdeas: 1 | 2 | 3; votes: number; voteTime: number };
 export type MapId = 'france' | 'europe' | 'monde';
 /** what the players pin on: a built-in map (distances in km) or a photo (`ratio` = width / height, distances in % of its width) */
 export type PinBoard = { kind: 'map'; map: MapId } | { kind: 'image'; url: string; ratio: number };
@@ -52,7 +57,8 @@ export type Question =
   | OrderQuestion
   | WordCloudQuestion
   | ScaleQuestion
-  | PinQuestion;
+  | PinQuestion
+  | BrainstormQuestion;
 export type QuestionType = Question['type'];
 export type ScoredQuestion = Exclude<Question, ContentSlide>;
 
@@ -64,10 +70,10 @@ export type Quiz = {
   questions: Question[];
 };
 
-export type Answer = { choices: number[] } | { value: number } | { text: string } | { order: number[] } | { words: string[] } | { x: number; y: number };
+export type Answer = { choices: number[] } | { value: number } | { text: string } | { order: number[] } | { words: string[] } | { x: number; y: number } | { ideas: string[] } | { votes: number[] };
 
 /** Questions that ask for an opinion: no right answer, no points, no leaderboard after them. */
-export const OPINION_TYPES = ['poll', 'word_cloud', 'scale'] as const;
+export const OPINION_TYPES = ['poll', 'word_cloud', 'scale', 'brainstorm'] as const;
 export const isOpinionType = (type: string): type is (typeof OPINION_TYPES)[number] => (OPINION_TYPES as readonly string[]).includes(type);
 
 export const TRUE_FALSE_OPTIONS = ['Vrai', 'Faux'] as const;

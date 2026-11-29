@@ -25,6 +25,7 @@ import { groupWords } from '../../shared/cloud.ts';
 import { tallyScale } from '../../shared/scale.ts';
 import { shownAnswer } from './results.ts';
 import { pinDistance } from '../../shared/pin.ts';
+import { rankIdeas, votableIdeas, type Idea } from '../../shared/brainstorm.ts';
 
 const LEADERBOARD_TOP = 5;
 const PODIUM_TOP = 3;
@@ -39,6 +40,10 @@ export type ViewSource = {
   reactions: boolean;
   music: MusicState;
   showLeaderboard: boolean;
+  /** brainstorm: the ranking names the authors of the ideas */
+  showAuthors: boolean;
+  /** brainstorm: round, ideas so far and votes (empty for any other question) */
+  brainstorm: { stage: 'ideas' | 'vote'; ideas: Idea[]; votes: Map<string, number[]> };
   paused: boolean;
   phase: Phase;
   index: number;
@@ -64,7 +69,7 @@ export type ViewSource = {
   graded: number;
 };
 
-export function publicQuestion(q: Exclude<Question, ContentSlide>, display: number[] | null): PublicQuestion {
+export function publicQuestion(q: Exclude<Question, ContentSlide>, display: number[] | null, live?: { stage: 'ideas' | 'vote'; ideas: { id: number; text: string }[] }): PublicQuestion {
   const inDisplayOrder = <T>(items: T[]) => (display ? display.map((i) => items[i] as T) : items.slice());
   const base = { question: q.question, media: q.media };
   switch (q.type) {
@@ -86,6 +91,16 @@ export function publicQuestion(q: Exclude<Question, ContentSlide>, display: numb
       return { type: 'scale', ...base, scale: q.scale, low: q.low, high: q.high };
     case 'pin':
       return { type: 'pin', ...base, board: q.board };
+    case 'brainstorm':
+      return {
+        type: 'brainstorm',
+        ...base,
+        stage: live?.stage ?? 'ideas',
+        maxIdeas: q.maxIdeas,
+        maxLength: LIMITS.idea,
+        votes: q.votes,
+        ideas: (live?.ideas ?? []).map((i) => ({ id: i.id, text: i.text })),
+      };
   }
 }
 
@@ -117,7 +132,7 @@ function choiceTally(size: number, answers: Map<string, AnswerRecord>) {
   return { counts, pickedBy };
 }
 
-export function computeReveal(s: Pick<ViewSource, 'open' | 'answers' | 'results'>): Reveal | PollReveal | null {
+export function computeReveal(s: Pick<ViewSource, 'open' | 'answers' | 'results' | 'brainstorm' | 'showAuthors'>): Reveal | PollReveal | null {
   const open = s.open;
   if (!open) return null;
   const q = open.question;
@@ -157,6 +172,8 @@ export function computeReveal(s: Pick<ViewSource, 'open' | 'answers' | 'results'
       return { kind: 'cloud', words: groupWords([...s.answers.values()].map((rec) => ('words' in rec.original ? rec.original.words : []))) };
     case 'scale':
       return { kind: 'scale', counts: tallyScale(q.scale, [...s.answers.values()].flatMap((rec) => ('value' in rec.original ? [rec.original.value] : []))) };
+    case 'brainstorm':
+      return { kind: 'brainstorm', ideas: rankIdeas(s.brainstorm.ideas, s.brainstorm.votes).map((i) => ({ id: i.id, text: i.text, votes: i.votes, authors: s.showAuthors ? i.authors : [] })) };
     case 'pin': {
       const pins: { playerId: string; x: number; y: number; distance: number }[] = [];
       for (const [playerId, rec] of s.answers) {
@@ -184,7 +201,15 @@ function progress(s: ViewSource): Progress {
 function currentPublic(s: ViewSource): PublicQuestion | null {
   const q = s.questions[s.index];
   if (!q || q.type === 'content') return null;
-  return publicQuestion(q, s.display);
+  return publicQuestion(q, s.display, { stage: s.brainstorm.stage, ideas: s.brainstorm.ideas });
+}
+
+/** A phone sees the ideas only for the vote round, and never its own. */
+function forPlayer(question: PublicQuestion | null, playerId: string, s: ViewSource): PublicQuestion | null {
+  if (question?.type !== 'brainstorm') return question;
+  if (question.stage !== 'vote') return { ...question, ideas: [] };
+  const mine = new Set(votableIdeas(s.brainstorm.ideas, playerId).map((i) => i.id));
+  return { ...question, ideas: question.ideas.filter((i) => mine.has(i.id)) };
 }
 
 export function buildHostView(s: ViewSource): HostView {
@@ -200,6 +225,7 @@ export function buildHostView(s: ViewSource): HostView {
     showLeaderboard: s.showLeaderboard,
     autoAdvance: s.autoAdvance,
     autoNext: s.autoNext,
+    authors: s.showAuthors,
     paused: s.paused,
     players: s.entries(),
     teams: s.mode === 'teams' ? s.teamEntries() : [],
@@ -219,7 +245,7 @@ export function buildHostView(s: ViewSource): HostView {
         question: question!,
         remainingMs: s.remainingMs,
         totalMs: s.totalMs,
-        answered: s.answers.size,
+        answered: s.brainstorm.stage === 'vote' && question?.type === 'brainstorm' ? s.brainstorm.votes.size : s.answers.size,
         total: s.connectedCount,
       };
     case 'reveal':
@@ -237,7 +263,7 @@ export function buildPlayerView(s: ViewSource, playerId: string): PlayerView | n
   const me = s.entry(playerId);
   if (!me) return null;
   const common = { code: s.code, quizTitle: s.quiz.title, theme: s.quiz.theme, mode: s.mode, me, paused: s.paused, reactions: s.reactions };
-  const question = currentPublic(s);
+  const question = forPlayer(currentPublic(s), playerId, s);
   const myTeam = () => (me.teamId ? (s.teamEntries().find((t) => t.id === me.teamId) ?? null) : null);
   switch (s.phase) {
     case 'lobby':
@@ -252,7 +278,7 @@ export function buildPlayerView(s: ViewSource, playerId: string): PlayerView | n
         question: question!,
         remainingMs: s.remainingMs,
         totalMs: s.totalMs,
-        answered: s.answers.has(playerId),
+        answered: question?.type === 'brainstorm' && question.stage === 'vote' ? s.brainstorm.votes.has(playerId) : s.answers.has(playerId),
       };
     case 'reveal': {
       const r = s.results.get(playerId);
@@ -301,13 +327,15 @@ export function liveRoster(s: ViewSource): RosterEntry[] | null {
   for (const p of s.entries()) {
     const rec = s.answers.get(p.id);
     const base = { id: p.id, name: p.name, avatar: p.avatar };
-    if (!rec) {
+    // in a brainstorm's vote round, "answered" means voted (the ideas are already in)
+    const done = q.type === 'brainstorm' && s.brainstorm.stage === 'vote' ? s.brainstorm.votes.has(p.id) : !!rec;
+    if (!done) {
       if (p.connected) waiting.push({ ...base, status: 'waiting', elapsedMs: null, answer: null });
       continue;
     }
-    const acc = isOpinionType(q.type) ? null : accuracy(q, rec.original);
+    const acc = isOpinionType(q.type) || !rec ? null : accuracy(q, rec.original);
     const status = acc === null ? 'voted' : acc >= 1 ? 'right' : acc > 0 ? 'partial' : 'wrong';
-    answered.push({ ...base, status, elapsedMs: rec.elapsedMs, answer: shownAnswer(q, rec.original) });
+    answered.push({ ...base, status, elapsedMs: rec?.elapsedMs ?? null, answer: rec ? shownAnswer(q, rec.original) : null });
   }
   answered.sort((a, b) => (a.elapsedMs ?? 0) - (b.elapsedMs ?? 0));
   return [...answered, ...waiting];

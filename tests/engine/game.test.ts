@@ -39,6 +39,8 @@ function anyAnswer(game: Game): Answer {
       return { value: q.scale === '1-5' ? 1 : 0 };
     case 'pin':
       return { x: 0.5, y: 0.5 };
+    case 'brainstorm':
+      return { ideas: ['idée'] };
   }
 }
 
@@ -640,4 +642,165 @@ test('the host view says what runs on its own: the delay chosen and the time unt
   assert.deepEqual(v.autoNext, { remainingMs: 11_500, totalMs: 11_500 });
   clock.advance(11_500);
   assert.deepEqual(game.hostView().autoNext, { remainingMs: 10_000, totalMs: 10_000 }, 'the standings');
+});
+
+type Ids = { a: string; b: string; c: string };
+function brainstormGame(extra: Record<string, unknown> = {}) {
+  const t = setup(makeQuiz([Q.brainstorm(extra), Q.quiz()]));
+  const ids: Ids = { a: t.join('Léa').playerId, b: t.join('Tom').playerId, c: t.join('Zoé').playerId };
+  t.game.next();
+  return { ...t, ids };
+}
+const ideaTexts = (game: Game) => {
+  const v = game.hostView();
+  assert.ok(v.phase === 'answering' && v.question.type === 'brainstorm');
+  return v.question.ideas.map((i) => i.text);
+};
+
+test('brainstorm: ideas first, then a vote round, then the ranking; nobody scores and no leaderboard follows', () => {
+  const { game, ids, clock } = brainstormGame();
+  assert.equal(game.phase, 'answering');
+  assert.deepEqual(game.submitAnswer(ids.a, 0, { ideas: ['Vélo', 'Enceinte'] }, 0), { ok: true });
+  assert.deepEqual(game.submitAnswer(ids.b, 0, { ideas: ['vélo', 'Dîner'] }, 0), { ok: true });
+  assert.deepEqual(ideaTexts(game), ['Vélo', 'Enceinte', 'Dîner'], 'the wall fills as ideas come in; a repeated idea is one post-it');
+  const before = game.hostView();
+  assert.ok(before.phase === 'answering' && before.question.type === 'brainstorm' && before.question.stage === 'ideas');
+  assert.equal(before.answered, 2);
+  assert.deepEqual(game.submitAnswer(ids.c, 0, { ideas: ['Voyage'] }, 0), { ok: true });
+  // everyone sent ideas: the vote round opens by itself, with its own countdown
+  const v = game.hostView();
+  assert.ok(v.phase === 'answering' && v.question.type === 'brainstorm' && v.question.stage === 'vote');
+  assert.deepEqual([v.answered, v.totalMs], [0, 15_000]);
+  clock.advance(5_000);
+  assert.equal(game.remainingMs(), 10_000);
+  // a phone is offered every idea but its own, and is asked to answer again
+  const pv = game.playerView(ids.a);
+  assert.ok(pv?.phase === 'answering' && pv.question.type === 'brainstorm');
+  assert.equal(pv.answered, false);
+  assert.deepEqual(pv.question.ideas.map((i) => i.text), ['Dîner', 'Voyage']);
+  assert.deepEqual(game.submitAnswer(ids.a, 0, { votes: [2, 3] }, 0), { ok: true });
+  assert.deepEqual(game.submitAnswer(ids.b, 0, { votes: [3] }, 0), { ok: true });
+  assert.equal(game.phase, 'answering');
+  assert.deepEqual(game.submitAnswer(ids.c, 0, { votes: [0] }, 0), { ok: true });
+  assert.equal(game.phase, 'reveal');
+  const r = game.hostView();
+  assert.ok(r.phase === 'reveal');
+  assert.deepEqual(r.reveal, {
+    kind: 'brainstorm',
+    ideas: [
+      { id: 3, text: 'Voyage', votes: 2, authors: [] },
+      { id: 0, text: 'Vélo', votes: 1, authors: [] },
+      { id: 2, text: 'Dîner', votes: 1, authors: [] },
+      { id: 1, text: 'Enceinte', votes: 0, authors: [] },
+    ],
+  });
+  assert.deepEqual(r.players.map((p) => p.score), [0, 0, 0]);
+  game.next();
+  assert.equal(game.phase, 'answering', 'no leaderboard: straight to the next question');
+});
+
+test('brainstorm: authors stay hidden until the remote shows them, and the remote always sees them', () => {
+  const { game, ids } = brainstormGame();
+  game.submitAnswer(ids.a, 0, { ideas: ['Vélo'] }, 0);
+  game.submitAnswer(ids.b, 0, { ideas: ['vélo', 'Dîner'] }, 0);
+  game.submitAnswer(ids.c, 0, { ideas: ['Voyage'] }, 0);
+  const remote = game.remoteView();
+  assert.ok(remote.live?.kind === 'brainstorm');
+  assert.deepEqual(remote.live.ideas.map((i) => i.authors), [[ids.a, ids.b], [ids.b], [ids.c]]);
+  game.submitAnswer(ids.a, 0, { votes: [1, 2] }, 0);
+  game.submitAnswer(ids.b, 0, { votes: [2] }, 0);
+  game.submitAnswer(ids.c, 0, { votes: [0] }, 0);
+  const hidden = game.hostView();
+  assert.ok(hidden.phase === 'reveal' && hidden.reveal.kind === 'brainstorm');
+  assert.deepEqual(hidden.reveal.ideas.map((i) => i.authors), [[], [], []]);
+  assert.equal(hidden.authors, false);
+  game.setShowAuthors(true);
+  const shown = game.hostView();
+  assert.ok(shown.phase === 'reveal' && shown.reveal.kind === 'brainstorm' && shown.authors);
+  assert.deepEqual(shown.reveal.ideas.map((i) => [i.text, i.authors.length]), [['Voyage', 1], ['Vélo', 2], ['Dîner', 1]]);
+});
+
+test('brainstorm: every answer is checked against the round it belongs to', () => {
+  const { game, ids } = brainstormGame();
+  const bad = (id: string, a: unknown) => game.submitAnswer(id, 0, a as never, 0);
+  assert.deepEqual(bad(ids.a, { votes: [0] }), { ok: false, error: 'shape' }, 'no vote before the ideas are in');
+  assert.deepEqual(bad(ids.a, { ideas: [] }), { ok: false, error: 'shape' });
+  assert.deepEqual(bad(ids.a, { ideas: ['  '] }), { ok: false, error: 'shape' });
+  assert.deepEqual(bad(ids.a, { ideas: ['a', 'b', 'c'] }), { ok: false, error: 'shape' }, 'more than maxIdeas');
+  assert.deepEqual(bad(ids.a, { ideas: ['x'.repeat(61)] }), { ok: false, error: 'shape' });
+  assert.deepEqual(bad(ids.a, { words: ['x'] }), { ok: false, error: 'shape' });
+  assert.deepEqual(bad(ids.a, { ideas: ['Vélo'] }), { ok: true });
+  assert.deepEqual(bad(ids.a, { ideas: ['Encore'] }), { ok: false, error: 'duplicate' });
+  bad(ids.b, { ideas: ['Dîner'] });
+  bad(ids.c, { ideas: ['Voyage'] });
+  assert.deepEqual(bad(ids.a, { ideas: ['Trop tard'] }), { ok: false, error: 'shape' }, 'the ideas are closed: only votes now');
+  assert.deepEqual(bad(ids.a, { votes: [0] }), { ok: false, error: 'shape' }, 'not for your own idea');
+  assert.deepEqual(bad(ids.a, { votes: [1, 1] }), { ok: false, error: 'shape' });
+  assert.deepEqual(bad(ids.a, { votes: [1, 2, 0] }), { ok: false, error: 'shape' }, 'more votes than allowed');
+  assert.deepEqual(bad(ids.a, { votes: [9] }), { ok: false, error: 'shape' });
+  assert.deepEqual(bad(ids.a, { votes: [] }), { ok: false, error: 'shape' });
+  assert.deepEqual(bad(ids.a, { votes: [1] }), { ok: true });
+  assert.deepEqual(bad(ids.a, { votes: [2] }), { ok: false, error: 'duplicate' });
+});
+
+test('brainstorm: the timers move on by themselves, and the animator can skip a round', () => {
+  const { game, ids, clock } = brainstormGame();
+  game.submitAnswer(ids.a, 0, { ideas: ['Vélo'] }, 0);
+  clock.advance(19_999);
+  assert.equal(game.hostView().phase, 'answering');
+  clock.advance(1);
+  assert.equal(game.phase, 'reveal', 'one idea is not enough to vote on');
+  game.next();
+  assert.equal(game.phase, 'answering');
+});
+
+test('brainstorm: with enough ideas the clock runs the vote round, then the reveal', () => {
+  const { game, ids, clock } = brainstormGame();
+  game.submitAnswer(ids.a, 0, { ideas: ['Vélo'] }, 0);
+  game.submitAnswer(ids.b, 0, { ideas: ['Dîner'] }, 0);
+  clock.advance(20_000);
+  let v = game.hostView();
+  assert.ok(v.phase === 'answering' && v.question.type === 'brainstorm' && v.question.stage === 'vote');
+  assert.equal(game.remainingMs(), 15_000);
+  game.submitAnswer(ids.a, 0, { votes: [1] }, 0);
+  clock.advance(15_000);
+  assert.equal(game.phase, 'reveal');
+  v = game.hostView();
+  assert.ok(v.phase === 'reveal' && v.reveal.kind === 'brainstorm');
+  assert.deepEqual(v.reveal.ideas.map((i) => [i.text, i.votes]), [['Dîner', 1], ['Vélo', 0]]);
+});
+
+test('brainstorm: the animator skips from the ideas to the vote, then to the reveal', () => {
+  const { game, ids } = brainstormGame();
+  game.submitAnswer(ids.a, 0, { ideas: ['Vélo'] }, 0);
+  game.submitAnswer(ids.b, 0, { ideas: ['Dîner'] }, 0);
+  assert.equal(game.next('answering'), true);
+  const v = game.hostView();
+  assert.ok(v.phase === 'answering' && v.question.type === 'brainstorm' && v.question.stage === 'vote');
+  assert.equal(game.next('answering'), true);
+  assert.equal(game.phase, 'reveal');
+});
+
+test('brainstorm: a player with nothing left to vote for does not hold the reveal back', () => {
+  const { game, ids } = brainstormGame();
+  game.submitAnswer(ids.a, 0, { ideas: ['Vélo'] }, 0);
+  game.submitAnswer(ids.b, 0, { ideas: ['Vélo'] }, 0);
+  game.submitAnswer(ids.c, 0, { ideas: ['Voyage'] }, 0);
+  // a and b share their only idea: they can only vote for Voyage; c can vote for Vélo
+  game.submitAnswer(ids.a, 0, { votes: [1] }, 0);
+  game.submitAnswer(ids.b, 0, { votes: [1] }, 0);
+  assert.equal(game.phase, 'answering');
+  game.submitAnswer(ids.c, 0, { votes: [0] }, 0);
+  assert.equal(game.phase, 'reveal');
+});
+
+test('brainstorm: everyone leaving during the vote round still reveals', () => {
+  const { game, ids } = brainstormGame();
+  game.submitAnswer(ids.a, 0, { ideas: ['Vélo'] }, 0);
+  game.submitAnswer(ids.b, 0, { ideas: ['Dîner'] }, 0);
+  game.submitAnswer(ids.c, 0, { ideas: ['Voyage'] }, 0);
+  game.submitAnswer(ids.a, 0, { votes: [1] }, 0);
+  game.submitAnswer(ids.b, 0, { votes: [2] }, 0);
+  game.disconnectPlayer(ids.c);
+  assert.equal(game.phase, 'reveal');
 });
