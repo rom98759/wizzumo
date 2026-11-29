@@ -14,7 +14,7 @@ Statut : refonte plans 1 et 2 fusionnée dans `main` (2026-11-28), premier jalon
 ## Architecture
 Aucune DB : parties en mémoire, quiz et historique en JSON dans `DATA_DIR` (défaut `data/`, ignoré par git).
 - `shared/` (importé par serveur et futur front) : `quiz.ts` (types de questions : quiz, true_false,
-  poll, content, slider, open, order, word_cloud ; `Answer`), `validation.ts` (`validateQuiz`, seule porte
+  poll, content, slider, open, order, word_cloud, scale ; `Answer` ; `isOpinionType` = sondage / nuage / échelle, sans points ni classement), `validation.ts` (`validateQuiz`, seule porte
   d'entrée des données de quiz), `scoring.ts`, `text.ts` (normalisation des réponses libres),
   `themes.ts` (presets fixes), `protocol.ts` (vues `HostView`/`PlayerView`, événements socket
   `ClientToServer`/`ServerToClient`, `Ack`).
@@ -126,5 +126,9 @@ npm run e2e          # vraie partie : serveur + Chrome headless TV/téléphone +
 - Nuage de mots (`word_cloud`, sans points, 1–3 mots/joueur, réponse `{ words }`) : regroupement `shared/cloud.ts` (casse/accents,
   orthographe la plus fréquente, 60 mots max), correction `{ kind: 'cloud' }` ; TV : `host/cloud.ts` (placement en spirale testé, en
   unités abstraites) + `screens/WordCloud.tsx` (police mesurée au canvas, % et cqw) ; couleurs = accent / texte / texte secondaire seulement.
+- Échelle (`scale`, sans points) : `1-5` (défaut) ou `0-10` (NPS), mots facultatifs `low`/`high`, réponse `{ value }` ; `shared/scale.ts`
+  (`tallyScale`, `scaleStats` : moyenne à 1 décimale, note la plus donnée, NPS = promoteurs 9–10 − détracteurs 0–6 en %), correction
+  `{ kind: 'scale', counts }` ; TV : `screens/ScaleBars.tsx` (barres + moyenne ou NPS à droite, `narrow` = résumé au-dessus dans les résultats) ;
+  téléphone : `answers/ScaleKeys.tsx` (colonne 5 → 1, ou pavé 4 × 3 pour 0–10, envoi au toucher) ; passifs NPS en `--text-3` (le `--ans-3` est vert dans certains thèmes).
 - Vues TV : les mises à jour « N ont répondu » sont groupées toutes les 250 ms (`HOST_UPDATE_MS`), les changements de phase partent tout de suite.
 - Tests réseau : les clients doivent répondre au `ping` (`ack(true)`), sinon le RTT reste à 0.

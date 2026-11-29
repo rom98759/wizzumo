@@ -18,10 +18,11 @@ import type {
   TeamEntry,
 } from '../../shared/protocol.ts';
 import { LIMITS } from '../../shared/validation.ts';
-import { accuracy, answerKey } from '../../shared/scoring.ts';
+import { accuracy, answerKey, isOpinionType } from '../../shared/scoring.ts';
 import type { AnswerRecord, OpenQuestion, QuestionResult } from './game.ts';
 import { playerLine } from './lines.ts';
 import { groupWords } from '../../shared/cloud.ts';
+import { tallyScale } from '../../shared/scale.ts';
 
 const LEADERBOARD_TOP = 5;
 const PODIUM_TOP = 3;
@@ -76,6 +77,8 @@ export function publicQuestion(q: Exclude<Question, ContentSlide>, display: numb
       return { type: 'order', ...base, items: inDisplayOrder(q.items) };
     case 'word_cloud':
       return { type: 'word_cloud', ...base, maxWords: q.maxWords, maxLength: LIMITS.cloudWord };
+    case 'scale':
+      return { type: 'scale', ...base, scale: q.scale, low: q.low, high: q.high };
   }
 }
 
@@ -145,6 +148,8 @@ export function computeReveal(s: Pick<ViewSource, 'open' | 'answers' | 'results'
     }
     case 'word_cloud':
       return { kind: 'cloud', words: groupWords([...s.answers.values()].map((rec) => ('words' in rec.original ? rec.original.words : []))) };
+    case 'scale':
+      return { kind: 'scale', counts: tallyScale(q.scale, [...s.answers.values()].flatMap((rec) => ('value' in rec.original ? [rec.original.value] : []))) };
   }
 }
 
@@ -238,7 +243,7 @@ export function buildPlayerView(s: ViewSource, playerId: string): PlayerView | n
         streak: me.streak,
         score: me.score,
         rank: me.rank,
-        line: question && question.type !== 'poll' && question.type !== 'word_cloud' ? myLine(s, playerId) : null,
+        line: question && !isOpinionType(question.type) ? myLine(s, playerId) : null,
       };
       const reveal = playerReveal(s.reveal(), playerId);
       return { ...common, phase: 'reveal', progress: progress(s), question: question!, result, reveal };
@@ -280,7 +285,7 @@ export function liveRoster(s: ViewSource): RosterEntry[] | null {
       if (p.connected) waiting.push({ ...base, status: 'waiting', elapsedMs: null });
       continue;
     }
-    const acc = q.type === 'poll' || q.type === 'word_cloud' ? null : accuracy(q, rec.original);
+    const acc = isOpinionType(q.type) ? null : accuracy(q, rec.original);
     const status = acc === null ? 'voted' : acc >= 1 ? 'right' : acc > 0 ? 'partial' : 'wrong';
     answered.push({ ...base, status, elapsedMs: rec.elapsedMs });
   }

@@ -95,3 +95,9 @@ test('opinion questions change no title and never show who said what', () => {
   ]);
   assert.deepEqual(buildResults(withOpinions, players, 1).focus, { question: 1, answers: [] });
 });
+
+test('a scale question is an opinion page with its count per value', () => {
+  const scale = { ...base, type: 'scale', question: 'Tu aimes ?', scale: '1-5', low: 'Bof', high: 'Fan' } as AnswerableQuestion;
+  const r = buildResults([log[0]!, { n: null, question: scale, answers: [ans('a', { value: 4 }, 0, 900), ans('b', { value: 4 }, 0, 800), ans('c', { value: 1 }, 0, 700)] }], players, null);
+  assert.deepEqual(r.questions[1]!.opinion, { kind: 'scale', scale: '1-5', low: 'Bof', high: 'Fan', counts: [1, 0, 0, 2, 0], voters: 3 });
+});

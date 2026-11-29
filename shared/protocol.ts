@@ -1,4 +1,4 @@
-import type { Answer, ContentSlide, Media } from './quiz.ts';
+import type { Answer, ContentSlide, Media, Scale } from './quiz.ts';
 import type { ThemeId } from './themes.ts';
 
 export type Phase = 'lobby' | 'reading' | 'answering' | 'reveal' | 'leaderboard' | 'content' | 'podium';
@@ -12,7 +12,8 @@ export type PublicQuestion =
   | { type: 'slider'; question: string; media: Media; min: number; max: number; step: number; unit: string }
   | { type: 'open'; question: string; media: Media; maxLength: number }
   | { type: 'order'; question: string; media: Media; items: string[] }
-  | { type: 'word_cloud'; question: string; media: Media; maxWords: number; maxLength: number };
+  | { type: 'word_cloud'; question: string; media: Media; maxWords: number; maxLength: number }
+  | { type: 'scale'; question: string; media: Media; scale: Scale; low: string; high: string };
 
 /** Indices are in display order. */
 export type Reveal =
@@ -21,7 +22,9 @@ export type Reveal =
   | { kind: 'open'; accepted: string[]; answers: { text: string; count: number; correct: boolean }[] }
   | { kind: 'order'; correctOrder: number[]; perfectCount: number }
   /** everyone's words, grouped (shared/cloud.ts); public: the whole room sees the cloud */
-  | { kind: 'cloud'; words: { text: string; count: number }[] };
+  | { kind: 'cloud'; words: { text: string; count: number }[] }
+  /** how many picked each value of the scale, in scale order (shared/scale.ts derives average and NPS) */
+  | { kind: 'scale'; counts: number[] };
 export type PollReveal = { kind: 'poll'; counts: number[]; pickedBy: string[][] };
 
 export type PlayerEntry = {
@@ -106,7 +109,8 @@ export type ResultCell = 'right' | 'partial' | 'wrong' | 'none';
 /** What an opinion question (no right answer, no points) gave, anonymous; `voters` = players who answered. */
 export type OpinionShown =
   | { kind: 'poll'; options: string[]; counts: number[]; voters: number }
-  | { kind: 'cloud'; words: { text: string; count: number }[]; voters: number };
+  | { kind: 'cloud'; words: { text: string; count: number }[]; voters: number }
+  | { kind: 'scale'; scale: Scale; low: string; high: string; counts: number[]; voters: number };
 /** `n` numbers the scored questions only; an opinion question has `n: null`, `correct: null` and its tally in `opinion`. */
 export type ResultsQuestion = { n: number | null; title: string; media: Media; right: number; total: number; correct: AnswerShown | null; opinion: OpinionShown | null };
 export type ResultsAnswer = { id: string; name: string; avatar: string; answer: AnswerShown | null; cell: ResultCell; elapsedMs: number | null; points: number };

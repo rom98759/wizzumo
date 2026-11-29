@@ -31,6 +31,9 @@ export type SliderQuestion = Base & {
 export type OpenQuestion = Base & { type: 'open'; accepted: string[] };
 /** no right answer: every player sends up to `maxWords` words, the TV draws them as a cloud */
 export type WordCloudQuestion = Base & { type: 'word_cloud'; maxWords: 1 | 2 | 3 };
+export type Scale = '1-5' | '0-10';
+/** no right answer: every player gives a value on the scale; `low`/`high` = optional words at both ends ; 0-10 = NPS */
+export type ScaleQuestion = Base & { type: 'scale'; scale: Scale; low: string; high: string };
 /** items are stored in the correct order */
 export type OrderQuestion = Base & { type: 'order'; items: string[] };
 
@@ -42,7 +45,8 @@ export type Question =
   | SliderQuestion
   | OpenQuestion
   | OrderQuestion
-  | WordCloudQuestion;
+  | WordCloudQuestion
+  | ScaleQuestion;
 export type QuestionType = Question['type'];
 export type ScoredQuestion = Exclude<Question, ContentSlide>;
 
@@ -55,5 +59,9 @@ export type Quiz = {
 };
 
 export type Answer = { choices: number[] } | { value: number } | { text: string } | { order: number[] } | { words: string[] };
+
+/** Questions that ask for an opinion: no right answer, no points, no leaderboard after them. */
+export const OPINION_TYPES = ['poll', 'word_cloud', 'scale'] as const;
+export const isOpinionType = (type: string): type is (typeof OPINION_TYPES)[number] => (OPINION_TYPES as readonly string[]).includes(type);
 
 export const TRUE_FALSE_OPTIONS = ['Vrai', 'Faux'] as const;

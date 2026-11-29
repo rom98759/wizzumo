@@ -106,6 +106,12 @@ Source : `design/04-assemblage.html`. Les autres thèmes redéfinissent les mêm
 - Sons (2026-11-29, révisé) : plus aucun bip ni jingle (jugés insupportables) ; à la place une playlist de musiques instrumentales
   CC0 en fond sur la TV, coupée en fondu quand la diapo a sa propre vidéo / son / YouTube. Contrôles : icône note (on/off) +
   « suivant » à côté du son sur la TV (touche N), titre affiché 6 s au début d'un morceau ; même chose dans les réglages de la télécommande.
+- Échelle 1–5 / NPS (2026-11-29, piste **A · Barres et moyenne** choisie, B « une pastille par joueur » refusée) : TV = une barre par
+  note (la plus donnée en accent), mots des extrémités dessous, carte à droite avec la moyenne géante « 3,8 / 5 » ou le score NPS signé
+  (vert si > 0, rouge si < 0) et les trois groupes ; en 0–10 barres rouge (0–6) / gris `--text-3` (7–8) / vert (9–10). Téléphone :
+  une grosse touche par note, envoi au toucher (5 en haut ; pavé 4 × 3 en 0–10, mots des extrémités sous le pavé).
+- Résultats de fin (2026-11-29) : les questions d'avis (sondage, nuage, échelle) sont des pages du défilement avec leur décompte
+  anonyme, jamais des colonnes de la grille ; liste des joueurs sur une ligne dès 6, deux colonnes dès 9 (la TV ne défile pas).
 - Avatars : émojis pour l'instant (contenu, pas icône d'UI) ; personnalisation plus tard.
 - Thèmes (étape 5, 2026-11-28) : un fichier `web/src/ui/themes/<id>.css` redéfinit tous les tokens couleur
   + `--font-display` (titres seulement, corps en Lexend), `--display-scale`, `--tile-border`, `--tile-shadow`,

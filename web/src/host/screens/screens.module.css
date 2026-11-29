@@ -360,3 +360,45 @@ button.resTitleBtn:focus-visible { outline: 2px solid var(--focus); outline-offs
 .cloudWord[data-tone='2'] { color: var(--text-2); }
 @keyframes cloudIn { from { opacity: 0; transform: translate(-50%, -50%) scale(0.6); } }
 @media (prefers-reduced-motion: reduce) { .cloudWord { animation: none; } }
+
+/* scale (opinion): one bar per value, the average or the NPS on the right */
+.scale { display: grid; grid-template-columns: minmax(0, 1fr) minmax(14rem, 18rem); gap: var(--space-6); min-height: 0; align-items: stretch; }
+.scaleCols { list-style: none; padding: 0; margin: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--space-3); min-height: 0; }
+.scale[data-nps='true'] .scaleCols { gap: var(--space-2); }
+.scaleChart { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: var(--space-1); min-height: 0; min-width: 0; }
+.scaleEnds { display: flex; justify-content: space-between; gap: var(--space-4); font-size: var(--step-0); color: var(--text-2); font-weight: 600; }
+.scaleEnds span:last-child { text-align: right; }
+/* half a screen (end-of-game results): the summary goes on top, on one line */
+.scale[data-narrow='true'] { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: var(--space-4); }
+.scale[data-narrow='true'] .scaleSum { order: -1; align-self: start; grid-auto-flow: column; align-items: baseline; justify-content: start; gap: var(--space-4); padding: var(--space-3) var(--space-5); }
+.scale[data-narrow='true'] .scaleBig { font-size: var(--step-5); }
+.scale[data-narrow='true'] .npsGroups { font-size: var(--step--1); }
+.scaleCol { display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; gap: var(--space-1); min-height: 0; min-width: 0; position: relative; }
+.scaleTrack { width: 100%; height: 100%; min-height: 4rem; display: flex; align-items: flex-end; }
+.scaleBar {
+  width: 100%; height: calc(var(--h) * 100%); min-height: 6px; display: flex; justify-content: center; align-items: flex-start;
+  padding-top: var(--space-1); border-radius: var(--radius-md) var(--radius-md) 0 0; background: var(--text-2); color: var(--bg);
+  font-size: var(--step-1); font-weight: 800; transform-origin: bottom; animation: scaleUp calc(var(--dur-base) * 3) var(--ease-out) backwards;
+}
+.scaleCol[data-top='true'] .scaleBar { background: var(--accent); color: var(--accent-fg); }
+.scaleCol[data-group='detractor'] .scaleBar { background: var(--danger); color: var(--bg); }
+.scaleCol[data-group='passive'] .scaleBar { background: var(--text-3); color: var(--bg); }
+.scaleCol[data-group='promoter'] .scaleBar { background: var(--success); color: var(--bg); }
+.scaleValue { font-size: var(--step-3); font-weight: 800; line-height: 1.1; }
+.scale[data-nps='true'] .scaleValue { font-size: var(--step-2); }
+.scale[data-nps='true'] .scaleBar { font-size: var(--step-0); }
+.scaleSum { align-self: center; display: grid; gap: var(--space-2); justify-items: start; padding: var(--space-5); border-radius: var(--radius-lg); background: var(--surface); }
+.scaleLabel { color: var(--text-2); font-size: var(--step--1); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+.scaleBig { font-size: var(--step-7); font-weight: 800; line-height: 0.95; letter-spacing: -0.03em; }
+.scaleBig small { font-size: var(--step-2); color: var(--text-2); letter-spacing: 0; }
+.scaleBig[data-tone='good'] { color: var(--success); }
+.scaleBig[data-tone='bad'] { color: var(--danger); }
+.scaleLine { font-size: var(--step-1); font-weight: 700; text-wrap: balance; }
+.npsGroups { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-1); font-size: var(--step-0); font-weight: 700; }
+.npsGroups li { display: flex; align-items: center; gap: var(--space-2); }
+.npsGroups li::before { content: ''; width: 12px; height: 12px; border-radius: var(--radius-sm); flex: none; }
+.npsGroups li[data-group='promoter']::before { background: var(--success); }
+.npsGroups li[data-group='passive']::before { background: var(--text-3); }
+.npsGroups li[data-group='detractor']::before { background: var(--danger); }
+@keyframes scaleUp { from { transform: scaleY(0); } }
+@media (prefers-reduced-motion: reduce) { .scaleBar { animation: none; } }

@@ -1,5 +1,6 @@
 import type { AnswerShown, GameResults, OpinionShown, ResultCell, ResultsAnswer, ResultsTitle } from '../../shared/protocol.ts';
 import { groupWords } from '../../shared/cloud.ts';
+import { tallyScale } from '../../shared/scale.ts';
 import { TRUE_FALSE_OPTIONS, type Answer } from '../../shared/quiz.ts';
 import type { AnswerableQuestion } from './game.ts';
 
@@ -36,6 +37,7 @@ function opinionOf(q: AnswerableQuestion, answers: QuestionLog['answers']): Opin
     for (const a of answers) if ('choices' in a.answer) for (const c of a.answer.choices) if (c in counts) counts[c]! += 1;
     return { kind: 'poll', options: q.options.slice(), counts, voters };
   }
+  if (q.type === 'scale') return { kind: 'scale', scale: q.scale, low: q.low, high: q.high, counts: tallyScale(q.scale, answers.flatMap((a) => ('value' in a.answer ? [a.answer.value] : []))), voters };
   if (q.type === 'word_cloud') return { kind: 'cloud', words: groupWords(answers.map((a) => ('words' in a.answer ? a.answer.words : []))), voters };
   return null;
 }
@@ -54,6 +56,7 @@ function correctAnswer(q: AnswerableQuestion): AnswerShown | null {
       return { kind: 'order', labels: q.items.slice() };
     case 'poll':
     case 'word_cloud':
+    case 'scale':
       return null;
   }
 }

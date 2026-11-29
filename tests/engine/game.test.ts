@@ -35,6 +35,8 @@ function anyAnswer(game: Game): Answer {
       return { order: q.items.map((_, i) => i) };
     case 'word_cloud':
       return { words: ['chat'] };
+    case 'scale':
+      return { value: q.scale === '1-5' ? 1 : 0 };
   }
 }
 
@@ -467,4 +469,32 @@ test('word cloud: players send words, the reveal groups them, nobody scores and 
   assert.equal(pv.reveal?.kind, 'cloud');
   game.next();
   assert.equal(game.phase, 'answering', 'no leaderboard: straight to the next question');
+});
+
+test('scale: players pick a value on the scale, the reveal counts each value, nobody scores and no leaderboard follows', () => {
+  const { game, join } = setup(makeQuiz([Q.scale(), Q.quiz()]));
+  const a = join('Léa') as { playerId: string };
+  const b = join('Tom') as { playerId: string };
+  game.next();
+  assert.equal(game.phase, 'answering');
+  for (const bad of [{ value: 0 }, { value: 6 }, { value: 2.5 }, { choices: [1] }]) {
+    assert.deepEqual(game.submitAnswer(a.playerId, 0, bad as never, 0), { ok: false, error: 'shape' }, JSON.stringify(bad));
+  }
+  assert.deepEqual(game.submitAnswer(a.playerId, 0, { value: 4 }, 0), { ok: true });
+  assert.deepEqual(game.submitAnswer(b.playerId, 0, { value: 5 }, 0), { ok: true });
+  assert.equal(game.phase, 'reveal');
+  const v = game.hostView();
+  assert.ok(v.phase === 'reveal');
+  assert.deepEqual(v.reveal, { kind: 'scale', counts: [0, 0, 0, 1, 1] });
+  assert.deepEqual(v.players.map((p) => p.score), [0, 0]);
+  game.next();
+  assert.equal(game.phase, 'answering', 'no leaderboard: straight to the next question');
+});
+
+test('scale 0-10 takes 0 and 10', () => {
+  const { game, join } = setup(makeQuiz([Q.scale({ scale: '0-10' })]));
+  const a = join('Léa') as { playerId: string };
+  game.next();
+  assert.deepEqual(game.submitAnswer(a.playerId, 0, { value: 11 }, 0), { ok: false, error: 'shape' });
+  assert.deepEqual(game.submitAnswer(a.playerId, 0, { value: 0 }, 0), { ok: true });
 });

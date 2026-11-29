@@ -8,6 +8,6 @@ export function tween(from: number, to: number, progress: number): number {
 
 /** The funny line lives on the leaderboard; the reveal keeps it only when no leaderboard comes next. */
 export function factOnReveal(type: PublicQuestion['type'], index: number, total: number, showLeaderboard: boolean): boolean {
-  if (type === 'word_cloud') return false; // the cloud takes the whole screen
+  if (type === 'word_cloud' || type === 'scale') return false; // the cloud or the bars take the whole screen
   return !showLeaderboard || type === 'poll' || index >= total - 1;
 }

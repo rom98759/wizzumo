@@ -3,6 +3,11 @@ import type { Question, Quiz } from '../../../shared/quiz.ts';
 import { LIMITS } from '../../../shared/validation.ts';
 import { t } from '../i18n/fr.ts';
 
+/** Made-up votes so the author sees the scale's bars before anyone plays. */
+export function scaleSample(scale: '1-5' | '0-10'): number[] {
+  return scale === '1-5' ? [1, 2, 5, 9, 7] : [0, 0, 1, 0, 1, 1, 2, 3, 4, 5, 7];
+}
+
 /** One screen of the preview: the TV view it draws, and which slide of the quiz it belongs to. */
 export type PreviewStep = { slide: number; view: HostView };
 type Scored = Exclude<Question, { type: 'content' }>;
@@ -25,6 +30,8 @@ function shown(q: Scored): PublicQuestion {
       return { type: 'order', ...base, items: q.items.slice() };
     case 'word_cloud':
       return { type: 'word_cloud', ...base, maxWords: q.maxWords, maxLength: LIMITS.cloudWord };
+    case 'scale':
+      return { type: 'scale', ...base, scale: q.scale, low: q.low, high: q.high };
   }
 }
 
@@ -47,6 +54,8 @@ function correction(q: Scored): Reveal | PollReveal {
     case 'word_cloud':
       // a sample so the author sees what the cloud looks like before anyone plays
       return { kind: 'cloud', words: t.editor.cloudSample.map(([text, count]) => ({ text, count })) };
+    case 'scale':
+      return { kind: 'scale', counts: scaleSample(q.scale) };
   }
 }
 

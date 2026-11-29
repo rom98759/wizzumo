@@ -18,6 +18,7 @@ export const Q = {
   slider: (extra: Record<string, unknown> = {}) => ({ type: 'slider', question: 'Combien ?', min: 0, max: 100, step: 1, correct: 50, margin: 10, ...fast, ...extra }),
   open: (extra: Record<string, unknown> = {}) => ({ type: 'open', question: 'Animal ?', accepted: ['Chat'], ...fast, ...extra }),
   cloud: (extra: Record<string, unknown> = {}) => ({ type: 'word_cloud', question: 'Un mot pour Céline ?', ...fast, ...extra }),
+  scale: (extra: Record<string, unknown> = {}) => ({ type: 'scale', question: 'Tu aimes Céline ?', low: 'Pas du tout', high: 'Fan absolue', ...fast, ...extra }),
   order: (extra: Record<string, unknown> = {}) => ({ type: 'order', question: 'Trier', items: ['un', 'deux', 'trois'], ...fast, ...extra }),
 };
 

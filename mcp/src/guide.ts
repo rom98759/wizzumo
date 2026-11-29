@@ -26,6 +26,9 @@ Slide types ("type" field):
   case, accents and extra spaces are ignored when comparing.
 - "word_cloud": each player types up to "maxWords" (1-3, default 3) short words, the TV shows them as a cloud;
   no right answer, no points. Great for icebreakers ("Un mot pour décrire…").
+- "scale": opinion on a scale, no right answer, no points. "scale": "1-5" (default) or "0-10" (NPS: the TV shows the net
+  promoter score), "low"/"high": optional words under the smallest/largest value (max ${LIMITS.scaleLabel} chars,
+  e.g. "Pas du tout" / "Fan absolu"). The TV shows one bar per value and the average.
 - "order": put items in order. "items": 3-6 strings listed in the CORRECT order (the game shuffles them).
 - "content": an information slide between questions, no answer. "title" (max ${LIMITS.contentTitle} chars), "body" (max ${LIMITS.body} chars),
   "media"; needs at least a title, a body or an image. No question/timeLimit/points.

@@ -8,6 +8,7 @@ import { groupAnswers, shownText } from '../results.ts';
 import { FIT, fitLevel } from '../../ui/fit.ts';
 import { MediaThumb } from './Media.tsx';
 import { WordCloud } from './WordCloud.tsx';
+import { ScaleBars } from './ScaleBars.tsx';
 import { Shape, ansColorVars } from '../../ui/Shape.tsx';
 import s from './screens.module.css';
 
@@ -214,6 +215,7 @@ function Answers({ answers }: { answers: NonNullable<GameResults['focus']>['answ
 
 /** An opinion question: the tally only, never who said what. */
 function Opinion({ opinion }: { opinion: OpinionShown }) {
+  if (opinion.kind === 'scale') return <ScaleBars scale={opinion.scale} low={opinion.low} high={opinion.high} counts={opinion.counts} narrow />;
   if (opinion.kind === 'cloud') {
     return <div className={s.resCloud}>{opinion.words.length > 0 ? <WordCloud words={opinion.words} /> : <p className={s.hintBig}>{t.results.noWords}</p>}</div>;
   }

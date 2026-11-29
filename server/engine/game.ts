@@ -3,6 +3,7 @@ import type { Answer, ContentSlide, Question, Quiz } from '../../shared/quiz.ts'
 import type { Award, Fact, GameMode, HostView, Phase, RemoteView, PlayerEntry, PlayerView, PollReveal, Reveal, ResultsTarget, TeamEntry, GameResults } from '../../shared/protocol.ts';
 import { LIMITS } from '../../shared/validation.ts';
 import { accuracy, answeredElapsedMs, isScored, points } from '../../shared/scoring.ts';
+import { isOnScale } from '../../shared/scale.ts';
 import type { Clock } from './clock.ts';
 import { sanitizeAvatar, sanitizeColor, sanitizeName } from './names.ts';
 import { MAX_TEAMS, TEAM_PRESETS, teamScore, type Team } from './teams.ts';
@@ -847,5 +848,7 @@ export function toOriginal(open: OpenQuestion, answer: Answer): Answer | null {
       if (words.length === 0 || words.length > q.maxWords || words.some((w) => w.length === 0 || w.length > LIMITS.cloudWord)) return null;
       return { words };
     }
+    case 'scale':
+      return 'value' in answer && isOnScale(q.scale, answer.value) ? { value: answer.value } : null;
   }
 }

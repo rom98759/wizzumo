@@ -36,6 +36,14 @@
       "timeLimit": 30
     },
     {
+      "type": "scale",
+      "question": "Ce quiz te plaît jusqu’ici ?",
+      "scale": "1-5",
+      "low": "Pas du tout",
+      "high": "J’adore",
+      "timeLimit": 20
+    },
+    {
       "type": "slider",
       "question": "En quelle année la tour Eiffel a-t-elle été inaugurée ?",
       "min": 1850,

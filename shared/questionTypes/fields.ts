@@ -15,6 +15,8 @@ export const LIMITS = {
   openAnswer: 30,
   /** one word (or a short phrase) of a word cloud */
   cloudWord: 30,
+  /** the word at either end of a scale (« Pas du tout », « Fan absolu ») */
+  scaleLabel: 30,
   openAccepted: 10,
   unit: 12,
   questions: 200,

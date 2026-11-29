@@ -118,6 +118,8 @@ export function botAnswer(v: Extract<PlayerView, { phase: 'answering' }>, n: num
       return { order: q.items.map((_, i) => i).sort(() => Math.random() - 0.5) };
     case 'word_cloud':
       return { words: [['Plage', 'Montagne', 'Sieste'], ['plage', 'Apéro'], ['Soleil']][n % 3]! };
+    case 'scale':
+      return { value: q.scale === '1-5' ? [4, 5, 3, 4, 2][n % 5]! : [9, 10, 7, 6, 8][n % 5]! };
     default:
       return null;
   }

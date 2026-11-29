@@ -1,15 +1,16 @@
 import { useState, type ReactNode } from 'react';
-import type { Question, QuestionType } from '../../../shared/quiz.ts';
+import { isOpinionType, type Question, type QuestionType } from '../../../shared/quiz.ts';
 import { LIMITS } from '../../../shared/validation.ts';
 import type { ValidationIssue } from '../../../shared/validation.ts';
 import { t } from '../i18n/fr.ts';
 import { fieldError } from './editor.ts';
-import { Check, NumberField } from './form.tsx';
+import { Check, NumberField, TextField } from './form.tsx';
+import { SCALES } from '../../../shared/scale.ts';
 import { FoldButton } from './SlideList.tsx';
 import { useConfirmFocus } from './useConfirmFocus.ts';
 import s from './editor.module.css';
 
-export const TYPE_ORDER: QuestionType[] = ['quiz', 'true_false', 'poll', 'slider', 'open', 'order', 'word_cloud', 'content'];
+export const TYPE_ORDER: QuestionType[] = ['quiz', 'true_false', 'poll', 'slider', 'open', 'order', 'word_cloud', 'scale', 'content'];
 const TIMES = [10, 20, 30, 60];
 const READ_TIMES = [0, 3, 5];
 
@@ -64,7 +65,7 @@ export function SettingsPanel({ q, index, total, issues, patch, setType, onMove,
           {!TIMES.includes(q.timeLimit) && (
             <NumberField name={`questions.${index}.timeLimit`} label={t.editor.timeLimitCustom} value={q.timeLimit} min={LIMITS.timeLimit[0]} max={LIMITS.timeLimit[1]} step={1} error={err('timeLimit')} onChange={(v) => patch({ timeLimit: v })} />
           )}
-          {q.type !== 'poll' && q.type !== 'word_cloud' && (
+          {!isOpinionType(q.type) && (
             <Pills label={t.editor.points} value={q.points} options={[0, 1, 2] as const} format={(v) => t.editor.pointsOptions[v]} onChange={(v) => patch({ points: v })} />
           )}
           <Pills label={t.editor.readTime} value={q.readTime} options={READ_TIMES.includes(q.readTime) ? READ_TIMES : [...READ_TIMES, q.readTime]} format={t.editor.seconds} onChange={(v) => patch({ readTime: v })} />
@@ -79,6 +80,13 @@ export function SettingsPanel({ q, index, total, issues, patch, setType, onMove,
       {q.type === 'quiz' && <Check label={t.editor.shuffleAnswers} checked={q.shuffleAnswers} onChange={(v) => patch({ shuffleAnswers: v })} />}
       {q.type === 'word_cloud' && (
         <Pills label={t.editor.maxWords} value={q.maxWords} options={[1, 2, 3] as const} format={String} onChange={(v) => patch({ maxWords: v })} />
+      )}
+      {q.type === 'scale' && (
+        <>
+          <Pills label={t.editor.scale} value={q.scale} options={SCALES} format={(v) => t.editor.scaleOptions[v] ?? v} onChange={(v) => patch({ scale: v })} />
+          <TextField name={`questions.${index}.low`} label={t.editor.scaleLow} help={t.editor.scaleLabelHelp} value={q.low} maxLength={LIMITS.scaleLabel} error={err('low')} onChange={(v) => patch({ low: v })} />
+          <TextField name={`questions.${index}.high`} label={t.editor.scaleHigh} value={q.high} maxLength={LIMITS.scaleLabel} error={err('high')} onChange={(v) => patch({ high: v })} />
+        </>
       )}
       {q.type === 'poll' && <Check label={t.editor.allowMultiple} checked={q.allowMultiple} onChange={(v) => patch({ allowMultiple: v })} />}
       {image}

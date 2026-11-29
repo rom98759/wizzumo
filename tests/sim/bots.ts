@@ -47,6 +47,8 @@ export function randomAnswer(q: PublicQuestion): Answer {
       return { order: q.items.map((_, i) => i).sort(() => Math.random() - 0.5) };
     case 'word_cloud':
       return { words: [['Voix', 'voix', 'Diva', 'Québec', 'Titanic'][pick(5)]!] };
+    case 'scale':
+      return { value: (q.scale === '1-5' ? 1 : 0) + pick(q.scale === '1-5' ? 5 : 11) };
   }
 }
 

@@ -26,6 +26,8 @@ export function newQuestion(type: QuestionType, from: Common = COMMON): Question
       return { type, ...from, items: ['', '', ''] };
     case 'word_cloud':
       return { type, ...from, points: 0, maxWords: 3 };
+    case 'scale':
+      return { type, ...from, points: 0, scale: '1-5', low: t.editor.scaleLowDefault, high: t.editor.scaleHighDefault };
     case 'content':
       return { type, title: from.question, body: '', media: from.media };
   }

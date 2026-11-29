@@ -6,6 +6,7 @@ import a from '../../player/answers/answers.module.css';
 import { OpenText } from '../../player/answers/OpenText.tsx';
 import { Order } from '../../player/answers/Order.tsx';
 import { Words } from '../../player/answers/Words.tsx';
+import { ScaleKeys } from '../../player/answers/ScaleKeys.tsx';
 import { Slider } from '../../player/answers/Slider.tsx';
 import { Tiles } from '../../player/answers/Tiles.tsx';
 import { Phone } from '../../player/Phone.tsx';
@@ -33,6 +34,7 @@ export function PhoneSlide({ q, index, total }: { q: Question; index: number; to
             <Slider key={`${q.min}-${q.max}-${q.step}`} min={q.min} max={q.max} step={q.step} unit={q.unit} busy={false} onSubmit={noop} />
           )}
           {q.type === 'open' && <OpenText maxLength={LIMITS.openAnswer} busy={false} onSubmit={noop} />}
+          {q.type === 'scale' && <ScaleKeys scale={q.scale} low={q.low} high={q.high} busy={false} onSubmit={noop} />}
           {q.type === 'word_cloud' && <Words key={q.maxWords} max={q.maxWords} maxLength={LIMITS.cloudWord} busy={false} onSubmit={noop} />}
           {q.type === 'order' && <Order key={q.items.join('\n')} items={orPlaceholder(q.items, t.editor.item)} busy={false} onSubmit={noop} />}
         </Phone>

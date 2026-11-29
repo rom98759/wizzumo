@@ -8,6 +8,7 @@ import { factOnReveal } from '../board.ts';
 import { cloudSizes, revealDelayMs, rulerRows, sliderPercent } from '../reveal.ts';
 import { Fact } from './Fact.tsx';
 import { WordCloud } from './WordCloud.tsx';
+import { ScaleBars } from './ScaleBars.tsx';
 import { MediaThumb } from './Media.tsx';
 import { choiceOptions } from './Question.tsx';
 import s from './screens.module.css';
@@ -47,6 +48,8 @@ function RevealBody({ q, reveal, shown, players }: { q: PublicQuestion; reveal: 
   switch (reveal.kind) {
     case 'cloud':
       return <WordCloud words={reveal.words} />;
+    case 'scale':
+      return q.type === 'scale' ? <ScaleBars scale={q.scale} low={q.low} high={q.high} counts={reveal.counts} /> : null;
     case 'choice':
     case 'poll': {
       const options = choiceOptions(q);

@@ -3,8 +3,10 @@ import type { MediaLayout, MediaPlace } from '../../../../shared/media.ts';
 import { slideShape } from '../../host/slideShape.ts';
 import { Placed, useMediaLayout } from '../../host/screens/Placed.tsx';
 import { WordCloud } from '../../host/screens/WordCloud.tsx';
+import { ScaleBars } from '../../host/screens/ScaleBars.tsx';
+import { scaleSample } from '../preview.ts';
 import { FIT, fitLevel, longest } from '../../ui/fit.ts';
-import type { Question } from '../../../../shared/quiz.ts';
+import { isOpinionType, type Question } from '../../../../shared/quiz.ts';
 import { LIMITS, type ValidationIssue } from '../../../../shared/validation.ts';
 import sc from '../../host/screens/screens.module.css';
 import { t } from '../../i18n/fr.ts';
@@ -37,7 +39,7 @@ export function TvSlide(props: SlideProps) {
   const { q, index, total, readOnly } = props;
   const err = (field: string) => fieldError(props.issues, index, field);
   const name = (field: string) => `questions.${index}.${field}`;
-  const pointsNote = q.type === 'content' || q.type === 'poll' || q.points === 1 ? '' : ` · ${t.editor.pointsOptions[q.points]}`;
+  const pointsNote = q.type === 'content' || isOpinionType(q.type) || q.points === 1 ? '' : ` · ${t.editor.pointsOptions[q.points]}`;
   const place = useMediaLayout(q.media, slideShape(q));
   // while the picture is dragged: the zone under the pointer (null = none yet)
   const [drag, setDrag] = useState<MediaPlace | null | false>(false);
@@ -303,6 +305,14 @@ function Answers(props: SlideProps) {
             )}
           </ul>
           <ListError message={err('accepted')} readOnly={readOnly} />
+        </div>
+      );
+    case 'scale':
+      // what the TV will look like once the players have voted: made-up votes, faded, with a caption
+      return (
+        <div className={c.cloudSample}>
+          <ScaleBars scale={q.scale} low={q.low} high={q.high} counts={scaleSample(q.scale)} />
+          <p className={c.caption}>{t.editor.scaleHint}</p>
         </div>
       );
     case 'word_cloud':

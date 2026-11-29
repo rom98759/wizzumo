@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 import type { HostView, PlayerEntry, PollReveal, PublicQuestion, Reveal, RosterEntry } from '../../../shared/protocol.ts';
 import { TRUE_FALSE_OPTIONS } from '../../../shared/quiz.ts';
+import { scaleMax, scaleStats, scaleValues } from '../../../shared/scale.ts';
 import { formatPoints } from '../i18n/format.ts';
 import { t } from '../i18n/fr.ts';
 import { formatValue } from '../player/answer.ts';
@@ -102,6 +103,30 @@ function Tally({ q, tally }: { q: PublicQuestion; tally: Reveal | PollReveal }) 
             </li>
           ))}
         </ul>
+      </section>
+    );
+  }
+  if (tally.kind === 'scale') {
+    if (q.type !== 'scale') return null;
+    const max = Math.max(1, ...tally.counts);
+    const stats = scaleStats(q.scale, tally.counts);
+    return (
+      <section className={s.tally} aria-label={t.remote.liveVotes}>
+        <h2 className={s.label}>{t.remote.liveVotes}</h2>
+        <ul>
+          {scaleValues(q.scale).map((v, i) => (
+            <li key={v} className={s.vote} style={ansColorVars(0)}>
+              <span className={`${s.voteText} num`}>{v}{i === 0 && q.low ? ` · ${q.low}` : ''}{v === scaleMax(q.scale) && q.high ? ` · ${q.high}` : ''}</span>
+              <span className={`${s.voteCount} num`}>{tally.counts[i] ?? 0}</span>
+              <span className={s.voteBar} style={{ '--p': (tally.counts[i] ?? 0) / max } as CSSProperties} aria-hidden="true" />
+            </li>
+          ))}
+        </ul>
+        {stats.nps ? (
+          <p className={`${s.muted} num`}>{t.tv.npsScore} : {stats.nps.score}</p>
+        ) : (
+          stats.average !== null && <p className={`${s.muted} num`}>{t.remote.average(formatValue(stats.average))}</p>
+        )}
       </section>
     );
   }

@@ -44,6 +44,8 @@ export function buildAnswer(q: PublicQuestion, d: DraftAnswer): Answer | null {
       const words = (d.words ?? []).map((w) => w.trim().slice(0, q.maxLength)).filter(Boolean).slice(0, q.maxWords);
       return words.length > 0 ? { words } : null;
     }
+    case 'scale':
+      return typeof d.value === 'number' ? { value: d.value } : null;
   }
 }
 
