@@ -86,7 +86,7 @@ export function previewSteps(quiz: Pick<Quiz, 'title' | 'theme' | 'questions'>):
     if (q.type === 'content') return [{ slide, view: { ...common, phase: 'content', progress, slide: q } }];
     const question = shown(q);
     return [
-      { slide, view: { ...common, phase: 'answering', progress, question, remainingMs: q.timeLimit * 1000, answered: 0, total: 0 } },
+      { slide, view: { ...common, phase: 'answering', progress, question, remainingMs: q.timeLimit * 1000, totalMs: q.timeLimit * 1000, answered: 0, total: 0 } },
       { slide, view: { ...common, phase: 'reveal', progress, question, reveal: correction(q), facts: [] } },
     ];
   });

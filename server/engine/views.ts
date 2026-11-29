@@ -49,6 +49,7 @@ export type ViewSource = {
   facts: Fact[];
   awards: Award[];
   remainingMs: number;
+  totalMs: number;
   connectedCount: number;
   entries(): PlayerEntry[];
   entry(id: string): PlayerEntry | undefined;
@@ -204,7 +205,7 @@ export function buildHostView(s: ViewSource): HostView {
     case 'lobby':
       return { ...common, phase: 'lobby' };
     case 'reading':
-      return { ...common, phase: 'reading', progress: progress(s), question: question!, remainingMs: s.remainingMs };
+      return { ...common, phase: 'reading', progress: progress(s), question: question!, remainingMs: s.remainingMs, totalMs: s.totalMs };
     case 'answering':
       return {
         ...common,
@@ -212,6 +213,7 @@ export function buildHostView(s: ViewSource): HostView {
         progress: progress(s),
         question: question!,
         remainingMs: s.remainingMs,
+        totalMs: s.totalMs,
         answered: s.answers.size,
         total: s.connectedCount,
       };
@@ -236,7 +238,7 @@ export function buildPlayerView(s: ViewSource, playerId: string): PlayerView | n
     case 'lobby':
       return { ...common, phase: 'lobby', teams: s.mode === 'teams' ? s.teamEntries() : [], playerCount: s.entries().length };
     case 'reading':
-      return { ...common, phase: 'reading', progress: progress(s), question: question!, remainingMs: s.remainingMs };
+      return { ...common, phase: 'reading', progress: progress(s), question: question!, remainingMs: s.remainingMs, totalMs: s.totalMs };
     case 'answering':
       return {
         ...common,
@@ -244,6 +246,7 @@ export function buildPlayerView(s: ViewSource, playerId: string): PlayerView | n
         progress: progress(s),
         question: question!,
         remainingMs: s.remainingMs,
+        totalMs: s.totalMs,
         answered: s.answers.has(playerId),
       };
     case 'reveal': {

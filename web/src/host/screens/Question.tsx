@@ -17,8 +17,8 @@ export const choiceOptions = (q: PublicQuestion): readonly string[] =>
 export function Question({ view, timeLimitKey }: { view: Running; timeLimitKey: string }) {
   const q = view.question;
   const left = useCountdown(view.remainingMs, `${view.phase}-${timeLimitKey}`, view.paused);
-  // The bar is relative to the remaining time when the phase started (that's all the view tells us).
-  const ratio = view.remainingMs > 0 ? left / view.remainingMs : 0;
+  // The share of the whole phase still to go: `totalMs` does not change as views are re-sent while players answer.
+  const ratio = view.totalMs > 0 ? Math.min(1, left / view.totalMs) : 0;
   const options = choiceOptions(q);
   const place = useMediaLayout(q.media, slideShape(q));
   const answers =

@@ -46,7 +46,7 @@ export function Answer({ view, socket, compact, onSent }: {
 
   return (
     // the display choice (question shown or shapes only) is made once, in the waiting room
-    <Phone game progress={view.progress} right={<TimerRing left={left} total={view.remainingMs} />} me={view.me}>
+    <Phone game progress={view.progress} right={<TimerRing left={left} total={view.totalMs} />} me={view.me}>
       {!hideQuestion && <h1 className={s.question} data-fit={fitLevel(q.question, FIT.phoneQuestion)}>{q.question}</h1>}
       {(q.type === 'quiz' || q.type === 'poll') && (
         <Tiles options={q.options} multi={q.multi} compact={compact} busy={busy} onSubmit={(choices) => send({ choices })} />

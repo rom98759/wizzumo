@@ -126,6 +126,8 @@ export class Game {
   private pausedAt: number | null = null;
   private timerFn: (() => void) | null = null;
   private deadline = 0;
+  /** length of the running countdown as first set (a resume after a pause keeps it), so a bar can show the share left */
+  private timerTotal = 0;
   private pausedRemaining: number | null = null;
   private disposed = false;
 
@@ -173,6 +175,10 @@ export class Game {
 
   displayOrder(): number[] | null {
     return this.open?.displayToOriginal ?? null;
+  }
+
+  totalMs(): number {
+    return this.timerTotal;
   }
 
   remainingMs(): number {
@@ -375,6 +381,7 @@ export class Game {
       facts: this.facts,
       awards: this.awards,
       remainingMs: this.remainingMs(),
+      totalMs: this.timerTotal,
       connectedCount: [...this.players.values()].filter((p) => p.connected).length,
       entries: () => (this.cache.entries ??= this.buildEntries()),
       entry: (id) => {
@@ -560,7 +567,9 @@ export class Game {
     // the answer clock stops during a pause, so speed points ignore it
     if (this.open && this.pausedAt !== null) this.open.openedAt += this.clock.now() - this.pausedAt;
     this.pausedAt = null;
+    const total = this.timerTotal;
     this.startTimer(remaining, this.timerFn);
+    this.timerTotal = total;
     this.notify('all');
     return true;
   }
@@ -790,6 +799,7 @@ export class Game {
   private startTimer(ms: number, fn: () => void): void {
     this.clearTimer();
     this.timerFn = fn;
+    this.timerTotal = ms;
     this.deadline = this.clock.now() + ms;
     this.timer = this.clock.setTimeout(() => {
       this.timer = null;

@@ -95,8 +95,8 @@ type HostCommon = {
 export type HostView = HostCommon &
   (
     | { phase: 'lobby' }
-    | { phase: 'reading'; progress: Progress; question: PublicQuestion; remainingMs: number }
-    | { phase: 'answering'; progress: Progress; question: PublicQuestion; remainingMs: number; answered: number; total: number }
+    | { phase: 'reading'; progress: Progress; question: PublicQuestion; remainingMs: number; totalMs: number }
+    | { phase: 'answering'; progress: Progress; question: PublicQuestion; remainingMs: number; totalMs: number; answered: number; total: number }
     | { phase: 'reveal'; progress: Progress; question: PublicQuestion; reveal: Reveal | PollReveal; facts: Fact[] }
     | { phase: 'leaderboard'; progress: Progress; facts: Fact[] }
     | { phase: 'content'; progress: Progress; slide: ContentSlide }
@@ -142,8 +142,8 @@ type PlayerCommon = { code: string; quizTitle: string; theme: ThemeId; mode: Gam
 export type PlayerView = PlayerCommon &
   (
     | { phase: 'lobby'; teams: TeamEntry[]; playerCount: number }
-    | { phase: 'reading'; progress: Progress; question: PublicQuestion; remainingMs: number }
-    | { phase: 'answering'; progress: Progress; question: PublicQuestion; remainingMs: number; answered: boolean }
+    | { phase: 'reading'; progress: Progress; question: PublicQuestion; remainingMs: number; totalMs: number }
+    | { phase: 'answering'; progress: Progress; question: PublicQuestion; remainingMs: number; totalMs: number; answered: boolean }
     | { phase: 'reveal'; progress: Progress; question: PublicQuestion; result: MyResult; reveal: Reveal | null }
     | { phase: 'leaderboard'; progress: Progress; top: PlayerEntry[]; myTeam: TeamEntry | null }
     | { phase: 'content'; progress: Progress; slide: ContentSlide }

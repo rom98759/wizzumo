@@ -535,3 +535,25 @@ test('pin: while answering nobody sees the target', () => {
   assert.ok(!JSON.stringify(game.hostView()).includes('target'));
   assert.ok(!JSON.stringify(game.playerView(a.playerId)).includes('target'));
 });
+
+test('the views carry the whole duration of the phase, which neither time passing nor a pause changes', () => {
+  const { game, clock, join } = setup(makeQuiz([Q.quiz({ readTime: 3, timeLimit: 20 })]));
+  const a = join('Alice') as { playerId: string };
+  game.next();
+  const reading = game.hostView();
+  assert.ok(reading.phase === 'reading');
+  assert.equal(reading.totalMs, 3000);
+  clock.advance(3000);
+  clock.advance(7000);
+  const answering = game.hostView();
+  assert.ok(answering.phase === 'answering');
+  assert.equal(answering.remainingMs, 13_000);
+  assert.equal(answering.totalMs, 20_000, 'still the full 20 s, not what is left');
+  assert.equal((game.playerView(a.playerId) as { totalMs?: number }).totalMs, 20_000);
+  game.pause();
+  clock.advance(60_000);
+  game.resume();
+  const resumed = game.hostView();
+  assert.ok(resumed.phase === 'answering');
+  assert.equal(resumed.totalMs, 20_000);
+});
