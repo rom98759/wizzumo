@@ -143,3 +143,8 @@
   .flying { bottom: var(--space-9); animation: fade 3200ms linear forwards; }
   @keyframes fade { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
 }
+
+/* the game moves on by itself: time left to the next screen */
+.nextIn { position: relative; overflow: hidden; display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--space-4); border-radius: var(--radius-pill); background: var(--surface); font-weight: 700; font-size: var(--step-0); }
+.nextInBar { position: absolute; left: 0; bottom: 0; height: 4px; width: 100%; background: var(--accent); transform: scaleX(var(--p)); transform-origin: left; transition: transform 250ms linear; }
+@media (prefers-reduced-motion: reduce) { .nextInBar { transition: none; } }

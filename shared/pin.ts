@@ -11,6 +11,8 @@ export const MAPS: Record<MapId, { west: number; east: number; south: number; no
   monde: { west: -180, east: 180, south: -58, north: 84, stretch: false, radius: 800 },
 };
 export const MAP_IDS = Object.keys(MAPS) as MapId[];
+/** Pins drop farthest first over this fixed time, so a phone knows when the TV is done without counting them. */
+export const PIN_DROP_MS = 3000;
 /** a photo has no km: distances are in % of its width */
 export const IMAGE_RADIUS = 5;
 /** past the circle, points fall to zero at this many radii */

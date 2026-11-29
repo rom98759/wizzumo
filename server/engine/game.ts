@@ -4,7 +4,8 @@ import type { Award, Fact, GameMode, HostView, Phase, RemoteView, PlayerEntry, P
 import { LIMITS } from '../../shared/validation.ts';
 import { accuracy, answeredElapsedMs, isScored, points } from '../../shared/scoring.ts';
 import { isOnScale } from '../../shared/scale.ts';
-import { isPoint } from '../../shared/pin.ts';
+import { AUTO_ADVANCE_S } from '../../shared/auto.ts';
+import { PIN_DROP_MS, isPoint } from '../../shared/pin.ts';
 import type { Clock } from './clock.ts';
 import { sanitizeAvatar, sanitizeColor, sanitizeName } from './names.ts';
 import { MAX_TEAMS, TEAM_PRESETS, teamScore, type Team } from './teams.ts';
@@ -19,6 +20,8 @@ export type ChangeScope = 'all' | 'hosts' | { players: string[] };
 export type JoinError = 'started' | 'full' | 'name';
 export type AnswerError = 'phase' | 'stale' | 'duplicate' | 'shape' | 'unknown';
 export type TeamError = 'phase' | 'name' | 'limit';
+
+const REVEAL_SETTLE_MS = 1500;
 
 export type GameOptions = {
   code: string;
@@ -128,6 +131,10 @@ export class Game {
   private deadline = 0;
   /** length of the running countdown as first set (a resume after a pause keeps it), so a bar can show the share left */
   private timerTotal = 0;
+  /** seconds a correction, a standings screen or a slide stays before the game moves on by itself; 0 = the animator presses */
+  protected autoAdvanceS = 0;
+  /** the running timer is the automatic step (not a question's own countdown) */
+  private autoTimer = false;
   private pausedRemaining: number | null = null;
   private disposed = false;
 
@@ -238,6 +245,19 @@ export class Game {
   skipTrack(from: number): void {
     if (this.musicOrder.length === 0 || this.musicOrder[this.musicAt] !== from) return;
     this.musicAt = (this.musicAt + 1) % this.musicOrder.length;
+    this.notify('hosts');
+  }
+
+  get autoAdvance(): number {
+    return this.autoAdvanceS;
+  }
+
+  /** Delay of the automatic walk-through: 0 (off) or one of AUTO_ADVANCE_S; the remote may change it mid-game. */
+  setAutoAdvance(seconds: number): void {
+    if (!AUTO_ADVANCE_S.includes(seconds) || seconds === this.autoAdvanceS) return;
+    this.autoAdvanceS = seconds;
+    if (seconds === 0 && this.autoTimer) this.clearTimer();
+    else if (seconds > 0 && this.timer === null && this.pausedRemaining === null) this.startAuto();
     this.notify('hosts');
   }
 
@@ -382,6 +402,8 @@ export class Game {
       awards: this.awards,
       remainingMs: this.remainingMs(),
       totalMs: this.timerTotal,
+      autoAdvance: this.autoAdvanceS,
+      autoNext: this.autoNext(),
       connectedCount: [...this.players.values()].filter((p) => p.connected).length,
       entries: () => (this.cache.entries ??= this.buildEntries()),
       entry: (id) => {
@@ -793,7 +815,41 @@ export class Game {
     this.clearTimer();
     this._phase = phase;
     if (timer) this.startTimer(timer.ms, timer.fn);
+    else this.startAuto();
     this.notify('all');
+  }
+
+  /** How long the current screen waits before moving on by itself, or null when it waits for the animator. */
+  private autoDelayMs(): number | null {
+    if (this.autoAdvanceS === 0) return null;
+    const base = this.autoAdvanceS * 1000;
+    switch (this._phase) {
+      case 'reveal': {
+        // the correction first plays its animation (the suspense, the dropping pins), then it is read
+        const q = this.questions[this.index];
+        return base + REVEAL_SETTLE_MS + (q?.type === 'pin' ? PIN_DROP_MS : 0);
+      }
+      case 'leaderboard':
+        return base;
+      case 'content':
+        // a slide is something to read: twice as long
+        return base * 2;
+      default:
+        return null;
+    }
+  }
+
+  private startAuto(): void {
+    const ms = this.autoDelayMs();
+    if (ms === null) return;
+    const phase = this._phase;
+    this.startTimer(ms, () => void this.next(phase));
+    this.autoTimer = true;
+  }
+
+  /** The automatic step still to come, for the TV's "next in …". */
+  autoNext(): { remainingMs: number; totalMs: number } | null {
+    return this.autoTimer && this.timer !== null ? { remainingMs: this.remainingMs(), totalMs: this.timerTotal } : null;
   }
 
   private startTimer(ms: number, fn: () => void): void {
@@ -813,6 +869,7 @@ export class Game {
     this.timer = null;
     this.timerFn = null;
     this.pausedRemaining = null;
+    this.autoTimer = false;
   }
 }
 

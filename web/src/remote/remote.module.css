@@ -88,3 +88,8 @@
 .resList [data-hard='true'] { color: var(--danger); }
 .resRight { justify-self: start; padding: var(--space-2) var(--space-4); border-radius: var(--radius-md); background: var(--success); color: var(--bg); font-weight: 800; overflow-wrap: anywhere; }
 .who small { color: var(--text-2); font-weight: 600; }
+
+.autoRow { display: grid; gap: var(--space-2); }
+.autoLabel { font-weight: 600; }
+.autoPills { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.autoPills button[aria-pressed='true'] { background: var(--text); color: var(--bg); }

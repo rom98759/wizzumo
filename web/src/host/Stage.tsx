@@ -8,6 +8,7 @@ import { MusicControls } from './MusicControls.tsx';
 import { nextLabel } from './keys.ts';
 import { Content } from './screens/Content.tsx';
 import { Leaderboard } from './screens/Leaderboard.tsx';
+import { NextIn } from './NextIn.tsx';
 import { Paused } from './screens/Paused.tsx';
 import { Podium } from './screens/Podium.tsx';
 import { Question } from './screens/Question.tsx';
@@ -44,6 +45,7 @@ export function Stage({ view, socket, audible }: { view: InGame; socket: KClient
         </button>
         <MusicControls view={view} socket={socket} audible={audible} />
         {view.paused && running && <Paused />}
+        {view.autoNext && <NextIn next={view.autoNext} screen={`${view.phase}-${key}`} />}
         {/* sound and full screen stay at hand; the game controls fade out while the mouse rests */}
         <div className={s.fading} data-hidden={hide}>
         {!(view.paused && running) && (

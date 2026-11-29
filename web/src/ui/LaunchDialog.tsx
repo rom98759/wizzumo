@@ -4,6 +4,7 @@ import type { LaunchOptions } from '../router.ts';
 import { api } from '../net/api.ts';
 import { rememberJoinBase, savedJoinBase } from '../host/joinBase.ts';
 import { readLaunch, saveLaunch } from './launch.ts';
+import { AUTO_ADVANCE_S } from '../../../shared/auto.ts';
 import { otherScreens } from '../host/localScreens.ts';
 import s from './launch.module.css';
 
@@ -64,6 +65,18 @@ export function LaunchDialog({ quizTitle, onLaunch, onClose, offerScreens = fals
         <Option checked={o.shuffle} onChange={set('shuffle')} label={t.launch.shuffle} help={t.launch.shuffleHelp} />
         <Option checked={o.anonymous} onChange={set('anonymous')} label={t.launch.anonymous} help={t.launch.anonymousHelp} />
         <Option checked={o.teams} onChange={set('teams')} label={t.launch.teams} help={t.launch.teamsHelp} />
+        <fieldset className={s.auto}>
+          <legend className={s.label}>{t.launch.auto}</legend>
+          <div className={s.pills}>
+            {AUTO_ADVANCE_S.map((n) => (
+              <label key={n} className={s.pill}>
+                <input type="radio" name="auto" checked={o.auto === n} onChange={() => setO({ ...o, auto: n })} />
+                <span>{t.launch.autoChoices[n]}</span>
+              </label>
+            ))}
+          </div>
+          <span className={s.help}>{t.launch.autoHelp}</span>
+        </fieldset>
         <div className={s.address}>
           <label className={s.label} htmlFor="launch-join">{t.launch.address}</label>
           <input

@@ -266,6 +266,7 @@ export function attachSockets(io: IO, deps: SocketDeps): { closeAll(): void; scr
     if (typeof p.music === 'boolean') room.game.setMusic(p.music);
     if (typeof p.reactions === 'boolean') room.game.setReactions(p.reactions);
     if (typeof p.leaderboard === 'boolean') room.game.setShowLeaderboard(p.leaderboard);
+    if (typeof p.autoAdvance === 'number') room.game.setAutoAdvance(p.autoAdvance);
   }
 
   // ---- TV screens waiting for a game ----

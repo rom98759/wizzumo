@@ -1,3 +1,4 @@
+import { AUTO_ADVANCE_S } from '../../../shared/auto.ts';
 import { useCallback, useMemo, useState } from 'react';
 import { SoundIcon } from '../ui/SoundIcon.tsx';
 import { SkipIcon } from '../ui/MusicIcon.tsx';
@@ -133,6 +134,16 @@ function Controls({ view, connected, socket }: { view: HostView; connected: bool
             <input type="checkbox" checked={view.reactions} onChange={(e) => socket.emit('host:settings', { reactions: e.target.checked })} />
             {t.reactions.setting}
           </label>
+          <div className={s.autoRow} role="group" aria-label={t.launch.auto}>
+            <span className={s.autoLabel}>{t.launch.auto}</span>
+            <div className={s.autoPills}>
+              {AUTO_ADVANCE_S.map((n) => (
+                <button key={n} type="button" className="btn btn-secondary btn-sm" aria-pressed={view.autoAdvance === n} onClick={() => socket.emit('host:settings', { autoAdvance: n })}>
+                  {n === 0 ? t.launch.autoChoices[0] : `${n} s`}
+                </button>
+              ))}
+            </div>
+          </div>
           <label className={s.switch}>
             <input type="checkbox" checked={view.showLeaderboard} onChange={(e) => socket.emit('host:settings', { leaderboard: e.target.checked })} />
             {t.lobby.leaderboard}

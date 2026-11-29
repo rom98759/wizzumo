@@ -3,8 +3,8 @@ const g = globalThis as { matchMedia?: (q: string) => { matches: boolean } };
 const reduced = () => !!g.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 export const revealDelayMs = (): number => (reduced() ? 0 : 1200);
 
-/** Pins drop farthest first over this fixed time, so a phone knows when the TV is done without counting them. */
-export const PIN_DROP_MS = 3000;
+import { PIN_DROP_MS } from '../../../shared/pin.ts';
+export { PIN_DROP_MS };
 export const pinStepMs = (count: number): number => (count > 0 ? PIN_DROP_MS / count : 0);
 /** When the TV shows the answer: after the suspense, and for a pin after the last pin has dropped. */
 export const revealDelayFor = (type: string): number => revealDelayMs() + (type === 'pin' && !reduced() ? PIN_DROP_MS : 0);

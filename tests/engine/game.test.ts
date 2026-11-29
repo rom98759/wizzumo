@@ -557,3 +557,87 @@ test('the views carry the whole duration of the phase, which neither time passin
   assert.ok(resumed.phase === 'answering');
   assert.equal(resumed.totalMs, 20_000);
 });
+
+test('auto-advance: correction and standings follow by themselves after the chosen delay, the game never ends alone', () => {
+  const { game, clock, join } = setup(makeQuiz([Q.quiz({ readTime: 0 }), Q.quiz({ readTime: 0 })]));
+  join('Léa');
+  game.setAutoAdvance(10);
+  game.next();
+  assert.equal(game.phase, 'answering');
+  clock.advance(10_000); // the question's own timer ends it
+  assert.equal(game.phase, 'reveal');
+  clock.advance(10_000);
+  assert.equal(game.phase, 'reveal', 'the correction first has its animation to play');
+  clock.advance(1_500);
+  assert.equal(game.phase, 'leaderboard');
+  clock.advance(9_999);
+  assert.equal(game.phase, 'leaderboard');
+  clock.advance(1);
+  assert.equal(game.phase, 'answering', 'next question');
+  clock.advance(10_000 + 11_500 + 10_000);
+  assert.equal(game.phase, 'podium');
+  clock.advance(10 * 60_000);
+  assert.equal(game.phase, 'podium');
+});
+
+test('auto-advance is off by default, can be stopped, and pressing next early does not double up', () => {
+  const quiz = makeQuiz([Q.quiz({ readTime: 0 }), Q.quiz({ readTime: 0 }), Q.quiz({ readTime: 0 })]);
+  const off = setup(quiz);
+  off.join('Léa');
+  off.game.next();
+  off.clock.advance(10_000);
+  off.clock.advance(60_000);
+  assert.equal(off.game.phase, 'reveal', 'nobody pressed anything');
+
+  const { game, clock, join } = setup(quiz);
+  join('Léa');
+  game.setAutoAdvance(5);
+  game.next();
+  clock.advance(10_000);
+  assert.equal(game.phase, 'reveal');
+  assert.equal(game.next(), true);
+  assert.equal(game.phase, 'leaderboard');
+  clock.advance(5_000);
+  assert.equal(game.phase, 'answering', 'the leaderboard ran its own delay, not the correction’s leftover');
+  clock.advance(10_000);
+  assert.equal(game.phase, 'reveal');
+  game.setAutoAdvance(0);
+  clock.advance(60_000);
+  assert.equal(game.phase, 'reveal', 'stopping it cancels the pending step');
+});
+
+test('auto-advance: only a few delays are accepted, a pin correction waits for its pins, a slide for reading', () => {
+  const { game, clock, join } = setup(makeQuiz([Q.content(), Q.pin({ readTime: 0 }), Q.quiz({ readTime: 0 })]));
+  join('Léa');
+  game.setAutoAdvance(7 as never);
+  assert.equal(game.autoAdvance, 0, '7 s is not one of the choices');
+  game.setAutoAdvance(5);
+  assert.equal(game.autoAdvance, 5);
+  game.next();
+  assert.equal(game.phase, 'content');
+  clock.advance(9_999);
+  assert.equal(game.phase, 'content', 'a slide gets twice the delay');
+  clock.advance(1);
+  assert.equal(game.phase, 'answering');
+  clock.advance(10_000);
+  assert.equal(game.phase, 'reveal');
+  clock.advance(5_000 + 1_500 + 2_999);
+  assert.equal(game.phase, 'reveal', 'the pins take 3 s to drop');
+  clock.advance(1);
+  assert.equal(game.phase, 'leaderboard');
+});
+
+test('the host view says what runs on its own: the delay chosen and the time until the next step', () => {
+  const { game, clock, join } = setup(makeQuiz([Q.quiz({ readTime: 0 }), Q.quiz({ readTime: 0 })]));
+  join('Léa');
+  assert.equal(game.hostView().autoAdvance, 0);
+  game.setAutoAdvance(10);
+  assert.equal(game.hostView().autoAdvance, 10);
+  game.next();
+  assert.equal(game.hostView().autoNext, null, 'while answering the question’s own timer runs');
+  clock.advance(10_000);
+  const v = game.hostView();
+  assert.deepEqual(v.autoNext, { remainingMs: 11_500, totalMs: 11_500 });
+  clock.advance(11_500);
+  assert.deepEqual(game.hostView().autoNext, { remainingMs: 10_000, totalMs: 10_000 }, 'the standings');
+});

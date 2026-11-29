@@ -86,6 +86,10 @@ type HostCommon = {
   music: MusicState;
   /** a standings screen after each scored question */
   showLeaderboard: boolean;
+  /** seconds each correction, standings screen or slide waits before moving on alone; 0 = the animator presses */
+  autoAdvance: number;
+  /** the automatic step still to come (time left and whole delay), for the TV's « suite dans… » */
+  autoNext: { remainingMs: number; totalMs: number } | null;
   paused: boolean;
   players: PlayerEntry[];
   teams: TeamEntry[];
@@ -170,13 +174,13 @@ export type JoinInfo = { joinUrl: string; joinUrlCertain: boolean; qr: string; r
 export type Empty = Record<never, never>;
 
 export type ClientToServer = {
-  'host:create': (p: { quizId: string; origin: string; joinBase?: string; settings?: { mode?: GameMode; shuffleQuestions?: boolean; leaderboard?: boolean } }, ack: Ack<JoinInfo & { code: string; hostToken: string }>) => void;
+  'host:create': (p: { quizId: string; origin: string; joinBase?: string; settings?: { mode?: GameMode; shuffleQuestions?: boolean; leaderboard?: boolean; autoAdvance?: number } }, ack: Ack<JoinInfo & { code: string; hostToken: string }>) => void;
   /** also returns the join info so a reloaded TV can redraw its QR code */
   'host:attach': (p: { code: string; hostToken: string; role: 'screen' | 'remote' }, ack: Ack<JoinInfo>) => void;
   'host:setJoinBase': (p: { base: string }, ack: Ack<JoinInfo>) => void;
   /** a TV page with no game offers itself to the phones; `label` is shown on it */
   'screen:wait': (p: { origin: string }, ack: Ack<{ label: string }>) => void;
-  'host:settings': (p: { mode?: GameMode; shuffleQuestions?: boolean; muted?: boolean; music?: boolean; reactions?: boolean; leaderboard?: boolean }) => void;
+  'host:settings': (p: { mode?: GameMode; shuffleQuestions?: boolean; muted?: boolean; music?: boolean; reactions?: boolean; leaderboard?: boolean; autoAdvance?: number }) => void;
   /** next track, if `from` is still the one playing (the TV sends it when a track ends) */
   'host:music:skip': (p: { from: number }) => void;
   'host:team:create': (p: { name?: string; color?: string }) => void;

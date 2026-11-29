@@ -1,3 +1,4 @@
+import { AUTO_ADVANCE_S } from '../../shared/auto.ts';
 import { t } from './i18n/fr.ts';
 
 export type Route =
@@ -8,12 +9,13 @@ export type Route =
   | { name: 'notFound' };
 
 /** Chosen in the "Jouer" dialog, before the game exists. */
-export type LaunchOptions = { shuffle: boolean; anonymous: boolean; teams: boolean };
+/** `auto` = seconds each correction / standings screen waits before the game moves on alone (0 = the animator presses) */
+export type LaunchOptions = { shuffle: boolean; anonymous: boolean; teams: boolean; auto: number };
 
 /** The TV page that starts `quizId` right away with these options. */
 export function launchPath(quizId: string, o: LaunchOptions, join: string | null): string {
   const b = (v: boolean) => (v ? '1' : '0');
-  const base = `/host?quiz=${encodeURIComponent(quizId)}&shuffle=${b(o.shuffle)}&anonymous=${b(o.anonymous)}&teams=${b(o.teams)}`;
+  const base = `/host?quiz=${encodeURIComponent(quizId)}&shuffle=${b(o.shuffle)}&anonymous=${b(o.anonymous)}&teams=${b(o.teams)}&auto=${o.auto}`;
   return join ? `${base}&join=${encodeURIComponent(join)}` : base;
 }
 
@@ -25,7 +27,11 @@ export function parseRoute(pathname: string, search: string, hash: string): Rout
   if (path === '/host') {
     const q = new URLSearchParams(search);
     const flag = (k: string) => q.get(k) === '1';
-    const launch = q.has('shuffle') || q.has('anonymous') || q.has('teams') ? { shuffle: flag('shuffle'), anonymous: flag('anonymous'), teams: flag('teams') } : null;
+    const auto = Number(q.get('auto'));
+    const launch =
+      q.has('shuffle') || q.has('anonymous') || q.has('teams')
+        ? { shuffle: flag('shuffle'), anonymous: flag('anonymous'), teams: flag('teams'), auto: AUTO_ADVANCE_S.includes(auto) ? auto : 0 }
+        : null;
     return { name: 'host', quiz: q.get('quiz'), launch, join: q.get('join') };
   }
   if (path === '/admin' || path.startsWith('/admin/')) {

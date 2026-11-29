@@ -50,6 +50,8 @@ export type ViewSource = {
   awards: Award[];
   remainingMs: number;
   totalMs: number;
+  autoAdvance: number;
+  autoNext: { remainingMs: number; totalMs: number } | null;
   connectedCount: number;
   entries(): PlayerEntry[];
   entry(id: string): PlayerEntry | undefined;
@@ -195,6 +197,8 @@ export function buildHostView(s: ViewSource): HostView {
     reactions: s.reactions,
     music: s.music,
     showLeaderboard: s.showLeaderboard,
+    autoAdvance: s.autoAdvance,
+    autoNext: s.autoNext,
     paused: s.paused,
     players: s.entries(),
     teams: s.mode === 'teams' ? s.teamEntries() : [],

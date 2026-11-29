@@ -39,14 +39,14 @@ test('each page has its own tab title', () => {
 });
 
 test('the launch link carries the game options chosen before playing', () => {
-  const path = launchPath('quiz du dimanche', { shuffle: true, anonymous: false, teams: true }, 'http://192.168.1.133:3000');
-  assert.equal(path, '/host?quiz=quiz%20du%20dimanche&shuffle=1&anonymous=0&teams=1&join=http%3A%2F%2F192.168.1.133%3A3000');
+  const path = launchPath('quiz du dimanche', { shuffle: true, anonymous: false, teams: true, auto: 10 }, 'http://192.168.1.133:3000');
+  assert.equal(path, '/host?quiz=quiz%20du%20dimanche&shuffle=1&anonymous=0&teams=1&auto=10&join=http%3A%2F%2F192.168.1.133%3A3000');
   const [pathname, search] = path.split('?') as [string, string];
   assert.deepEqual(parseRoute(pathname, `?${search}`, ''), {
     name: 'host',
     quiz: 'quiz du dimanche',
-    launch: { shuffle: true, anonymous: false, teams: true },
+    launch: { shuffle: true, anonymous: false, teams: true, auto: 10 },
     join: 'http://192.168.1.133:3000',
   });
-  assert.equal(launchPath('x', { shuffle: false, anonymous: false, teams: false }, null), '/host?quiz=x&shuffle=0&anonymous=0&teams=0');
+  assert.equal(launchPath('x', { shuffle: false, anonymous: false, teams: false, auto: 0 }, null), '/host?quiz=x&shuffle=0&anonymous=0&teams=0&auto=0');
 });

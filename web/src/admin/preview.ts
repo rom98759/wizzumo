@@ -76,6 +76,8 @@ export function previewSteps(quiz: Pick<Quiz, 'title' | 'theme' | 'questions'>):
     reactions: false,
     music: { on: false, track: null },
     showLeaderboard: true,
+    autoAdvance: 0,
+    autoNext: null,
     paused: false,
     players: [],
     teams: [],
