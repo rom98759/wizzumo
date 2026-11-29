@@ -8,7 +8,11 @@ export const QUIZ_FORMAT = `Quiz JSON format:
 
 Every scored slide has: "question" (1-${LIMITS.question} chars), optional "timeLimit" (seconds, ${LIMITS.timeLimit[0]}-${LIMITS.timeLimit[1]}, default 20),
 "readTime" (seconds the question shows before answers open, ${LIMITS.readTime[0]}-${LIMITS.readTime[1]}, default 3),
-"points" (0 = no points, 1 = normal, 2 = double; default 1), "media" (null or {"type":"image","url":"https://..."}).
+"points" (0 = no points, 1 = normal, 2 = double; default 1), "media" (null or an object, see below).
+
+"media": {"type": "image" | "video" | "audio" | "youtube", "url": string, "size": "normal" | "large" | "full" (default "normal"),
+  "start": seconds into a video/audio/YouTube clip (default 0)}. "youtube" takes any YouTube link (watch, youtu.be, shorts);
+  "audio" suits a blind test (the TV plays the clip while players answer); "full" puts the media behind the whole slide.
 
 Slide types ("type" field):
 - "quiz": multiple choice. "options": 2-6 strings (max ${LIMITS.option} chars), "correct": array of 0-based option indexes (at least one),

@@ -7,13 +7,13 @@ type ContentView = Extract<HostView, { phase: 'content' }>;
 
 export function Content({ view }: { view: ContentView }) {
   return (
-    <main className={`${s.tv} ${s.contentGrid}`}>
+    <main className={`${s.tv} ${s.contentGrid}`} data-media={view.slide.media?.size}>
       <div className={`${s.meta} num`}><span>{t.progress(view.progress.index + 1, view.progress.total)}</span></div>
       <div className={s.contentBody}>
         <h1 className={s.q}>{view.slide.title}</h1>
         {view.slide.body && <p className={s.contentText}>{view.slide.body}</p>}
       </div>
-      <Media media={view.slide.media} />
+      <Media media={view.slide.media} paused={view.paused} muted={view.muted} />
     </main>
   );
 }

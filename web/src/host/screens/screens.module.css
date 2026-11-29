@@ -11,8 +11,38 @@
 .q { font-family: var(--font-display); font-size: calc(var(--step-6) * var(--display-scale)); font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; text-wrap: balance; max-width: 28ch; }
 .hintBig { font-size: var(--step-3); color: var(--text-2); font-weight: 600; }
 
-.media { max-height: 32vh; max-width: 100%; border-radius: var(--radius-lg); object-fit: contain; }
+.media { max-height: 32vh; max-width: 100%; border-radius: var(--radius-lg); object-fit: contain; display: block; }
 .mediaBroken { height: 32vh; }
+.mediaFrame { height: 32vh; width: auto; max-width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: var(--radius-lg); background: var(--surface-2); }
+/* large: question on the left, the media fills the rest of the height on the right */
+[data-media='large'] .qBody { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); grid-template-rows: minmax(0, 1fr); align-items: center; justify-items: stretch; }
+[data-media='large'] .qBody > .media, [data-media='large'] .mediaBroken, [data-media='large'] .mediaFrame, [data-media='large'] .mediaBox { width: 100%; height: 100%; max-height: 100%; object-fit: contain; }
+[data-media='large'] .mediaFrame { height: auto; max-height: 100%; }
+[data-media='large'] .mediaBox .media { width: 100%; height: 100%; max-height: 100%; }
+[data-media='large'] .sound { align-self: center; }
+.mediaBox { position: relative; display: grid; place-items: center; justify-self: start; max-width: 100%; }
+.mediaStart { position: absolute; left: 50%; bottom: var(--space-5); transform: translateX(-50%); background: var(--surface); }
+/* over a full-screen video the button sits in the slide itself, above the media layer */
+.mediaStartInline { position: static; transform: none; justify-self: start; }
+/* full screen: the media fills the slide behind everything; texts sit on solid cards to stay readable */
+.mediaFull, .media.mediaFull {
+  position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; max-height: none; max-width: none;
+  border-radius: 0; object-fit: cover;
+}
+.mediaFull .media { width: 100%; height: 100%; max-height: none; border-radius: 0; object-fit: cover; }
+[data-media='full'] .q, [data-media='full'] .contentText, [data-media='full'] .hintBig { background: var(--surface); padding: var(--space-3) var(--space-5); border-radius: var(--radius-lg); }
+[data-media='full'] .meta, [data-media='full'] .timer { background: var(--surface); padding: var(--space-2) var(--space-4); border-radius: var(--radius-lg); }
+[data-media='large'] .q, [data-media='full'] .q { font-size: calc(var(--step-5) * var(--display-scale)); }
+/* a sound has no picture: a card says something is playing and how far along it is */
+.sound {
+  position: relative; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: var(--space-2) var(--space-4);
+  width: min(100%, 36rem); padding: var(--space-4) var(--space-5); border-radius: var(--radius-lg); background: var(--surface);
+}
+.soundIcon { width: 48px; height: 48px; grid-row: span 2; }
+.soundLabel { font-size: var(--step-2); font-weight: 700; }
+.soundTrack { height: var(--space-2); border-radius: var(--radius-pill); background: var(--surface-2); overflow: hidden; }
+.soundFill { display: block; height: 100%; background: var(--text-2); transform-origin: left; transition: transform var(--dur-base) var(--ease-out); }
+.sound .mediaStart { position: static; transform: none; grid-column: 1 / -1; justify-self: start; }
 
 .answers { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); align-content: start; }
 .ans {

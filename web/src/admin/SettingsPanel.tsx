@@ -14,7 +14,7 @@ const TIMES = [10, 20, 30, 60];
 const READ_TIMES = [0, 3, 5];
 
 /** One row of mutually exclusive choices; the active one is pressed. */
-function Pills<V extends string | number>({ label, value, options, format, onChange }: { label: string; value: V; options: readonly V[]; format: (v: V) => string; onChange: (v: V) => void }) {
+export function Pills<V extends string | number>({ label, value, options, format, onChange }: { label: string; value: V; options: readonly V[]; format: (v: V) => string; onChange: (v: V) => void }) {
   return (
     <div className={s.field} role="group" aria-label={label}>
       <span className={s.label} aria-hidden="true">{label}</span>

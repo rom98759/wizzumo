@@ -18,14 +18,14 @@ export function Question({ view, timeLimitKey }: { view: Running; timeLimitKey: 
   const ratio = view.remainingMs > 0 ? left / view.remainingMs : 0;
   const options = choiceOptions(q);
   return (
-    <main className={`${s.tv} ${s.qGrid}`}>
+    <main className={`${s.tv} ${s.qGrid}`} data-media={q.media?.size}>
       <div className={`${s.meta} num`}>
         <span>{t.progress(view.progress.index + 1, view.progress.total)}</span>
         <span>{view.phase === 'answering' ? t.tv.answered(view.answered, view.total) : t.tv.getReady}</span>
       </div>
       <div className={s.qBody}>
         <h1 className={s.q}>{q.question}</h1>
-        <Media media={q.media} />
+        <Media media={q.media} paused={view.paused} muted={view.muted} />
       </div>
       {view.phase === 'answering' && options.length > 0 && (
         <div className={s.answers}>

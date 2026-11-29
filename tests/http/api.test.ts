@@ -157,6 +157,43 @@ test('upload accepts png and rejects svg', async (t) => {
   assert.deepEqual(fs.readdirSync(path.join(s.dataDir, 'uploads')).length, 1);
 });
 
+test('upload accepts real video and audio files and says what each is', async (t) => {
+  const s = await start();
+  t.after(s.close);
+  const send = async (bytes: Uint8Array<ArrayBuffer>, type: string, name: string) => {
+    const f = new FormData();
+    f.append('image', new Blob([bytes], { type }), name);
+    return s.call('POST', '/api/media', f);
+  };
+  const mp4 = new Uint8Array([0, 0, 0, 0x18, ...Buffer.from('ftypisom'), 0, 0, 0, 0]);
+  const mp3 = new Uint8Array([...Buffer.from('ID3'), 4, 0, 0, 0, 0, 0, 0, 0, 0]);
+  const video = await send(mp4, 'video/mp4', 'clip.mp4');
+  assert.equal(video.status, 201);
+  const v = (await video.json()) as { url: string; type: string };
+  assert.equal(v.type, 'video');
+  assert.match(v.url, /\.mp4$/);
+  const audio = await send(mp3, 'audio/mpeg', 'son.mp3');
+  assert.equal(audio.status, 201);
+  assert.equal(((await audio.json()) as { type: string }).type, 'audio');
+  // a video seeks by asking for byte ranges
+  const part = await s.call('GET', v.url, undefined, { range: 'bytes=0-3' });
+  assert.equal(part.status, 206);
+  const list = (await (await s.call('GET', '/api/media')).json()) as { type: string }[];
+  assert.deepEqual(list.map((m) => m.type).sort(), ['audio', 'video']);
+  assert.equal((await send(mp3, 'video/mp4', 'faux.mp4')).status, 400);
+});
+
+test('an image over 8 MB is refused even though videos may be bigger', async (t) => {
+  const s = await start();
+  t.after(s.close);
+  const big = new Uint8Array(9 * 1024 * 1024);
+  big.set(PNG);
+  const f = new FormData();
+  f.append('image', new Blob([big], { type: 'image/png' }), 'big.png');
+  assert.equal((await s.call('POST', '/api/media', f)).status, 413);
+  assert.deepEqual(fs.readdirSync(path.join(s.dataDir, 'uploads')), []);
+});
+
 test('upload needs the admin cookie when a password is set', async (t) => {
   const s = await start({ adminPassword: 'x' });
   t.after(s.close);

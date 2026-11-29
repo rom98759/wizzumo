@@ -6,6 +6,7 @@ import { t } from '../../i18n/fr.ts';
 import { Shape, ansVars } from '../../ui/Shape.tsx';
 import { fieldError } from '../editor.ts';
 import { InlineNumber, InlineText } from './InlineText.tsx';
+import { MediaThumb, SoundIcon } from '../MediaPicker.tsx';
 import { listAdd, listMove, listRemove, listSet, toggleCorrect } from './model.ts';
 import c from './canvas.module.css';
 
@@ -36,7 +37,7 @@ export function TvSlide(props: SlideProps) {
   return (
     <div className={`${c.tv} ${readOnly ? c.readOnly : ''}`}>
       {q.type === 'content' ? (
-        <div className={`${sc.tv} ${sc.contentGrid} ${c.screen}`}>
+        <div className={`${sc.tv} ${sc.contentGrid} ${c.screen}`} data-media={q.media?.size}>
           <div className={`${sc.meta} num`}><span>{t.progress(index + 1, total)}</span><span>{t.editor.types.content}</span></div>
           <div className={sc.contentBody}>
             <h1 className={sc.q}>
@@ -49,7 +50,7 @@ export function TvSlide(props: SlideProps) {
           <SlideMedia {...props} />
         </div>
       ) : (
-        <div className={`${sc.tv} ${sc.qGrid} ${c.screen} ${c.qScreen}`}>
+        <div className={`${sc.tv} ${sc.qGrid} ${c.screen} ${c.qScreen}`} data-media={q.media?.size}>
           <div className={`${sc.meta} num`}>
             <span>{t.progress(index + 1, total)}</span>
             <span>{t.editor.types[q.type]}{pointsNote}</span>
@@ -82,9 +83,10 @@ export function TvSlide(props: SlideProps) {
 
 function SlideMedia({ q, readOnly, onImage }: SlideProps) {
   const [broken, setBroken] = useState<string | null>(null);
-  if (q.media) {
-    if (broken === q.media.url) {
-      // the message itself opens the picker: a broken image is fixed where it is seen
+  const m = q.media;
+  if (m) {
+    if (broken === m.url) {
+      // the message itself opens the picker: a broken media is fixed where it is seen
       if (readOnly) return <p className={c.mediaBroken}>{t.media.broken}</p>;
       return (
         <button className={`${c.addImage} ${c.mediaBroken}`} type="button" onClick={onImage}>
@@ -92,9 +94,18 @@ function SlideMedia({ q, readOnly, onImage }: SlideProps) {
         </button>
       );
     }
+    const full = m.size === 'full' && m.type !== 'audio';
     return (
-      <Act ro={readOnly} className={c.mediaBtn} type="button" tabIndex={readOnly ? -1 : 0} aria-label={t.media.change} onClick={onImage}>
-        <img className={c.media} src={q.media.url} alt="" onError={() => setBroken(q.media?.url ?? null)} />
+      <Act ro={readOnly} className={`${c.mediaBtn} ${full ? `${sc.mediaFull} ${c.mediaBtnFull}` : ''}`} type="button" tabIndex={readOnly ? -1 : 0} aria-label={t.media.change} onClick={onImage}>
+        {m.type === 'audio' ? (
+          <span className={sc.sound}>
+            <SoundIcon />
+            <span className={sc.soundLabel}>{t.tv.listen}</span>
+            <span className={sc.soundTrack} aria-hidden="true" />
+          </span>
+        ) : (
+          <MediaThumb media={m} className={c.media} />
+        )}
       </Act>
     );
   }

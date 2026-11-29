@@ -28,7 +28,8 @@ export function Stage({ view, socket }: { view: InGame; socket: KClient }) {
   return (
     <div className={s.stage} data-idle={hide}>
       <p className="sr-only" role="status">{live}</p>
-      <Screen view={view} key={`${view.phase}-${key}`} />
+      {/* reading and answering are one screen: a clip keeps playing when the answers open */}
+      <Screen view={view} key={`${view.phase === 'answering' ? 'reading' : view.phase}-${key}`} />
       <div className={s.stageBar}>
         <button className="btn btn-ghost" type="button" aria-pressed={view.muted} onClick={() => socket.emit('host:settings', { muted: !view.muted })}>
           {view.muted ? t.tv.unmute : t.tv.mute}

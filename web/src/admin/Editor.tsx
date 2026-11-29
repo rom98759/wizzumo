@@ -7,10 +7,10 @@ import { api } from '../net/api.ts';
 import type { AdminPage } from '../router.ts';
 import { ModeToggle } from '../ui/ModeToggle.tsx';
 import { useThemeStyles } from '../ui/useTheme.ts';
-import { describeIssue, editorHistoryReducer, issueId, forServer, isBlankSlide, issuesBySlide, newQuestion, visibleIssues, type Draft, type EditorAction } from './editor.ts';
+import { describeIssue, editorHistoryReducer, fieldError, issueId, forServer, isBlankSlide, issuesBySlide, newQuestion, visibleIssues, type Draft, type EditorAction } from './editor.ts';
 import { initHistory } from './history.ts';
 import { Check, SelectField } from './form.tsx';
-import { ImageField, MediaPicker } from './MediaPicker.tsx';
+import { MediaField, MediaPicker, withPicked } from './MediaPicker.tsx';
 import { SettingsPanel } from './SettingsPanel.tsx';
 import { FoldButton, SlideList } from './SlideList.tsx';
 import { PANELS_KEY, readPanels, type Panels } from './canvas/model.ts';
@@ -287,7 +287,7 @@ export function Editor({ id, go }: { id: string | null; go: (page: AdminPage, re
             onDuplicate={() => dispatch({ type: 'duplicate', index: selected })}
             onDelete={() => dispatch({ type: 'remove', index: selected })}
             onFold={() => fold('settings')}
-            image={<ImageField media={q.media} onChange={(media) => patch({ media })} />}
+            image={<MediaField media={q.media} name={`questions.${selected}.media`} startError={fieldError(shown, selected, 'media.start')} onChange={(media) => patch({ media })} />}
           />
         ) : (
           <div className={`${s.rail} ${s.railRight}`}>
@@ -301,8 +301,8 @@ export function Editor({ id, go }: { id: string | null; go: (page: AdminPage, re
       {picking && (
         <MediaPicker
           onClose={() => setPicking(false)}
-          onPick={(url) => {
-            patch({ media: { type: 'image', url } });
+          onPick={(p) => {
+            patch({ media: withPicked(q?.media ?? null, p) });
             setPicking(false);
           }}
         />

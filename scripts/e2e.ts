@@ -30,6 +30,8 @@ export type Tab = {
   size(w: number, h: number): Promise<void>;
   go(url: string): Promise<void>;
   eval<T = unknown>(expr: string): Promise<T>;
+  /** Like eval, but as if a person had just touched the page (lets media play with sound). */
+  touch<T = unknown>(expr: string): Promise<T>;
   shot(name: string): Promise<void>;
   close(): Promise<void>;
 };
@@ -71,6 +73,10 @@ export async function chrome(port: number): Promise<Tab> {
     },
     eval: async (expression) => {
       const r = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
+      return (r.result?.result as { value?: never } | undefined)?.value as never;
+    },
+    touch: async (expression) => {
+      const r = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true, userGesture: true });
       return (r.result?.result as { value?: never } | undefined)?.value as never;
     },
     shot: async (name) => {

@@ -86,10 +86,14 @@ Ouvre `/admin` (même mot de passe que `/host` s'il y en a un) :
 - **Mes quiz** : créer, modifier, dupliquer, supprimer, exporter en JSON, importer un fichier JSON,
   et « Jouer » pour lancer directement la partie sur la TV.
 - **Éditeur** en diaporama : vignettes à gauche (glisser pour réordonner), la vraie diapo au centre où tu
-  écris directement, réglages à droite (type, temps, points, image) ; panneaux repliables, aperçu TV ou
+  écris directement, réglages à droite (type, temps, points, média) ; panneaux repliables, aperçu TV ou
   téléphone, `Ctrl+Z` / `Ctrl+Maj+Z`. Le bouton « N problèmes » liste ce qui manque et mène au champ.
   Enregistrement automatique (une diapo encore vide n'est pas enregistrée et ne bloque pas le reste) ;
   si un autre onglet a enregistré entre-temps, tu choisis quelle version garder.
+- **Médias** : image, vidéo (MP4/WebM), son (MP3/OGG/WAV/M4A, pour un blind test) ou lien YouTube, en taille
+  normale, grande ou plein écran, avec un début d'extrait en secondes. La TV lance vidéo et son toute seule ;
+  si le navigateur refuse le son avant qu'on ait touché la TV, un bouton « Activer le son » apparaît.
+  YouTube demande internet sur la TV. Derrière un proxy, autoriser des envois jusqu'à 200 Mo.
 - **Historique** des 100 dernières parties terminées.
 
 Un quiz reste un simple fichier JSON dans `data/quizzes/`, modifiable à la main (relu à chaque partie,
@@ -115,7 +119,7 @@ pas besoin de redémarrer). Exemple complet : `examples/demo-tous-les-types.json
 ```
 
 Champs facultatifs par question : `timeLimit` et `readTime` (secondes), `points` (0, 1 ou 2),
-`media` (`{ "type": "image", "url": "…" }`), `shuffleAnswers`, `allowMultiple` (sondage). Thèmes :
+`media` (`{ "type": "image" | "video" | "audio" | "youtube", "url": "…", "size": "normal" | "large" | "full", "start": 0 }`), `shuffleAnswers`, `allowMultiple` (sondage). Thèmes :
 `neutre`, `plateau`, `kermesse`, `copie`, `stickers`. Un fichier invalide est ignoré ; pour savoir
 pourquoi, envoie-le à `POST /api/quizzes/import`, qui répond avec les erreurs en français.
 

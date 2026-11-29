@@ -70,7 +70,10 @@
   .lobby { grid-template-columns: 1fr; padding: var(--space-6) var(--space-5); }
   .lobbyBar { flex-wrap: wrap; }
 }
-.stage { height: 100dvh; display: grid; grid-template-rows: minmax(0, 1fr) auto; overflow: hidden; }
+.stage { position: relative; isolation: isolate; height: 100dvh; display: grid; grid-template-rows: minmax(0, 1fr) auto; overflow: hidden; }
+/* a full-screen media runs behind the control bar too: its controls get solid backgrounds */
+.stage:has([data-media='full']) .stageBar :global(.btn-ghost), .stage:has([data-media='full']) .keysHint { background: var(--surface); }
+.stage:has([data-media='full']) .keysHint { padding: var(--space-1) var(--space-3); border-radius: var(--radius-md); }
 .stageBar { position: relative; z-index: 1; display: flex; align-items: center; gap: var(--space-4); padding: 0 var(--space-8) var(--space-7); }
 .fading { flex: 1; display: flex; justify-content: flex-end; align-items: center; gap: var(--space-4); transition: opacity var(--dur-base) var(--ease-out); }
 /* hidden while the mouse rests, but back as soon as a control gets the keyboard focus */

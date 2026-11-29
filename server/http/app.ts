@@ -15,22 +15,45 @@ import { isLanHost, joinSuggestion, lanBase } from './joinUrl.ts';
 
 const LOGIN_LIMIT = 5;
 const LOGIN_WINDOW_MS = 60_000;
-const MAX_UPLOAD_BYTES = 8 * 1024 * 1024;
+const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
+const MAX_UPLOAD_BYTES = 200 * 1024 * 1024;
 // SVG is excluded on purpose: it can carry scripts
-const IMAGE_TYPES: Record<string, string> = {
-  'image/png': '.png',
-  'image/jpeg': '.jpg',
-  'image/gif': '.gif',
-  'image/webp': '.webp',
+const UPLOAD_TYPES: Record<string, { ext: string; kind: 'image' | 'video' | 'audio' }> = {
+  'image/png': { ext: '.png', kind: 'image' },
+  'image/jpeg': { ext: '.jpg', kind: 'image' },
+  'image/gif': { ext: '.gif', kind: 'image' },
+  'image/webp': { ext: '.webp', kind: 'image' },
+  'video/mp4': { ext: '.mp4', kind: 'video' },
+  'video/webm': { ext: '.webm', kind: 'video' },
+  'audio/mpeg': { ext: '.mp3', kind: 'audio' },
+  'audio/mp3': { ext: '.mp3', kind: 'audio' },
+  'audio/ogg': { ext: '.ogg', kind: 'audio' },
+  'audio/wav': { ext: '.wav', kind: 'audio' },
+  'audio/x-wav': { ext: '.wav', kind: 'audio' },
+  'audio/wave': { ext: '.wav', kind: 'audio' },
+  'audio/mp4': { ext: '.m4a', kind: 'audio' },
+  'audio/x-m4a': { ext: '.m4a', kind: 'audio' },
+  'audio/webm': { ext: '.weba', kind: 'audio' },
 };
+const KIND_OF_EXT: Record<string, 'image' | 'video' | 'audio'> = Object.fromEntries(Object.values(UPLOAD_TYPES).map((t) => [t.ext, t.kind]));
+const ascii = (b: Buffer, from: number, to: number) => b.subarray(from, to).toString('latin1');
+const isEbml = (b: Buffer) => b.subarray(0, 4).equals(Buffer.from('1a45dfa3', 'hex'));
+const isIsoMedia = (b: Buffer) => ascii(b, 4, 8) === 'ftyp';
 // What the first bytes of each accepted type must be: the declared type alone is the browser's word.
 const SIGNATURES: Record<string, (b: Buffer) => boolean> = {
   '.png': (b) => b.subarray(0, 8).equals(Buffer.from('89504e470d0a1a0a', 'hex')),
   '.jpg': (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff,
-  '.gif': (b) => ['GIF87a', 'GIF89a'].includes(b.subarray(0, 6).toString('latin1')),
-  '.webp': (b) => b.subarray(0, 4).toString('latin1') === 'RIFF' && b.subarray(8, 12).toString('latin1') === 'WEBP',
+  '.gif': (b) => ['GIF87a', 'GIF89a'].includes(ascii(b, 0, 6)),
+  '.webp': (b) => ascii(b, 0, 4) === 'RIFF' && ascii(b, 8, 12) === 'WEBP',
+  '.mp4': isIsoMedia,
+  '.m4a': isIsoMedia,
+  '.webm': isEbml,
+  '.weba': isEbml,
+  '.mp3': (b) => ascii(b, 0, 3) === 'ID3' || (b[0] === 0xff && ((b[1] ?? 0) & 0xe0) === 0xe0),
+  '.ogg': (b) => ascii(b, 0, 4) === 'OggS',
+  '.wav': (b) => ascii(b, 0, 4) === 'RIFF' && ascii(b, 8, 12) === 'WAVE',
 };
-const MEDIA_NAME = /^[0-9a-f-]{36}\.(png|jpg|gif|webp)$/;
+const MEDIA_NAME = /^[0-9a-f-]{36}\.(png|jpg|gif|webp|mp4|webm|mp3|ogg|wav|m4a|weba)$/;
 
 function readHead(file: string): Buffer {
   const fd = fs.openSync(file, 'r');
@@ -44,12 +67,15 @@ function readHead(file: string): Buffer {
 }
 
 // Inline styles stay allowed: React sets per-element style attributes (answer colours, scaled previews).
-// Images may come from any web address a quiz author pasted.
+// Images, videos and sounds may come from any web address a quiz author pasted.
 const CSP = [
   "default-src 'self'",
   "script-src 'self'",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: https: http:",
+  "media-src 'self' https: http:",
+  // YouTube videos play in the no-cookie player only; the TV needs internet for them.
+  "frame-src https://www.youtube-nocookie.com",
   "connect-src 'self'",
   "font-src 'self'",
   "object-src 'none'",
@@ -166,27 +192,32 @@ export function createApp({ cfg, quizzes, history, auth, rooms, screens }: AppDe
   const upload = multer({
     storage: multer.diskStorage({
       destination: uploadsDir,
-      filename: (_req, file, cb) => cb(null, `${randomUUID()}${IMAGE_TYPES[file.mimetype] ?? ''}`),
+      filename: (_req, file, cb) => cb(null, `${randomUUID()}${UPLOAD_TYPES[file.mimetype]?.ext ?? ''}`),
     }),
     limits: { fileSize: MAX_UPLOAD_BYTES, files: 1 },
-    fileFilter: (_req, file, cb) => cb(null, file.mimetype in IMAGE_TYPES),
+    fileFilter: (_req, file, cb) => cb(null, file.mimetype in UPLOAD_TYPES),
   });
+  // The form field is still called "image" although it now carries any media.
   app.post('/api/media', admin, upload.single('image'), (req, res) => {
-    if (!req.file) return void res.status(400).json({ error: 'image_type' });
-    if (!SIGNATURES[path.extname(req.file.filename)]?.(readHead(req.file.path))) {
-      fs.rmSync(req.file.path, { force: true });
-      return void res.status(400).json({ error: 'image_type' });
-    }
-    res.status(201).json({ url: `/uploads/${req.file.filename}` });
+    if (!req.file) return void res.status(400).json({ error: 'media_type' });
+    const ext = path.extname(req.file.filename);
+    const reject = (status: number, error: string) => {
+      fs.rmSync(req.file!.path, { force: true });
+      res.status(status).json({ error });
+    };
+    if (!SIGNATURES[ext]?.(readHead(req.file.path))) return reject(400, 'media_type');
+    const type = KIND_OF_EXT[ext]!;
+    if (type === 'image' && req.file.size > MAX_IMAGE_BYTES) return reject(413, 'limit_file_size');
+    res.status(201).json({ url: `/uploads/${req.file.filename}`, type });
   });
   app.get('/api/media', admin, (_req, res) => {
     const usage = quizzes.mediaUsage();
     const files = fs
       .readdirSync(uploadsDir)
-      .filter((f) => Object.values(IMAGE_TYPES).includes(path.extname(f)))
+      .filter((f) => path.extname(f) in KIND_OF_EXT)
       .map((f) => {
         const url = `/uploads/${f}`;
-        return { url, uploadedAt: fs.statSync(path.join(uploadsDir, f)).mtimeMs, usedBy: usage.get(url) ?? [] };
+        return { url, type: KIND_OF_EXT[path.extname(f)], uploadedAt: fs.statSync(path.join(uploadsDir, f)).mtimeMs, usedBy: usage.get(url) ?? [] };
       })
       .sort((a, b) => b.uploadedAt - a.uploadedAt);
     res.json(files);

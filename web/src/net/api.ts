@@ -4,7 +4,7 @@ import type { ValidationIssue } from '../../../shared/validation.ts';
 
 export type QuizSummary = { id: string; title: string; theme: ThemeId; questionCount: number; types: QuestionType[]; updatedAt: number };
 export type SessionInfo = { authRequired: boolean; authenticated: boolean };
-export type MediaItem = { url: string; uploadedAt: number; usedBy: string[] };
+export type MediaItem = { url: string; type: 'image' | 'video' | 'audio'; uploadedAt: number; usedBy: string[] };
 export type LiveGame = { code: string; quizTitle: string; phase: string; players: number; remotePath: string };
 export type HistoryEntry = {
   id: string;
@@ -64,7 +64,7 @@ export const api = {
   upload: (file: File) => {
     const form = new FormData();
     form.append('image', file);
-    return request<{ url: string }>('/api/media', { method: 'POST', body: form });
+    return request<{ url: string; type: 'image' | 'video' | 'audio' }>('/api/media', { method: 'POST', body: form });
   },
   deleteMedia: (url: string) => request<void>(`/api/media/${encodeURIComponent(url.split('/').pop() ?? '')}`, { method: 'DELETE' }),
   history: () => request<HistoryEntry[]>('/api/history'),

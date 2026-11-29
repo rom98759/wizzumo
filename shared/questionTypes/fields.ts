@@ -1,9 +1,12 @@
+import { MEDIA_SIZES, MEDIA_TYPES, youtubeId, type MediaSize, type MediaType } from '../media.ts';
 import type { Media } from '../quiz.ts';
 
 export type ValidationIssue = { path: string; message: string };
 export type Raw = Record<string, unknown>;
 
 export const LIMITS = {
+  /** seconds: a clip can start up to 10 hours in */
+  mediaStart: 36_000,
   title: 100,
   question: 200,
   option: 75,
@@ -104,13 +107,26 @@ export function reader(raw: Raw, path: string, issues: ValidationIssue[]) {
         return null;
       }
       const m = v as Raw;
-      if (m.type !== 'image') fail('media.type', 'Seules les images sont acceptées.');
+      const type = MEDIA_TYPES.includes(m.type as MediaType) ? (m.type as MediaType) : null;
+      if (!type) fail('media.type', 'Type de média inconnu (image, vidéo, son ou YouTube).');
       if (typeof m.url !== 'string' || m.url.trim().length === 0) {
-        fail('media.url', "L'adresse de l'image est obligatoire.");
+        fail('media.url', "L'adresse du média est obligatoire.");
         return null;
       }
-      if (m.url.length > LIMITS.url) fail('media.url', 'Adresse trop longue.');
-      return { type: 'image', url: m.url.trim() };
+      const url = m.url.trim();
+      if (url.length > LIMITS.url) fail('media.url', 'Adresse trop longue.');
+      else if (type === 'youtube' && !youtubeId(url)) fail('media.url', 'Lien YouTube non reconnu.');
+      let size: MediaSize = 'normal';
+      if (m.size !== undefined) {
+        if (MEDIA_SIZES.includes(m.size as MediaSize)) size = m.size as MediaSize;
+        else fail('media.size', 'Taille inconnue (normale, grande ou plein écran).');
+      }
+      let start = 0;
+      if (m.start !== undefined) {
+        if (typeof m.start === 'number' && Number.isInteger(m.start) && m.start >= 0 && m.start <= LIMITS.mediaStart) start = m.start;
+        else fail('media.start', `Début en secondes, entre 0 et ${LIMITS.mediaStart}.`);
+      }
+      return { type: type ?? 'image', url, size, start };
     },
   };
 }
