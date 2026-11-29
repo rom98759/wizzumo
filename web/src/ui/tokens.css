@@ -30,8 +30,13 @@
   /* the darker lip under the phone's big buttons, pressed flat when touched */
   --press-shade: oklch(0 0 0 / 0.18);
   --radius-xl: 20px;
+  /* page decor: one list per property, layer by layer (garlands, corners, stickers…) */
   --page-image: none;
   --page-size: auto;
+  --page-position: 0 0;
+  --page-repeat: repeat;
+  /* answer tiles shaped like objects (gift, balloon…): a fill on top of the colour, a shape, room kept free at the end */
+  --tile-image: none;
   /* ratio 1.25 */
   --step--1: 0.8rem; --step-0: 1rem; --step-1: 1.25rem; --step-2: 1.5625rem; --step-3: 1.953rem;
   --step-4: 2.441rem; --step-5: 3.052rem; --step-6: 3.815rem; --step-7: 4.768rem;

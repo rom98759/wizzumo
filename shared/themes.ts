@@ -1,4 +1,4 @@
-export const THEME_IDS = ['neutre', 'plateau', 'kermesse', 'copie', 'stickers'] as const;
+export const THEME_IDS = ['neutre', 'plateau', 'kermesse', 'copie', 'stickers', 'entreprise', 'tableau', 'trousse', 'noel', 'anniversaire', 'nouvelan', 'halloween', 'boite', 'arcade'] as const;
 export type ThemeId = (typeof THEME_IDS)[number];
 export const DEFAULT_THEME: ThemeId = 'neutre';
 

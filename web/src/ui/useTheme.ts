@@ -7,6 +7,15 @@ const LOADERS: Record<Exclude<ThemeId, 'neutre'>, () => Promise<unknown>> = {
   kermesse: () => import('./themes/kermesse.css'),
   copie: () => import('./themes/copie.css'),
   stickers: () => import('./themes/stickers.css'),
+  entreprise: () => import('./themes/entreprise.css'),
+  tableau: () => import('./themes/tableau.css'),
+  trousse: () => import('./themes/trousse.css'),
+  noel: () => import('./themes/noel.css'),
+  anniversaire: () => import('./themes/anniversaire.css'),
+  nouvelan: () => import('./themes/nouvelan.css'),
+  halloween: () => import('./themes/halloween.css'),
+  boite: () => import('./themes/boite.css'),
+  arcade: () => import('./themes/arcade.css'),
 };
 
 /**

@@ -3,8 +3,8 @@
 .tf { grid-template-columns: 1fr; }
 /* game-pad buttons: a darker lip at the bottom that flattens under the finger */
 .tile {
-  border: var(--tile-border); border-radius: var(--radius-xl); display: grid; place-items: center; align-content: center; gap: var(--space-3);
-  padding: var(--space-3); cursor: pointer; font: 700 var(--step-0) var(--font); line-height: 1.2; text-align: center;
+  border: var(--tile-border); border-radius: var(--tile-radius, var(--radius-xl)); display: grid; place-items: center; align-content: center; gap: var(--space-3);
+  padding: var(--space-3) var(--tile-end, var(--space-3)) var(--space-3) var(--space-3); cursor: pointer; font: 700 var(--step-0) var(--font); line-height: 1.2; text-align: center;
   box-shadow: var(--tile-shadow), inset 0 calc(-1 * var(--space-2)) 0 var(--press-shade);
   transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
   min-height: 88px; overflow-wrap: anywhere;

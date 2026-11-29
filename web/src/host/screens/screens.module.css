@@ -7,11 +7,11 @@
 
 .meta { display: flex; justify-content: space-between; gap: var(--space-6); color: var(--text-2); font-size: var(--step-1); font-weight: 600; }
 .metaQ { text-align: right; max-width: 60ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.q { font-family: var(--font-display); font-size: calc(var(--step-6) * var(--display-scale)); font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; text-wrap: balance; max-width: 28ch; }
+.q { font-family: var(--font-display); font-size: calc(var(--step-6) * var(--display-scale)); font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; text-wrap: balance; max-width: calc(28ch * var(--ch-fix, 1)); }
 /* long questions and answers step down the type scale (ui/fit.ts) instead of overflowing the screen */
 .q[data-fit='1'] { font-size: calc(var(--step-5) * var(--display-scale)); }
-.q[data-fit='2'] { font-size: calc(var(--step-4) * var(--display-scale)); line-height: 1.15; max-width: 40ch; }
-.q[data-fit='3'] { font-size: calc(var(--step-3) * var(--display-scale)); line-height: 1.2; letter-spacing: -0.01em; max-width: 52ch; }
+.q[data-fit='2'] { font-size: calc(var(--step-4) * var(--display-scale)); line-height: 1.15; max-width: calc(40ch * var(--ch-fix, 1)); }
+.q[data-fit='3'] { font-size: calc(var(--step-3) * var(--display-scale)); line-height: 1.2; letter-spacing: -0.01em; max-width: calc(52ch * var(--ch-fix, 1)); }
 .answers[data-fit='1'] .ans { font-size: var(--step-2); }
 .answers[data-fit='2'] .ans { font-size: var(--step-1); line-height: 1.25; }
 .answers[data-fit='3'] .ans { font-size: var(--step-0); line-height: 1.3; }
@@ -89,8 +89,8 @@
 .answers { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); align-content: start; }
 .ans {
   position: relative; overflow: hidden; isolation: isolate;
-  min-height: 96px; display: flex; align-items: center; gap: var(--space-5); padding: 0 var(--space-6);
-  background: var(--ans); color: var(--on-ans); border-radius: var(--radius-lg); border: var(--tile-border); box-shadow: var(--tile-shadow);
+  min-height: 96px; display: flex; align-items: center; gap: var(--space-5); padding: 0 var(--tile-end, var(--space-6)) 0 var(--space-6);
+  background: var(--ans); background-image: var(--tile-image); color: var(--on-ans); border-radius: var(--tile-radius, var(--radius-lg)); border: var(--tile-border); box-shadow: var(--tile-shadow);
   font-size: var(--step-3); font-weight: 700;
   transition: opacity var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out),
     background-color var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out);

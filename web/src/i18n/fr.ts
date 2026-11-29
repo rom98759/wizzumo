@@ -452,7 +452,7 @@ export const t = {
     unmute: 'Remettre le son',
   },
   mode: { toLight: 'Passer en mode clair', toDark: 'Passer en mode sombre' },
-  themes: { neutre: 'Neutre', plateau: 'Plateau télé', kermesse: 'Kermesse', copie: 'Copie corrigée', stickers: 'Stickers' },
+  themes: { neutre: 'Neutre', plateau: 'Plateau télé', kermesse: 'Kermesse', copie: 'Copie corrigée', stickers: 'Stickers', entreprise: 'Entreprise', tableau: 'École : tableau noir', trousse: 'École : trousse', noel: 'Noël', anniversaire: 'Anniversaire', nouvelan: 'Nouvel An', halloween: 'Halloween', boite: 'Boîte de nuit', arcade: 'Salle d’arcade' },
   admin: {
     questionN: (n: number) => `Question ${n}`,
     titleLabel: 'Titre',

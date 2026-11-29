@@ -90,6 +90,12 @@ npm run e2e          # vraie partie : serveur + Chrome headless TV/téléphone +
   (payload non-objet, champs manquants → ack `{ok:false,error}`).
 - Thèmes : presets de `shared/themes.ts` uniquement ; un thème = `web/src/ui/themes/<id>.css` qui redéfinit
   tous les tokens couleur + `--font-display` ; `tests/web/themes.test.ts` vérifie les contrastes.
+  14 thèmes (dont entreprise, tableau, trousse, noel, anniversaire, nouvelan, halloween, boite, arcade). Décor possible par thème :
+  `--page-image` / `--page-size` / `--page-position` / `--page-repeat` (une liste, couche par couche : guirlandes, fanions, coins, petits objets collés,
+  images dans `web/src/ui/themes/decor/`, tailles en px × `--decor-zoom`, posé par `HostApp` selon le zoom TV), un bandeau plus discret sous 700 px (`@media`),
+  tuiles de réponse en objets (`--tile-radius`, `--tile-image` appliqué par `tileVars` seulement aux vraies tuiles, `--tile-end` = place gardée à droite du texte),
+  `--ch-fix` quand la police est étroite (largeur du titre en `ch`). `ansVars` ne pose que `backgroundColor` (sinon il effacerait le décor des tuiles).
+  Garder les coins bas (au-dessus de la barre de l'animateur) et haut-droite pour de petits objets, jamais sur le texte.
 - Front : CSS Modules + tokens (`web/src/ui/tokens.css`), aucune valeur en dur ; textes uniquement dans
   `i18n/fr.ts` ; décisions de design dans `DESIGN.md`.
 

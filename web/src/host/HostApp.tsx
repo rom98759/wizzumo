@@ -30,6 +30,13 @@ type HostProps = { quiz: string | null; launch: LaunchOptions | null; join: stri
 /** Every TV screen is drawn for 1280×720 and enlarged as a whole on a bigger screen (zoom.ts). */
 export default function HostApp(props: HostProps) {
   const zoom = useTvZoom();
+  // the page decor of a theme (garlands, stickers) is sized in px at 1280×720 and follows the TV zoom
+  useEffect(() => {
+    document.body.style.setProperty('--decor-zoom', String(zoom));
+    return () => {
+      document.body.style.removeProperty('--decor-zoom');
+    };
+  }, [zoom]);
   return (
     <div style={{ zoom, '--tv-h': `calc(100dvh / ${zoom})`, '--tv-w': `calc(100vw / ${zoom})` } as CSSProperties}>
       <HostScreens {...props} />

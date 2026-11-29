@@ -1,0 +1,34 @@
+/* Boîte de nuit — deep violet, spotlight beams, a mirror ball, pink and cyan neon. */
+@import '@fontsource-variable/unbounded/index.css';
+
+[data-theme="boite"] {
+  color-scheme: dark;
+  --bg: oklch(0.16 0.04 295); --surface: oklch(0.21 0.045 295); --surface-2: oklch(0.26 0.05 295); --border: oklch(0.4 0.08 300);
+  --text: oklch(0.97 0.01 300); --text-2: oklch(0.83 0.04 300); --text-3: oklch(0.78 0.04 300);
+  --accent: oklch(0.76 0.2 340); --accent-hover: oklch(0.8 0.2 340); --accent-press: oklch(0.72 0.2 340); --accent-fg: oklch(0.16 0.04 295);
+  --success: oklch(0.82 0.16 150); --success-soft: oklch(0.3 0.08 160);
+  --danger: oklch(0.85 0.11 25); --danger-soft: oklch(0.3 0.08 20);
+  --ans-1: oklch(0.72 0.21 345); --on-ans-1: oklch(0.16 0.04 295);
+  --ans-2: oklch(0.83 0.13 205); --on-ans-2: oklch(0.16 0.04 295);
+  --ans-3: oklch(0.89 0.16 100); --on-ans-3: oklch(0.16 0.04 295);
+  --ans-4: oklch(0.55 0.21 295); --on-ans-4: oklch(0.98 0.01 300);
+  --focus: oklch(0.85 0.15 205);
+  --font-display: "Unbounded Variable", var(--font);
+  --display-scale: 0.78;
+  --tile-radius: 14px;
+  --tile-border: 1.5px solid oklch(1 0 0 / 0.35);
+  --tile-shadow: 0 0 18px oklch(0.76 0.2 340 / 0.45);
+  --page-image: url('./decor/e-ball.svg'), conic-gradient(from 200deg at 85% -10%, transparent 0 8deg, oklch(0.76 0.2 340 / 0.22) 8deg 16deg, transparent 16deg 30deg, oklch(0.83 0.13 205 / 0.2) 30deg 38deg, transparent 38deg 52deg, oklch(0.89 0.16 100 / 0.16) 52deg 60deg, transparent 60deg);
+  --page-size: calc(44px * var(--decor-zoom, 1)) auto, 100% 100%;
+  --page-position: right calc(6px * var(--decor-zoom, 1)) top calc(4px * var(--decor-zoom, 1)), 0 0;
+  --page-repeat: no-repeat, no-repeat;
+}
+/* phones keep the decor to a quiet band: the footer and the forms sit on the page itself */
+@media (max-width: 700px) {
+  [data-theme="boite"] {
+    --page-image: conic-gradient(from 200deg at 85% -10%, transparent 0 8deg, oklch(0.76 0.2 340 / 0.22) 8deg 16deg, transparent 16deg 30deg, oklch(0.83 0.13 205 / 0.2) 30deg 38deg, transparent 38deg 52deg, oklch(0.89 0.16 100 / 0.16) 52deg 60deg, transparent 60deg);
+    --page-size: 100% 100%;
+    --page-position: 0 0;
+    --page-repeat: no-repeat;
+  }
+}

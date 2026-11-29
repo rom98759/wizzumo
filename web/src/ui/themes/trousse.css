@@ -1,0 +1,34 @@
+/* Trousse — the pencil case: pencil-yellow stripes, thick felt-tip outlines, hard shadows. */
+@import '@fontsource/permanent-marker/latin-400.css';
+
+[data-theme="trousse"] {
+  color-scheme: light;
+  --bg: oklch(0.9 0.15 95); --surface: oklch(0.94 0.1 95); --surface-2: oklch(0.86 0.13 92); --border: oklch(0.2 0.03 60);
+  --text: oklch(0.2 0.03 60); --text-2: oklch(0.33 0.04 60); --text-3: oklch(0.38 0.04 60);
+  --accent: oklch(0.2 0.03 60); --accent-hover: oklch(0.28 0.03 60); --accent-press: oklch(0.34 0.03 60); --accent-fg: oklch(0.97 0.05 95);
+  --success: oklch(0.42 0.12 150); --success-soft: oklch(0.9 0.08 145);
+  --danger: oklch(0.45 0.18 28); --danger-soft: oklch(0.93 0.05 40);
+  --ans-1: oklch(0.78 0.12 15); --on-ans-1: oklch(0.2 0.03 60);
+  --ans-2: oklch(0.82 0.1 210); --on-ans-2: oklch(0.2 0.03 60);
+  --ans-3: oklch(0.97 0.03 95); --on-ans-3: oklch(0.2 0.03 60);
+  --ans-4: oklch(0.78 0.14 150); --on-ans-4: oklch(0.2 0.03 60);
+  --focus: oklch(0.35 0.15 260);
+  --font-display: "Permanent Marker", var(--font);
+  --display-scale: 1;
+  --tile-radius: 36px;
+  --tile-border: 3px solid oklch(0.2 0.03 60);
+  --tile-shadow: 4px 4px 0 oklch(0.2 0.03 60);
+  --page-image: url('./decor/e-pencil.svg'), url('./decor/e-sponge.svg'), repeating-linear-gradient(90deg, transparent 0 56px, oklch(0.82 0.15 85 / 0.55) 56px 60px);
+  --page-size: calc(44px * var(--decor-zoom, 1)) auto, calc(44px * var(--decor-zoom, 1)) auto, auto;
+  --page-position: right calc(6px * var(--decor-zoom, 1)) top calc(4px * var(--decor-zoom, 1)), right calc(6px * var(--decor-zoom, 1)) bottom calc(120px * var(--decor-zoom, 1)), 0 0;
+  --page-repeat: no-repeat, no-repeat, repeat;
+}
+/* phones keep the decor to a quiet band: the footer and the forms sit on the page itself */
+@media (max-width: 700px) {
+  [data-theme="trousse"] {
+    --page-image: repeating-linear-gradient(90deg, transparent 0 56px, oklch(0.82 0.15 85 / 0.55) 56px 60px);
+    --page-size: auto;
+    --page-position: 0 0;
+    --page-repeat: repeat;
+  }
+}

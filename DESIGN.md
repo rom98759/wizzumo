@@ -192,3 +192,10 @@ Source : `design/04-assemblage.html`. Les autres thèmes redéfinissent les mêm
   doigt sur une zone carrée avec un cercle repère, 6 encres, annuler le dernier trait / tout effacer, jauge d'encre ; il garde son propre papier clair
   (toute encre reste lisible), la couleur du joueur devient un anneau. Pas de gomme (annuler suffit). L'animateur peut remplacer un dessin
   par un emoji (↺ sur la pastille de la TV) et le joueur ne peut plus redessiner. Refusé : image envoyée (poids, modération).
+- Nouveaux thèmes (2026-11-29, « on garde tout ») : 9 ajoutés. Entreprise (sobre, bleu ardoise + un accent turquoise, aucun décor, validé tel quel).
+  École : « Tableau » (tableau vert, craie, cadre en bois, étoile / crayon / règle) et « Trousse » (rayures de crayon jaune, feutre épais, ombres dures).
+  Fêtes, une par fête, avec décor dessiné + réponses en objets : Noël (guirlande, neige qui tombe, paquets-cadeaux avec ruban), Anniversaire (fanions,
+  confettis, ballons), Nouvel An (bleu nuit et or, feux d'artifice, cartons Art déco), Halloween (toiles, chauves-souris, lune, slime).
+  Soirée : Boîte de nuit (faisceaux de projecteurs, boule à facettes, néons) et Salle d'arcade (police pixel, grille néon, lignes de balayage).
+  Retours de Romain qui ont guidé : « pas assez Noël / fête », « plus sympa et drôle » → décor et objets plutôt que simple changement de couleurs.
+  Sur téléphone (< 700 px) le décor se limite à un bandeau en haut pour ne pas gêner le pied de page et les formulaires.

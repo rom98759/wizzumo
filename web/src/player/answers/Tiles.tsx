@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { FIT, fitLevel, longest } from '../../ui/fit.ts';
 import { t } from '../../i18n/fr.ts';
-import { Shape, ansVars } from '../../ui/Shape.tsx';
+import { Shape, tileVars } from '../../ui/Shape.tsx';
 import { toggleChoice } from '../answer.ts';
 import s from './answers.module.css';
 
@@ -31,7 +31,7 @@ export function Tiles({ options, multi, compact, trueFalse, busy, onSubmit }: {
             key={i}
             type="button"
             className={`${s.tile} ${multi ? s.multi : ''}`}
-            style={ansVars(i)}
+            style={tileVars(i)}
             aria-pressed={selected.includes(i)}
             aria-label={compact ? label : undefined}
             disabled={busy && !multi}

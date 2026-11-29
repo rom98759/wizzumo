@@ -1,0 +1,33 @@
+/* Tableau — the classroom blackboard: green slate, coloured chalk, wooden frame, gold stars. */
+@import '@fontsource/gochi-hand/latin-400.css';
+
+[data-theme="tableau"] {
+  color-scheme: dark;
+  --bg: oklch(0.33 0.05 160); --surface: oklch(0.38 0.05 160); --surface-2: oklch(0.43 0.05 160); --border: oklch(0.6 0.04 160);
+  --text: oklch(0.97 0.01 100); --text-2: oklch(0.87 0.02 110); --text-3: oklch(0.82 0.02 110);
+  --accent: oklch(0.88 0.13 95); --accent-hover: oklch(0.91 0.12 95); --accent-press: oklch(0.84 0.13 95); --accent-fg: oklch(0.28 0.05 160);
+  --success: oklch(0.82 0.15 150); --success-soft: oklch(0.38 0.07 155);
+  --danger: oklch(0.86 0.1 25); --danger-soft: oklch(0.4 0.08 20);
+  --ans-1: oklch(0.86 0.1 20); --on-ans-1: oklch(0.26 0.05 160);
+  --ans-2: oklch(0.87 0.1 215); --on-ans-2: oklch(0.26 0.05 160);
+  --ans-3: oklch(0.91 0.12 95); --on-ans-3: oklch(0.26 0.05 160);
+  --ans-4: oklch(0.86 0.11 150); --on-ans-4: oklch(0.26 0.05 160);
+  --focus: oklch(0.9 0.12 95);
+  --font-display: "Gochi Hand", var(--font);
+  --display-scale: 1.25;
+  --radius-lg: 6px;
+  --tile-border: 2.5px dashed oklch(0.97 0.01 100 / 0.75);
+  --page-image: url('./decor/e-star.svg'), url('./decor/e-pencil.svg'), url('./decor/e-ruler.svg'), linear-gradient(oklch(0.48 0.09 62), oklch(0.48 0.09 62)), linear-gradient(oklch(0.48 0.09 62), oklch(0.48 0.09 62)), linear-gradient(oklch(0.48 0.09 62), oklch(0.48 0.09 62)), linear-gradient(oklch(0.48 0.09 62), oklch(0.48 0.09 62)), radial-gradient(ellipse at 30% 20%, oklch(1 0 0 / 0.08), transparent 60%), radial-gradient(ellipse at 80% 90%, oklch(1 0 0 / 0.06), transparent 50%);
+  --page-size: calc(44px * var(--decor-zoom, 1)) auto, calc(44px * var(--decor-zoom, 1)) auto, calc(44px * var(--decor-zoom, 1)) auto, 100% 14px, 100% 14px, 14px 100%, 14px 100%, 100% 100%, 100% 100%;
+  --page-position: right calc(6px * var(--decor-zoom, 1)) top calc(4px * var(--decor-zoom, 1)), right calc(6px * var(--decor-zoom, 1)) bottom calc(120px * var(--decor-zoom, 1)), left calc(6px * var(--decor-zoom, 1)) bottom calc(120px * var(--decor-zoom, 1)), 0 0, 0 100%, 0 0, 100% 0, 0 0, 0 0;
+  --page-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+}
+/* phones keep the decor to a quiet band: the footer and the forms sit on the page itself */
+@media (max-width: 700px) {
+  [data-theme="tableau"] {
+    --page-image: linear-gradient(oklch(0.48 0.09 62), oklch(0.48 0.09 62)), linear-gradient(oklch(0.48 0.09 62), oklch(0.48 0.09 62)), linear-gradient(oklch(0.48 0.09 62), oklch(0.48 0.09 62)), linear-gradient(oklch(0.48 0.09 62), oklch(0.48 0.09 62)), radial-gradient(ellipse at 30% 20%, oklch(1 0 0 / 0.08), transparent 60%), radial-gradient(ellipse at 80% 90%, oklch(1 0 0 / 0.06), transparent 50%);
+    --page-size: 100% 14px, 100% 14px, 14px 100%, 14px 100%, 100% 100%, 100% 100%;
+    --page-position: 0 0, 0 100%, 0 0, 100% 0, 0 0, 0 0;
+    --page-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+  }
+}

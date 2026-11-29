@@ -21,8 +21,11 @@ export function Shape({ index, className }: { index: number; className?: string 
 /** Options 5 and 6 reuse the first two colours; their shape tells them apart. */
 export const ansVars = (index: number) => {
   const n = (index % 4) + 1;
-  return { background: `var(--ans-${n})`, color: `var(--on-ans-${n})` };
+  return { backgroundColor: `var(--ans-${n})`, color: `var(--on-ans-${n})` };
 };
+
+/** ansVars plus the theme's tile fill (ribbon, gloss…): only for real answer buttons. */
+export const tileVars = (index: number) => ({ ...ansVars(index), backgroundImage: 'var(--tile-image)' });
 
 /** Same colours as CSS variables only, for parts that paint just a piece of themselves (vote bars). */
 export const ansColorVars = (index: number) => {

@@ -1,7 +1,7 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; }
 html, body, #root { height: 100%; }
 body {
-  background-color: var(--bg); background-image: var(--page-image); background-size: var(--page-size); background-attachment: fixed;
+  background-color: var(--bg); background-image: var(--page-image); background-size: var(--page-size); background-position: var(--page-position); background-repeat: var(--page-repeat); background-attachment: fixed;
   color: var(--text);
   font: 400 var(--step-0)/1.5 var(--font);
   -webkit-tap-highlight-color: transparent;

@@ -1,0 +1,20 @@
+/* Entreprise — a sober team meeting: slate blue, one teal accent, no decor. */
+@import '@fontsource-variable/manrope/index.css';
+
+[data-theme="entreprise"] {
+  color-scheme: light;
+  --bg: oklch(0.97 0.006 250); --surface: oklch(1 0 0); --surface-2: oklch(0.93 0.01 250); --border: oklch(0.86 0.015 250);
+  --text: oklch(0.25 0.04 255); --text-2: oklch(0.45 0.03 255); --text-3: oklch(0.5 0.03 255);
+  --accent: oklch(0.5 0.12 200); --accent-hover: oklch(0.46 0.12 200); --accent-press: oklch(0.42 0.11 200); --accent-fg: oklch(0.99 0 0);
+  --success: oklch(0.5 0.13 150); --success-soft: oklch(0.94 0.05 150);
+  --danger: oklch(0.52 0.19 25); --danger-soft: oklch(0.95 0.03 25);
+  --ans-1: oklch(0.45 0.1 255); --on-ans-1: oklch(0.99 0 0);
+  --ans-2: oklch(0.5 0.11 200); --on-ans-2: oklch(0.99 0 0);
+  --ans-3: oklch(0.78 0.1 85); --on-ans-3: oklch(0.25 0.04 255);
+  --ans-4: oklch(0.5 0.12 20); --on-ans-4: oklch(0.99 0 0);
+  --focus: oklch(0.45 0.15 250);
+  --font-display: "Manrope Variable", var(--font);
+  --display-scale: 1;
+  --radius-lg: 10px;
+  --shadow-1: 0 1px 3px oklch(0.3 0.04 255 / 0.12);
+}
