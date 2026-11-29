@@ -668,19 +668,17 @@ export class Game {
       results.set(p.id, { answered: !!rec, accuracy: acc, points: pts, elapsedMs: rec?.elapsedMs ?? null });
     }
     this.results = results;
-    if (scored) {
-      this.log.push({
-        n: this.log.length + 1,
-        question: q,
-        answers: [...this.answers].map(([playerId, rec]) => ({
-          playerId,
-          answer: rec.original,
-          accuracy: results.get(playerId)?.accuracy ?? 0,
-          points: results.get(playerId)?.points ?? 0,
-          elapsedMs: rec.elapsedMs,
-        })),
-      });
-    }
+    this.log.push({
+      n: scored ? this.log.filter((l) => l.n !== null).length + 1 : null,
+      question: q,
+      answers: [...this.answers].map(([playerId, rec]) => ({
+        playerId,
+        answer: rec.original,
+        accuracy: results.get(playerId)?.accuracy ?? 0,
+        points: results.get(playerId)?.points ?? 0,
+        elapsedMs: rec.elapsedMs,
+      })),
+    });
     if (teamBefore) this.teamGains = new Map(this.teamStandings().map((st) => [st.id, st.score - (teamBefore.get(st.id) ?? 0)]));
     if (scored) {
       const firstScored = this.scoredCount === 0;

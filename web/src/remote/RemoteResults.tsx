@@ -19,9 +19,13 @@ export function RemoteResults({ results, onShow }: { results: GameResults; onSho
           {results.questions.map((q, i) => (
             <li key={i}>
               <button type="button" onClick={() => onShow(i)}>
-                <span className={`${s.resN} num`}>{t.results.q(q.n)}</span>
+                <span className={`${s.resN} num`}>{q.opinion ? t.results.opinion[q.opinion.kind] : t.results.q(q.n ?? 0)}</span>
                 <span className={s.voteText}>{q.title}</span>
-                <span className={`${s.voteCount} num`} data-hard={q.right === 0}>{t.results.found(q.right, q.total)}</span>
+                {q.opinion ? (
+                  <span className={`${s.voteCount} num`}>{t.results.found(q.opinion.voters, q.total)}</span>
+                ) : (
+                  <span className={`${s.voteCount} num`} data-hard={q.right === 0}>{t.results.found(q.right, q.total)}</span>
+                )}
               </button>
             </li>
           ))}
@@ -31,10 +35,18 @@ export function RemoteResults({ results, onShow }: { results: GameResults; onSho
   }
   const q = results.questions[focus.question]!;
   return (
-    <section className={s.tally} aria-label={t.results.questionN(q.n)}>
+    <section className={s.tally} aria-label={q.opinion ? t.results.opinion[q.opinion.kind] : t.results.questionN(q.n ?? 0)}>
       <h2 className={s.label}>{t.results.focusTop(focus.question + 1, results.questions.length)}</h2>
       <p className={s.question}>{q.title}</p>
-      <p className={s.resRight}>✓ {shownText(q.correct, formatValue)}</p>
+      {q.correct && <p className={s.resRight}>✓ {shownText(q.correct, formatValue)}</p>}
+      {q.opinion?.kind === 'poll' && (
+        <ul className={s.who}>
+          {q.opinion.options.map((o, i) => (
+            <li key={i}><span className={s.voteText}>{o}</span><strong className="num">{q.opinion?.kind === 'poll' ? q.opinion.counts[i] : 0}</strong></li>
+          ))}
+        </ul>
+      )}
+      {q.opinion?.kind === 'cloud' && <p className={s.voteText}>{q.opinion.words.slice(0, 12).map((w) => `${w.text} (${w.count})`).join(' · ') || t.results.noWords}</p>}
       <ul className={s.who}>
         {focus.answers.map((a) => (
           <li key={a.id} data-status={a.cell === 'none' ? 'waiting' : a.cell}>

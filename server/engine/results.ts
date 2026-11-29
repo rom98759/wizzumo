@@ -1,10 +1,11 @@
-import type { AnswerShown, GameResults, ResultCell, ResultsAnswer, ResultsTitle } from '../../shared/protocol.ts';
+import type { AnswerShown, GameResults, OpinionShown, ResultCell, ResultsAnswer, ResultsTitle } from '../../shared/protocol.ts';
+import { groupWords } from '../../shared/cloud.ts';
 import { TRUE_FALSE_OPTIONS, type Answer } from '../../shared/quiz.ts';
 import type { AnswerableQuestion } from './game.ts';
 
-/** One scored question as it was played: `n` is its number among the scored questions, answers keep the quiz's own order. */
+/** One question as it was played: `n` is its number among the scored questions (null for an opinion question), answers keep the quiz's own order. */
 export type QuestionLog = {
-  n: number;
+  n: number | null;
   question: AnswerableQuestion;
   answers: { playerId: string; answer: Answer; accuracy: number; points: number; elapsedMs: number }[];
 };
@@ -28,7 +29,18 @@ export function shownAnswer(q: AnswerableQuestion, a: Answer): AnswerShown {
   return { kind: 'order', labels: labels(q, a.order) };
 }
 
-function correctAnswer(q: AnswerableQuestion): AnswerShown {
+function opinionOf(q: AnswerableQuestion, answers: QuestionLog['answers']): OpinionShown | null {
+  const voters = answers.length;
+  if (q.type === 'poll') {
+    const counts = q.options.map(() => 0);
+    for (const a of answers) if ('choices' in a.answer) for (const c of a.answer.choices) if (c in counts) counts[c]! += 1;
+    return { kind: 'poll', options: q.options.slice(), counts, voters };
+  }
+  if (q.type === 'word_cloud') return { kind: 'cloud', words: groupWords(answers.map((a) => ('words' in a.answer ? a.answer.words : []))), voters };
+  return null;
+}
+
+function correctAnswer(q: AnswerableQuestion): AnswerShown | null {
   switch (q.type) {
     case 'quiz':
       return { kind: 'choice', labels: labels(q, q.correct) };
@@ -41,11 +53,12 @@ function correctAnswer(q: AnswerableQuestion): AnswerShown {
     case 'order':
       return { kind: 'order', labels: q.items.slice() };
     case 'poll':
-      return { kind: 'choice', labels: [] };
     case 'word_cloud':
-      return { kind: 'text', text: '' };
+      return null;
   }
 }
+
+const isOpinion = (q: QuestionLog) => q.n === null;
 
 /** Results of a finished game, built from the questions as they were played. */
 export function buildResults(log: QuestionLog[], players: Player[], focus: number | null): GameResults {
@@ -54,6 +67,7 @@ export function buildResults(log: QuestionLog[], players: Player[], focus: numbe
   const rows = byRank.map((p) => ({
     ...p,
     cells: log.map((q): ResultCell => {
+      if (isOpinion(q)) return 'none';
       const a = q.answers.find((x) => x.playerId === p.id);
       return a ? cellOf(a.accuracy) : 'none';
     }),
@@ -65,11 +79,13 @@ export function buildResults(log: QuestionLog[], players: Player[], focus: numbe
     right: q.answers.filter((a) => a.accuracy > 0).length,
     total,
     correct: correctAnswer(q.question),
+    opinion: opinionOf(q.question, q.answers),
   }));
 
   const focused = focus !== null ? log[focus] : undefined;
   let focusView: GameResults['focus'] = null;
-  if (focused) {
+  if (focused && isOpinion(focused)) focusView = { question: focus!, answers: [] };
+  else if (focused) {
     const answered: ResultsAnswer[] = [];
     const missing: ResultsAnswer[] = [];
     for (const p of byRank) {
@@ -87,13 +103,14 @@ export function buildResults(log: QuestionLog[], players: Player[], focus: numbe
 
 function titles(log: QuestionLog[], questions: GameResults['questions'], rows: (Player & { cells: ResultCell[] })[]): ResultsTitle[] {
   const out: ResultsTitle[] = [];
-  if (questions.length >= 2) {
-    let hardest = 0;
+  if (questions.filter((q) => !q.opinion).length >= 2) {
+    let hardest = -1;
     questions.forEach((q, i) => {
-      if (q.right / q.total < questions[hardest]!.right / questions[hardest]!.total) hardest = i;
+      if (q.opinion) return;
+      if (hardest < 0 || q.right / q.total < questions[hardest]!.right / questions[hardest]!.total) hardest = i;
     });
-    const h = questions[hardest]!;
-    if (h.right < h.total) out.push({ kind: 'hardest', question: hardest, title: h.title, right: h.right, total: h.total });
+    const h = questions[hardest];
+    if (h && h.right < h.total) out.push({ kind: 'hardest', question: hardest, title: h.title, right: h.right, total: h.total });
   }
   let fastest: { p: Player; avgMs: number } | null = null;
   for (const p of rows) {
@@ -107,7 +124,8 @@ function titles(log: QuestionLog[], questions: GameResults['questions'], rows: (
   for (const p of rows) {
     let run = 0;
     let best = 0;
-    for (const c of p.cells) {
+    for (const [i, c] of p.cells.entries()) {
+      if (questions[i]!.opinion) continue;
       // a question left unanswered is not a wrong answer: it breaks the run
       run = c === 'wrong' ? run + 1 : 0;
       best = Math.max(best, run);

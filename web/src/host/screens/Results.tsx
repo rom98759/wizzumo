@@ -1,4 +1,5 @@
-import type { GameResults, ResultCell, ResultsTarget } from '../../../../shared/protocol.ts';
+import type { CSSProperties } from 'react';
+import type { GameResults, OpinionShown, ResultCell, ResultsTarget } from '../../../../shared/protocol.ts';
 import { formatPoints, formatSeconds } from '../../i18n/format.ts';
 import { t } from '../../i18n/fr.ts';
 import { formatValue } from '../../player/answer.ts';
@@ -6,11 +7,17 @@ import { Avatar } from '../../ui/Avatar.tsx';
 import { groupAnswers, shownText } from '../results.ts';
 import { FIT, fitLevel } from '../../ui/fit.ts';
 import { MediaThumb } from './Media.tsx';
+import { WordCloud } from './WordCloud.tsx';
+import { Shape, ansColorVars } from '../../ui/Shape.tsx';
 import s from './screens.module.css';
 
 /** What a TV can show without scrolling; the remote and the titles still use everyone. */
 const GRID_ROWS = 8;
 const LIST_MAX = 12;
+/** one line per player from here, two columns past DENSE_MAX: the whole room fits a TV, which cannot scroll */
+const ROOMY_MAX = 5;
+const DENSE_MAX = 8;
+const GROUPS_SHOWN = 8;
 /** past this, the grid's cells get smaller so every question still fits the width */
 const MANY_QUESTIONS = 14;
 const NAMES_SHOWN = 5;
@@ -31,27 +38,29 @@ export function Results({ quizTitle, results, onShow }: { quizTitle: string; res
 
 function Grid({ quizTitle, results, onShow }: { quizTitle: string; results: GameResults; onShow: Show }) {
   const { questions, players, titles } = results;
+  // opinion questions are pages of the walk-through, not columns: nobody was right or wrong
+  const cols = questions.flatMap((q, i) => (q.opinion ? [] : [{ q, i }]));
   return (
     <main className={`${s.tv} ${s.resGrid}`}>
       <div className={s.resHead}>
         <h1 className={s.resTitle}>{t.results.title}</h1>
-        <span className={s.resSub}>{t.results.sub(quizTitle, questions.length, players.length)}</span>
+        <span className={s.resSub}>{t.results.sub(quizTitle, cols.length, players.length)}</span>
       </div>
       <div className={s.resBody}>
         <div className={s.resTableWrap}>
-          <table className={`${s.resTable} num`} data-many={questions.length > MANY_QUESTIONS}>
+          <table className={`${s.resTable} num`} data-many={cols.length > MANY_QUESTIONS}>
             <colgroup>
               <col className={s.colRank} />
               <col className={s.colName} />
-              {questions.map((_, i) => <col key={i} />)}
+              {cols.map(({ i }) => <col key={i} />)}
               <col className={s.colPts} />
             </colgroup>
             <thead>
               <tr>
                 <th /><th />
-                {questions.map((q, i) => (
+                {cols.map(({ q, i }) => (
                   <th key={i} scope="col">
-                    <button className={s.resQ} type="button" aria-label={t.results.openQuestion(q.n, q.title)} title={q.title} onClick={() => onShow(i)}>{headerLabel(q.n, questions.length)}</button>
+                    <button className={s.resQ} type="button" aria-label={t.results.openQuestion(q.n ?? 0, q.title)} title={q.title} onClick={() => onShow(i)}>{headerLabel(q.n ?? 0, cols.length)}</button>
                   </th>
                 ))}
                 <th scope="col" className={s.resPtsHead}>{t.results.points}</th>
@@ -62,24 +71,25 @@ function Grid({ quizTitle, results, onShow }: { quizTitle: string; results: Game
                 <tr key={p.id} data-first={p.rank === 1}>
                   <td className={s.resRank}>{p.rank}</td>
                   <th scope="row" className={s.resName}><Avatar emoji={p.avatar} size="sm" /> {p.name}</th>
-                  {p.cells.map((c, i) => (
-                    <td key={i} className={s.resCell} data-cell={c} aria-label={t.results.cell[c]}>{MARK[c]}</td>
-                  ))}
+                  {cols.map(({ i }) => {
+                    const c = p.cells[i] ?? 'none';
+                    return <td key={i} className={s.resCell} data-cell={c} aria-label={t.results.cell[c]}>{MARK[c]}</td>;
+                  })}
                   <td className={s.resPts}>{formatPoints(p.score)}</td>
                 </tr>
               ))}
               {players.length > GRID_ROWS && (
                 <tr>
                   <td />
-                  <td colSpan={questions.length + 2} className={s.resMoreRow}>{t.results.morePlayers(players.length - GRID_ROWS)}</td>
+                  <td colSpan={cols.length + 2} className={s.resMoreRow}>{t.results.morePlayers(players.length - GRID_ROWS)}</td>
                 </tr>
               )}
             </tbody>
             <tfoot>
               <tr>
                 <td /><td />
-                {questions.map((q, i) => (
-                  <td key={i} data-hard={q.right === 0} title={t.results.found(q.right, q.total)}>{questions.length > MANY_QUESTIONS ? q.right : t.results.found(q.right, q.total)}</td>
+                {cols.map(({ q, i }) => (
+                  <td key={i} data-hard={q.right === 0} title={t.results.found(q.right, q.total)}>{cols.length > MANY_QUESTIONS ? q.right : t.results.found(q.right, q.total)}</td>
                 ))}
                 <td />
               </tr>
@@ -124,51 +134,34 @@ function Grid({ quizTitle, results, onShow }: { quizTitle: string; results: Game
 function Focus({ results, focus, onShow }: { results: GameResults; focus: NonNullable<GameResults['focus']>; onShow: Show }) {
   const q = results.questions[focus.question]!;
   const count = results.questions.length;
-  const fastest = focus.answers.find((a) => a.cell === 'right' || a.cell === 'partial');
+  const label = (x: GameResults['questions'][number]) => (x.opinion ? `${t.results.opinion[x.opinion.kind]} : ${x.title}` : t.results.openQuestion(x.n ?? 0, x.title));
   return (
     <main className={`${s.tv} ${s.resFocus}`}>
       <div className={s.resTop}>
         <span>{t.results.focusTop(focus.question + 1, count)}</span>
         <span className={s.resDots}>
           {results.questions.map((x, i) => (
-            <button key={i} type="button" className={s.resDot} aria-current={i === focus.question} aria-label={t.results.openQuestion(x.n, x.title)} onClick={() => onShow(i)} />
+            <button key={i} type="button" className={s.resDot} data-opinion={x.opinion !== null} aria-current={i === focus.question} aria-label={label(x)} onClick={() => onShow(i)} />
           ))}
         </span>
       </div>
       <div className={s.resCard}>
         <div className={s.resAsk}>
-          <MediaThumb media={q.media} className={s.resThumb} />
-          <p className={s.resKicker}>{t.results.questionN(q.n)}</p>
+          <div className={s.resKickRow}>
+            <MediaThumb media={q.media} className={s.resThumb} />
+            <p className={s.resKicker}>{q.opinion ? t.results.opinion[q.opinion.kind] : t.results.questionN(q.n ?? 0)}</p>
+          </div>
           <h1 className={s.resQuestion} data-fit={fitLevel(q.title, FIT.resultsQuestion)}>{q.title}</h1>
-          <p className={s.resRight} data-fit={fitLevel(shownText(q.correct, formatValue), FIT.resultsAnswer)}><span aria-hidden="true">✓</span> <span className="sr-only">{t.results.answer} :</span>{shownText(q.correct, formatValue)}</p>
-          <p className={`${s.resStat} num`}><strong>{t.results.found(q.right, q.total)}</strong> {t.results.foundLong}</p>
+          {q.correct && (
+            <p className={s.resRight} data-fit={fitLevel(shownText(q.correct, formatValue), FIT.resultsAnswer)}><span aria-hidden="true">✓</span> <span className="sr-only">{t.results.answer} :</span>{shownText(q.correct, formatValue)}</p>
+          )}
+          {q.opinion ? (
+            <p className={`${s.resStat} num`}><strong>{t.results.found(q.opinion.voters, q.total)}</strong> {t.results.answeredLong}</p>
+          ) : (
+            <p className={`${s.resStat} num`}><strong>{t.results.found(q.right, q.total)}</strong> {t.results.foundLong}</p>
+          )}
         </div>
-        {focus.answers.length > LIST_MAX ? (
-          <ul className={s.resAnswers}>
-            {groupAnswers(focus.answers, formatValue).map((g) => (
-              <li key={`${g.cell}${g.text}`} data-cell={g.cell} className={s.resGroup}>
-                <span className={s.resGiven}>{g.text ?? t.results.noAnswer}</span>
-                <span className={`${s.resCount} num`}>{t.results.players(g.names.length)}</span>
-                <span className={s.resNames}>{g.names.slice(0, NAMES_SHOWN).join(', ')}{g.names.length > NAMES_SHOWN ? ` ${t.results.moreNames(g.names.length - NAMES_SHOWN)}` : ''}</span>
-                <span className={s.resMark} aria-label={t.results.cell[g.cell]}>{MARK[g.cell]}</span>
-              </li>
-            ))}
-          </ul>
-        ) : (
-        <ul className={s.resAnswers}>
-          {focus.answers.map((a) => (
-            <li key={a.id} data-cell={a.cell}>
-              <span className={s.resWho}><Avatar emoji={a.avatar} size="sm" /><span className={s.ellipsis}>{a.name}</span></span>
-              <span className={s.resGiven}>{a.answer ? shownText(a.answer, formatValue) : t.results.noAnswer}</span>
-              <span className={`${s.resMeta} num`}>
-                {a.elapsedMs !== null && formatSeconds(a.elapsedMs)}
-                {a === fastest && <em> · {t.results.fastestPill}</em>}
-              </span>
-              <span className={s.resMark} aria-label={t.results.cell[a.cell]}>{MARK[a.cell]}</span>
-            </li>
-          ))}
-        </ul>
-        )}
+        {q.opinion ? <Opinion opinion={q.opinion} /> : <Answers answers={focus.answers} />}
       </div>
       <div className={s.resNav}>
         <button className="btn btn-secondary btn-lg" type="button" onClick={() => onShow(focus.question === 0 ? 'grid' : focus.question - 1)}>← {t.results.prev}</button>
@@ -177,6 +170,69 @@ function Focus({ results, focus, onShow }: { results: GameResults; focus: NonNul
         <Keys keys={t.results.keys} />
       </div>
     </main>
+  );
+}
+
+function Answers({ answers }: { answers: NonNullable<GameResults['focus']>['answers'] }) {
+  const fastest = answers.find((a) => a.cell === 'right' || a.cell === 'partial');
+  if (answers.length > LIST_MAX) {
+    const groups = groupAnswers(answers, formatValue);
+    const shown = groups.length > GROUPS_SHOWN ? groups.slice(0, GROUPS_SHOWN - 1) : groups;
+    return (
+      <ul className={s.resAnswers} data-density="dense">
+        {shown.map((g) => (
+          <li key={`${g.cell}${g.text}`} data-cell={g.cell} className={s.resGroup}>
+            <span className={s.resGiven}>{g.text ?? t.results.noAnswer}</span>
+            <span className={`${s.resCount} num`}>{t.results.players(g.names.length)}</span>
+            <span className={s.resNames}>{g.names.slice(0, NAMES_SHOWN).join(', ')}{g.names.length > NAMES_SHOWN ? ` ${t.results.moreNames(g.names.length - NAMES_SHOWN)}` : ''}</span>
+            <span className={s.resMark} aria-label={t.results.cell[g.cell]}>{MARK[g.cell]}</span>
+          </li>
+        ))}
+        {shown.length < groups.length && <li className={s.resMore}>{t.results.moreAnswers(groups.length - shown.length)}</li>}
+      </ul>
+    );
+  }
+  const density = answers.length <= ROOMY_MAX ? 'roomy' : answers.length <= DENSE_MAX ? 'dense' : 'two';
+  return (
+    <ul className={s.resAnswers} data-density={density}>
+      {answers.map((a) => (
+        <li key={a.id} data-cell={a.cell}>
+          <span className={s.resWho}><Avatar emoji={a.avatar} size="sm" /><span className={s.ellipsis}>{a.name}</span></span>
+          <span className={s.resGiven} title={a.answer ? shownText(a.answer, formatValue) : undefined}>{a.answer ? shownText(a.answer, formatValue) : t.results.noAnswer}</span>
+          {density !== 'two' && (
+            <span className={`${s.resMeta} num`}>
+              {a.elapsedMs !== null && formatSeconds(a.elapsedMs)}
+              {a === fastest && <em> · {t.results.fastestPill}</em>}
+            </span>
+          )}
+          <span className={s.resMark} aria-label={t.results.cell[a.cell]}>{MARK[a.cell]}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** An opinion question: the tally only, never who said what. */
+function Opinion({ opinion }: { opinion: OpinionShown }) {
+  if (opinion.kind === 'cloud') {
+    return <div className={s.resCloud}>{opinion.words.length > 0 ? <WordCloud words={opinion.words} /> : <p className={s.hintBig}>{t.results.noWords}</p>}</div>;
+  }
+  const max = Math.max(1, ...opinion.counts);
+  const top = Math.max(...opinion.counts);
+  return (
+    <ul className={`${s.resPoll} num`}>
+      {opinion.options.map((o, i) => {
+        const n = opinion.counts[i] ?? 0;
+        return (
+          <li key={i} style={ansColorVars(i)} data-top={n > 0 && n === top}>
+            <Shape index={i} className={s.resPollShape} />
+            <span className={s.resPollText}>{o}</span>
+            <span className={s.resPollCount}>{n}<span className="sr-only"> {t.results.votes(n)}</span></span>
+            <span className={s.resPollTrack} aria-hidden="true"><span style={{ '--w': n / max } as CSSProperties} /></span>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 

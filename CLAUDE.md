@@ -118,7 +118,7 @@ npm run e2e          # vraie partie : serveur + Chrome headless TV/téléphone +
 - Réponses libres : `shared/text.ts` `answerMatches` (ligatures œ/æ, sans espaces ni tirets, fautes tolérées : 0 sous 5
   caractères ou avec un chiffre, 1 jusqu'à 8, 2 au-delà ; émoji comparés tels quels). Égalités = même rang (1, 2, 2, 4).
 - Téléphone : le résultat (« Bien vu ! ») attend `revealDelayMs()` + 300 ms (`Held` dans `PlayerApp`) pour ne pas devancer la TV.
-- Résultats de fin : le moteur garde chaque question notée (`log`, réponses dans l'ordre du quiz) ; `server/engine/results.ts`
+- Résultats de fin : le moteur garde chaque question jouée (`log`, réponses dans l'ordre du quiz ; `n` = numéro parmi les notées, `null` pour un avis) ; les questions d'avis (sondage, nuage) sont des pages du défilement ←/→ avec leur décompte anonyme (`opinion`), jamais des colonnes de la grille ; détail : liste resserrée dès 6 joueurs, 2 colonnes dès 9, regroupée au-delà de 12 ; `server/engine/results.ts`
   construit la grille + titres drôles + la question ouverte ; `host:results` { show: 'podium' | 'grid' | n } (TV ou télécommande),
   vue podium `results` / `graded` ; jamais envoyé aux joueurs. Navigation pure : `web/src/host/results.ts`.
 - TV grand écran : tout `/host` est dessiné pour 1280×720 puis agrandi d'un bloc (`host/zoom.ts`, CSS `zoom` : ×1,5 en 1080p, ×3 en 4K, jamais < 1) ; dedans, pas de `vh`/`dvh` : utiliser `var(--tv-h)` (`--tv-h: 720px` dans les aperçus de l'éditeur).

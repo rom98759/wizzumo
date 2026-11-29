@@ -67,3 +67,31 @@ test('a focus out of range or an empty game gives nothing to show', () => {
   assert.equal(buildResults(log, players, 9).focus, null);
   assert.deepEqual(buildResults([], players, null).titles, []);
 });
+
+const poll: AnswerableQuestion = { ...base, type: 'poll', question: 'Ta ville préférée ?', options: ['Rome', 'Milan', 'Nice'], allowMultiple: true, shuffleAnswers: false } as AnswerableQuestion;
+const cloud: AnswerableQuestion = { ...base, type: 'word_cloud', question: 'Un mot pour l’Italie ?', maxWords: 2 } as AnswerableQuestion;
+const withOpinions: QuestionLog[] = [
+  log[0]!,
+  { n: null, question: poll, answers: [ans('a', { choices: [0, 2] }, 0, 1000), ans('b', { choices: [2] }, 0, 1200)] },
+  log[1]!,
+  { n: null, question: cloud, answers: [ans('a', { words: ['Pizza', 'Soleil'] }, 0, 900), ans('c', { words: ['pizza'] }, 0, 800)] },
+  log[2]!,
+];
+
+test('opinion questions are pages in the quiz order, with their tally in the quiz’s own words', () => {
+  const r = buildResults(withOpinions, players, null);
+  assert.deepEqual(r.questions.map((q) => [q.n, q.opinion?.kind ?? null]), [[1, null], [null, 'poll'], [3, null], [null, 'cloud'], [4, null]]);
+  assert.deepEqual(r.questions[1]!.opinion, { kind: 'poll', options: ['Rome', 'Milan', 'Nice'], counts: [1, 0, 2], voters: 2 });
+  assert.deepEqual(r.questions[3]!.opinion, { kind: 'cloud', words: [{ text: 'Pizza', count: 2 }, { text: 'Soleil', count: 1 }], voters: 2 });
+  assert.equal(r.questions[1]!.correct, null);
+  assert.deepEqual(r.players[0]!.cells, ['right', 'none', 'right', 'none', 'none']);
+});
+
+test('opinion questions change no title and never show who said what', () => {
+  assert.deepEqual(buildResults(withOpinions, players, null).titles, [
+    { kind: 'hardest', question: 4, title: 'Ville du sud ?', right: 0, total: 3 },
+    { kind: 'fastest', name: 'Léa', avatar: '🐱', avgMs: 1500 },
+    { kind: 'wrongStreak', name: 'Gérard', avatar: '🦊', count: 3 },
+  ]);
+  assert.deepEqual(buildResults(withOpinions, players, 1).focus, { question: 1, answers: [] });
+});

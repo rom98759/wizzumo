@@ -103,7 +103,12 @@ export type AnswerShown =
   | { kind: 'text'; text: string }
   | { kind: 'order'; labels: string[] };
 export type ResultCell = 'right' | 'partial' | 'wrong' | 'none';
-export type ResultsQuestion = { n: number; title: string; media: Media; right: number; total: number; correct: AnswerShown };
+/** What an opinion question (no right answer, no points) gave, anonymous; `voters` = players who answered. */
+export type OpinionShown =
+  | { kind: 'poll'; options: string[]; counts: number[]; voters: number }
+  | { kind: 'cloud'; words: { text: string; count: number }[]; voters: number };
+/** `n` numbers the scored questions only; an opinion question has `n: null`, `correct: null` and its tally in `opinion`. */
+export type ResultsQuestion = { n: number | null; title: string; media: Media; right: number; total: number; correct: AnswerShown | null; opinion: OpinionShown | null };
 export type ResultsAnswer = { id: string; name: string; avatar: string; answer: AnswerShown | null; cell: ResultCell; elapsedMs: number | null; points: number };
 export type ResultsTitle =
   | { kind: 'hardest'; question: number; title: string; right: number; total: number }

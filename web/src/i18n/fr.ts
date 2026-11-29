@@ -293,6 +293,11 @@ export const t = {
     morePlayers: (n: number) => `+ ${n} autre${n > 1 ? 's' : ''} joueur${n > 1 ? 's' : ''} (tout le détail sur la télécommande)`,
     players: (n: number) => `${n} joueur${n > 1 ? 's' : ''}`,
     moreNames: (n: number) => `+ ${n}`,
+    opinion: { poll: 'Sondage', cloud: 'Nuage de mots' } as Record<string, string>,
+    answeredLong: 'ont répondu',
+    votes: (n: number) => `${n} vote${n > 1 ? 's' : ''}`,
+    moreAnswers: (n: number) => `+ ${n} autre${n > 1 ? 's' : ''} réponse${n > 1 ? 's' : ''}`,
+    noWords: 'Personne n’a répondu.',
   },
   reactions: {
     label: 'Réagir sur la TV',

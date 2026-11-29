@@ -300,14 +300,14 @@ test('on the podium the TV can open the results grid, one question, then go back
   while (game.hostView().phase !== 'podium') game.next();
   assert.ok(game.showResults('grid'));
   const grid = hv(game, 'podium').results!;
-  assert.equal(grid.questions.length, 2, 'the poll is not graded');
-  assert.deepEqual(grid.players.find((p) => p.id === a)!.cells, ['right', 'none']);
+  assert.deepEqual(grid.questions.map((q) => [q.n, q.opinion?.kind ?? null]), [[1, null], [null, 'poll'], [2, null]], 'the poll is a page, between the two scored questions');
+  assert.deepEqual(grid.players.find((p) => p.id === a)!.cells, ['right', 'none', 'none']);
   assert.equal(grid.focus, null);
   assert.ok(game.showResults(0));
   assert.deepEqual(hv(game, 'podium').results!.focus!.answers.map((x) => x.cell), ['right', 'wrong']);
   const remote = game.remoteView();
   assert.equal(remote.phase === 'podium' ? remote.results?.focus?.question : null, 0, 'the remote follows');
-  assert.equal(remote.phase === 'podium' ? remote.graded : null, 2);
+  assert.equal(remote.phase === 'podium' ? remote.graded : null, 3);
   assert.equal(game.showResults(5), false, 'no such question');
   assert.ok(!JSON.stringify(pv(game, a, 'podium')).includes('"cells"'), 'phones never get it');
   assert.ok(game.showResults('podium'));
