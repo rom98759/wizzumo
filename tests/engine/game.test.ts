@@ -37,6 +37,8 @@ function anyAnswer(game: Game): Answer {
       return { words: ['chat'] };
     case 'scale':
       return { value: q.scale === '1-5' ? 1 : 0 };
+    case 'pin':
+      return { x: 0.5, y: 0.5 };
   }
 }
 
@@ -497,4 +499,39 @@ test('scale 0-10 takes 0 and 10', () => {
   game.next();
   assert.deepEqual(game.submitAnswer(a.playerId, 0, { value: 11 }, 0), { ok: false, error: 'shape' });
   assert.deepEqual(game.submitAnswer(a.playerId, 0, { value: 0 }, 0), { ok: true });
+});
+
+test('pin: players place a point on the board, scored by distance; the TV gets every pin farthest first, a phone only its own', () => {
+  // on a photo twice as wide as high, 5 % circle: full points within 5 % of the width
+  const { game, join } = setup(makeQuiz([Q.pin({ board: { kind: 'image', url: '/uploads/scene.jpg', ratio: 2 }, target: { x: 0.5, y: 0.5 } }), Q.quiz()]));
+  const a = join('Léa') as { playerId: string };
+  const b = join('Tom') as { playerId: string };
+  const c = join('Zoé') as { playerId: string };
+  game.next();
+  for (const bad of [{ x: 1.5, y: 0.5 }, { x: 0.5 }, { x: 'a', y: 0.5 }, { value: 3 }]) {
+    assert.deepEqual(game.submitAnswer(a.playerId, 0, bad as never, 0), { ok: false, error: 'shape' }, JSON.stringify(bad));
+  }
+  assert.deepEqual(game.submitAnswer(a.playerId, 0, { x: 0.52, y: 0.5 }, 0), { ok: true });
+  assert.deepEqual(game.submitAnswer(b.playerId, 0, { x: 0.5, y: 0.8 }, 0), { ok: true });
+  assert.deepEqual(game.submitAnswer(c.playerId, 0, { x: 0.9, y: 0.1 }, 0), { ok: true });
+  assert.equal(game.phase, 'reveal');
+  const v = game.hostView();
+  assert.ok(v.phase === 'reveal' && v.reveal.kind === 'pin');
+  assert.deepEqual(v.reveal.pins.map((p) => [p.playerId, p.distance]), [[c.playerId, 45], [b.playerId, 15], [a.playerId, 2]]);
+  assert.deepEqual([v.reveal.target, v.reveal.radius, v.reveal.unit], [{ x: 0.5, y: 0.5 }, 5, '%']);
+  const scores = Object.fromEntries(v.players.map((p) => [p.id, p.score]));
+  assert.ok(scores[a.playerId]! > scores[b.playerId]! && scores[b.playerId]! > 0, 'closer scores more');
+  assert.equal(scores[c.playerId], 0, 'too far: nothing');
+  const pv = game.playerView(b.playerId);
+  assert.ok(pv?.phase === 'reveal' && pv.reveal?.kind === 'pin');
+  assert.deepEqual(pv.reveal.pins.map((p) => p.playerId), [b.playerId]);
+});
+
+test('pin: while answering nobody sees the target', () => {
+  const { game, join } = setup(makeQuiz([Q.pin()]));
+  const a = join('Léa') as { playerId: string };
+  game.next();
+  assert.equal(game.phase, 'answering');
+  assert.ok(!JSON.stringify(game.hostView()).includes('target'));
+  assert.ok(!JSON.stringify(game.playerView(a.playerId)).includes('target'));
 });

@@ -7,6 +7,7 @@ import { useCountdown } from '../../ui/useCountdown.ts';
 import { slideShape } from '../slideShape.ts';
 import { Placed, useMediaLayout } from './Placed.tsx';
 import s from './screens.module.css';
+import { Board } from './Board.tsx';
 
 type Running = Extract<HostView, { phase: 'reading' | 'answering' }>;
 
@@ -30,6 +31,9 @@ export function Question({ view, timeLimitKey }: { view: Running; timeLimitKey: 
           </div>
         ))}
       </div>
+    ) : q.type === 'pin' ? (
+      // everybody looks at the same map while choosing on their phone
+      <Board board={q.board} className={s.qBoard} />
     ) : (
       q.type !== 'quiz' && q.type !== 'poll' && q.type !== 'true_false' && <p className={s.hintBig}>{t.tv.typeHint[q.type]}</p>
     );

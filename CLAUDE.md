@@ -14,7 +14,7 @@ Statut : refonte plans 1 et 2 fusionnée dans `main` (2026-11-28), premier jalon
 ## Architecture
 Aucune DB : parties en mémoire, quiz et historique en JSON dans `DATA_DIR` (défaut `data/`, ignoré par git).
 - `shared/` (importé par serveur et futur front) : `quiz.ts` (types de questions : quiz, true_false,
-  poll, content, slider, open, order, word_cloud, scale ; `Answer` ; `isOpinionType` = sondage / nuage / échelle, sans points ni classement), `validation.ts` (`validateQuiz`, seule porte
+  poll, content, slider, open, order, word_cloud, scale, pin ; `Answer` ; `isOpinionType` = sondage / nuage / échelle, sans points ni classement), `validation.ts` (`validateQuiz`, seule porte
   d'entrée des données de quiz), `scoring.ts`, `text.ts` (normalisation des réponses libres),
   `themes.ts` (presets fixes), `protocol.ts` (vues `HostView`/`PlayerView`, événements socket
   `ClientToServer`/`ServerToClient`, `Ack`).
@@ -130,5 +130,10 @@ npm run e2e          # vraie partie : serveur + Chrome headless TV/téléphone +
   (`tallyScale`, `scaleStats` : moyenne à 1 décimale, note la plus donnée, NPS = promoteurs 9–10 − détracteurs 0–6 en %), correction
   `{ kind: 'scale', counts }` ; TV : `screens/ScaleBars.tsx` (barres + moyenne ou NPS à droite, `narrow` = résumé au-dessus dans les résultats) ;
   téléphone : `answers/ScaleKeys.tsx` (colonne 5 → 1, ou pavé 4 × 3 pour 0–10, envoi au toucher) ; passifs NPS en `--text-3` (le `--ans-3` est vert dans certains thèmes).
+- Épingle (`pin`, notée) : fond = carte intégrée (`web/public/maps/{france,europe,monde}.svg`, générées par `scripts/build-maps.ts` depuis world-atlas, projection de `shared/pin.ts` : x ↔ longitude, y ↔ latitude) ou photo envoyée (`ratio` = largeur / hauteur) ;
+  réponse `{ x, y }` en 0..1 depuis le coin haut gauche ; `shared/pin.ts` : distance en km (haversine) sur une carte, en % de la largeur sur une photo,
+  points pleins dans le cercle `radius` puis dégressifs jusqu'à 4 × ; la cible n'est jamais envoyée avant la correction (`PublicQuestion` n'a que le fond), un téléphone ne reçoit que sa propre épingle ;
+  cible en `{lat, lon}` acceptée par le validateur sur une carte (MCP). TV : `screens/PinReveal.tsx` (épingles du plus loin au plus près en `PIN_DROP_MS` = 3 s au total, le téléphone attend autant via `revealDelayFor`) + `Board.tsx` ;
+  téléphone : `answers/PinPad.tsx` (mire fixe, carte qui glisse, pincer ou +/−, logique pure `pinView.ts`) ; éditeur : clic sur la carte place la réponse ; la photo compte dans `mediaUsage`.
 - Vues TV : les mises à jour « N ont répondu » sont groupées toutes les 250 ms (`HOST_UPDATE_MS`), les changements de phase partent tout de suite.
 - Tests réseau : les clients doivent répondre au `ping` (`ack(true)`), sinon le RTT reste à 0.

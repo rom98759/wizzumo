@@ -189,6 +189,9 @@ MIT, voir [LICENSE](LICENSE).
 
 ## Crédits
 
+Cartes de la question « épingle » (`web/public/maps/`) : contours de [Natural Earth](https://www.naturalearthdata.com)
+(domaine public) via [world-atlas](https://github.com/topojson/world-atlas) (licence ISC), dessinées par `scripts/build-maps.ts`.
+
 Musique de fond : 18 morceaux instrumentaux en **CC0** (domaine public), trouvés sur [OpenGameArt](https://opengameart.org),
 volumes égalisés et réencodés en Ogg Vorbis (`web/public/music/`, liste dans `shared/music.ts`). Merci à leurs auteurs :
 

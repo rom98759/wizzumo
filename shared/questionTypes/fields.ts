@@ -17,6 +17,8 @@ export const LIMITS = {
   cloudWord: 30,
   /** the word at either end of a scale (« Pas du tout », « Fan absolu ») */
   scaleLabel: 30,
+  /** the place a pin question is about (« Angoulême ») */
+  pinLabel: 60,
   openAccepted: 10,
   unit: 12,
   questions: 200,

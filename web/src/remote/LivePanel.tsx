@@ -27,7 +27,7 @@ export function LivePanel({ view, live, roster }: { view: HostView; live: Reveal
         </p>
       )}
       {roster && roster.length > 0 && <Roster roster={roster} />}
-      {q && tally && <Tally q={q} tally={tally} />}
+      {q && tally && <Tally q={q} tally={tally} players={view.players} />}
       {(view.phase === 'leaderboard' || (view.phase === 'podium' && !view.results) || view.phase === 'reveal') && <Top players={view.players} />}
       {view.phase === 'lobby' && view.players.length > 0 && (
         <ul className={s.lobbyPlayers} aria-label={t.lobby.playersLabel}>
@@ -40,7 +40,7 @@ export function LivePanel({ view, live, roster }: { view: HostView; live: Reveal
   );
 }
 
-function Tally({ q, tally }: { q: PublicQuestion; tally: Reveal | PollReveal }) {
+function Tally({ q, tally, players }: { q: PublicQuestion; tally: Reveal | PollReveal; players: PlayerEntry[] }) {
   if (tally.kind === 'choice' || tally.kind === 'poll') {
     const options = q.type === 'true_false' ? TRUE_FALSE_OPTIONS : 'options' in q ? q.options : [];
     const max = Math.max(1, ...tally.counts);
@@ -127,6 +127,23 @@ function Tally({ q, tally }: { q: PublicQuestion; tally: Reveal | PollReveal }) 
         ) : (
           stats.average !== null && <p className={`${s.muted} num`}>{t.remote.average(formatValue(stats.average))}</p>
         )}
+      </section>
+    );
+  }
+  if (tally.kind === 'pin') {
+    const closest = [...tally.pins].reverse().slice(0, 5);
+    return (
+      <section className={s.tally} aria-label={t.remote.liveVotes}>
+        <h2 className={s.label}>{t.remote.pinsLive(tally.pins.length)}</h2>
+        {closest.length === 0 && <p className={s.muted}>{t.remote.noAnswerYet}</p>}
+        <ul className={s.typed}>
+          {closest.map((p) => (
+            <li key={p.playerId}>
+              <span>{players.find((x) => x.id === p.playerId)?.name ?? ''}</span>
+              <span className="num">{t.tv.pinDistance(p.distance, tally.unit)}</span>
+            </li>
+          ))}
+        </ul>
       </section>
     );
   }

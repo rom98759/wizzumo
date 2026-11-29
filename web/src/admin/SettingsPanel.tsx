@@ -6,11 +6,15 @@ import { t } from '../i18n/fr.ts';
 import { fieldError } from './editor.ts';
 import { Check, NumberField, TextField } from './form.tsx';
 import { SCALES } from '../../../shared/scale.ts';
+import { MAPS, MAP_IDS, defaultRadius } from '../../../shared/pin.ts';
+
+/** circle sizes offered, as multiples of the board's default */
+const RADIUS_STEPS = [0.5, 1, 2] as const;
 import { FoldButton } from './SlideList.tsx';
 import { useConfirmFocus } from './useConfirmFocus.ts';
 import s from './editor.module.css';
 
-export const TYPE_ORDER: QuestionType[] = ['quiz', 'true_false', 'poll', 'slider', 'open', 'order', 'word_cloud', 'scale', 'content'];
+export const TYPE_ORDER: QuestionType[] = ['quiz', 'true_false', 'poll', 'slider', 'open', 'order', 'pin', 'word_cloud', 'scale', 'content'];
 const TIMES = [10, 20, 30, 60];
 const READ_TIMES = [0, 3, 5];
 
@@ -28,7 +32,7 @@ export function Pills<V extends string | number>({ label, value, options, format
   );
 }
 
-export function SettingsPanel({ q, index, total, issues, patch, setType, onMove, onDuplicate, onDelete, onFold, image }: {
+export function SettingsPanel({ q, index, total, issues, patch, setType, onMove, onDuplicate, onDelete, onFold, image, onBoardImage }: {
   q: Question;
   index: number;
   total: number;
@@ -40,6 +44,7 @@ export function SettingsPanel({ q, index, total, issues, patch, setType, onMove,
   onDelete: () => void;
   onFold: () => void;
   image: ReactNode;
+  onBoardImage: () => void;
 }) {
   const [confirm, setConfirm] = useState(false);
   const focus = useConfirmFocus(confirm);
@@ -88,8 +93,32 @@ export function SettingsPanel({ q, index, total, issues, patch, setType, onMove,
           <TextField name={`questions.${index}.high`} label={t.editor.scaleHigh} value={q.high} maxLength={LIMITS.scaleLabel} error={err('high')} onChange={(v) => patch({ high: v })} />
         </>
       )}
+      {q.type === 'pin' && (
+        <>
+          <Pills
+            label={t.editor.pinBoard}
+            value={q.board.kind === 'map' ? q.board.map : 'image'}
+            options={[...MAP_IDS, 'image'] as const}
+            format={(v) => t.editor.pinBoards[v] ?? v}
+            onChange={(v) => {
+              if (v === 'image') return onBoardImage();
+              // a new map: the right answer and the circle start again in the middle, at the map's size
+              patch({ board: { kind: 'map', map: v }, target: { x: 0.5, y: 0.5 }, radius: MAPS[v].radius });
+            }}
+          />
+          {q.board.kind === 'image' && <button className="btn btn-secondary btn-sm" type="button" onClick={onBoardImage}>{t.editor.pinChangeImage}</button>}
+          <Pills
+            label={t.editor.pinRadius}
+            value={q.radius}
+            options={RADIUS_STEPS.map((k) => defaultRadius(q.board) * k)}
+            format={(v) => t.tv.pinDistance(v, q.board.kind === 'map' ? 'km' : '%')}
+            onChange={(v) => patch({ radius: v })}
+          />
+          <TextField name={`questions.${index}.label`} label={t.editor.pinLabel} help={t.editor.pinLabelHelp} value={q.label} maxLength={LIMITS.pinLabel} error={err('label')} onChange={(v) => patch({ label: v })} />
+        </>
+      )}
       {q.type === 'poll' && <Check label={t.editor.allowMultiple} checked={q.allowMultiple} onChange={(v) => patch({ allowMultiple: v })} />}
-      {image}
+      {q.type !== 'pin' && image}
       <div className={s.slideActions}>
         {/* the same as dragging the thumbnail, for keyboards and fingers */}
         <div className={s.inlineBtns} role="group" aria-label={t.editor.moveSlide}>

@@ -120,6 +120,8 @@ export function botAnswer(v: Extract<PlayerView, { phase: 'answering' }>, n: num
       return { words: [['Plage', 'Montagne', 'Sieste'], ['plage', 'Apéro'], ['Soleil']][n % 3]! };
     case 'scale':
       return { value: q.scale === '1-5' ? [4, 5, 3, 4, 2][n % 5]! : [9, 10, 7, 6, 8][n % 5]! };
+    case 'pin':
+      return { x: [0.36, 0.42, 0.3, 0.55][n % 4]!, y: [0.58, 0.5, 0.66, 0.3][n % 4]! };
     default:
       return null;
   }

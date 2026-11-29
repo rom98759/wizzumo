@@ -1,5 +1,6 @@
 import type { PublicQuestion } from '../../../shared/protocol.ts';
 import { TRUE_FALSE_OPTIONS, type Answer } from '../../../shared/quiz.ts';
+import { t } from '../i18n/fr.ts';
 
 export function toggleChoice(selected: number[], i: number, multi: boolean): number[] {
   if (!multi) return [i];
@@ -23,7 +24,7 @@ export function moveItem(order: number[], from: number, dir: -1 | 1): number[] {
   return next;
 }
 
-export type DraftAnswer = { choices?: number[]; value?: number; text?: string; order?: number[]; words?: string[] };
+export type DraftAnswer = { choices?: number[]; value?: number; text?: string; order?: number[]; words?: string[]; point?: { x: number; y: number } };
 
 /** The answer to send, or null while the draft cannot be submitted. */
 export function buildAnswer(q: PublicQuestion, d: DraftAnswer): Answer | null {
@@ -46,6 +47,8 @@ export function buildAnswer(q: PublicQuestion, d: DraftAnswer): Answer | null {
     }
     case 'scale':
       return typeof d.value === 'number' ? { value: d.value } : null;
+    case 'pin':
+      return d.point ? { x: d.point.x, y: d.point.y } : null;
   }
 }
 
@@ -80,5 +83,6 @@ export function answerSummary(q: PublicQuestion, a: Answer): string {
   if ('value' in a) return q.type === 'slider' && q.unit ? `${formatValue(a.value)} ${q.unit}` : formatValue(a.value);
   if ('text' in a) return `« ${a.text.trim()} »`;
   if ('words' in a) return a.words.map((w) => `« ${w} »`).join(', ');
+  if ('x' in a) return t.answer.pinPlaced;
   return q.type === 'order' ? a.order.map((i) => q.items[i] ?? '?').join(' → ') : '';
 }

@@ -101,7 +101,7 @@ export function createQuizStore(dataDir: string, warn: (message: string) => void
     for (const { id } of list()) {
       const q = get(id);
       if (!q) continue;
-      for (const url of new Set(q.questions.flatMap((x) => (x.media ? [x.media.url] : [])))) usage.set(url, [...(usage.get(url) ?? []), q.title]);
+      for (const url of new Set(q.questions.flatMap((x) => [...(x.media ? [x.media.url] : []), ...(x.type === 'pin' && x.board.kind === 'image' ? [x.board.url] : [])]))) usage.set(url, [...(usage.get(url) ?? []), q.title]);
     }
     return usage;
   }

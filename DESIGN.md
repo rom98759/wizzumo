@@ -110,6 +110,9 @@ Source : `design/04-assemblage.html`. Les autres thèmes redéfinissent les mêm
   note (la plus donnée en accent), mots des extrémités dessous, carte à droite avec la moyenne géante « 3,8 / 5 » ou le score NPS signé
   (vert si > 0, rouge si < 0) et les trois groupes ; en 0–10 barres rouge (0–6) / gris `--text-3` (7–8) / vert (9–10). Téléphone :
   une grosse touche par note, envoi au toucher (5 en haut ; pavé 4 × 3 en 0–10, mots des extrémités sous le pavé).
+- Épingle sur carte / image (2026-11-29, piste **B · du plus loin au plus près** choisie pour la TV et le téléphone ; cartes intégrées, OpenStreetMap plus tard) :
+  TV = carte qui garde ses proportions, épingles (avatars) qui tombent du plus loin au plus près en 3 s avec liste des distances à droite, puis cercle vert,
+  nom de l'endroit et gagnant ; téléphone = mire fixe au centre, la carte glisse dessous, +/− ou deux doigts pour zoomer, bouton « Ici ! ».
 - Résultats de fin (2026-11-29) : les questions d'avis (sondage, nuage, échelle) sont des pages du défilement avec leur décompte
   anonyme, jamais des colonnes de la grille ; liste des joueurs sur une ligne dès 6, deux colonnes dès 9 (la TV ne défile pas).
 - Avatars : émojis pour l'instant (contenu, pas icône d'UI) ; personnalisation plus tard.

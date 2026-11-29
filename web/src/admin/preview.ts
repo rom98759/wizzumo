@@ -32,6 +32,8 @@ function shown(q: Scored): PublicQuestion {
       return { type: 'word_cloud', ...base, maxWords: q.maxWords, maxLength: LIMITS.cloudWord };
     case 'scale':
       return { type: 'scale', ...base, scale: q.scale, low: q.low, high: q.high };
+    case 'pin':
+      return { type: 'pin', ...base, board: q.board };
   }
 }
 
@@ -56,6 +58,8 @@ function correction(q: Scored): Reveal | PollReveal {
       return { kind: 'cloud', words: t.editor.cloudSample.map(([text, count]) => ({ text, count })) };
     case 'scale':
       return { kind: 'scale', counts: scaleSample(q.scale) };
+    case 'pin':
+      return { kind: 'pin', target: q.target, radius: q.radius, unit: q.board.kind === 'map' ? 'km' : '%', label: q.label, pins: [] };
   }
 }
 

@@ -1,6 +1,7 @@
 import type { AnswerShown, GameResults, OpinionShown, ResultCell, ResultsAnswer, ResultsTitle } from '../../shared/protocol.ts';
 import { groupWords } from '../../shared/cloud.ts';
 import { tallyScale } from '../../shared/scale.ts';
+import { pinDistance } from '../../shared/pin.ts';
 import { TRUE_FALSE_OPTIONS, type Answer } from '../../shared/quiz.ts';
 import type { AnswerableQuestion } from './game.ts';
 
@@ -23,6 +24,10 @@ function labels(q: AnswerableQuestion, indexes: number[]): string[] {
 }
 
 export function shownAnswer(q: AnswerableQuestion, a: Answer): AnswerShown {
+  if ('x' in a) {
+    const d = q.type === 'pin' ? pinDistance(q.board, a, q.target) : { value: 0, unit: '' };
+    return { kind: 'value', value: d.value, unit: d.unit };
+  }
   if ('choices' in a) return { kind: 'choice', labels: labels(q, a.choices) };
   if ('value' in a) return { kind: 'value', value: a.value, unit: q.type === 'slider' ? q.unit : '' };
   if ('text' in a) return { kind: 'text', text: a.text.trim() };
@@ -54,6 +59,8 @@ function correctAnswer(q: AnswerableQuestion): AnswerShown | null {
       return { kind: 'text', text: q.accepted[0] ?? '' };
     case 'order':
       return { kind: 'order', labels: q.items.slice() };
+    case 'pin':
+      return { kind: 'text', text: q.label };
     case 'poll':
     case 'word_cloud':
     case 'scale':

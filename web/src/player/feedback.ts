@@ -32,6 +32,8 @@ export function correctText(q: PublicQuestion, reveal: Reveal | null): string | 
       return reveal.accepted[0] ?? null;
     case 'order':
       return q.type === 'order' ? reveal.correctOrder.map((i) => q.items[i]).join(' → ') : null;
+    case 'pin':
+      return reveal.label || null;
     case 'cloud':
     case 'scale':
       return null;

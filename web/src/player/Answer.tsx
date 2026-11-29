@@ -11,6 +11,7 @@ import { OpenText } from './answers/OpenText.tsx';
 import { Order } from './answers/Order.tsx';
 import { Words } from './answers/Words.tsx';
 import { ScaleKeys } from './answers/ScaleKeys.tsx';
+import { PinPad } from './answers/PinPad.tsx';
 import { Slider } from './answers/Slider.tsx';
 import { Tiles } from './answers/Tiles.tsx';
 import { Phone, TimerRing } from './Phone.tsx';
@@ -54,6 +55,7 @@ export function Answer({ view, socket, compact, onSent }: {
       {q.type === 'slider' && <Slider min={q.min} max={q.max} step={q.step} unit={q.unit} busy={busy} onSubmit={(value) => send({ value })} />}
       {q.type === 'open' && <OpenText maxLength={q.maxLength} busy={busy} onSubmit={(text) => send({ text })} />}
       {q.type === 'order' && <Order items={q.items} busy={busy} onSubmit={(order) => send({ order })} />}
+      {q.type === 'pin' && <PinPad board={q.board} busy={busy} onSubmit={(point) => send({ point })} />}
       {q.type === 'scale' && <ScaleKeys scale={q.scale} low={q.low} high={q.high} busy={busy} onSubmit={(value) => send({ value })} />}
       {q.type === 'word_cloud' && <Words max={q.maxWords} maxLength={q.maxLength} busy={busy} onSubmit={(words) => send({ words })} />}
       {error && <p className={s.error} role="alert">{error}</p>}

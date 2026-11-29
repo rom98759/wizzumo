@@ -109,3 +109,14 @@
 .scaleKey:disabled { cursor: default; opacity: 0.6; }
 .scaleKey:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 .scaleEnds { display: flex; justify-content: space-between; gap: var(--space-3); color: var(--text-2); font-size: var(--step--1); font-weight: 600; }
+
+/* pin: the board slides under a fixed crosshair */
+.pinFrame { position: relative; flex: 1; min-height: 260px; overflow: hidden; border-radius: var(--radius-xl); background: var(--surface-2); touch-action: none; user-select: none; cursor: grab; }
+.pinBoard { position: absolute; max-width: none; pointer-events: none; }
+.pinCross { position: absolute; left: 50%; top: 50%; width: 48px; height: 48px; transform: translate(-50%, -50%); pointer-events: none; }
+.pinCross::before, .pinCross::after { content: ''; position: absolute; background: var(--accent); box-shadow: 0 0 0 2px var(--bg); border-radius: 2px; }
+.pinCross::before { left: 50%; top: 0; width: 4px; height: 100%; transform: translateX(-50%); }
+.pinCross::after { top: 50%; left: 0; height: 4px; width: 100%; transform: translateY(-50%); }
+.pinZoom { position: absolute; right: var(--space-2); bottom: var(--space-2); display: grid; gap: var(--space-2); }
+.pinZoom .step { width: 48px; height: 48px; font-size: var(--step-2); }
+.pinHint { color: var(--text-2); font-size: var(--step--1); text-align: center; }

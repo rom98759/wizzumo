@@ -5,6 +5,8 @@ import { Placed, useMediaLayout } from '../../host/screens/Placed.tsx';
 import { WordCloud } from '../../host/screens/WordCloud.tsx';
 import { ScaleBars } from '../../host/screens/ScaleBars.tsx';
 import { scaleSample } from '../preview.ts';
+import { Board, BoardSvg } from '../../host/screens/Board.tsx';
+import { boardRatio, radiusOnBoard } from '../../../../shared/pin.ts';
 import { FIT, fitLevel, longest } from '../../ui/fit.ts';
 import { isOpinionType, type Question } from '../../../../shared/quiz.ts';
 import { LIMITS, type ValidationIssue } from '../../../../shared/validation.ts';
@@ -93,7 +95,7 @@ export function TvSlide(props: SlideProps) {
                     onChange={(v) => props.patch({ question: v })}
                   />
                 </h1>
-                {!q.media && !readOnly && <AddMedia onImage={props.onImage} />}
+                {!q.media && !readOnly && q.type !== 'pin' && <AddMedia onImage={props.onImage} />}
               </>
             }
             below={<Answers {...props} />}
@@ -307,6 +309,30 @@ function Answers(props: SlideProps) {
           <ListError message={err('accepted')} readOnly={readOnly} />
         </div>
       );
+    case 'pin': {
+      const tx = q.target.x * boardRatio(q.board) * 100;
+      const ty = q.target.y * 100;
+      // a click on the board puts the right answer there
+      const place = (e: PointerEvent<HTMLDivElement>) => {
+        if (readOnly) return;
+        const r = e.currentTarget.getBoundingClientRect();
+        const clamp = (v: number) => Math.min(1, Math.max(0, v));
+        patch({ target: { x: clamp((e.clientX - r.left) / r.width), y: clamp((e.clientY - r.top) / r.height) } });
+      };
+      return (
+        <div className={c.pinEdit}>
+          <Board board={q.board} className={c.pinBoard}>
+            <div className={c.pinClick} onPointerDown={place} role={readOnly ? undefined : 'button'} aria-label={readOnly ? undefined : t.editor.pinPlace} />
+            <BoardSvg board={q.board}>
+              <circle className={sc.pinZone} cx={tx} cy={ty} r={radiusOnBoard(q.board, q.radius) * 100} />
+              <circle className={sc.pinTarget} cx={tx} cy={ty} r={1.4} />
+            </BoardSvg>
+          </Board>
+          {!readOnly && <p className={c.caption}>{t.editor.pinHint}</p>}
+          <ListError message={err('target') ?? err('board.url')} readOnly={readOnly} />
+        </div>
+      );
+    }
     case 'scale':
       // what the TV will look like once the players have voted: made-up votes, faded, with a caption
       return (

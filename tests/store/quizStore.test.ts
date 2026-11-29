@@ -131,10 +131,17 @@ test('examples are valid quizzes', () => {
     assert.ok(r.ok, `${f}: ${JSON.stringify(!r.ok && r.issues)}`);
     if (f.startsWith('demo')) {
       const types = new Set(r.quiz.questions.map((q) => q.type));
-      assert.deepEqual([...types].sort(), ['content', 'open', 'order', 'poll', 'quiz', 'scale', 'slider', 'true_false', 'word_cloud']);
+      assert.deepEqual([...types].sort(), ['content', 'open', 'order', 'pin', 'poll', 'quiz', 'scale', 'slider', 'true_false', 'word_cloud']);
       assert.ok(r.quiz.questions.length >= 9);
     } else {
       assert.ok(r.quiz.questions.length >= 10);
     }
   }
+});
+
+test('a photo used as the board of a pin question counts as used, so it cannot be deleted', () => {
+  const store = createQuizStore(tmp());
+  const r = store.create({ title: 'Épingles', questions: [{ type: 'pin', question: 'Où est Céline ?', board: { kind: 'image', url: '/uploads/scene.jpg', ratio: 1.5 }, target: { x: 0.2, y: 0.3 } }] });
+  assert.ok(r.ok);
+  assert.deepEqual(store.mediaUsage().get('/uploads/scene.jpg'), ['Épingles']);
 });

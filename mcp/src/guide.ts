@@ -29,6 +29,11 @@ Slide types ("type" field):
 - "scale": opinion on a scale, no right answer, no points. "scale": "1-5" (default) or "0-10" (NPS: the TV shows the net
   promoter score), "low"/"high": optional words under the smallest/largest value (max ${LIMITS.scaleLabel} chars,
   e.g. "Pas du tout" / "Fan absolu"). The TV shows one bar per value and the average.
+- "pin": place a pin on a map or a photo, scored by distance. "board": {"kind":"map","map":"france"|"europe"|"monde"}
+  or {"kind":"image","url":"/uploads/…","ratio": width/height}; "target": on a map {"lat":45.65,"lon":0.16} (or {"x","y"} in 0-1
+  from the top left, the only form for a photo); "radius": full points within it (km on a map, default france 50 / europe 200 /
+  monde 800; % of the width on a photo, default 5), then fewer up to 4× that distance; "label": the place's name (max ${LIMITS.pinLabel}
+  chars), shown with the answer. Maps cover lon -5.6…10 lat 41.2…51.3 (france), lon -25…45 lat 34…72 (europe), the world (monde).
 - "order": put items in order. "items": 3-6 strings listed in the CORRECT order (the game shuffles them).
 - "content": an information slide between questions, no answer. "title" (max ${LIMITS.contentTitle} chars), "body" (max ${LIMITS.body} chars),
   "media"; needs at least a title, a body or an image. No question/timeLimit/points.

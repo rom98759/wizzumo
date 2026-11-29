@@ -7,7 +7,7 @@ const LONG_FIT = 2;
 type Slide =
   | { type: 'content'; title: string; body: string }
   | { type: 'quiz' | 'poll'; question: string; options: readonly string[] }
-  | { type: 'true_false' | 'slider' | 'open' | 'order' | 'word_cloud' | 'scale'; question: string };
+  | { type: 'true_false' | 'slider' | 'open' | 'order' | 'word_cloud' | 'scale' | 'pin'; question: string };
 
 /** What a slide shows besides its media, for the automatic placement (works on quiz data and on game views). */
 export function slideShape(q: Slide): SlideShape {

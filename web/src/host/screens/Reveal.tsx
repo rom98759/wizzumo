@@ -9,6 +9,7 @@ import { cloudSizes, revealDelayMs, rulerRows, sliderPercent } from '../reveal.t
 import { Fact } from './Fact.tsx';
 import { WordCloud } from './WordCloud.tsx';
 import { ScaleBars } from './ScaleBars.tsx';
+import { PinRevealView } from './PinReveal.tsx';
 import { MediaThumb } from './Media.tsx';
 import { choiceOptions } from './Question.tsx';
 import s from './screens.module.css';
@@ -48,6 +49,8 @@ function RevealBody({ q, reveal, shown, players }: { q: PublicQuestion; reveal: 
   switch (reveal.kind) {
     case 'cloud':
       return <WordCloud words={reveal.words} />;
+    case 'pin':
+      return q.type === 'pin' ? <PinRevealView board={q.board} reveal={reveal} players={players} /> : null;
     case 'scale':
       return q.type === 'scale' ? <ScaleBars scale={q.scale} low={q.low} high={q.high} counts={reveal.counts} /> : null;
     case 'choice':

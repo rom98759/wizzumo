@@ -11,6 +11,7 @@ import { describeIssue, editorHistoryReducer, fieldError, issueId, forServer, is
 import { initHistory } from './history.ts';
 import { Check, SelectField } from './form.tsx';
 import { MediaField, MediaPicker, withPicked } from './MediaPicker.tsx';
+import { IMAGE_RADIUS } from '../../../shared/pin.ts';
 import { SettingsPanel } from './SettingsPanel.tsx';
 import { FoldButton, SlideList } from './SlideList.tsx';
 import { PANELS_KEY, readPanels, type Panels } from './canvas/model.ts';
@@ -45,6 +46,7 @@ export function Editor({ id, go }: { id: string | null; go: (page: AdminPage, re
   const [restore, setRestore] = useState<LocalDraft | null>(null);
   const [view, setView] = useState<'tv' | 'phone'>('tv');
   const [picking, setPicking] = useState(false);
+  const [pickingBoard, setPickingBoard] = useState(false);
   const [panels, setPanels] = useState<Panels>(() => readPanels(localStorage.getItem(PANELS_KEY)));
   const fold = (key: keyof Panels) => {
     const next = { ...panels, [key]: !panels[key] };
@@ -290,6 +292,7 @@ export function Editor({ id, go }: { id: string | null; go: (page: AdminPage, re
             onDuplicate={() => dispatch({ type: 'duplicate', index: selected })}
             onDelete={() => dispatch({ type: 'remove', index: selected })}
             onFold={() => fold('settings')}
+            onBoardImage={() => setPickingBoard(true)}
             image={<MediaField media={q.media} name={`questions.${selected}.media`} startError={fieldError(shown, selected, 'media.start')} onChange={(media) => patch({ media })} />}
           />
         ) : (
@@ -310,6 +313,19 @@ export function Editor({ id, go }: { id: string | null; go: (page: AdminPage, re
       )}
       {launching && save.savedId && (
         <LaunchDialog quizTitle={draft.title} offerScreens onLaunch={async (o, join, screen) => { const error = await startGame(save.savedId!, o, join, screen); if (!error) setLaunching(false); return error; }} onClose={() => setLaunching(false)} />
+      )}
+      {pickingBoard && (
+        <MediaPicker
+          onClose={() => setPickingBoard(false)}
+          onPick={(p) => {
+            setPickingBoard(false);
+            if (p.type !== 'image') return;
+            // the board keeps the photo's shape: measure it before using it
+            const img = new Image();
+            img.onload = () => img.naturalHeight > 0 && patch({ board: { kind: 'image', url: p.url, ratio: Math.round((img.naturalWidth / img.naturalHeight) * 1000) / 1000 }, target: { x: 0.5, y: 0.5 }, radius: IMAGE_RADIUS });
+            img.src = p.url;
+          }}
+        />
       )}
       {picking && (
         <MediaPicker

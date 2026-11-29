@@ -5,6 +5,7 @@ import * as choice from './questionTypes/choice.ts';
 import * as slider from './questionTypes/slider.ts';
 import * as open from './questionTypes/open.ts';
 import * as order from './questionTypes/order.ts';
+import * as pin from './pin.ts';
 
 export { answerKey, normalizeText } from './text.ts';
 
@@ -28,6 +29,8 @@ export function accuracy(q: Question, a: Answer): number {
       return open.accuracy(q, a);
     case 'order':
       return order.accuracy(q, a);
+    case 'pin':
+      return pin.accuracy(q, a);
     case 'poll':
     case 'word_cloud':
     case 'scale':

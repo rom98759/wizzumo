@@ -19,6 +19,7 @@ export const Q = {
   open: (extra: Record<string, unknown> = {}) => ({ type: 'open', question: 'Animal ?', accepted: ['Chat'], ...fast, ...extra }),
   cloud: (extra: Record<string, unknown> = {}) => ({ type: 'word_cloud', question: 'Un mot pour Céline ?', ...fast, ...extra }),
   scale: (extra: Record<string, unknown> = {}) => ({ type: 'scale', question: 'Tu aimes Céline ?', low: 'Pas du tout', high: 'Fan absolue', ...fast, ...extra }),
+  pin: (extra: Record<string, unknown> = {}) => ({ type: 'pin', question: 'Où est Angoulême ?', board: { kind: 'map', map: 'france' }, target: { x: 0.4, y: 0.6 }, label: 'Angoulême', ...fast, ...extra }),
   order: (extra: Record<string, unknown> = {}) => ({ type: 'order', question: 'Trier', items: ['un', 'deux', 'trois'], ...fast, ...extra }),
 };
 

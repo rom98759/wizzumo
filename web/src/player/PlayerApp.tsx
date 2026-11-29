@@ -19,7 +19,7 @@ import { screenAnnouncement, screenKey } from '../ui/screen.ts';
 import { useScreenChange } from '../ui/useScreenChange.ts';
 import { useOnline } from '../ui/useOnline.ts';
 import { Closed, Status } from './Status.tsx';
-import { revealDelayMs } from '../host/reveal.ts';
+import { revealDelayFor } from '../host/reveal.ts';
 
 const session = createSession(sessionStorage);
 
@@ -124,7 +124,7 @@ function PlayerScreen({ view, socket, onLeave }: { view: PlayerView; socket: Ret
     case 'reveal':
       // the TV first grows the vote bars, then lights the right answer: the phone must not tell before it
       return view.result.answered ? (
-        <Held key={view.progress.index} ms={revealDelayMs() + PHONE_LAG_MS} waiting={sentScreen(view.progress, view.me)}>
+        <Held key={view.progress.index} ms={revealDelayFor(view.question.type) + PHONE_LAG_MS} waiting={sentScreen(view.progress, view.me)}>
           <Result view={view} />
         </Held>
       ) : (

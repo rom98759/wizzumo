@@ -36,6 +36,14 @@
       "timeLimit": 30
     },
     {
+      "type": "pin",
+      "question": "Où se trouve Angoulême, capitale de la BD ?",
+      "board": { "kind": "map", "map": "france" },
+      "target": { "lat": 45.6484, "lon": 0.1562 },
+      "label": "Angoulême",
+      "timeLimit": 30
+    },
+    {
       "type": "scale",
       "question": "Ce quiz te plaît jusqu’ici ?",
       "scale": "1-5",

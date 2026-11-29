@@ -1,6 +1,7 @@
 import type { Media, Question, QuestionType, Quiz } from '../../../shared/quiz.ts';
 import type { ValidationIssue } from '../../../shared/validation.ts';
 import { t } from '../i18n/fr.ts';
+import { MAPS } from '../../../shared/pin.ts';
 import { initHistory, record, redo, undo, type History } from './history.ts';
 
 export type Draft = Omit<Quiz, 'id'>;
@@ -26,6 +27,8 @@ export function newQuestion(type: QuestionType, from: Common = COMMON): Question
       return { type, ...from, items: ['', '', ''] };
     case 'word_cloud':
       return { type, ...from, points: 0, maxWords: 3 };
+    case 'pin':
+      return { type, ...from, board: { kind: 'map', map: 'france' }, target: { x: 0.5, y: 0.5 }, radius: MAPS.france.radius, label: '' };
     case 'scale':
       return { type, ...from, points: 0, scale: '1-5', low: t.editor.scaleLowDefault, high: t.editor.scaleHighDefault };
     case 'content':

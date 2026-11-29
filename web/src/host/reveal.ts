@@ -1,6 +1,13 @@
 // Also loaded by node tests, where there is no DOM.
 const g = globalThis as { matchMedia?: (q: string) => { matches: boolean } };
-export const revealDelayMs = (): number => (g.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 0 : 1200);
+const reduced = () => !!g.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+export const revealDelayMs = (): number => (reduced() ? 0 : 1200);
+
+/** Pins drop farthest first over this fixed time, so a phone knows when the TV is done without counting them. */
+export const PIN_DROP_MS = 3000;
+export const pinStepMs = (count: number): number => (count > 0 ? PIN_DROP_MS / count : 0);
+/** When the TV shows the answer: after the suspense, and for a pin after the last pin has dropped. */
+export const revealDelayFor = (type: string): number => revealDelayMs() + (type === 'pin' && !reduced() ? PIN_DROP_MS : 0);
 
 export function sliderPercent(v: number, min: number, max: number): number {
   if (max <= min) return 0;

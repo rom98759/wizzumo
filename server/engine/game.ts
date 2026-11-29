@@ -4,6 +4,7 @@ import type { Award, Fact, GameMode, HostView, Phase, RemoteView, PlayerEntry, P
 import { LIMITS } from '../../shared/validation.ts';
 import { accuracy, answeredElapsedMs, isScored, points } from '../../shared/scoring.ts';
 import { isOnScale } from '../../shared/scale.ts';
+import { isPoint } from '../../shared/pin.ts';
 import type { Clock } from './clock.ts';
 import { sanitizeAvatar, sanitizeColor, sanitizeName } from './names.ts';
 import { MAX_TEAMS, TEAM_PRESETS, teamScore, type Team } from './teams.ts';
@@ -850,5 +851,7 @@ export function toOriginal(open: OpenQuestion, answer: Answer): Answer | null {
     }
     case 'scale':
       return 'value' in answer && isOnScale(q.scale, answer.value) ? { value: answer.value } : null;
+    case 'pin':
+      return 'x' in answer && isPoint(answer) ? { x: answer.x, y: answer.y } : null;
   }
 }

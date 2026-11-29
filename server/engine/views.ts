@@ -23,6 +23,7 @@ import type { AnswerRecord, OpenQuestion, QuestionResult } from './game.ts';
 import { playerLine } from './lines.ts';
 import { groupWords } from '../../shared/cloud.ts';
 import { tallyScale } from '../../shared/scale.ts';
+import { pinDistance } from '../../shared/pin.ts';
 
 const LEADERBOARD_TOP = 5;
 const PODIUM_TOP = 3;
@@ -79,6 +80,8 @@ export function publicQuestion(q: Exclude<Question, ContentSlide>, display: numb
       return { type: 'word_cloud', ...base, maxWords: q.maxWords, maxLength: LIMITS.cloudWord };
     case 'scale':
       return { type: 'scale', ...base, scale: q.scale, low: q.low, high: q.high };
+    case 'pin':
+      return { type: 'pin', ...base, board: q.board };
   }
 }
 
@@ -150,6 +153,14 @@ export function computeReveal(s: Pick<ViewSource, 'open' | 'answers' | 'results'
       return { kind: 'cloud', words: groupWords([...s.answers.values()].map((rec) => ('words' in rec.original ? rec.original.words : []))) };
     case 'scale':
       return { kind: 'scale', counts: tallyScale(q.scale, [...s.answers.values()].flatMap((rec) => ('value' in rec.original ? [rec.original.value] : []))) };
+    case 'pin': {
+      const pins: { playerId: string; x: number; y: number; distance: number }[] = [];
+      for (const [playerId, rec] of s.answers) {
+        if ('x' in rec.original) pins.push({ playerId, x: rec.original.x, y: rec.original.y, distance: pinDistance(q.board, rec.original, q.target).value });
+      }
+      pins.sort((a, b) => b.distance - a.distance);
+      return { kind: 'pin', target: q.target, radius: q.radius, unit: q.board.kind === 'map' ? 'km' : '%', label: q.label, pins };
+    }
   }
 }
 
@@ -157,6 +168,7 @@ function playerReveal(full: Reveal | PollReveal | null, playerId: string): Revea
   if (!full || full.kind === 'poll') return null;
   if (full.kind === 'choice') return { ...full, pickedBy: full.pickedBy.map(() => []) };
   if (full.kind === 'slider') return { ...full, values: full.values.filter((v) => v.playerId === playerId) };
+  if (full.kind === 'pin') return { ...full, pins: full.pins.filter((p) => p.playerId === playerId) };
   return full;
 }
 

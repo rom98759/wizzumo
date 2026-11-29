@@ -101,3 +101,10 @@ test('a scale question is an opinion page with its count per value', () => {
   const r = buildResults([log[0]!, { n: null, question: scale, answers: [ans('a', { value: 4 }, 0, 900), ans('b', { value: 4 }, 0, 800), ans('c', { value: 1 }, 0, 700)] }], players, null);
   assert.deepEqual(r.questions[1]!.opinion, { kind: 'scale', scale: '1-5', low: 'Bof', high: 'Fan', counts: [1, 0, 0, 2, 0], voters: 3 });
 });
+
+test('a pin question shows each answer as its distance and the place as the right answer', () => {
+  const pin = { ...base, type: 'pin', question: 'Où est Angoulême ?', board: { kind: 'image', url: '/u.jpg', ratio: 1 }, target: { x: 0.5, y: 0.5 }, radius: 5, label: 'Angoulême' } as AnswerableQuestion;
+  const r = buildResults([{ n: 1, question: pin, answers: [ans('a', { x: 0.5, y: 0.6 }, 0.5, 900)] }], players, 0);
+  assert.deepEqual(r.questions[0]!.correct, { kind: 'text', text: 'Angoulême' });
+  assert.deepEqual(r.focus!.answers[0]!.answer, { kind: 'value', value: 10, unit: '%' });
+});

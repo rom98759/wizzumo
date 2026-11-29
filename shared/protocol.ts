@@ -1,4 +1,4 @@
-import type { Answer, ContentSlide, Media, Scale } from './quiz.ts';
+import type { Answer, ContentSlide, Media, PinBoard, Scale } from './quiz.ts';
 import type { ThemeId } from './themes.ts';
 
 export type Phase = 'lobby' | 'reading' | 'answering' | 'reveal' | 'leaderboard' | 'content' | 'podium';
@@ -13,7 +13,9 @@ export type PublicQuestion =
   | { type: 'open'; question: string; media: Media; maxLength: number }
   | { type: 'order'; question: string; media: Media; items: string[] }
   | { type: 'word_cloud'; question: string; media: Media; maxWords: number; maxLength: number }
-  | { type: 'scale'; question: string; media: Media; scale: Scale; low: string; high: string };
+  | { type: 'scale'; question: string; media: Media; scale: Scale; low: string; high: string }
+  /** the board only: the target stays on the server until the reveal */
+  | { type: 'pin'; question: string; media: Media; board: PinBoard };
 
 /** Indices are in display order. */
 export type Reveal =
@@ -24,7 +26,9 @@ export type Reveal =
   /** everyone's words, grouped (shared/cloud.ts); public: the whole room sees the cloud */
   | { kind: 'cloud'; words: { text: string; count: number }[] }
   /** how many picked each value of the scale, in scale order (shared/scale.ts derives average and NPS) */
-  | { kind: 'scale'; counts: number[] };
+  | { kind: 'scale'; counts: number[] }
+  /** every pin, farthest first (the TV drops them in that order); a phone gets only its own */
+  | { kind: 'pin'; target: { x: number; y: number }; radius: number; unit: 'km' | '%'; label: string; pins: { playerId: string; x: number; y: number; distance: number }[] };
 export type PollReveal = { kind: 'poll'; counts: number[]; pickedBy: string[][] };
 
 export type PlayerEntry = {

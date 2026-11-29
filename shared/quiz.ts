@@ -31,6 +31,11 @@ export type SliderQuestion = Base & {
 export type OpenQuestion = Base & { type: 'open'; accepted: string[] };
 /** no right answer: every player sends up to `maxWords` words, the TV draws them as a cloud */
 export type WordCloudQuestion = Base & { type: 'word_cloud'; maxWords: 1 | 2 | 3 };
+export type MapId = 'france' | 'europe' | 'monde';
+/** what the players pin on: a built-in map (distances in km) or a photo (`ratio` = width / height, distances in % of its width) */
+export type PinBoard = { kind: 'map'; map: MapId } | { kind: 'image'; url: string; ratio: number };
+/** place a pin: `target` in 0..1 of the board from its top left; full points within `radius` (km or %), `label` names the place */
+export type PinQuestion = Base & { type: 'pin'; board: PinBoard; target: { x: number; y: number }; radius: number; label: string };
 export type Scale = '1-5' | '0-10';
 /** no right answer: every player gives a value on the scale; `low`/`high` = optional words at both ends ; 0-10 = NPS */
 export type ScaleQuestion = Base & { type: 'scale'; scale: Scale; low: string; high: string };
@@ -46,7 +51,8 @@ export type Question =
   | OpenQuestion
   | OrderQuestion
   | WordCloudQuestion
-  | ScaleQuestion;
+  | ScaleQuestion
+  | PinQuestion;
 export type QuestionType = Question['type'];
 export type ScoredQuestion = Exclude<Question, ContentSlide>;
 
@@ -58,7 +64,7 @@ export type Quiz = {
   questions: Question[];
 };
 
-export type Answer = { choices: number[] } | { value: number } | { text: string } | { order: number[] } | { words: string[] };
+export type Answer = { choices: number[] } | { value: number } | { text: string } | { order: number[] } | { words: string[] } | { x: number; y: number };
 
 /** Questions that ask for an opinion: no right answer, no points, no leaderboard after them. */
 export const OPINION_TYPES = ['poll', 'word_cloud', 'scale'] as const;
