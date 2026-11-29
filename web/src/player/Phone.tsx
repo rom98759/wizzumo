@@ -37,7 +37,7 @@ export function Phone({ progress, right, me, game = false, children }: { progres
       {children}
       {me && (
         <footer className={`${s.foot} num`}>
-          <span className={s.me}><Avatar emoji={me.avatar} size="sm" />{me.name}</span>
+          <span className={s.me}><Avatar emoji={me.avatar} size="sm" color={me.color} />{me.name}</span>
           <span>{t.pts(formatPoints(me.score))}</span>
         </footer>
       )}

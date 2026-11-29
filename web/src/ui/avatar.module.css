@@ -1,2 +1,8 @@
 .av { line-height: 1; display: inline-block; }
-.sm { font-size: 20px; } .md { font-size: 32px; } .lg { font-size: 40px; } .xl { font-size: 64px; }
+.sm { font-size: 20px; } .md { font-size: 32px; } .lg { font-size: 40px; } .xl { font-size: 64px; } .fit { font-size: inherit; }
+/* the player's colour: a disc behind an emoji */
+.disc { display: inline-grid; place-items: center; width: 1.5em; height: 1.5em; border-radius: var(--radius-pill); background: var(--who); flex: none; }
+/* a drawing keeps its own paper; the colour becomes a ring */
+.drawn { display: inline-grid; width: 1.25em; height: 1.25em; border-radius: var(--radius-pill); background: var(--paper); overflow: hidden; flex: none; }
+.drawn svg { width: 100%; height: 100%; display: block; }
+.drawn.disc { width: 1.5em; height: 1.5em; background: var(--paper); box-shadow: inset 0 0 0 0.09em var(--who); padding: 0.1em; }

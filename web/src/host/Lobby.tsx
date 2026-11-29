@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import type { HostView, JoinInfo } from '../../../shared/protocol.ts';
 import { t } from '../i18n/fr.ts';
 import { emitAck, type KClient } from '../net/client.ts';
+import { isDoodle } from '../../../shared/doodle.ts';
 import { Avatar } from '../ui/Avatar.tsx';
 import { Field } from '../ui/Field.tsx';
 import { nextLabel } from './keys.ts';
@@ -49,8 +50,13 @@ export function Lobby({ view, join, socket, onJoinInfo, onNext, audible }: {
           <ul className={s.players}>
             {newestFirst.map((p) => (
               <li key={p.id} className={s.chip}>
-                <Avatar emoji={p.avatar} size="md" />
+                <Avatar emoji={p.avatar} size="md" color={p.color} />
                 <span className={s.chipName}>{p.name}</span>
+                {isDoodle(p.avatar) && (
+                  <button className={s.chipX} type="button" aria-label={t.lobby.resetAvatar(p.name)} title={t.lobby.resetAvatar(p.name)} onClick={() => socket.emit('host:avatar:reset', { playerId: p.id }, () => {})}>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5" /></svg>
+                  </button>
+                )}
                 <button className={s.chipX} type="button" aria-label={t.lobby.kickNow(p.name)} title={t.lobby.kickNow(p.name)} onClick={() => socket.emit('host:kick', { playerId: p.id })}>
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
                 </button>

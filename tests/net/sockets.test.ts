@@ -467,3 +467,27 @@ test('a player reaction reaches the TV with their name; unknown emoji, floods an
   await until(() => player.views.findLast((v) => 'reactions' in v && v.reactions === false));
   assert.deepEqual(await call(player, 'player:react', { emoji: '👍' }), { ok: false, error: 'off' });
 });
+
+test('a player redraws their avatar in the lobby; junk, floods and non-players are refused; the animator can reset it', async (t) => {
+  const b = await boot();
+  t.after(b.close);
+  const { host, player, created } = await hostWithPlayer(b);
+  const drawing = '~BFFPP';
+  assert.deepEqual(await call(player, 'player:profile', { avatar: drawing, color: '#3f6fb5' }), { ok: true });
+  const seen = await until(() => host.views.findLast((v) => v.phase === 'lobby' && 'players' in v && v.players[0]?.avatar === drawing));
+  assert.equal((seen as HostView).players[0]?.color, '#3f6fb5');
+  assert.deepEqual(await call(player, 'player:profile', { avatar: 'nope' }), { ok: false, error: 'shape' });
+  assert.deepEqual(await call(player, 'player:profile', null), { ok: false, error: 'shape' });
+  assert.equal((await call(host, 'player:profile', { avatar: '🦊' })).ok, false, 'only players');
+  const burst = await Promise.all(Array.from({ length: 30 }, () => call(player, 'player:profile', { color: '#0f7a80' })));
+  assert.ok(burst.some((r) => r.error === 'rate'), 'a burst is cut short');
+
+  const id = (seen as HostView).players[0]!.id;
+  assert.deepEqual(await call(host, 'host:avatar:reset', { playerId: id }), { ok: true });
+  await until(() => host.views.findLast((v) => v.phase === 'lobby' && 'players' in v && v.players[0]?.avatar !== drawing));
+  const locked = await until(() => player.views.findLast((v) => v.phase === 'lobby' && 'avatarLocked' in v && v.avatarLocked));
+  assert.ok(locked);
+  assert.equal((await call(player, 'host:avatar:reset', { playerId: id })).ok, false, 'a player cannot reset');
+  assert.equal((await call(host, 'host:avatar:reset', { playerId: 'nope' })).ok, false);
+  void created;
+});

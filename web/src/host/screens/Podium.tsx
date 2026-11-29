@@ -19,7 +19,7 @@ export function Podium({ view }: { view: PodiumView }) {
   const teams = view.mode === 'teams';
   const ranked: Spot[] = teams
     ? [...view.teams].sort((a, b) => a.rank - b.rank).map((x) => ({ id: x.id, rank: x.rank, name: x.name, score: x.score, color: x.color }))
-    : [...view.players].sort((a, b) => a.rank - b.rank).map((p) => ({ id: p.id, rank: p.rank, name: p.name, score: p.score, avatar: p.avatar }));
+    : [...view.players].sort((a, b) => a.rank - b.rank).map((p) => ({ id: p.id, rank: p.rank, name: p.name, score: p.score, avatar: p.avatar, color: p.color }));
   const teamName = (id: string) => view.teams.find((x) => x.id === id)?.name ?? '?';
   return (
     <main className={`${s.tv} ${s.podiumGrid}`}>
@@ -31,7 +31,7 @@ export function Podium({ view }: { view: PodiumView }) {
           if (!spot) return <div key={place} />;
           return (
             <div key={spot.id} className={s.step} data-winner={place === 0} style={{ animationDelay: `${DELAY[place]}ms`, '--d': `${DELAY[place]}ms` } as CSSProperties}>
-              <span className={s.stepWho}>{spot.avatar ? <Avatar emoji={spot.avatar} size="xl" /> : <span className={s.teamDotBig} style={{ background: spot.color }} aria-hidden="true" />}</span>
+              <span className={s.stepWho}>{spot.avatar ? <Avatar emoji={spot.avatar} size="xl" color={spot.color} /> : <span className={s.teamDotBig} style={{ background: spot.color }} aria-hidden="true" />}</span>
               <span className={s.nm}>{spot.name}</span>
               <span className={s.stepPts}>{t.pts(formatPoints(spot.score))}</span>
               <div className={`${s.block} ${BLOCK[place]}`}>{spot.rank}</div>

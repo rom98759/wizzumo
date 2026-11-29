@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 import { t } from '../../i18n/fr.ts';
+import { Avatar } from '../../ui/Avatar.tsx';
 import { ansVars } from '../../ui/Shape.tsx';
 import { WALL_RATIO, layoutWall } from '../wall.ts';
 import s from './screens.module.css';
@@ -72,7 +73,7 @@ export function PostItWall({ ideas, mode, still = false, ratio = WALL_RATIO, cla
                 )}
                 {idea.by && idea.by.length > 0 && (
                   <span className={s.noteBy} title={names}>
-                    {idea.by.slice(0, 3).map((b, k) => <span key={k} aria-hidden="true">{b.avatar}</span>)}
+                    {idea.by.slice(0, 3).map((b, k) => <Avatar key={k} emoji={b.avatar} size="fit" />)}
                   </span>
                 )}
                 <span className="sr-only">{mode === 'result' ? `${t.tv.ideaVotes(votes)}${names ? `, ${t.tv.ideaBy(names)}` : ''}` : ''}</span>

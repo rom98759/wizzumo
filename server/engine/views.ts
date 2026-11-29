@@ -61,6 +61,8 @@ export type ViewSource = {
   connectedCount: number;
   entries(): PlayerEntry[];
   entry(id: string): PlayerEntry | undefined;
+  /** the animator replaced this player's avatar, so they can no longer change it */
+  avatarLocked(id: string): boolean;
   teamEntries(): TeamEntry[];
   reveal(): Reveal | PollReveal | null;
   /** null while the podium itself is shown */
@@ -267,7 +269,7 @@ export function buildPlayerView(s: ViewSource, playerId: string): PlayerView | n
   const myTeam = () => (me.teamId ? (s.teamEntries().find((t) => t.id === me.teamId) ?? null) : null);
   switch (s.phase) {
     case 'lobby':
-      return { ...common, phase: 'lobby', teams: s.mode === 'teams' ? s.teamEntries() : [], playerCount: s.entries().length };
+      return { ...common, phase: 'lobby', teams: s.mode === 'teams' ? s.teamEntries() : [], playerCount: s.entries().length, avatarLocked: s.avatarLocked(playerId) };
     case 'reading':
       return { ...common, phase: 'reading', progress: progress(s), question: question!, remainingMs: s.remainingMs, totalMs: s.totalMs };
     case 'answering':

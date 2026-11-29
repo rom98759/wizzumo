@@ -7,6 +7,8 @@ import { Field } from '../ui/Field.tsx';
 import { Phone } from './Phone.tsx';
 import s from './player.module.css';
 import { Shape, ansVars } from '../ui/Shape.tsx';
+import { DoodlePad } from './LazyDoodlePad.tsx';
+import { ProfilePicker } from './ProfilePicker.tsx';
 
 type LobbyView = Extract<PlayerView, { phase: 'lobby' }>;
 
@@ -15,6 +17,14 @@ export function Lobby({ view, socket, compact, onToggleCompact }: { view: LobbyV
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
   const { me } = view;
+  const [editing, setEditing] = useState<'closed' | 'pick' | 'draw'>('closed');
+  const [profileError, setProfileError] = useState<string>();
+
+  /** Changes reach the TV at once; a refusal (animator locked the avatar, too many changes) shows a line. */
+  async function setProfile(change: { avatar?: string; color?: string }) {
+    const r = await emitAck(socket, 'player:profile', change);
+    setProfileError(r.ok || r.error === 'rate' ? undefined : (t.profile.errors[r.error as 'locked'] ?? t.profile.errors.generic));
+  }
 
   async function createTeam(e: FormEvent) {
     e.preventDefault();
@@ -27,13 +37,26 @@ export function Lobby({ view, socket, compact, onToggleCompact }: { view: LobbyV
     setError(undefined);
   }
 
+  if (editing === 'draw') {
+    return <DoodlePad initial={me.avatar} onChange={(avatar) => void setProfile({ avatar })} onBack={() => setEditing('pick')} onDone={(avatar) => { void setProfile({ avatar }); setEditing('pick'); }} />;
+  }
+
   return (
     <Phone me={me}>
       <div className={s.hello}>
-        <Avatar emoji={me.avatar} size="xl" />
+        <Avatar emoji={me.avatar} size="xl" color={me.color} />
         <h1 className={s.title}>{t.lobby.inGame}</h1>
         <p className={s.hint}>{t.lobby.watchScreen} <span className="num">{t.lobby.players(view.playerCount)}</span></p>
       </div>
+      <section className={s.profileBox} aria-label={t.profile.title}>
+        <button className={`btn btn-secondary ${s.openProfile}`} type="button" aria-expanded={editing === 'pick'} onClick={() => setEditing(editing === 'pick' ? 'closed' : 'pick')}>
+          {editing === 'pick' ? t.profile.close : t.profile.open}
+        </button>
+        {editing === 'pick' && (
+          <ProfilePicker preview={false} avatar={me.avatar} color={me.color} locked={view.avatarLocked} onAvatar={(avatar) => void setProfile({ avatar })} onColor={(color) => void setProfile({ color })} onDraw={() => setEditing('draw')} />
+        )}
+        {profileError && <p className={s.formError} role="alert">{profileError}</p>}
+      </section>
       {/* Two plain choices instead of a checkbox nobody understood */}
       <fieldset className={s.pref}>
         <legend>{t.lobby.displayTitle}</legend>

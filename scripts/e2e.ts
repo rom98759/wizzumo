@@ -182,7 +182,7 @@ async function main() {
     })()`);
     await sleep(800);
 
-    for (const [n, [name, avatar]] of [['Léa', '🐱'], ['Kevin', '🐸'], ['Tom', '🐶']].entries()) {
+    for (const [n, [name, avatar]] of [['Léa', '🐱'], ['Kevin', '~BFFPPe_Qk'], ['Tom', '🐶']].entries()) {
       const s = client(base);
       sockets.push(s);
       await new Promise<void>((r) => s.once('connect', () => r()));

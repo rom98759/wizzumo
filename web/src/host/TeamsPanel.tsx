@@ -1,4 +1,5 @@
 import type { TeamEntry, PlayerEntry } from '../../../shared/protocol.ts';
+import { avatarText } from '../../../shared/doodle.ts';
 import { t } from '../i18n/fr.ts';
 import type { KClient } from '../net/client.ts';
 import s from './host.module.css';
@@ -26,7 +27,7 @@ export function TeamsPanel({ teams, players, socket }: { teams: TeamEntry[]; pla
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
                 </button>
               </div>
-              <p className={s.muted}>{members.length ? members.map((m) => `${m.avatar} ${m.name}`).join(' · ') : t.teams.noMembers}</p>
+              <p className={s.muted}>{members.length ? members.map((m) => `${avatarText(m.avatar)} ${m.name}`).join(' · ') : t.teams.noMembers}</p>
             </li>
           );
         })}

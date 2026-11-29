@@ -1,3 +1,5 @@
+import { isDoodle } from '../../shared/doodle.ts';
+
 const segmenter = new Intl.Segmenter();
 
 export function graphemes(s: string): string[] {
@@ -43,11 +45,15 @@ export function sanitizeName(raw: unknown, taken: string[], max = 20): string | 
 export const DEFAULT_AVATAR = '🙂';
 export const DEFAULT_COLOR = '#7c3aed';
 
-export function sanitizeAvatar(raw: unknown): string {
-  if (typeof raw !== 'string') return DEFAULT_AVATAR;
+/** An emoji (its first grapheme) or a finger drawing; null for anything else. */
+export function validAvatar(raw: unknown): string | null {
+  if (typeof raw !== 'string') return null;
+  if (isDoodle(raw)) return raw;
   const first = graphemes(raw.trim())[0];
-  return first && /\p{Extended_Pictographic}/u.test(first) ? first : DEFAULT_AVATAR;
+  return first && /\p{Extended_Pictographic}/u.test(first) ? first : null;
 }
+
+export const sanitizeAvatar = (raw: unknown): string => validAvatar(raw) ?? DEFAULT_AVATAR;
 
 export function sanitizeColor(raw: unknown): string {
   return typeof raw === 'string' && /^#[0-9a-f]{6}$/i.test(raw) ? raw.toLowerCase() : DEFAULT_COLOR;

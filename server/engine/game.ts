@@ -8,7 +8,8 @@ import { AUTO_ADVANCE_S } from '../../shared/auto.ts';
 import { PIN_DROP_MS, isPoint } from '../../shared/pin.ts';
 import { MAX_IDEAS, MIN_IDEAS_TO_VOTE, addIdeas, cleanVotes, rankIdeas, votableIdeas, type Idea } from '../../shared/brainstorm.ts';
 import type { Clock } from './clock.ts';
-import { sanitizeAvatar, sanitizeColor, sanitizeName } from './names.ts';
+import { sanitizeAvatar, sanitizeColor, sanitizeName, validAvatar } from './names.ts';
+import { AVATARS } from '../../shared/avatars.ts';
 import { MAX_TEAMS, TEAM_PRESETS, teamScore, type Team } from './teams.ts';
 import { computeAwards, computeFacts } from './facts.ts';
 import { buildResults, type QuestionLog } from './results.ts';
@@ -127,6 +128,7 @@ export class Game {
   protected stage: 'ideas' | 'vote' = 'ideas';
   protected ideas: Idea[] = [];
   protected readonly votes = new Map<string, number[]>();
+  protected readonly avatarLocked = new Set<string>();
   protected showAuthorsOn = false;
   private resultsShown: ResultsTarget = 'podium';
   private cache: { entries?: PlayerEntry[]; byId?: Map<string, PlayerEntry>; teams?: TeamEntry[]; reveal?: Reveal | PollReveal | null; gameResults?: GameResults } = {};
@@ -319,6 +321,31 @@ export class Game {
     return { ok: true, playerId: player.id, token: player.token };
   }
 
+  /** Lobby only: a player changes their avatar (emoji or drawing) and/or colour; every field is checked. */
+  setProfile(playerId: string, input: { avatar?: unknown; color?: unknown }): { ok: true } | { ok: false; error: 'role' | 'started' | 'shape' | 'locked' } {
+    const p = this.players.get(playerId);
+    if (!p) return { ok: false, error: 'role' };
+    if (this._phase !== 'lobby') return { ok: false, error: 'started' };
+    const avatar = input.avatar === undefined ? undefined : validAvatar(input.avatar);
+    const color = input.color === undefined ? undefined : typeof input.color === 'string' && /^#[0-9a-f]{6}$/i.test(input.color) ? input.color.toLowerCase() : null;
+    if (avatar === null || color === null || (avatar === undefined && color === undefined)) return { ok: false, error: 'shape' };
+    if (avatar !== undefined && this.avatarLocked.has(playerId)) return { ok: false, error: 'locked' };
+    if (avatar !== undefined) p.avatar = avatar;
+    if (color !== undefined) p.color = color;
+    this.notify('all');
+    return { ok: true };
+  }
+
+  /** The animator swaps a player's avatar for a random emoji; that player can't change it again. */
+  resetAvatar(playerId: string): boolean {
+    const p = this.players.get(playerId);
+    if (!p) return false;
+    p.avatar = AVATARS[Math.floor(Math.random() * AVATARS.length)]!;
+    this.avatarLocked.add(playerId);
+    this.notify('all');
+    return true;
+  }
+
   reconnectPlayer(playerId: string, token: string): boolean {
     const p = this.players.get(playerId);
     if (!p || p.token !== token) return false;
@@ -351,6 +378,7 @@ export class Game {
     this.players.delete(playerId);
     this.answers.delete(playerId);
     this.votes.delete(playerId);
+    this.avatarLocked.delete(playerId);
     for (const other of this.players.values()) {
       if (other.rank > p.rank) other.rank -= 1;
       if (p.prevRank > 0 && other.prevRank > p.prevRank) other.prevRank -= 1;
@@ -432,6 +460,7 @@ export class Game {
         this.cache.byId ??= new Map((this.cache.entries ??= this.buildEntries()).map((e) => [e.id, e]));
         return this.cache.byId.get(id);
       },
+      avatarLocked: (id) => this.avatarLocked.has(id),
       teamEntries: () => (this.cache.teams ??= this.buildTeamEntries()),
       graded: this.log.length,
       gameResults: () => {

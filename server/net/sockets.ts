@@ -13,6 +13,7 @@ import type { Auth } from '../http/auth.ts';
 import { parseJoinBase, resolveJoinBase } from '../http/joinUrl.ts';
 import { createRateLimiter } from '../http/rateLimit.ts';
 import { isReaction } from '../../shared/reactions.ts';
+import { avatarText } from '../../shared/doodle.ts';
 import type { HistoryStore } from '../store/historyStore.ts';
 import type { QuizStore } from '../store/quizStore.ts';
 import type { Room, RoomRegistry } from './rooms.ts';
@@ -50,6 +51,8 @@ const ctlRoom = (code: string) => `ctl:${code}`;
 // Remotes also sit here: they get the live votes, which the TV screen must not show before the reveal.
 const REACTIONS_PER_BURST = 3;
 const REACTION_WINDOW_MS = 1500;
+const PROFILE_PER_BURST = 12;
+const PROFILE_WINDOW_MS = 3000;
 const remoteRoom = (code: string) => `remote:${code}`;
 const playerRoom = (code: string, id: string) => `p:${code}:${id}`;
 
@@ -72,6 +75,7 @@ export function attachSockets(io: IO, deps: SocketDeps): { closeAll(): void; scr
   const joinFailures = createRateLimiter(JOIN_FAILURES_PER_MIN, 60_000, clock);
   // a reaction is a little burst on the TV: a few per player per moment, the rest is noise
   const reactionLimit = createRateLimiter(REACTIONS_PER_BURST, REACTION_WINDOW_MS, clock);
+  const profileLimit = createRateLimiter(PROFILE_PER_BURST, PROFILE_WINDOW_MS, clock);
   const pending = new Map<string, { all: boolean; hosts: boolean; players: Set<string> }>();
 
   // ---- broadcasting: changes are coalesced per room and flushed once per tick ----
@@ -140,7 +144,7 @@ export function attachSockets(io: IO, deps: SocketDeps): { closeAll(): void; scr
         quizId: room.quizId,
         quizTitle: v.quizTitle,
         mode: v.mode,
-        players: v.players.map((p) => ({ name: p.name, avatar: p.avatar, score: p.score, rank: p.rank, team: p.teamId ? (teamName.get(p.teamId) ?? null) : null })),
+        players: v.players.map((p) => ({ name: p.name, avatar: avatarText(p.avatar), score: p.score, rank: p.rank, team: p.teamId ? (teamName.get(p.teamId) ?? null) : null })),
         teams: v.teams.map((t) => ({ name: t.name, score: t.score, rank: t.rank })),
       });
     } catch (err) {
@@ -382,6 +386,10 @@ export function attachSockets(io: IO, deps: SocketDeps): { closeAll(): void; scr
       control((room, p) => room.game.shuffleTeams(typeof p.count === 'number' && Number.isInteger(p.count) ? p.count : undefined)),
     );
     on(
+      'host:avatar:reset',
+      control((room, p) => (room.game.resetAvatar(str(p.playerId)) ? OK : fail('unknown'))),
+    );
+    on(
       'host:kick',
       control((room, p) => {
         const id = str(p.playerId);
@@ -448,6 +456,14 @@ export function attachSockets(io: IO, deps: SocketDeps): { closeAll(): void; scr
       const ctx = playing(socket);
       if (!ctx) return fail('role');
       if (!ctx.room.game.joinTeam(ctx.playerId, str(p.teamId))) return fail('team');
+    });
+
+    on('player:profile', (p) => {
+      const ctx = playing(socket);
+      if (!ctx) return fail('role');
+      if (!profileLimit.hit(`${ctx.room.code}:${ctx.playerId}`)) return fail('rate');
+      const r = ctx.room.game.setProfile(ctx.playerId, { avatar: p.avatar, color: p.color });
+      return r.ok ? OK : fail(r.error);
     });
 
     on('player:react', (p) => {

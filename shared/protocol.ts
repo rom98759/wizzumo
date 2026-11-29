@@ -153,7 +153,7 @@ type PlayerCommon = { code: string; quizTitle: string; theme: ThemeId; mode: Gam
 
 export type PlayerView = PlayerCommon &
   (
-    | { phase: 'lobby'; teams: TeamEntry[]; playerCount: number }
+    | { phase: 'lobby'; teams: TeamEntry[]; playerCount: number; avatarLocked: boolean }
     | { phase: 'reading'; progress: Progress; question: PublicQuestion; remainingMs: number; totalMs: number }
     | { phase: 'answering'; progress: Progress; question: PublicQuestion; remainingMs: number; totalMs: number; answered: boolean }
     | { phase: 'reveal'; progress: Progress; question: PublicQuestion; result: MyResult; reveal: Reveal | null }
@@ -195,6 +195,7 @@ export type ClientToServer = {
   'host:team:delete': (p: { teamId: string }) => void;
   'host:team:shuffle': (p: { count?: number }) => void;
   'host:kick': (p: { playerId: string }) => void;
+  'host:avatar:reset': (p: { playerId: string }, ack: Ack<Empty>) => void;
   'host:next': (p: { expected: Phase }) => void;
   'host:results': (p: { show: ResultsTarget }) => void;
   'host:pause': () => void;
@@ -203,6 +204,7 @@ export type ClientToServer = {
   'player:join': (p: { code: string; name: string; avatar: string; color: string }, ack: Ack<{ playerId: string; token: string }>) => void;
   'player:attach': (p: { code: string; playerId: string; token: string }, ack: Ack<Empty>) => void;
   'player:team:create': (p: { name: string }, ack: Ack<{ teamId: string }>) => void;
+  'player:profile': (p: { avatar?: string; color?: string }, ack: Ack<Empty>) => void;
   'player:team:join': (p: { teamId: string }) => void;
   /** one of REACTIONS (shared/reactions.ts), a few per second at most */
   'player:react': (p: { emoji: string }, ack: Ack<Empty>) => void;

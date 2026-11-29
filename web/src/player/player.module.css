@@ -130,3 +130,31 @@
 .reaction[data-pop] > span { animation: pop var(--dur-base) var(--ease-out); }
 @keyframes pop { 40% { transform: scale(1.4); } }
 @media (prefers-reduced-motion: reduce) { .reaction[data-pop] > span { animation: none; } }
+
+/* finger drawing */
+.doodle { display: grid; gap: var(--space-4); align-content: start; }
+.pad { width: 100%; max-width: min(100%, 60dvh); aspect-ratio: 1; justify-self: center; border-radius: var(--radius-lg); box-shadow: inset 0 0 0 2px var(--border); touch-action: none; cursor: crosshair; display: block; }
+.padOutside { fill: var(--text); opacity: 0.08; pointer-events: none; }
+.padGuide { fill: none; stroke: var(--text-2); stroke-width: 0.5; stroke-dasharray: 2 2; pointer-events: none; }
+.inks { display: flex; gap: var(--space-3); justify-content: center; flex-wrap: wrap; }
+.ink { width: 44px; height: 44px; border-radius: var(--radius-pill); border: 0; cursor: pointer; }
+.ink[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--text); }
+.ink:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
+.gauge { height: var(--space-2); border-radius: var(--radius-pill); background: var(--surface-2); overflow: hidden; }
+.gauge i { display: block; height: 100%; background: var(--text); transition: width var(--dur-fast) linear; }
+.doodleTools { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+.doodleBar { margin-top: auto; display: grid; grid-template-columns: 1fr 2fr; gap: var(--space-3); padding-top: var(--space-4); }
+
+/* choosing avatar and colour */
+.profile { display: grid; gap: var(--space-5); }
+.swatches { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.swatch { width: 44px; height: 44px; border-radius: var(--radius-pill); border: 0; cursor: pointer; }
+.swatch[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--text); }
+.swatch:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
+.avatars .drawTile { grid-column: span 2; aspect-ratio: auto; display: flex; gap: var(--space-2); align-items: center; justify-content: center; font: 700 var(--step-0) var(--font); border: 2px dashed var(--border); background: transparent; color: var(--text); }
+.avatars .drawTile[aria-pressed="true"] { border-style: solid; }
+.avatars button:disabled { opacity: 0.4; cursor: not-allowed; }
+.previewRow { display: flex; align-items: center; gap: var(--space-4); }
+.previewName { font-weight: 700; font-size: var(--step-1); min-width: 0; overflow-wrap: anywhere; }
+.openProfile { justify-self: center; }
+.profileBox { display: grid; gap: var(--space-5); }

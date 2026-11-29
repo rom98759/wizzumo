@@ -13,7 +13,7 @@ const TOP = 5;
 const SLIDE_DELAY = 300;
 
 export type Row = { id: string; rank: number; name: string; score: number; delta: number; gained: number; avatar?: string; color?: string };
-export const fromPlayer = (p: PlayerEntry): Row => ({ id: p.id, rank: p.rank, name: p.name, score: p.score, delta: p.delta, gained: p.gained, avatar: p.avatar });
+export const fromPlayer = (p: PlayerEntry): Row => ({ id: p.id, rank: p.rank, name: p.name, score: p.score, delta: p.delta, gained: p.gained, avatar: p.avatar, color: p.color });
 export const fromTeam = (x: TeamEntry): Row => ({ id: x.id, rank: x.rank, name: x.name, score: x.score, delta: x.delta, gained: x.gained, color: x.color });
 
 export function Leaderboard({ view }: { view: LeaderboardView }) {
@@ -57,7 +57,7 @@ function BoardRow({ row: r }: { row: Row }) {
   return (
     <li className={s.line} data-delta={r.delta}>
       <span className={s.rk}>{r.rank}</span>
-      {r.avatar ? <Avatar emoji={r.avatar} size="lg" /> : <span className={s.teamDot} style={{ background: r.color }} aria-hidden="true" />}
+      {r.avatar ? <Avatar emoji={r.avatar} size="lg" color={r.color} /> : <span className={s.teamDot} style={{ background: r.color }} aria-hidden="true" />}
       <span className={s.lineName}>{r.name}</span>
       <span className={s.lineGain}>{r.gained > 0 ? `+${formatPoints(r.gained)}` : ''}</span>
       <span className={s.pts}>{formatPoints(score)}</span>

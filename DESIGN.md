@@ -186,3 +186,9 @@ Source : `design/04-assemblage.html`. Les autres thèmes redéfinissent les mêm
 - Nuage de mots (2026-11-29) : variante A « nuage classique » retenue (B podium refusé), en plus joli : vrai placement en spirale,
   police d'affichage du thème, mots qui apparaissent du plus cité au moins cité ; couleurs limitées à accent/texte/texte secondaire
   (les couleurs de réponses ne sont pas lisibles en texte sur tous les thèmes).
+- Personnalisation des joueurs (2026-11-29, « les deux, bien le faire ») : parcours A + B retenus ensemble. À l'entrée : avatar emoji,
+  couleur (8) et « Dessiner » dans le formulaire, aperçu en direct, le dernier choix est gardé sur le téléphone. En salle d'attente :
+  « Personnaliser mon personnage » (mêmes choix, la pastille change en direct sur la TV, un trait = une mise à jour). Le dessin se fait au
+  doigt sur une zone carrée avec un cercle repère, 6 encres, annuler le dernier trait / tout effacer, jauge d'encre ; il garde son propre papier clair
+  (toute encre reste lisible), la couleur du joueur devient un anneau. Pas de gomme (annuler suffit). L'animateur peut remplacer un dessin
+  par un emoji (↺ sur la pastille de la TV) et le joueur ne peut plus redessiner. Refusé : image envoyée (poids, modération).

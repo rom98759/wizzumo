@@ -1,11 +1,11 @@
+import { AVATARS, PLAYER_COLORS } from '../../../shared/avatars.ts';
+import { isDoodle } from '../../../shared/doodle.ts';
 import { t } from '../i18n/fr.ts';
 
 export const CODE_LENGTH = 6;
 export const NAME_MAX = 20;
 
-export const AVATARS = ['🦊', '🐱', '🐸', '🐶', '🐼', '🦁', '🐙', '🐵', '🐯', '🐨', '🐷', '🐮', '🐰', '🐻', '🐧', '🦄', '🐢', '🦉'] as const;
-/** Player identity colours (data, not UI chrome): the answer hues in hex, as the server stores them. */
-export const PLAYER_COLORS = ['#d9472b', '#0f7a80', '#d99a1f', '#8a3a6e', '#3f6fb5', '#4f8a3c', '#b8562f', '#6b5fa8'] as const;
+export { AVATARS, PLAYER_COLORS };
 
 const segmenter = new Intl.Segmenter();
 const length = (s: string) => Array.from(segmenter.segment(s)).length;
@@ -42,3 +42,10 @@ export function joinErrorField(error: string): { field: 'code' | 'name' | 'form'
 }
 
 export const randomOf = <T,>(list: readonly T[]): T => list[Math.floor(Math.random() * list.length)]!;
+
+/** The look a player used last time (if still valid), otherwise a random one. */
+export function startingProfile(saved: { avatar?: string | null; color?: string | null }): { avatar: string; color: string } {
+  const avatar = saved.avatar && ((AVATARS as readonly string[]).includes(saved.avatar) || isDoodle(saved.avatar)) ? saved.avatar : randomOf(AVATARS);
+  const color = saved.color && (PLAYER_COLORS as readonly string[]).includes(saved.color) ? saved.color : randomOf(PLAYER_COLORS);
+  return { avatar, color };
+}
