@@ -447,3 +447,23 @@ test('a waiting TV disappears from the list when it closes', async (t) => {
   tv.disconnect();
   await until(async () => ((await (await fetch(`${b.srv.url}/api/screens`)).json()) as unknown[]).length === 0);
 });
+
+test('a player reaction reaches the TV with their name; unknown emoji, floods and switched-off reactions are refused', async (t) => {
+  const b = await boot();
+  t.after(b.close);
+  const { host, player } = await hostWithPlayer(b);
+  const got: { emoji: string; name: string }[] = [];
+  host.on('reaction', (r: { emoji: string; name: string }) => got.push(r));
+  assert.deepEqual(await call(player, 'player:react', { emoji: '👍' }), { ok: true });
+  await until(() => got.length === 1);
+  assert.deepEqual([got[0]!.emoji, got[0]!.name], ['👍', 'Alice']);
+  assert.equal((await call(player, 'player:react', { emoji: '💩<script>' })).ok, false);
+  assert.equal((await call(player, 'player:react', null)).ok, false);
+  const burst = await Promise.all(Array.from({ length: 10 }, () => call(player, 'player:react', { emoji: '🔥' })));
+  assert.ok(burst.some((r) => r.ok === false && r.error === 'rate'), 'a burst is cut short');
+  assert.equal((await call(host, 'player:react', { emoji: '👍' })).ok, false, 'only players react');
+  host.emit('host:settings', { reactions: false });
+  await until(() => host.views.findLast((v) => 'reactions' in v && v.reactions === false));
+  await until(() => player.views.findLast((v) => 'reactions' in v && v.reactions === false));
+  assert.deepEqual(await call(player, 'player:react', { emoji: '👍' }), { ok: false, error: 'off' });
+});

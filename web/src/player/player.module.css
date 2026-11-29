@@ -1,5 +1,5 @@
 .phone {
-  min-height: 100dvh; max-width: 480px; margin: 0 auto;
+  min-height: calc(100dvh - var(--reactions-room, 0px)); max-width: 480px; margin: 0 auto;
   padding: var(--space-6) var(--space-5); display: flex; flex-direction: column; gap: var(--space-5);
 }
 .top { display: flex; justify-content: space-between; align-items: center; color: var(--text-2); font-size: var(--step--1); font-weight: 500; }
@@ -67,7 +67,7 @@
 .pref small { color: var(--text-2); font-weight: 400; font-size: var(--step--1); }
 
 /* result: the whole screen turns green or red, readable from the next sofa */
-.res { min-height: 100dvh; display: grid; place-items: center; padding: var(--space-6) var(--space-5); text-align: center; background: var(--surface); color: var(--text); }
+.res { min-height: calc(100dvh - var(--reactions-room, 0px)); display: grid; place-items: center; padding: var(--space-6) var(--space-5); text-align: center; background: var(--surface); color: var(--text); }
 .res.ok { background: var(--success); color: var(--bg); }
 .res.ko { background: var(--danger); color: var(--bg); }
 .res.partial { background: var(--ans-3); color: var(--on-ans-3); }
@@ -113,3 +113,20 @@
 .previewBig .previewTile { min-height: 64px; justify-content: center; }
 .previewBig .previewShape { width: 32px; height: 32px; }
 .previewCaption { color: var(--text-2); font-size: var(--step--1); text-align: center; }
+
+/* reactions: a fixed row at the bottom, the screen above keeps room for it */
+.withReactions { --reactions-room: calc(56px + 2 * var(--space-3) + env(safe-area-inset-bottom, 0px)); padding-bottom: var(--reactions-room); }
+.reactions {
+  position: fixed; left: 50%; bottom: calc(var(--space-3) + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 5;
+  display: flex; gap: var(--space-1); padding: var(--space-1); border-radius: var(--radius-pill);
+  background: var(--surface); box-shadow: var(--shadow-1), 0 0 0 1px var(--border);
+}
+.reaction {
+  width: 48px; height: 48px; display: grid; place-items: center; border: 0; border-radius: var(--radius-pill);
+  background: transparent; font-size: 26px; line-height: 1; cursor: pointer; touch-action: manipulation;
+}
+.reaction:active { background: var(--surface-2); }
+.reaction:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.reaction[data-pop] > span { animation: pop var(--dur-base) var(--ease-out); }
+@keyframes pop { 40% { transform: scale(1.4); } }
+@media (prefers-reduced-motion: reduce) { .reaction[data-pop] > span { animation: none; } }

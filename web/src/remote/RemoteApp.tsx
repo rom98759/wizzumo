@@ -130,6 +130,10 @@ function Controls({ view, connected, socket }: { view: HostView; connected: bool
             )}
           </div>
           <label className={s.switch}>
+            <input type="checkbox" checked={view.reactions} onChange={(e) => socket.emit('host:settings', { reactions: e.target.checked })} />
+            {t.reactions.setting}
+          </label>
+          <label className={s.switch}>
             <input type="checkbox" checked={view.showLeaderboard} onChange={(e) => socket.emit('host:settings', { leaderboard: e.target.checked })} />
             {t.lobby.leaderboard}
           </label>

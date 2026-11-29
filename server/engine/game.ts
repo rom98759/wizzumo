@@ -96,6 +96,7 @@ export class Game {
   protected shuffleQuestions: boolean;
   protected muted = false;
   protected musicOn = true;
+  protected reactionsOn = true;
   /** play order of TRACKS, shuffled once per game */
   protected musicOrder: number[] = [];
   protected musicAt = 0;
@@ -204,6 +205,16 @@ export class Game {
     if (this.muted === on) return;
     this.muted = on;
     this.notify('hosts');
+  }
+
+  get reactions(): boolean {
+    return this.reactionsOn;
+  }
+
+  setReactions(on: boolean): void {
+    if (this.reactionsOn === on) return;
+    this.reactionsOn = on;
+    this.notify('all');
   }
 
   setMusic(on: boolean): void {
@@ -348,6 +359,7 @@ export class Game {
       mode: this._mode,
       shuffleQuestions: this.shuffleQuestions,
       muted: this.muted,
+      reactions: this.reactionsOn,
       music: { on: this.musicOn, track: this.musicOrder[this.musicAt] ?? null },
       showLeaderboard: this.showLeaderboard,
       paused: this.paused,

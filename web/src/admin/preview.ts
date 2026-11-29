@@ -54,6 +54,7 @@ export function previewSteps(quiz: Pick<Quiz, 'title' | 'theme' | 'questions'>):
     mode: 'solo' as const,
     shuffleQuestions: false,
     muted: false,
+    reactions: false,
     music: { on: false, track: null },
     showLeaderboard: true,
     paused: false,

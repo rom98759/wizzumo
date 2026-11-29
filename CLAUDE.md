@@ -110,5 +110,6 @@ npm run e2e          # vraie partie : serveur + Chrome headless TV/téléphone +
   construit la grille + titres drôles + la question ouverte ; `host:results` { show: 'podium' | 'grid' | n } (TV ou télécommande),
   vue podium `results` / `graded` ; jamais envoyé aux joueurs. Navigation pure : `web/src/host/results.ts`.
 - TV grand écran : tout `/host` est dessiné pour 1280×720 puis agrandi d'un bloc (`host/zoom.ts`, CSS `zoom` : ×1,5 en 1080p, ×3 en 4K, jamais < 1) ; dedans, pas de `vh`/`dvh` : utiliser `var(--tv-h)` (`--tv-h: 720px` dans les aperçus de l'éditeur).
+- Réactions : `player:react {emoji}` (liste fixe `shared/reactions.ts`, 3 par 1,5 s et par joueur, coupables via `host:settings {reactions}` depuis la télécommande) → événement `reaction` vers la TV et les télécommandes seulement, hors vue ; TV : `host/ReactionLayer.tsx` (couloir à droite) ; téléphone : `player/Reactions.tsx`, jamais pendant le choix d'une réponse. Aperçu aussi depuis « Mes quiz ».
 - Vues TV : les mises à jour « N ont répondu » sont groupées toutes les 250 ms (`HOST_UPDATE_MS`), les changements de phase partent tout de suite.
 - Tests réseau : les clients doivent répondre au `ping` (`ack(true)`), sinon le RTT reste à 0.

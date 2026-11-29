@@ -9,6 +9,7 @@ import { useRoom } from '../net/useRoom.ts';
 import { useMusic } from '../audio/useMusic.ts';
 import { forgetLocalScreen, rememberLocalScreen } from './localScreens.ts';
 import { tvZoom } from './zoom.ts';
+import { ReactionLayer } from './ReactionLayer.tsx';
 import { toggleFullscreen } from './fullscreen.ts';
 import { hostAction } from './keys.ts';
 import { savedJoinBase } from './joinBase.ts';
@@ -168,6 +169,7 @@ function HostScreens({ quiz, launch, join: launchJoin }: HostProps) {
       ) : (
         <Stage view={view} socket={socket} audible={audible} />
       )}
+      {view.reactions && <ReactionLayer socket={socket} />}
       {!live.connected && <p className={s.banner} role="status">{t.reconnecting}</p>}
     </>
   );

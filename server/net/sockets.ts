@@ -12,6 +12,7 @@ import { TEAM_PRESETS } from '../engine/teams.ts';
 import type { Auth } from '../http/auth.ts';
 import { parseJoinBase, resolveJoinBase } from '../http/joinUrl.ts';
 import { createRateLimiter } from '../http/rateLimit.ts';
+import { isReaction } from '../../shared/reactions.ts';
 import type { HistoryStore } from '../store/historyStore.ts';
 import type { QuizStore } from '../store/quizStore.ts';
 import type { Room, RoomRegistry } from './rooms.ts';
@@ -47,6 +48,8 @@ const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object
 const str = (v: unknown): string => (typeof v === 'string' ? v : '');
 const ctlRoom = (code: string) => `ctl:${code}`;
 // Remotes also sit here: they get the live votes, which the TV screen must not show before the reveal.
+const REACTIONS_PER_BURST = 3;
+const REACTION_WINDOW_MS = 1500;
 const remoteRoom = (code: string) => `remote:${code}`;
 const playerRoom = (code: string, id: string) => `p:${code}:${id}`;
 
@@ -67,6 +70,8 @@ export type Screens = { list(): ScreenSummary[]; launch(label: string, p: Record
 export function attachSockets(io: IO, deps: SocketDeps): { closeAll(): void; screens: Screens } {
   const { registry, clock } = deps;
   const joinFailures = createRateLimiter(JOIN_FAILURES_PER_MIN, 60_000, clock);
+  // a reaction is a little burst on the TV: a few per player per moment, the rest is noise
+  const reactionLimit = createRateLimiter(REACTIONS_PER_BURST, REACTION_WINDOW_MS, clock);
   const pending = new Map<string, { all: boolean; hosts: boolean; players: Set<string> }>();
 
   // ---- broadcasting: changes are coalesced per room and flushed once per tick ----
@@ -259,6 +264,7 @@ export function attachSockets(io: IO, deps: SocketDeps): { closeAll(): void; scr
     if (typeof p.shuffleQuestions === 'boolean') room.game.setShuffleQuestions(p.shuffleQuestions);
     if (typeof p.muted === 'boolean') room.game.setMuted(p.muted);
     if (typeof p.music === 'boolean') room.game.setMusic(p.music);
+    if (typeof p.reactions === 'boolean') room.game.setReactions(p.reactions);
     if (typeof p.leaderboard === 'boolean') room.game.setShowLeaderboard(p.leaderboard);
   }
 
@@ -440,6 +446,18 @@ export function attachSockets(io: IO, deps: SocketDeps): { closeAll(): void; scr
       const ctx = playing(socket);
       if (!ctx) return fail('role');
       if (!ctx.room.game.joinTeam(ctx.playerId, str(p.teamId))) return fail('team');
+    });
+
+    on('player:react', (p) => {
+      const ctx = playing(socket);
+      if (!ctx) return fail('role');
+      if (!isReaction(p.emoji)) return fail('shape');
+      if (!ctx.room.game.reactions) return fail('off');
+      if (!reactionLimit.hit(`${ctx.room.code}:${ctx.playerId}`)) return fail('rate');
+      const me = ctx.room.game.getPlayer(ctx.playerId);
+      if (!me) return fail('role');
+      io.to(ctlRoom(ctx.room.code)).emit('reaction', { emoji: p.emoji, name: me.name, avatar: me.avatar, color: me.color });
+      return OK;
     });
 
     on('player:answer', (p) => {

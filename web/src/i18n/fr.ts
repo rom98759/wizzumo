@@ -288,6 +288,11 @@ export const t = {
     players: (n: number) => `${n} joueur${n > 1 ? 's' : ''}`,
     moreNames: (n: number) => `+ ${n}`,
   },
+  reactions: {
+    label: 'Réagir sur la TV',
+    send: (emoji: string) => `Envoyer ${emoji} sur la TV`,
+    setting: 'Réactions des joueurs sur la TV',
+  },
   remote: {
     music: 'Musique de fond',
     nextTrack: 'Suivant',

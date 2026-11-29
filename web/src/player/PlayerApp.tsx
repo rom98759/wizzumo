@@ -10,6 +10,7 @@ import { loadPrefs, savePrefs } from './answer.ts';
 import { Join } from './Join.tsx';
 import { Lobby } from './Lobby.tsx';
 import { Result } from './Result.tsx';
+import { Reactions } from './Reactions.tsx';
 import { Leaderboard, Podium } from './Standing.tsx';
 import s from './player.module.css';
 import { ModeToggle } from '../ui/ModeToggle.tsx';
@@ -77,9 +78,15 @@ export default function PlayerApp({ initialCode }: { initialCode: string | null 
 
 function InGame({ view, socket, connected, onLeave }: { view: PlayerView; socket: ReturnType<typeof connect>; connected: boolean; onLeave: () => void }) {
   const live = useScreenChange(screenKey(view), screenAnnouncement(view));
+  // never while choosing an answer: a stray tap must not cost a question
+  const react = view.reactions && !view.paused && !(view.phase === 'answering' && !view.answered);
   return (
     <>
-      <PlayerScreen view={view} socket={socket} onLeave={onLeave} />
+      {/* same element either way: the screen is not rebuilt when the row comes and goes */}
+      <div className={react ? s.withReactions : undefined}>
+        <PlayerScreen view={view} socket={socket} onLeave={onLeave} />
+      </div>
+      {react && <Reactions socket={socket} />}
       <p className="sr-only" role="status">{live}</p>
       {!connected && <p className={s.banner} role="status">{t.reconnecting}</p>}
     </>

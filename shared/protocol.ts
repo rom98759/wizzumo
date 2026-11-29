@@ -70,6 +70,8 @@ type HostCommon = {
   mode: GameMode;
   shuffleQuestions: boolean;
   muted: boolean;
+  /** players may send emoji reactions to the TV */
+  reactions: boolean;
   /** background music on the TV; `track` indexes TRACKS (shared/music.ts), null when there is none */
   music: MusicState;
   /** a standings screen after each scored question */
@@ -119,7 +121,7 @@ export type ResultsTarget = 'podium' | 'grid' | number;
 export type RosterEntry = { id: string; name: string; avatar: string; status: 'waiting' | 'right' | 'partial' | 'wrong' | 'voted'; elapsedMs: number | null };
 export type RemoteView = HostView & { live: Reveal | PollReveal | null; roster: RosterEntry[] | null };
 
-type PlayerCommon = { code: string; quizTitle: string; theme: ThemeId; mode: GameMode; me: PlayerEntry; paused: boolean };
+type PlayerCommon = { code: string; quizTitle: string; theme: ThemeId; mode: GameMode; me: PlayerEntry; paused: boolean; reactions: boolean };
 
 export type PlayerView = PlayerCommon &
   (
@@ -139,6 +141,8 @@ export type ServerToClient = {
   /** a phone launched a quiz on this waiting TV */
   'screen:launched': (p: JoinInfo & { code: string; hostToken: string }) => void;
   closed: (r: { reason: CloseReason }) => void;
+  /** a player's reaction, to the TV and remotes only; not part of the view (nothing to keep) */
+  reaction: (r: { emoji: string; name: string; avatar: string; color: string }) => void;
   /** latency probe: the client just acknowledges */
   ping: (ack: (pong: true) => void) => void;
 };
@@ -156,7 +160,7 @@ export type ClientToServer = {
   'host:setJoinBase': (p: { base: string }, ack: Ack<JoinInfo>) => void;
   /** a TV page with no game offers itself to the phones; `label` is shown on it */
   'screen:wait': (p: { origin: string }, ack: Ack<{ label: string }>) => void;
-  'host:settings': (p: { mode?: GameMode; shuffleQuestions?: boolean; muted?: boolean; music?: boolean; leaderboard?: boolean }) => void;
+  'host:settings': (p: { mode?: GameMode; shuffleQuestions?: boolean; muted?: boolean; music?: boolean; reactions?: boolean; leaderboard?: boolean }) => void;
   /** next track, if `from` is still the one playing (the TV sends it when a track ends) */
   'host:music:skip': (p: { from: number }) => void;
   'host:team:create': (p: { name?: string; color?: string }) => void;
@@ -172,5 +176,7 @@ export type ClientToServer = {
   'player:attach': (p: { code: string; playerId: string; token: string }, ack: Ack<Empty>) => void;
   'player:team:create': (p: { name: string }, ack: Ack<{ teamId: string }>) => void;
   'player:team:join': (p: { teamId: string }) => void;
+  /** one of REACTIONS (shared/reactions.ts), a few per second at most */
+  'player:react': (p: { emoji: string }, ack: Ack<Empty>) => void;
   'player:answer': (p: { questionIndex: number; answer: Answer }, ack: Ack<Empty>) => void;
 };

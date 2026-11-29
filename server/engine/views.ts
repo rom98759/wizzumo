@@ -32,6 +32,7 @@ export type ViewSource = {
   mode: GameMode;
   shuffleQuestions: boolean;
   muted: boolean;
+  reactions: boolean;
   music: MusicState;
   showLeaderboard: boolean;
   paused: boolean;
@@ -168,6 +169,7 @@ export function buildHostView(s: ViewSource): HostView {
     mode: s.mode,
     shuffleQuestions: s.shuffleQuestions,
     muted: s.muted,
+    reactions: s.reactions,
     music: s.music,
     showLeaderboard: s.showLeaderboard,
     paused: s.paused,
@@ -205,7 +207,7 @@ export function buildHostView(s: ViewSource): HostView {
 export function buildPlayerView(s: ViewSource, playerId: string): PlayerView | null {
   const me = s.entry(playerId);
   if (!me) return null;
-  const common = { code: s.code, quizTitle: s.quiz.title, theme: s.quiz.theme, mode: s.mode, me, paused: s.paused };
+  const common = { code: s.code, quizTitle: s.quiz.title, theme: s.quiz.theme, mode: s.mode, me, paused: s.paused, reactions: s.reactions };
   const question = currentPublic(s);
   const myTeam = () => (me.teamId ? (s.teamEntries().find((t) => t.id === me.teamId) ?? null) : null);
   switch (s.phase) {
