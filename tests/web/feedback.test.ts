@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import type { MyResult, PublicQuestion, Reveal } from '../../shared/protocol.ts';
 import { correctText, resultTone, vibrationPattern } from '../../web/src/player/feedback.ts';
 
-const r = (o: Partial<MyResult>): MyResult => ({ answered: true, accuracy: 1, points: 870, streak: 1, score: 870, rank: 1, ...o });
+const r = (o: Partial<MyResult>): MyResult => ({ line: null, answered: true, accuracy: 1, points: 870, streak: 1, score: 870, rank: 1, ...o });
 const quiz = { type: 'quiz', question: 'q', media: null, options: ['Sydney', 'Canberra'], multi: false } as PublicQuestion;
 const poll = { type: 'poll', question: 'q', media: null, options: ['a', 'b'], multi: false } as PublicQuestion;
 const slider = { type: 'slider', question: 'q', media: null, min: 0, max: 10, step: 1, unit: 'km' } as PublicQuestion;

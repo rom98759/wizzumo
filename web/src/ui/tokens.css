@@ -27,6 +27,9 @@
   --display-scale: 1;
   --tile-border: 0 solid transparent;
   --tile-shadow: none;
+  /* the darker lip under the phone's big buttons, pressed flat when touched */
+  --press-shade: oklch(0 0 0 / 0.18);
+  --radius-xl: 20px;
   --page-image: none;
   --page-size: auto;
   /* ratio 1.25 */

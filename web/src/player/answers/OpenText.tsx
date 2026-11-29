@@ -12,7 +12,7 @@ export function OpenText({ maxLength, busy, onSubmit }: { maxLength: number; bus
   return (
     <form className={s.grow} onSubmit={submit}>
       <Field label={t.answer.openLabel} help={t.answer.openHelp(maxLength)} maxLength={maxLength} autoComplete="off" autoFocus value={text} onChange={(e) => setText(e.target.value)} />
-      <button className="btn btn-primary btn-lg btn-block" type="submit" disabled={!text.trim()} aria-busy={busy}>{t.answer.validate}</button>
+      <button className={s.go} type="submit" disabled={!text.trim()} aria-busy={busy}>{t.answer.validate}</button>
     </form>
   );
 }

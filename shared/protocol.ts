@@ -49,7 +49,17 @@ export type Fact =
 export type AwardKind = 'fastest' | 'lanterneRouge' | 'pollKing' | 'bestStreak' | 'mvp';
 export type Award = { kind: AwardKind; playerId: string; teamId?: string };
 export type Progress = { index: number; total: number };
-export type MyResult = { answered: boolean; accuracy: number; points: number; streak: number; score: number; rank: number };
+/** How a player did compared with the room, for their result screen; `seconds` 0 = a photo finish. */
+export type MyLine =
+  | { kind: 'fastest' }
+  | { kind: 'beat'; name: string; seconds: number }
+  | { kind: 'alone' }
+  | { kind: 'everyone' }
+  | { kind: 'crowd'; wrong: number; others: number }
+  | { kind: 'onlyMe' }
+  | { kind: 'nobody' }
+  | { kind: 'late' };
+export type MyResult = { answered: boolean; accuracy: number; points: number; streak: number; score: number; rank: number; line: MyLine | null };
 
 type HostCommon = {
   code: string;

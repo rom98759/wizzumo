@@ -49,3 +49,15 @@ test('every award has a title with the player name', () => {
     assert.notEqual(a.detail, '');
   }
 });
+
+test('every result line reads as a sentence, with the right agreement', async () => {
+  const { myLine } = await import('../../web/src/i18n/fr.ts');
+  const kinds = [
+    { kind: 'fastest' }, { kind: 'beat', name: 'Kevin', seconds: 2 }, { kind: 'beat', name: 'Kevin', seconds: 0 }, { kind: 'alone' },
+    { kind: 'everyone' }, { kind: 'crowd', wrong: 2, others: 4 }, { kind: 'onlyMe' }, { kind: 'nobody' }, { kind: 'late' },
+  ] as const;
+  for (const l of kinds) for (const seed of [0, 1]) assert.match(myLine(l, seed), /[.!]$/);
+  assert.equal(myLine({ kind: 'beat', name: 'Kevin', seconds: 2 }), 'Plus rapide que Kevin, de 2 secondes.');
+  assert.equal(myLine({ kind: 'crowd', wrong: 2, others: 4 }), 'Rassure-toi, la moitié du salon s’est trompée aussi.');
+  assert.equal(myLine({ kind: 'crowd', wrong: 1, others: 4 }), 'Rassure-toi, un autre s’est trompé aussi.');
+});

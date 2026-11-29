@@ -99,7 +99,7 @@ function PlayerScreen({ view, socket, onLeave }: { view: PlayerView; socket: Ret
       return <Lobby view={view} socket={socket} compact={compact} onToggleCompact={toggleCompact} />;
     case 'answering': {
       if (!view.answered) {
-        return <Answer key={view.progress.index} view={view} socket={socket} compact={compact} onToggleCompact={toggleCompact} onSent={(ms, summary) => setSent({ index: view.progress.index, ms, summary })} />;
+        return <Answer key={view.progress.index} view={view} socket={socket} compact={compact} onSent={(ms, summary) => setSent({ index: view.progress.index, ms, summary })} />;
       }
       const mine = sent?.index === view.progress.index ? sent : null;
       return (

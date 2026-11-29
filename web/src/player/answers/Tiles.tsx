@@ -24,7 +24,7 @@ export function Tiles({ options, multi, compact, trueFalse, busy, onSubmit }: {
   };
   return (
     <>
-      <div className={`${s.tiles} ${trueFalse ? s.tf : ''} ${compact ? s.compact : ''}`}>
+      <div data-bleed className={`${s.tiles} ${trueFalse ? s.tf : ''} ${compact ? s.compact : ''}`}>
         {options.map((label, i) => (
           <button
             key={i}
@@ -42,7 +42,7 @@ export function Tiles({ options, multi, compact, trueFalse, busy, onSubmit }: {
         ))}
       </div>
       {multi && (
-        <button className="btn btn-primary btn-lg btn-block" type="button" disabled={selected.length === 0} aria-busy={busy} onClick={() => onSubmit(selected)}>
+        <button className={s.go} type="button" disabled={selected.length === 0} aria-busy={busy} onClick={() => onSubmit(selected)}>
           {t.answer.validateMany(selected.length)}
         </button>
       )}

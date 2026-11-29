@@ -38,7 +38,7 @@ export function Order({ items, busy, onSubmit }: { items: readonly string[]; bus
           </li>
         ))}
       </ol>
-      <button className={`btn btn-primary btn-lg btn-block ${s.push}`} type="button" aria-busy={busy} onClick={() => onSubmit(order)}>{t.answer.validateOrder}</button>
+      <button className={`${s.go} ${s.push}`} type="button" aria-busy={busy} onClick={() => onSubmit(order)}>{t.answer.validateOrder}</button>
     </>
   );
 }

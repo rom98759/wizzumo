@@ -10,15 +10,14 @@ import { OpenText } from './answers/OpenText.tsx';
 import { Order } from './answers/Order.tsx';
 import { Slider } from './answers/Slider.tsx';
 import { Tiles } from './answers/Tiles.tsx';
-import { Phone } from './Phone.tsx';
+import { Phone, TimerRing } from './Phone.tsx';
 
 type AnsweringView = Extract<PlayerView, { phase: 'answering' }>;
 
-export function Answer({ view, socket, compact, onToggleCompact, onSent }: {
+export function Answer({ view, socket, compact, onSent }: {
   view: AnsweringView;
   socket: KClient;
   compact: boolean;
-  onToggleCompact: () => void;
   onSent: (ms: number, summary: string) => void;
 }) {
   const q = view.question;
@@ -42,14 +41,8 @@ export function Answer({ view, socket, compact, onToggleCompact, onSent }: {
   const hideQuestion = compact && choiceType;
 
   return (
-    <Phone progress={view.progress} right={<span aria-label={t.answer.timeLeft}>{Math.ceil(left / 1000)}&nbsp;s</span>} me={view.me}>
-      {choiceType && (
-        <div className={s.toggle}>
-          <button className="btn btn-ghost" type="button" aria-pressed={compact} onClick={onToggleCompact}>
-            {compact ? t.answer.showText : t.answer.shapesOnly}
-          </button>
-        </div>
-      )}
+    // the display choice (question shown or shapes only) is made once, in the waiting room
+    <Phone game progress={view.progress} right={<TimerRing left={left} total={view.remainingMs} />} me={view.me}>
       {!hideQuestion && <h1 className={s.question}>{q.question}</h1>}
       {(q.type === 'quiz' || q.type === 'poll') && (
         <Tiles options={q.options} multi={q.multi} compact={compact} busy={busy} onSubmit={(choices) => send({ choices })} />

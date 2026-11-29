@@ -97,7 +97,14 @@ Source : `design/04-assemblage.html`. Les autres thèmes redéfinissent les mêm
   (pas alignée sur les marches : sinon on lisait le trophée comme celui du joueur au-dessus).
 - Téléphone : quiz/sondage = 4 tuiles à forme sans texte (question lue sur la TV) ; multi = tuiles
   à bascule + « Valider N réponses » ; vrai/faux = 2 grandes tuiles ; curseur = valeur géante ;
-  libre = champ texte ; ordre = liste avec flèches ↑↓ 44px ; résultat = fond `--success-soft`/`--danger-soft`.
+  libre = champ texte ; ordre = liste avec flèches ↑↓ 44px.
+  Refait 2026-11-29, piste **A · Manette** choisie telle quelle (B « Carnet » refusée) : tuiles presque bord à bord (8 px),
+  `--radius-xl`, lèvre sombre `--press-shade` qui s'écrase au toucher, formes 64 px ; minuteur en anneau ; curseur = valeur
+  sur pavé accent, piste épaisse, pouce en anneau, boutons −/+ pas ; « Valider » sombre (`--text`) ; résultat plein écran
+  `--success` / `--danger` / `--ans-3` (pas loin), texte `--bg`, pastille ✓/✕, +points géants, pastilles série et place ▲▼,
+  petite phrase comparée au salon. Le choix « question / formes seules » se fait seulement dans la salle d'attente.
+- Sons (2026-11-29) : sons synthétisés gardés (les sons Kenney proposés jugés agaçants), sauf l'ouverture des réponses =
+  « jingles_HIT03 » (Kenney, CC0).
 - Avatars : émojis pour l'instant (contenu, pas icône d'UI) ; personnalisation plus tard.
 - Thèmes (étape 5, 2026-11-28) : un fichier `web/src/ui/themes/<id>.css` redéfinit tous les tokens couleur
   + `--font-display` (titres seulement, corps en Lexend), `--display-scale`, `--tile-border`, `--tile-shadow`,

@@ -22,7 +22,7 @@ Aucune DB : parties en mémoire, quiz et historique en JSON dans `DATA_DIR` (dé
   `lobby → reading → answering → reveal → leaderboard|content → … → podium`. Chaque changement
   passe par `notify(scope)` ; les vues sont construites par destinataire (`hostView()`,
   `playerView(id)`, `views.ts`) et mémoïsées jusqu'au `notify` suivant. Le joueur ne reçoit jamais
-  les réponses des autres. `teams.ts`, `facts.ts` (petites phrases drôles au reveal, trophées du
+  les réponses des autres (seule exception : `lines.ts`, sa petite phrase de résultat, peut nommer le joueur juste plus lent que lui). `teams.ts`, `facts.ts` (petites phrases drôles au reveal, trophées du
   podium), `names.ts` (assainissement pseudo/avatar/couleur).
 - `server/store/` : `quizStore` (un fichier par quiz, revalidé à chaque lecture, écriture atomique),
   `historyStore` (100 dernières parties), `seed.ts` (copie `examples/*.json` au premier démarrage).
@@ -42,7 +42,7 @@ Aucune DB : parties en mémoire, quiz et historique en JSON dans `DATA_DIR` (dé
   `editor.ts` = modèle pur + reducer, `autosave.ts` = sauvegarde sans chevauchement + brouillons
   `localStorage`, erreurs en direct via `validateQuiz` affichées une fois le champ touché ; `name` des champs
   = chemin du validateur),
-  `audio/` (sons Web Audio synthétisés, `sfx.ts` = données testées, `synth.ts` = lecture), `i18n/fr.ts`
+  `audio/` (sons Web Audio synthétisés, `sfx.ts` = données testées + `SAMPLES` = fichiers de `web/public/sfx/` qui remplacent un son s'ils se chargent, `synth.ts` = lecture), `i18n/fr.ts`
   (tous les textes ; `factLine` a 2–3 variantes par situation), `ui/` (tokens, `themes/<id>.css` chargés à
   la demande par `useTheme`). Logique pure dans des `.ts` testés par `tests/web/`.
 - `server/createServer.ts` assemble tout ; `server/index.ts` = point d'entrée (config env, seed,

@@ -184,3 +184,7 @@ npm run dev:web             # front Vite (avec `npm start` à côté pour le ser
 ## Licence
 
 MIT, voir [LICENSE](LICENSE).
+
+## Crédits
+
+Son d'ouverture des réponses : « jingles_HIT03 » de [Kenney](https://kenney.nl) (CC0). Les autres sons sont synthétisés.

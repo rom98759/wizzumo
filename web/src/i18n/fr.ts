@@ -1,4 +1,4 @@
-import type { Award, Fact } from '../../../shared/protocol.ts';
+import type { Award, Fact, MyLine } from '../../../shared/protocol.ts';
 import { formatSeconds } from './format.ts';
 
 /** Every UI string lives here so the app can be translated later. */
@@ -133,6 +133,10 @@ export const t = {
     showText: 'Afficher les réponses écrites',
     timeLeft: 'Temps restant',
     sliderLabel: 'Ta réponse',
+    minus: (step: string) => `−\u00a0${step}`,
+    plus: (step: string) => `+\u00a0${step}`,
+    minusLabel: (step: string) => `Enlever ${step}`,
+    plusLabel: (step: string) => `Ajouter ${step}`,
     openLabel: 'Ta réponse',
     openHelp: (n: number) => `${n} caractères maximum`,
     orderLabel: 'Classe les éléments',
@@ -151,11 +155,14 @@ export const t = {
     title: {
       ok: () => 'Bien vu\u00a0!',
       partial: () => 'Pas loin\u00a0!',
-      ko: (answered: boolean) => (answered ? 'Raté' : 'Trop tard'),
+      ko: (answered: boolean) => (answered ? 'Raté…' : 'Trop tard'),
       neutral: () => 'Vote enregistré',
     } as Record<'ok' | 'partial' | 'ko' | 'neutral', (answered: boolean) => string>,
     answerWas: (a: string) => `C’était\u00a0: ${a}`,
-    streak: (n: number) => `Série de ${n}`,
+    answerWasLead: 'C’était\u00a0:',
+    streak: (n: number) => `${n}\u00a0d’affilée`,
+    rankMove: (rank: string, delta: number) => (delta > 0 ? `${rank} ▲\u00a0${delta}` : delta < 0 ? `${rank} ▼\u00a0${-delta}` : rank),
+    rankLabel: (rank: string, delta: number) => (delta > 0 ? `${rank}, ${delta} place${delta > 1 ? 's' : ''} de gagnée${delta > 1 ? 's' : ''}` : delta < 0 ? `${rank}, ${-delta} place${delta < -1 ? 's' : ''} de perdue${delta < -1 ? 's' : ''}` : rank),
   },
   standing: {
     joinAnother: 'Rejoindre une autre partie',
@@ -520,6 +527,35 @@ type Name = (id: string) => string;
 
 const L = (before: string, highlight: string, after: string): Line => ({ before, highlight, after });
 const NB = '\u00a0'; // French puts a non-breaking space before ? ! :
+
+/** The player's own line on their result screen, comparing them with the room. */
+export function myLine(line: MyLine, seed = 0): string {
+  const pick = (options: string[]): string => options[seed % options.length]!;
+  switch (line.kind) {
+    case 'fastest':
+      return pick([`Le plus rapide du salon${NB}!`, `Personne n’a dégainé plus vite${NB}!`]);
+    case 'beat':
+      return line.seconds === 0
+        ? pick([`Devant ${line.name}, d’un cheveu.`, `${line.name} arrive juste derrière toi. Photo-finish.`])
+        : `Plus rapide que ${line.name}, de ${line.seconds}${NB}seconde${line.seconds > 1 ? 's' : ''}.`;
+    case 'alone':
+      return pick([`Toi seul as trouvé. Respect.`, `Seul à avoir trouvé${NB}: le salon s’incline.`]);
+    case 'everyone':
+      return pick([`Tout le monde a trouvé, facile celle-là.`, `Sans faute pour tout le salon.`]);
+    case 'crowd': {
+      const share = line.wrong / line.others;
+      const [who, verb] =
+        share >= 0.75 ? ['presque tout le salon', 's’est trompé'] : share >= 0.5 ? ['la moitié du salon', 's’est trompée'] : line.wrong > 1 ? [`${line.wrong}${NB}autres`, 'se sont trompés'] : ['un autre', 's’est trompé'];
+      return pick([`Rassure-toi, ${who} ${verb} aussi.`, `Pas de panique${NB}: ${who} ${verb} aussi.`]);
+    }
+    case 'onlyMe':
+      return pick([`Seul contre tous sur ce coup-là.`, `Tout le monde a trouvé… sauf toi.`]);
+    case 'nobody':
+      return pick([`Personne n’a trouvé, tu es en bonne compagnie.`, `Le salon entier s’est planté avec toi.`]);
+    case 'late':
+      return pick([`Le chrono n’attend personne.`, `Trop lent, la prochaine sera la bonne.`]);
+  }
+}
 
 /** Several wordings per situation; `seed` (the question number) picks one so lines vary over a game. */
 export function factLine(fact: Fact, name: Name, seed = 0): Line {

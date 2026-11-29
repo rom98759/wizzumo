@@ -17,6 +17,7 @@ import type {
 import { LIMITS } from '../../shared/validation.ts';
 import { accuracy, answerKey } from '../../shared/scoring.ts';
 import type { AnswerRecord, OpenQuestion, QuestionResult } from './game.ts';
+import { playerLine } from './lines.ts';
 
 const LEADERBOARD_TOP = 5;
 const PODIUM_TOP = 3;
@@ -221,6 +222,7 @@ export function buildPlayerView(s: ViewSource, playerId: string): PlayerView | n
         streak: me.streak,
         score: me.score,
         rank: me.rank,
+        line: question && question.type !== 'poll' ? myLine(s, playerId) : null,
       };
       const reveal = playerReveal(s.reveal(), playerId);
       return { ...common, phase: 'reveal', progress: progress(s), question: question!, result, reveal };
@@ -238,4 +240,12 @@ export function buildPlayerView(s: ViewSource, playerId: string): PlayerView | n
         teams: s.mode === 'teams' ? s.teamEntries() : [],
       };
   }
+}
+
+function myLine(s: ViewSource, playerId: string) {
+  const players = s.entries().map((p) => {
+    const r = s.results.get(p.id);
+    return { id: p.id, name: p.name, connected: p.connected, answered: r?.answered ?? false, accuracy: r?.accuracy ?? 0, elapsedMs: r?.elapsedMs ?? null };
+  });
+  return playerLine(playerId, { players });
 }
