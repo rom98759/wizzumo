@@ -1,0 +1,32 @@
+# VPS: behind Nginx Proxy Manager (+ Cloudflare), no port published on the host.
+#   docker compose -f compose.vps.yaml up -d --build
+# .env (chmod 600, never committed): ADMIN_PASSWORD, SESSION_SECRET, PUBLIC_URL, TRUST_PROXY=2
+# NPM proxy host: quiz.caillier-romain.fr -> http://kahoot-local:3000, Websockets Support ON.
+services:
+  kahoot:
+    build: .
+    image: kahoot-local:latest
+    container_name: kahoot-local
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: true
+    volumes:
+      # quizzes, uploaded media and game history; the folder must belong to uid 1000 (the image's node user)
+      - ./data:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 384m
+    cpus: 1
+    pids_limit: 128
+    networks:
+      - nginx-proxy-network
+
+networks:
+  nginx-proxy-network:
+    external: true
