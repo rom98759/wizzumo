@@ -334,6 +334,8 @@ export const t = {
     players: (n: number) => `${n} joueur${n > 1 ? 's' : ''}`,
     moreNames: (n: number) => `+ ${n}`,
     opinion: { poll: 'Sondage', cloud: 'Nuage de mots', scale: 'Échelle' } as Record<string, string>,
+    seeWho: 'Qui a répondu quoi',
+    seeTally: 'Voir le résultat',
     answeredLong: 'ont répondu',
     votes: (n: number) => `${n} vote${n > 1 ? 's' : ''}`,
     moreAnswers: (n: number) => `+ ${n} autre${n > 1 ? 's' : ''} réponse${n > 1 ? 's' : ''}`,

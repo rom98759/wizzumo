@@ -45,6 +45,22 @@ export function Reveal({ view }: { view: RevealView }) {
   );
 }
 
+const VOTERS_SHOWN = 6;
+
+/** The faces under a bar: who picked it, a few of them and how many more. */
+function Voters({ ids, players }: { ids: string[]; players: PlayerEntry[] }) {
+  const who = ids.flatMap((id) => players.find((p) => p.id === id) ?? []);
+  if (who.length === 0) return <span className={s.voters} aria-hidden="true" />;
+  const shown = who.length > VOTERS_SHOWN ? who.slice(0, VOTERS_SHOWN - 1) : who;
+  return (
+    <span className={s.voters} title={who.map((p) => p.name).join(', ')}>
+      {shown.map((p) => <Avatar key={p.id} emoji={p.avatar} size="sm" />)}
+      {shown.length < who.length && <span className={`${s.votersMore} num`}>{t.results.moreNames(who.length - shown.length)}</span>}
+      <span className="sr-only">{who.map((p) => p.name).join(', ')}</span>
+    </span>
+  );
+}
+
 function RevealBody({ q, reveal, shown, players }: { q: PublicQuestion; reveal: RevealT | PollReveal; shown: boolean; players: PlayerEntry[] }) {
   switch (reveal.kind) {
     case 'cloud':
@@ -61,7 +77,7 @@ function RevealBody({ q, reveal, shown, players }: { q: PublicQuestion; reveal: 
       const tone = (i: number) => (!shown || !correct ? '' : correct.includes(i) ? s.ansOk : s.ansDim);
       return (
         <div className={s.choiceReveal}>
-          {/* How many picked each answer, never who: bars grow, then the right one stays lit. */}
+          {/* How many picked each answer and who: bars grow, then the right one stays lit. */}
           <div className={`${s.bars} num`} aria-hidden="true">
             {options.map((_, i) => (
               <div key={i} className={`${s.barCol} ${shown && correct && !correct.includes(i) ? s.barDim : ''}`} style={ansColorVars(i)}>
@@ -70,6 +86,7 @@ function RevealBody({ q, reveal, shown, players }: { q: PublicQuestion; reveal: 
                   <span className={s.bar} style={{ '--h': (reveal.counts[i] ?? 0) / max } as CSSProperties} />
                 </div>
                 <Shape index={i} className={s.barShape} />
+                <Voters ids={reveal.pickedBy[i] ?? []} players={players} />
               </div>
             ))}
           </div>

@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import { useState, type CSSProperties } from 'react';
 import type { GameResults, OpinionShown, ResultCell, ResultsTarget } from '../../../../shared/protocol.ts';
 import { formatPoints, formatSeconds } from '../../i18n/format.ts';
 import { t } from '../../i18n/fr.ts';
@@ -162,7 +162,7 @@ function Focus({ results, focus, onShow }: { results: GameResults; focus: NonNul
             <p className={`${s.resStat} num`}><strong>{t.results.found(q.right, q.total)}</strong> {t.results.foundLong}</p>
           )}
         </div>
-        {q.opinion ? <Opinion opinion={q.opinion} /> : <Answers answers={focus.answers} />}
+        {q.opinion ? <OpinionPanel key={focus.question} opinion={q.opinion} answers={focus.answers} /> : <Answers answers={focus.answers} />}
       </div>
       <div className={s.resNav}>
         <button className="btn btn-secondary btn-lg" type="button" onClick={() => onShow(focus.question === 0 ? 'grid' : focus.question - 1)}>← {t.results.prev}</button>
@@ -174,7 +174,18 @@ function Focus({ results, focus, onShow }: { results: GameResults; focus: NonNul
   );
 }
 
-function Answers({ answers }: { answers: NonNullable<GameResults['focus']>['answers'] }) {
+/** The tally of an opinion question, or who said what: one button switches between the two. */
+function OpinionPanel({ opinion, answers }: { opinion: OpinionShown; answers: NonNullable<GameResults['focus']>['answers'] }) {
+  const [who, setWho] = useState(false);
+  return (
+    <div className={s.resOpinion}>
+      {who ? <Answers answers={answers} opinion /> : <Opinion opinion={opinion} />}
+      <button className="btn btn-secondary" type="button" aria-pressed={who} onClick={() => setWho(!who)}>{who ? t.results.seeTally : t.results.seeWho}</button>
+    </div>
+  );
+}
+
+function Answers({ answers, opinion = false }: { answers: NonNullable<GameResults['focus']>['answers']; opinion?: boolean }) {
   const fastest = answers.find((a) => a.cell === 'right' || a.cell === 'partial');
   if (answers.length > LIST_MAX) {
     const groups = groupAnswers(answers, formatValue);
@@ -186,7 +197,7 @@ function Answers({ answers }: { answers: NonNullable<GameResults['focus']>['answ
             <span className={s.resGiven}>{g.text ?? t.results.noAnswer}</span>
             <span className={`${s.resCount} num`}>{t.results.players(g.names.length)}</span>
             <span className={s.resNames}>{g.names.slice(0, NAMES_SHOWN).join(', ')}{g.names.length > NAMES_SHOWN ? ` ${t.results.moreNames(g.names.length - NAMES_SHOWN)}` : ''}</span>
-            <span className={s.resMark} aria-label={t.results.cell[g.cell]}>{MARK[g.cell]}</span>
+            {!opinion && <span className={s.resMark} aria-label={t.results.cell[g.cell]}>{MARK[g.cell]}</span>}
           </li>
         ))}
         {shown.length < groups.length && <li className={s.resMore}>{t.results.moreAnswers(groups.length - shown.length)}</li>}
@@ -195,7 +206,7 @@ function Answers({ answers }: { answers: NonNullable<GameResults['focus']>['answ
   }
   const density = answers.length <= ROOMY_MAX ? 'roomy' : answers.length <= DENSE_MAX ? 'dense' : 'two';
   return (
-    <ul className={s.resAnswers} data-density={density}>
+    <ul className={s.resAnswers} data-density={density} data-opinion={opinion}>
       {answers.map((a) => (
         <li key={a.id} data-cell={a.cell}>
           <span className={s.resWho}><Avatar emoji={a.avatar} size="sm" /><span className={s.ellipsis}>{a.name}</span></span>
@@ -206,7 +217,7 @@ function Answers({ answers }: { answers: NonNullable<GameResults['focus']>['answ
               {a === fastest && <em> · {t.results.fastestPill}</em>}
             </span>
           )}
-          <span className={s.resMark} aria-label={t.results.cell[a.cell]}>{MARK[a.cell]}</span>
+          {!opinion && <span className={s.resMark} aria-label={t.results.cell[a.cell]}>{MARK[a.cell]}</span>}
         </li>
       ))}
     </ul>

@@ -94,14 +94,13 @@ export function buildResults(log: QuestionLog[], players: Player[], focus: numbe
 
   const focused = focus !== null ? log[focus] : undefined;
   let focusView: GameResults['focus'] = null;
-  if (focused && isOpinion(focused)) focusView = { question: focus!, answers: [] };
-  else if (focused) {
+  if (focused) {
     const answered: ResultsAnswer[] = [];
     const missing: ResultsAnswer[] = [];
     for (const p of byRank) {
       const a = focused.answers.find((x) => x.playerId === p.id);
       const who = { id: p.id, name: p.name, avatar: p.avatar };
-      if (a) answered.push({ ...who, answer: shownAnswer(focused.question, a.answer), cell: cellOf(a.accuracy), elapsedMs: a.elapsedMs, points: a.points });
+      if (a) answered.push({ ...who, answer: shownAnswer(focused.question, a.answer), cell: isOpinion(focused) ? 'none' : cellOf(a.accuracy), elapsedMs: a.elapsedMs, points: a.points });
       else missing.push({ ...who, answer: null, cell: 'none', elapsedMs: null, points: 0 });
     }
     answered.sort((x, y) => (x.elapsedMs ?? 0) - (y.elapsedMs ?? 0));

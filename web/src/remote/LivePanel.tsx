@@ -5,6 +5,7 @@ import { scaleMax, scaleStats, scaleValues } from '../../../shared/scale.ts';
 import { formatPoints } from '../i18n/format.ts';
 import { t } from '../i18n/fr.ts';
 import { formatValue } from '../player/answer.ts';
+import { shownText } from '../host/results.ts';
 import { Avatar } from '../ui/Avatar.tsx';
 import { Shape, ansColorVars } from '../ui/Shape.tsx';
 import s from './remote.module.css';
@@ -165,7 +166,7 @@ function Roster({ roster }: { roster: RosterEntry[] }) {
         {roster.map((r) => (
           <li key={r.id} data-status={r.status}>
             <Avatar emoji={r.avatar} size="sm" />
-            <span className={s.voteText}>{r.name}</span>
+            <span className={s.voteText}>{r.name}{r.answer && <small className={s.whoAnswer}> {shownText(r.answer, formatValue)}</small>}</span>
             <span className={s.whoMark} aria-label={t.remote.status[r.status]}>{MARK[r.status]}</span>
           </li>
         ))}

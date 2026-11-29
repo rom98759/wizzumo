@@ -93,7 +93,13 @@ test('opinion questions change no title and never show who said what', () => {
     { kind: 'fastest', name: 'Léa', avatar: '🐱', avgMs: 1500 },
     { kind: 'wrongStreak', name: 'Gérard', avatar: '🦊', count: 3 },
   ]);
-  assert.deepEqual(buildResults(withOpinions, players, 1).focus, { question: 1, answers: [] });
+  // the answers of a poll are listed (the animator asked to see who said what) but never marked right or wrong
+  const poll = buildResults(withOpinions, players, 1).focus!;
+  assert.deepEqual(poll.answers.map((a) => [a.name, a.answer, a.cell]), [
+    ['Léa', { kind: 'choice', labels: ['Rome', 'Nice'] }, 'none'],
+    ['Tom', { kind: 'choice', labels: ['Nice'] }, 'none'],
+    ['Gérard', null, 'none'],
+  ]);
 });
 
 test('a scale question is an opinion page with its count per value', () => {

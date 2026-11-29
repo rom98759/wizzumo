@@ -93,3 +93,6 @@
 .autoLabel { font-weight: 600; }
 .autoPills { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .autoPills button[aria-pressed='true'] { background: var(--text); color: var(--bg); }
+
+/* what each player answered, after their name; long answers are cut */
+.whoAnswer { display: inline-block; margin-left: var(--space-2); max-width: 11rem; vertical-align: bottom; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

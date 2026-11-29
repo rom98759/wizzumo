@@ -189,7 +189,7 @@
 /* Reveal of a choice or poll: vote histogram above slimmer answer tiles. */
 .choiceReveal { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: var(--space-5); min-height: 0; }
 .bars { display: flex; justify-content: center; align-items: stretch; gap: var(--space-6); min-height: 0; }
-.barCol { width: 7rem; display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; gap: var(--space-2); transition: opacity var(--dur-base) var(--ease-out); }
+.barCol { width: 7rem; display: grid; grid-template-rows: minmax(0, 1fr) auto auto; justify-items: center; gap: var(--space-2); transition: opacity var(--dur-base) var(--ease-out); }
 /* count sits on top of its bar; the bar takes its share of what is left under the count */
 .barTrack { width: 100%; height: 100%; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: var(--space-1); }
 .barDim .bar { background: var(--surface-2); box-shadow: inset 0 0 0 2px var(--border); }
@@ -450,3 +450,14 @@ button.resTitleBtn:focus-visible { outline: 2px solid var(--focus); outline-offs
 .how[data-big='true'] .howDevice { animation: phoneNudge 1.6s var(--ease-out) infinite; transform-origin: bottom center; }
 @keyframes phoneNudge { 0%, 70%, 100% { transform: rotate(0); } 78% { transform: rotate(-8deg); } 86% { transform: rotate(7deg); } 94% { transform: rotate(-4deg); } }
 @media (prefers-reduced-motion: reduce) { .how[data-big='true'] .howDevice { animation: none; } }
+
+/* who picked a bar: a few faces under its shape */
+.voters { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2px; min-height: 2.2rem; max-width: 7rem; }
+.votersMore { color: var(--text-2); font-size: var(--step--1); font-weight: 700; }
+
+/* an opinion page: the tally or who said what, and the button that switches */
+.resOpinion { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: var(--space-3); min-height: 0; align-content: start; }
+.resOpinion > button { justify-self: start; }
+.resAnswers[data-opinion='true'] li { grid-template-columns: minmax(0, 10rem) minmax(0, 1fr) auto; }
+.resAnswers[data-opinion='true'][data-density='dense'] li { grid-template-columns: minmax(0, 9rem) minmax(0, 1fr) auto; }
+.resAnswers[data-opinion='true'][data-density='two'] li { grid-template-columns: minmax(0, 7rem) minmax(0, 1fr); }

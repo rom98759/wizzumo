@@ -313,3 +313,22 @@ test('on the podium the TV can open the results grid, one question, then go back
   assert.ok(game.showResults('podium'));
   assert.equal(hv(game, 'podium').results, null);
 });
+
+test('the remote also sees what each player answered, whatever the type, and nothing for who has not answered', () => {
+  const { game, ids } = setup([Q.poll(), Q.cloud(), Q.scale(), Q.pin()], 3);
+  const [a, b, c] = ids as [string, string, string];
+  const answers = () => Object.fromEntries(game.remoteView().roster!.map((r) => [r.id, r.answer]));
+  game.next();
+  game.submitAnswer(a, 0, { choices: [1] }, 0);
+  game.submitAnswer(b, 0, { choices: [0] }, 0);
+  assert.deepEqual(answers(), { [a]: { kind: 'choice', labels: ['Glace'] }, [b]: { kind: 'choice', labels: ['Tarte'] }, [c]: null });
+  assert.ok(!('roster' in game.hostView()), 'the TV view has no roster, whatever it holds');
+  game.submitAnswer(c, 0, { choices: [0] }, 0);
+  game.next(); // all answered: the correction is up, a poll has no standings after it
+  game.submitAnswer(a, 1, { words: ['Voix', 'Diva'] }, 0);
+  assert.deepEqual(answers()[a], { kind: 'text', text: 'Voix, Diva' });
+  game.next(); // close the question
+  game.next(); // the correction -> the scale
+  game.submitAnswer(b, 2, { value: 4 }, 0);
+  assert.deepEqual(answers()[b], { kind: 'value', value: 4, unit: '' });
+});

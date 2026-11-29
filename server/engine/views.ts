@@ -23,6 +23,7 @@ import type { AnswerRecord, OpenQuestion, QuestionResult } from './game.ts';
 import { playerLine } from './lines.ts';
 import { groupWords } from '../../shared/cloud.ts';
 import { tallyScale } from '../../shared/scale.ts';
+import { shownAnswer } from './results.ts';
 import { pinDistance } from '../../shared/pin.ts';
 
 const LEADERBOARD_TOP = 5;
@@ -301,12 +302,12 @@ export function liveRoster(s: ViewSource): RosterEntry[] | null {
     const rec = s.answers.get(p.id);
     const base = { id: p.id, name: p.name, avatar: p.avatar };
     if (!rec) {
-      if (p.connected) waiting.push({ ...base, status: 'waiting', elapsedMs: null });
+      if (p.connected) waiting.push({ ...base, status: 'waiting', elapsedMs: null, answer: null });
       continue;
     }
     const acc = isOpinionType(q.type) ? null : accuracy(q, rec.original);
     const status = acc === null ? 'voted' : acc >= 1 ? 'right' : acc > 0 ? 'partial' : 'wrong';
-    answered.push({ ...base, status, elapsedMs: rec.elapsedMs });
+    answered.push({ ...base, status, elapsedMs: rec.elapsedMs, answer: shownAnswer(q, rec.original) });
   }
   answered.sort((a, b) => (a.elapsedMs ?? 0) - (b.elapsedMs ?? 0));
   return [...answered, ...waiting];
