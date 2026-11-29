@@ -101,7 +101,7 @@ export function client(url: string): Socket {
 }
 
 /** Bots answer plausibly, sometimes wrong, so reveals have something to show. */
-function botAnswer(v: Extract<PlayerView, { phase: 'answering' }>, n: number) {
+export function botAnswer(v: Extract<PlayerView, { phase: 'answering' }>, n: number) {
   const q = v.question;
   const pick = (count: number) => (n === 0 ? 0 : Math.floor(Math.random() * count));
   switch (q.type) {

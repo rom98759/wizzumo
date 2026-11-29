@@ -83,6 +83,7 @@ export const t = {
     saveUrl: 'Enregistrer',
     empty: 'En attente des joueurs… Scanne le QR code ou tape le code sur ton téléphone.',
     playersLabel: 'Joueurs connectés',
+    more: (n: number) => `+ ${n} autre${n > 1 ? 's' : ''}`,
     kickAsk: (name: string) => `Exclure ${name} ?`,
     kick: 'Exclure',
     cancel: 'Annuler',
@@ -279,6 +280,9 @@ export const t = {
     keys: [['←', 'précédente'], ['→', 'suivante'], ['Échap', 'vue d’ensemble']] as const,
     gridKeys: [['Espace', 'première question'], ['Échap', 'podium']] as const,
     fastestPill: 'le plus rapide',
+    morePlayers: (n: number) => `+ ${n} autre${n > 1 ? 's' : ''} joueur${n > 1 ? 's' : ''} (tout le détail sur la télécommande)`,
+    players: (n: number) => `${n} joueur${n > 1 ? 's' : ''}`,
+    moreNames: (n: number) => `+ ${n}`,
   },
   remote: {
     title: 'Télécommande',

@@ -114,20 +114,23 @@
 
 .podium { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-5); align-items: end; }
 .step { display: grid; justify-items: center; gap: var(--space-2); animation: rise 600ms var(--ease-out) backwards; }
-.nm { font-family: var(--font-display); font-size: var(--step-3); font-weight: 800; text-align: center; }
+.nm { font-family: var(--font-display); font-size: var(--step-3); font-weight: 800; text-align: center; max-width: 100%; overflow-wrap: anywhere; line-height: 1.1; text-wrap: balance; }
 .stepPts { color: var(--text-2); font-size: var(--step-1); font-weight: 600; }
 .block { width: 100%; display: grid; place-items: start center; padding-top: var(--space-4); border-radius: var(--radius-lg) var(--radius-lg) 0 0; font-family: var(--font-display); font-size: var(--step-6); font-weight: 800; }
-.p1b { height: 11rem; background: var(--accent); color: var(--accent-fg); }
-.p2b { height: 8rem; background: var(--surface-2); }
-.p3b { height: 5.5rem; background: var(--surface); }
-.others { list-style: none; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2) var(--space-6); font-size: var(--step-1); font-weight: 600; animation: fade 400ms var(--ease-out) 2400ms backwards; }
+.p1b { height: clamp(4rem, 18vh, 11rem); background: var(--accent); color: var(--accent-fg); }
+.p2b { height: clamp(3rem, 13vh, 8rem); background: var(--surface-2); }
+.p3b { height: clamp(2rem, 9vh, 5.5rem); background: var(--surface); }
+/* places 4 to 8 stay on one line, long names cut, so the podium above keeps its room */
+.others { list-style: none; padding: 0; display: flex; flex-wrap: nowrap; overflow: hidden; justify-content: center; gap: var(--space-2) var(--space-6); font-size: var(--step-1); font-weight: 600; animation: fade 400ms var(--ease-out) 2400ms backwards; }
 .awardsBox { display: grid; gap: var(--space-3); animation: fade 400ms var(--ease-out) 2600ms backwards; }
 .awardsTitle { font-size: var(--step-1); color: var(--text-2); font-weight: 700; }
 /* Not a 3-column grid: under the podium that read as if each trophy belonged to the step above it. */
-.awards { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.awards { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: var(--space-3); }
 .award { display: grid; gap: var(--space-1); padding: var(--space-3) var(--space-5); background: var(--surface); border-radius: var(--radius-lg); }
 .award b { font-size: var(--step-2); }
 .award span { color: var(--text-2); }
+.award b { overflow-wrap: anywhere; }
+.others li { min-width: 0; max-width: 18rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; }
 
 .contentBody { display: grid; gap: var(--space-4); }
 .contentText { font-size: var(--step-3); max-width: 50ch; text-wrap: pretty; color: var(--text-2); }
@@ -256,6 +259,13 @@ button.resTitleBtn:focus-visible { outline: 2px solid var(--focus); outline-offs
 [data-cell='right'] > .resMark { background: var(--success); color: var(--bg); }
 [data-cell='partial'] > .resMark { background: var(--ans-3); color: var(--on-ans-3); }
 [data-cell='wrong'] > .resMark { background: var(--danger); color: var(--bg); }
+.resMoreRow { color: var(--text-2); font-size: var(--step-0); font-weight: 600; padding-top: var(--space-2); }
+/* a big room: one row per distinct answer, with how many gave it and a few names */
+.resAnswers li.resGroup { grid-template-columns: minmax(0, 1fr) auto 44px; grid-template-areas: 'given count mark' 'names names mark'; row-gap: var(--space-1); padding-block: var(--space-3); }
+.resGroup .resGiven { grid-area: given; }
+.resCount { grid-area: count; font-weight: 800; }
+.resNames { grid-area: names; color: var(--text-2); font-size: var(--step-0); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.resGroup .resMark { grid-area: mark; }
 .resNav { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
 .resNav .resKeys { margin-left: auto; }
 @media (prefers-reduced-motion: no-preference) {

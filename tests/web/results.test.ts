@@ -37,3 +37,16 @@ test('answers read as one line', async () => {
   assert.equal(shownText({ kind: 'text', text: 'koala' }, fmt), '« koala »');
   assert.equal(shownText({ kind: 'order', labels: ['a', 'b'] }, fmt), 'a → b');
 });
+
+test('many answers are grouped by what was answered, right first, then the most common', async () => {
+  const { groupAnswers } = await import('../../web/src/host/results.ts');
+  const a = (name: string, answer: string | null, cell: 'right' | 'wrong' | 'none') =>
+    ({ id: name, name, avatar: '🐱', answer: answer === null ? null : { kind: 'choice' as const, labels: [answer] }, cell, elapsedMs: null, points: 0 });
+  const groups = groupAnswers([a('Léa', 'Dauphin', 'wrong'), a('Tom', 'Koala', 'right'), a('Zoé', 'Dauphin', 'wrong'), a('Max', null, 'none'), a('Inès', 'Chat', 'wrong')], String);
+  assert.deepEqual(groups.map((g) => [g.text, g.cell, g.names]), [
+    ['Koala', 'right', ['Tom']],
+    ['Dauphin', 'wrong', ['Léa', 'Zoé']],
+    ['Chat', 'wrong', ['Inès']],
+    [null, 'none', ['Max']],
+  ]);
+});

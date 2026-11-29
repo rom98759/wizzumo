@@ -4,9 +4,13 @@ import { formatPoints, formatSeconds } from '../../i18n/format.ts';
 import { t } from '../../i18n/fr.ts';
 import { formatValue } from '../../player/answer.ts';
 import { Avatar } from '../../ui/Avatar.tsx';
-import { shownText } from '../results.ts';
+import { groupAnswers, shownText } from '../results.ts';
 import s from './screens.module.css';
 
+/** What a TV can show without scrolling; the remote and the titles still use everyone. */
+const GRID_ROWS = 8;
+const LIST_MAX = 12;
+const NAMES_SHOWN = 5;
 const MARK: Record<ResultCell, string> = { right: '✓', partial: '≈', wrong: '✕', none: '–' };
 type Show = (target: ResultsTarget) => void;
 
@@ -38,7 +42,7 @@ function Grid({ quizTitle, results, onShow }: { quizTitle: string; results: Game
               </tr>
             </thead>
             <tbody>
-              {players.map((p) => (
+              {players.slice(0, GRID_ROWS).map((p) => (
                 <tr key={p.id} data-first={p.rank === 1}>
                   <td className={s.resRank}>{p.rank}</td>
                   <th scope="row" className={s.resName}><Avatar emoji={p.avatar} size="sm" /> {p.name}</th>
@@ -48,6 +52,12 @@ function Grid({ quizTitle, results, onShow }: { quizTitle: string; results: Game
                   <td className={s.resPts}>{formatPoints(p.score)}</td>
                 </tr>
               ))}
+              {players.length > GRID_ROWS && (
+                <tr>
+                  <td />
+                  <td colSpan={questions.length + 2} className={s.resMoreRow}>{t.results.morePlayers(players.length - GRID_ROWS)}</td>
+                </tr>
+              )}
             </tbody>
             <tfoot>
               <tr>
@@ -116,6 +126,18 @@ function Focus({ results, focus, onShow }: { results: GameResults; focus: NonNul
           <p className={s.resRight}><span aria-hidden="true">✓</span> <span className="sr-only">{t.results.answer} :</span>{shownText(q.correct, formatValue)}</p>
           <p className={`${s.resStat} num`}><strong>{t.results.found(q.right, q.total)}</strong> {t.results.foundLong}</p>
         </div>
+        {focus.answers.length > LIST_MAX ? (
+          <ul className={s.resAnswers}>
+            {groupAnswers(focus.answers, formatValue).map((g) => (
+              <li key={`${g.cell}${g.text}`} data-cell={g.cell} className={s.resGroup}>
+                <span className={s.resGiven}>{g.text ?? t.results.noAnswer}</span>
+                <span className={`${s.resCount} num`}>{t.results.players(g.names.length)}</span>
+                <span className={s.resNames}>{g.names.slice(0, NAMES_SHOWN).join(', ')}{g.names.length > NAMES_SHOWN ? ` ${t.results.moreNames(g.names.length - NAMES_SHOWN)}` : ''}</span>
+                <span className={s.resMark} aria-label={t.results.cell[g.cell]}>{MARK[g.cell]}</span>
+              </li>
+            ))}
+          </ul>
+        ) : (
         <ul className={s.resAnswers}>
           {focus.answers.map((a) => (
             <li key={a.id} data-cell={a.cell}>
@@ -129,6 +151,7 @@ function Focus({ results, focus, onShow }: { results: GameResults; focus: NonNul
             </li>
           ))}
         </ul>
+        )}
       </div>
       <div className={s.resNav}>
         <button className="btn btn-secondary btn-lg" type="button" onClick={() => onShow(focus.question === 0 ? 'grid' : focus.question - 1)}>← {t.results.prev}</button>

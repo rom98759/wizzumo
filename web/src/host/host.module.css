@@ -31,7 +31,8 @@
 .joinUrl { font-size: var(--step-2); font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
 .joinCode { font-family: var(--font-display); font-size: calc(var(--step-7) * 1.35); font-weight: 800; letter-spacing: 0.04em; line-height: 1; }
 .right { display: grid; gap: var(--space-6); align-content: start; }
-.players { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: var(--space-3); align-content: start; }
+.players { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: var(--space-3); align-content: start; overflow: hidden; }
+.more { display: inline-flex; align-items: center; height: 56px; padding: 0 var(--space-5); border-radius: var(--radius-pill); background: var(--text); color: var(--bg); font-weight: 800; }
 .chip {
   display: inline-flex; align-items: center; gap: var(--space-2); height: 56px; padding: 0 var(--space-5) 0 var(--space-3);
   border: 0; border-radius: var(--radius-pill); background: var(--surface); color: var(--text);

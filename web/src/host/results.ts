@@ -1,4 +1,4 @@
-import type { AnswerShown, ResultsTarget } from '../../../shared/protocol.ts';
+import type { AnswerShown, ResultsAnswer, ResultsTarget } from '../../../shared/protocol.ts';
 
 /** What the TV shows on the podium, read from the view. */
 export const resultsShown = (results: { focus: { question: number } | null } | null): ResultsTarget =>
@@ -32,4 +32,20 @@ export function shownText(a: AnswerShown, fmt: (n: number) => string): string {
     case 'order':
       return a.labels.join(' → ');
   }
+}
+
+export type AnswerGroup = { text: string | null; cell: ResultsAnswer['cell']; names: string[] };
+const CELL_ORDER = { right: 0, partial: 1, wrong: 2, none: 3 } as const;
+
+/** Same answers together (null = no answer), right ones first, then the most given. */
+export function groupAnswers(answers: ResultsAnswer[], fmt: (n: number) => string): AnswerGroup[] {
+  const groups = new Map<string, AnswerGroup>();
+  for (const a of answers) {
+    const text = a.answer ? shownText(a.answer, fmt) : null;
+    const key = `${a.cell}|${text ?? ''}`;
+    const g = groups.get(key) ?? { text, cell: a.cell, names: [] };
+    g.names.push(a.name);
+    groups.set(key, g);
+  }
+  return [...groups.values()].sort((x, y) => CELL_ORDER[x.cell] - CELL_ORDER[y.cell] || y.names.length - x.names.length);
 }

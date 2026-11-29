@@ -11,6 +11,7 @@ import { rememberJoinBase } from './joinBase.ts';
 
 type LobbyView = Extract<HostView, { phase: 'lobby' }>;
 
+const LOBBY_SHOWN = 20;
 const spacedCode = (code: string) => `${code.slice(0, 3)} ${code.slice(3)}`;
 const displayUrl = (url: string) => url.replace(/^https?:\/\//, '').replace(/\/\?code=\d+$/, '');
 
@@ -47,7 +48,9 @@ export function Lobby({ view, join, socket, onJoinInfo, onNext }: {
           <p className={s.emptyHint}>{t.lobby.empty}</p>
         ) : (
           <ul className={s.players} aria-label={t.lobby.playersLabel}>
-            {players.map((p) => (
+            {/* a big room shows its latest arrivals, so everyone still sees their name pop up */}
+            {players.length > LOBBY_SHOWN && <li className={`${s.more} num`}>{t.lobby.more(players.length - LOBBY_SHOWN)}</li>}
+            {players.slice(-LOBBY_SHOWN).map((p) => (
               <li key={p.id}>
                 <button className={s.chip} type="button" aria-label={t.lobby.kickAsk(p.name)} aria-pressed={p.id === kickId} onClick={() => setKickId(p.id === kickId ? null : p.id)}>
                   <Avatar emoji={p.avatar} size="md" />
