@@ -8,10 +8,11 @@ import { nextLabel } from './keys.ts';
 import s from './host.module.css';
 import { TeamsPanel } from './TeamsPanel.tsx';
 import { rememberJoinBase } from './joinBase.ts';
+import { toggleFullscreen } from './fullscreen.ts';
+import { SoundIcon } from '../ui/SoundIcon.tsx';
 
 type LobbyView = Extract<HostView, { phase: 'lobby' }>;
 
-const LOBBY_SHOWN = 20;
 const spacedCode = (code: string) => `${code.slice(0, 3)} ${code.slice(3)}`;
 const displayUrl = (url: string) => url.replace(/^https?:\/\//, '').replace(/\/\?code=\d+$/, '');
 
@@ -22,10 +23,10 @@ export function Lobby({ view, join, socket, onJoinInfo, onNext }: {
   onJoinInfo: (j: JoinInfo) => void;
   onNext: () => void;
 }) {
-  const [kickId, setKickId] = useState<string | null>(null);
-  const [editUrl, setEditUrl] = useState(false);
+  const [settings, setSettings] = useState(false);
   const { players } = view;
-  const kicked = players.find((p) => p.id === kickId);
+  // newest first: whoever just joined sees their name at the top
+  const newestFirst = [...players].reverse();
 
   return (
     <main className={s.lobby}>
@@ -34,45 +35,61 @@ export function Lobby({ view, join, socket, onJoinInfo, onNext }: {
         <img className={s.qr} src={join.qr} alt={t.lobby.qrAlt} />
         <p className={s.joinUrl}>{t.lobby.goTo(displayUrl(join.joinUrl))}</p>
         <p className={`${s.joinCode} num`} aria-label={t.lobby.codeLabel(view.code)}>{spacedCode(view.code)}</p>
-        {!editUrl && (
-          <p className={s.warn}>
-            {!join.joinUrlCertain && <>{t.lobby.urlUncertain}{' '}</>}
-            <button className="btn btn-ghost btn-sm" type="button" onClick={() => setEditUrl(true)}>{join.joinUrlCertain ? t.lobby.editUrl : t.lobby.fixUrl}</button>
-          </p>
-        )}
-        {editUrl && <JoinBaseForm socket={socket} initial={join.joinUrl.replace(/\/\?code=\d+$/, '')} onDone={(j) => { if (j) onJoinInfo(j); setEditUrl(false); }} />}
       </div>
 
-      <div className={s.right}>
+      <section className={s.right} aria-labelledby="players-title">
+        <h2 id="players-title" className={s.playersTitle}>
+          {t.lobby.playersLabel} <span className="num">{players.length}</span>
+        </h2>
         {players.length === 0 ? (
           <p className={s.emptyHint}>{t.lobby.empty}</p>
         ) : (
-          <ul className={s.players} aria-label={t.lobby.playersLabel}>
-            {/* a big room shows its latest arrivals, so everyone still sees their name pop up */}
-            {players.length > LOBBY_SHOWN && <li className={`${s.more} num`}>{t.lobby.more(players.length - LOBBY_SHOWN)}</li>}
-            {players.slice(-LOBBY_SHOWN).map((p) => (
-              <li key={p.id}>
-                <button className={s.chip} type="button" aria-label={t.lobby.kickAsk(p.name)} aria-pressed={p.id === kickId} onClick={() => setKickId(p.id === kickId ? null : p.id)}>
-                  <Avatar emoji={p.avatar} size="md" />
-                  {p.name}
-                  <svg className={s.chipX} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          <ul className={s.players}>
+            {newestFirst.map((p) => (
+              <li key={p.id} className={s.chip}>
+                <Avatar emoji={p.avatar} size="md" />
+                <span className={s.chipName}>{p.name}</span>
+                <button className={s.chipX} type="button" aria-label={t.lobby.kickNow(p.name)} title={t.lobby.kickNow(p.name)} onClick={() => socket.emit('host:kick', { playerId: p.id })}>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
                 </button>
               </li>
             ))}
           </ul>
         )}
-        {kicked && (
-          <div className={s.confirm} role="group" aria-label={t.lobby.kickAsk(kicked.name)}>
-            <span>{t.lobby.kickAsk(kicked.name)}</span>
-            <button className="btn btn-secondary" type="button" onClick={() => setKickId(null)}>{t.lobby.cancel}</button>
-            <button className="btn btn-danger" type="button" onClick={() => { socket.emit('host:kick', { playerId: kicked.id }); setKickId(null); }}>{t.lobby.kick}</button>
-          </div>
-        )}
         {view.mode === 'teams' && <TeamsPanel teams={view.teams} players={players} socket={socket} />}
-      </div>
+      </section>
 
       <div className={s.lobbyBar}>
-        <span className={`${s.count} num`}>{t.lobby.players(players.length)}</span>
+        <div className={s.tools}>
+          <button
+            className={`btn btn-ghost btn-icon ${s.gear}`}
+            type="button"
+            aria-expanded={settings}
+            aria-label={join.joinUrlCertain ? t.lobby.settings : t.lobby.settingsCheck}
+            title={join.joinUrlCertain ? t.lobby.settings : t.lobby.settingsCheck}
+            data-alert={!join.joinUrlCertain}
+            onClick={() => setSettings(!settings)}
+          >
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+          </button>
+          <button className="btn btn-ghost btn-icon" type="button" aria-label={view.muted ? t.tv.unmute : t.tv.mute} title={view.muted ? t.tv.unmute : t.tv.mute} onClick={() => socket.emit('host:settings', { muted: !view.muted })}>
+            <SoundIcon muted={view.muted} size={22} />
+          </button>
+          <button className="btn btn-ghost btn-icon" type="button" aria-label={t.tv.fullscreen} title={t.tv.fullscreen} onClick={() => toggleFullscreen()}>
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" />
+            </svg>
+          </button>
+          {settings && (
+            <div className={s.popover} role="dialog" aria-label={t.lobby.urlLabel} onKeyDown={(e) => e.key === 'Escape' && setSettings(false)}>
+              {!join.joinUrlCertain && <p className={s.muted}>{t.lobby.urlUncertain}</p>}
+              <JoinBaseForm socket={socket} initial={join.joinUrl.replace(/\/\?code=\d+$/, '')} onDone={(j) => { if (j) onJoinInfo(j); setSettings(false); }} />
+            </div>
+          )}
+        </div>
         <button className="btn btn-primary btn-lg" type="button" disabled={players.length === 0} onClick={onNext}>{nextLabel('lobby')}</button>
       </div>
     </main>
@@ -100,7 +117,7 @@ function JoinBaseForm({ socket, initial, onDone }: { socket: KClient; initial: s
   }
   return (
     <form className={s.stack} onSubmit={submit} noValidate>
-      <Field label={t.lobby.urlLabel} help={t.lobby.urlHelp} error={error} inputMode="url" value={base} onChange={(e) => setBase(e.target.value)} />
+      <Field label={t.lobby.urlLabel} help={t.lobby.urlHelp} error={error} inputMode="url" value={base} autoFocus onChange={(e) => setBase(e.target.value)} />
       <div className={s.row}>
         <button className="btn btn-secondary" type="button" onClick={() => onDone(null)}>{t.lobby.cancel}</button>
         <button className="btn btn-ghost" type="button" onClick={() => void automatic()}>{t.lobby.autoUrl}</button>

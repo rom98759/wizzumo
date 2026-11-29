@@ -20,39 +20,59 @@
 }
 .quizTitle { font-size: var(--step-1); font-weight: 600; }
 
-/* lobby: QR + code on the left, players on the right (layout A) */
+/* lobby: QR + code on the left, players on the right (layout A); the page is exactly one screen, only the player list scrolls */
 .lobby {
-  min-height: 100dvh; padding: var(--space-7) var(--space-8); display: grid; gap: var(--space-6) var(--space-8);
-  grid-template-columns: minmax(16rem, 25rem) 1fr; grid-template-rows: auto 1fr auto; position: relative;
+  height: 100dvh; padding: var(--space-6) var(--space-8) 0; display: grid; gap: var(--space-5) var(--space-8); overflow: hidden;
+  grid-template-columns: minmax(16rem, 25rem) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto;
 }
 .lobbyTitle { grid-column: 1 / -1; font-family: var(--font-display); font-size: calc(var(--step-4) * var(--display-scale)); font-weight: 800; line-height: 1.1; text-wrap: balance; }
-.join { display: grid; gap: var(--space-4); align-content: start; }
-.qr { width: 100%; max-width: 17.5rem; aspect-ratio: 1; padding: var(--space-3); background: oklch(1 0 0); border-radius: var(--radius-lg); image-rendering: pixelated; }
+.join { display: grid; gap: var(--space-3); align-content: start; min-height: 0; }
+/* QR and code shrink with the screen height, so nothing below them is ever pushed off */
+.qr { width: min(100%, 17.5rem, 36vh); aspect-ratio: 1; padding: var(--space-3); background: oklch(1 0 0); border-radius: var(--radius-lg); image-rendering: pixelated; }
 .joinUrl { font-size: var(--step-2); font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
-.joinCode { font-family: var(--font-display); font-size: calc(var(--step-7) * 1.35); font-weight: 800; letter-spacing: 0.04em; line-height: 1; }
-.right { display: grid; gap: var(--space-6); align-content: start; }
-.players { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: var(--space-3); align-content: start; overflow: hidden; }
-.more { display: inline-flex; align-items: center; height: 56px; padding: 0 var(--space-5); border-radius: var(--radius-pill); background: var(--text); color: var(--bg); font-weight: 800; }
-.chip {
-  display: inline-flex; align-items: center; gap: var(--space-2); height: 56px; padding: 0 var(--space-5) 0 var(--space-3);
-  border: 0; border-radius: var(--radius-pill); background: var(--surface); color: var(--text);
-  font: 600 var(--step-2) var(--font); cursor: pointer; animation: pop var(--dur-base) var(--ease-out);
+.joinCode { font-family: var(--font-display); font-size: min(calc(var(--step-7) * 1.35), 14vh); font-weight: 800; letter-spacing: 0.04em; line-height: 1; white-space: nowrap; }
+.right { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: var(--space-4); min-height: 0; }
+.right:has(> :nth-child(3)) { grid-template-rows: auto minmax(0, 1fr) auto; }
+.playersTitle { font-size: var(--step-1); font-weight: 700; color: var(--text-2); display: flex; gap: var(--space-2); align-items: baseline; }
+.playersTitle span { color: var(--text); font-weight: 800; }
+.players {
+  list-style: none; padding: 0 var(--space-2) var(--space-4) 0; margin: 0; display: flex; flex-wrap: wrap; gap: var(--space-3); align-content: start;
+  overflow-y: auto; min-height: 0; scrollbar-width: thin; scrollbar-color: var(--border) transparent;
+  /* the last row fades out instead of being cut by the scroll edge */
+  mask-image: linear-gradient(to bottom, black calc(100% - var(--space-6)), transparent);
 }
-.chip:hover { background: var(--surface-2); }
-/* a faint cross says the chip can be clicked to remove the player */
-.chipX { width: 18px; height: 18px; margin-left: var(--space-1); opacity: 0.35; transition: opacity var(--dur-fast) var(--ease-out); }
-.chip:hover .chipX, .chip:focus-visible .chipX, .chip[aria-pressed="true"] .chipX { opacity: 1; color: var(--danger); }
+.chip {
+  display: inline-flex; align-items: center; gap: var(--space-2); height: 56px; max-width: 100%; padding: 0 var(--space-1) 0 var(--space-3);
+  border-radius: var(--radius-pill); background: var(--surface); color: var(--text);
+  font: 600 var(--step-2) var(--font); animation: pop var(--dur-base) var(--ease-out);
+}
+.chipName { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chipX {
+  flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: var(--radius-pill); cursor: pointer;
+  background: transparent; color: var(--text-2); transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+.chipX svg { width: 18px; height: 18px; }
+.chipX:hover { background: var(--danger-soft); color: var(--danger); }
+.chipX:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 .endAsk { display: inline-flex; align-items: center; gap: var(--space-3); font-weight: 700; }
-.chip[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--danger); }
 @keyframes pop { from { transform: scale(0.85); opacity: 0; } }
 .confirm { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); font-size: var(--step-1); font-weight: 600; }
 .emptyHint { color: var(--text-2); font-size: var(--step-2); max-width: 30ch; text-wrap: pretty; }
 .lobbyBar {
-  grid-column: 1 / -1; display: flex; align-items: center; gap: var(--space-4); padding: var(--space-5) 0 var(--space-6); border-top: 2px solid var(--border);
-  /* with many players the page scrolls: the start button must stay on screen */
-  position: sticky; bottom: 0; z-index: 1; background: var(--bg); margin-bottom: calc(-1 * var(--space-7));
+  grid-column: 1 / -1; display: flex; align-items: center; gap: var(--space-4); padding: var(--space-4) 0 var(--space-5); border-top: 2px solid var(--border);
 }
-.count { font-size: var(--step-2); font-weight: 600; margin-right: auto; white-space: nowrap; }
+/* settings, sound and full screen: small, side by side, out of the way */
+.tools { position: relative; display: flex; align-items: center; gap: var(--space-1); margin-right: auto; }
+.gear { position: relative; }
+.gear[data-alert='true']::after {
+  content: ''; position: absolute; top: 6px; right: 6px; width: 10px; height: 10px; border-radius: var(--radius-pill);
+  background: var(--accent); box-shadow: 0 0 0 2px var(--bg);
+}
+.popover {
+  position: absolute; left: 0; bottom: calc(100% + var(--space-3)); z-index: 2; width: min(32rem, calc(100vw - 2 * var(--space-6)));
+  display: grid; gap: var(--space-3); padding: var(--space-5); border-radius: var(--radius-lg); background: var(--bg); box-shadow: var(--shadow-1), 0 0 0 1px var(--border);
+}
+@media (prefers-reduced-motion: reduce) { .chip { animation: none; } }
 .settings { display: grid; gap: 0; }
 .lobbyBar .btn { white-space: nowrap; }
 .switch { display: inline-flex; align-items: center; gap: var(--space-2); font-weight: 600; cursor: pointer; min-height: 32px; }
@@ -68,7 +88,8 @@
 .teamDot { width: var(--space-4); height: var(--space-4); border-radius: var(--radius-pill); flex: none; }
 
 @media (max-width: 800px) {
-  .lobby { grid-template-columns: 1fr; padding: var(--space-6) var(--space-5); }
+  .lobby { grid-template-columns: 1fr; grid-template-rows: none; height: auto; min-height: 100dvh; overflow: visible; padding: var(--space-6) var(--space-5) 0; }
+  .players { max-height: 50dvh; }
   .lobbyBar { flex-wrap: wrap; }
 }
 .stage { position: relative; isolation: isolate; height: 100dvh; display: grid; grid-template-rows: minmax(0, 1fr) auto; overflow: hidden; }
@@ -90,3 +111,4 @@
 /* a waiting TV tells phones how to launch on it */
 .screenHint { color: var(--text-2); font-size: var(--step-1); max-width: 48ch; }
 .screenLabel { color: var(--text); font-family: var(--font-display); letter-spacing: 0.08em; }
+.popover .btn { white-space: nowrap; }

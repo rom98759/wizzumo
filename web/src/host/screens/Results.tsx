@@ -5,6 +5,7 @@ import { t } from '../../i18n/fr.ts';
 import { formatValue } from '../../player/answer.ts';
 import { Avatar } from '../../ui/Avatar.tsx';
 import { groupAnswers, shownText } from '../results.ts';
+import { FIT, fitLevel } from '../../ui/fit.ts';
 import s from './screens.module.css';
 
 /** What a TV can show without scrolling; the remote and the titles still use everyone. */
@@ -77,7 +78,7 @@ function Grid({ quizTitle, results, onShow }: { quizTitle: string; results: Game
                 {x.kind === 'hardest' && (
                   <button className={s.resTitleBtn} type="button" onClick={() => onShow(x.question)}>
                     <b>{t.results.hardest}</b>
-                    <strong>{t.results.q(questions[x.question]?.n ?? 0)} · {x.title}</strong>
+                    <strong className={s.clamp}>{t.results.q(questions[x.question]?.n ?? 0)} · {x.title}</strong>
                     <span>{t.results.hardestLine(x.right, x.total)}</span>
                   </button>
                 )}
@@ -122,8 +123,8 @@ function Focus({ results, focus, onShow }: { results: GameResults; focus: NonNul
       <div className={s.resCard}>
         <div className={s.resAsk}>
           <p className={s.resKicker}>{t.results.questionN(q.n)}</p>
-          <h1 className={s.resQuestion}>{q.title}</h1>
-          <p className={s.resRight}><span aria-hidden="true">✓</span> <span className="sr-only">{t.results.answer} :</span>{shownText(q.correct, formatValue)}</p>
+          <h1 className={s.resQuestion} data-fit={fitLevel(q.title, FIT.resultsQuestion)}>{q.title}</h1>
+          <p className={s.resRight} data-fit={fitLevel(shownText(q.correct, formatValue), FIT.resultsAnswer)}><span aria-hidden="true">✓</span> <span className="sr-only">{t.results.answer} :</span>{shownText(q.correct, formatValue)}</p>
           <p className={`${s.resStat} num`}><strong>{t.results.found(q.right, q.total)}</strong> {t.results.foundLong}</p>
         </div>
         {focus.answers.length > LIST_MAX ? (
@@ -141,7 +142,7 @@ function Focus({ results, focus, onShow }: { results: GameResults; focus: NonNul
         <ul className={s.resAnswers}>
           {focus.answers.map((a) => (
             <li key={a.id} data-cell={a.cell}>
-              <span className={s.resWho}><Avatar emoji={a.avatar} size="sm" /> {a.name}</span>
+              <span className={s.resWho}><Avatar emoji={a.avatar} size="sm" /><span className={s.ellipsis}>{a.name}</span></span>
               <span className={s.resGiven}>{a.answer ? shownText(a.answer, formatValue) : t.results.noAnswer}</span>
               <span className={`${s.resMeta} num`}>
                 {a.elapsedMs !== null && formatSeconds(a.elapsedMs)}

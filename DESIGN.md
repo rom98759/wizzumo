@@ -158,3 +158,7 @@ Source : `design/04-assemblage.html`. Les autres thèmes redéfinissent les mêm
 - Résultats de fin (2026-11-29, mélange A+B validé par Romain) : grille joueurs × questions (vert juste, moutarde à moitié,
   rose faux, gris pas répondu), « n/total » sous chaque question, titres drôles à droite ; clic sur une question = diapo
   question + bonne réponse + réponse de chaque joueur (plus rapide d'abord), précédente / suivante / vue d'ensemble. Pas de petite phrase.
+- Salle d'attente TV (2026-11-29, retour Romain) : tient sur un écran sans défilement (QR et code à la taille de la hauteur) ;
+  joueurs à droite en liste qui défile, dernier arrivé en premier, × = exclusion immédiate (pas de confirmation) ;
+  en bas à gauche ⚙ (adresse des joueurs, point d'alerte si incertaine) + son + plein écran côte à côte, plus de lien « Modifier l'adresse ».
+- Textes longs : `ui/fit.ts` réduit la taille selon la longueur (TV, éditeur, téléphone, résultats).
