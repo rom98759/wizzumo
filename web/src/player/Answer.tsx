@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { FIT, fitLevel } from '../ui/fit.ts';
 import type { PlayerView } from '../../../shared/protocol.ts';
-import { TRUE_FALSE_OPTIONS, type Answer as AnswerValue } from '../../../shared/quiz.ts';
+import { TRUE_FALSE_OPTIONS, isOpinionType, type Answer as AnswerValue } from '../../../shared/quiz.ts';
 import { t } from '../i18n/fr.ts';
 import { emitAck, type KClient } from '../net/client.ts';
 import { useCountdown } from '../ui/useCountdown.ts';
@@ -15,6 +15,7 @@ import { PinPad } from './answers/PinPad.tsx';
 import { Slider } from './answers/Slider.tsx';
 import { Tiles } from './answers/Tiles.tsx';
 import { Phone, TimerRing } from './Phone.tsx';
+import { TypeIcon } from '../ui/TypeIcon.tsx';
 
 type AnsweringView = Extract<PlayerView, { phase: 'answering' }>;
 
@@ -47,6 +48,7 @@ export function Answer({ view, socket, compact, onSent }: {
   return (
     // the display choice (question shown or shapes only) is made once, in the waiting room
     <Phone game progress={view.progress} right={<TimerRing left={left} total={view.totalMs} />} me={view.me}>
+      <p className={s.mode}><TypeIcon type={q.type} size={20} />{t.tv.modes[q.type]}{isOpinionType(q.type) && <span className={s.modeChip}>{t.tv.noPoints}</span>}</p>
       {!hideQuestion && <h1 className={s.question} data-fit={fitLevel(q.question, FIT.phoneQuestion)}>{q.question}</h1>}
       {(q.type === 'quiz' || q.type === 'poll') && (
         <Tiles options={q.options} multi={q.multi} compact={compact} busy={busy} onSubmit={(choices) => send({ choices })} />

@@ -120,3 +120,7 @@
 .pinZoom { position: absolute; right: var(--space-2); bottom: var(--space-2); display: grid; gap: var(--space-2); }
 .pinZoom .step { width: 48px; height: 48px; font-size: var(--step-2); }
 .pinHint { color: var(--text-2); font-size: var(--step--1); text-align: center; }
+
+/* which kind of question this is, above it */
+.mode { display: flex; align-items: center; gap: var(--space-2); color: var(--text-2); font-size: var(--step--1); font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; }
+.modeChip { margin-left: var(--space-1); padding: 2px var(--space-2); border-radius: var(--radius-pill); background: var(--surface-2); color: var(--text-2); font-size: var(--step--1); letter-spacing: 0; text-transform: none; }

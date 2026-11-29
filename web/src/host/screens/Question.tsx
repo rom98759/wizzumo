@@ -8,6 +8,7 @@ import { slideShape } from '../slideShape.ts';
 import { Placed, useMediaLayout } from './Placed.tsx';
 import s from './screens.module.css';
 import { Board } from './Board.tsx';
+import { Instruction } from './Instruction.tsx';
 
 type Running = Extract<HostView, { phase: 'reading' | 'answering' }>;
 
@@ -21,22 +22,28 @@ export function Question({ view, timeLimitKey }: { view: Running; timeLimitKey: 
   const ratio = view.totalMs > 0 ? Math.min(1, left / view.totalMs) : 0;
   const options = choiceOptions(q);
   const place = useMediaLayout(q.media, slideShape(q));
-  const answers =
-    view.phase !== 'answering' ? null : options.length > 0 ? (
-      <div className={s.answers} data-fit={fitLevel(longest(options), FIT.tvAnswers)}>
-        {options.map((o, i) => (
-          <div key={i} className={s.ans} style={ansVars(i)}>
-            <Shape index={i} className={s.shape} />
-            {o}
-          </div>
-        ))}
-      </div>
-    ) : q.type === 'pin' ? (
-      // everybody looks at the same map while choosing on their phone
-      <Board board={q.board} className={s.qBoard} />
-    ) : (
-      q.type !== 'quiz' && q.type !== 'poll' && q.type !== 'true_false' && <p className={s.hintBig}>{t.tv.typeHint[q.type]}</p>
-    );
+  const reading = view.phase !== 'answering';
+  // while they read: what kind of question this is, big, with the phone; once open: a thin line above the answers
+  const answers = reading ? (
+    <Instruction q={q} big />
+  ) : (
+    <div className={s.answerStack}>
+      <Instruction q={q} big={false} />
+      {options.length > 0 ? (
+        <div className={s.answers} data-fit={fitLevel(longest(options), FIT.tvAnswers)}>
+          {options.map((o, i) => (
+            <div key={i} className={s.ans} style={ansVars(i)}>
+              <Shape index={i} className={s.shape} />
+              {o}
+            </div>
+          ))}
+        </div>
+      ) : q.type === 'pin' ? (
+        // everybody looks at the same map while choosing on their phone
+        <Board board={q.board} className={s.qBoard} />
+      ) : null}
+    </div>
+  );
   return (
     <main className={`${s.tv} ${s.qGrid}`} data-layout={place.layout}>
       <div className={`${s.meta} num`}>
