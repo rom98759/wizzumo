@@ -29,10 +29,29 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 // Everything this run leaves on disk or running (Chrome profiles, the game data folder) is listed here,
 // so that an exit, Ctrl-C or a timeout removes it too, not only the happy path.
 const litter = { dirs: new Set<string>(), procs: new Set<ChildProcess>() };
+/** Chrome runs in its own process group: killing the group also stops its renderer and GPU helpers. */
+function killChrome(p: ChildProcess) {
+  try {
+    if (p.pid !== undefined) process.kill(-p.pid, 'SIGKILL');
+  } catch {
+    p.kill('SIGKILL');
+  }
+}
 function cleanUp() {
-  for (const p of litter.procs) p.kill('SIGKILL');
+  for (const p of litter.procs) killChrome(p);
   litter.procs.clear();
-  for (const d of litter.dirs) fs.rmSync(d, { recursive: true, force: true, maxRetries: 3 });
+  // Chrome keeps writing to its profile for a moment after the kill: retry instead of giving up.
+  const pause = new Int32Array(new SharedArrayBuffer(4));
+  for (const d of litter.dirs) {
+    for (let attempt = 0; attempt < 25 && fs.existsSync(d); attempt++) {
+      try {
+        fs.rmSync(d, { recursive: true, force: true });
+      } catch {
+        // still busy: try again below
+      }
+      if (fs.existsSync(d)) Atomics.wait(pause, 0, 0, 200);
+    }
+  }
   litter.dirs.clear();
 }
 process.on('exit', cleanUp);
@@ -52,7 +71,7 @@ export type Tab = {
 export async function chrome(port: number): Promise<Tab> {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kl-chrome-'));
   litter.dirs.add(dir);
-  const proc: ChildProcess = spawn(CHROME, ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--no-first-run', `--remote-debugging-port=${port}`, `--user-data-dir=${dir}`, 'about:blank'], { stdio: 'ignore' });
+  const proc: ChildProcess = spawn(CHROME, ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--no-first-run', `--remote-debugging-port=${port}`, `--user-data-dir=${dir}`, 'about:blank'], { stdio: 'ignore', detached: true });
   litter.procs.add(proc);
   type Target = { type: string; webSocketDebuggerUrl: string };
   let page: Target | undefined;
@@ -101,7 +120,7 @@ export async function chrome(port: number): Promise<Tab> {
       ws.close();
       // the profile can only be removed once Chrome has stopped writing to it
       const exited = new Promise((r) => proc.once('exit', r));
-      proc.kill();
+      killChrome(proc);
       await exited;
       litter.procs.delete(proc);
       fs.rmSync(dir, { recursive: true, force: true, maxRetries: 3 });
