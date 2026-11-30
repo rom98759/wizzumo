@@ -9,6 +9,7 @@ export function validate(raw: Raw, path: string) {
     title: r.text('title', { max: LIMITS.contentTitle }),
     body: r.text('body', { max: LIMITS.body }),
     media: r.media(),
+    keepPlace: r.bool('keepPlace', false),
   };
   if (!value.title && !value.body && !value.media) {
     r.fail('title', 'Une diapo doit avoir au moins un titre, un texte ou une image.');

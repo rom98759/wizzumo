@@ -26,7 +26,7 @@ import { LaunchDialog } from '../ui/LaunchDialog.tsx';
 import { startGame } from '../ui/openGame.ts';
 
 const themeOptions = THEME_IDS.map((value) => ({ value, label: t.themes[value] }));
-const blank = (): Draft => ({ title: '', theme: 'neutre', shuffleQuestions: false, questions: [newQuestion('quiz')] });
+const blank = (): Draft => ({ title: '', theme: 'neutre', questions: [newQuestion('quiz')] });
 // The preview is laid out at these sizes, the same as a 1280×720 TV and a common phone.
 const TV = { w: 1280, h: 720 };
 const PHONE = { w: 390, h: 780 };
@@ -190,7 +190,6 @@ export function Editor({ id, go }: { id: string | null; go: (page: AdminPage, re
               </button>
             </div>
             <SelectField label={t.editor.theme} hideLabel value={draft.theme} options={themeOptions} onChange={(v) => dispatch({ type: 'theme', value: v })} />
-            <Check label={t.editor.shuffle} checked={draft.shuffleQuestions} onChange={(v) => dispatch({ type: 'shuffle', value: v })} />
             <div className={s.seg} role="group" aria-label={t.editor.preview}>
               <button type="button" aria-pressed={view === 'tv'} onClick={() => setView('tv')}>{t.editor.tv}</button>
               <button type="button" aria-pressed={view === 'phone'} onClick={() => setView('phone')}>{t.editor.phone}</button>

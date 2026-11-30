@@ -77,6 +77,9 @@ export function SettingsPanel({ q, index, total, issues, patch, setType, onMove,
           <Pills label={t.editor.readTime} value={q.readTime} options={READ_TIMES.includes(q.readTime) ? READ_TIMES : [...READ_TIMES, q.readTime]} format={t.editor.seconds} onChange={(v) => patch({ readTime: v })} />
         </>
       )}
+      <div>
+        <Check label={t.editor.keepPlace} help={t.editor.keepPlaceHelp} checked={q.keepPlace === true} onChange={(v) => patch({ keepPlace: v })} />
+      </div>
       {q.type === 'slider' && (
         <div className={s.grid2}>
           <NumberField name={`questions.${index}.step`} label={t.editor.step} value={q.step} error={err('step')} min={0} onChange={(v) => patch({ step: v })} />

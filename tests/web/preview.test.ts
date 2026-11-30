@@ -7,7 +7,6 @@ const media = null;
 const quiz = {
   title: 'Céline',
   theme: 'kermesse',
-  shuffleQuestions: false,
   questions: [
     { type: 'content', title: 'Bienvenue', body: '', media },
     { type: 'quiz', question: 'Son mari ?', options: ['Garou', 'René'], correct: [1], shuffleAnswers: true, media, timeLimit: 20, readTime: 3, points: 1 },

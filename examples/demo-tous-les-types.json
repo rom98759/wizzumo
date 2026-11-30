@@ -1,7 +1,6 @@
 {
   "title": "Démo : tous les types de questions",
   "theme": "neutre",
-  "shuffleQuestions": false,
   "questions": [
     {
       "type": "content",

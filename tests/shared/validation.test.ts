@@ -31,7 +31,7 @@ test('accepts a minimal quiz of each type and fills defaults', () => {
   const quiz = r.quiz;
   assert.equal(quiz.title, 'Démo');
   assert.equal(quiz.theme, 'neutre');
-  assert.equal(quiz.shuffleQuestions, false);
+  assert.equal(quiz.questions[0]!.keepPlace, false);
   assert.equal(quiz.questions.length, 7);
   const first = quiz.questions[0]!;
   assert.equal(first.type, 'quiz');

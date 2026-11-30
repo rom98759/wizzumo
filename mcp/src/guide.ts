@@ -4,11 +4,13 @@ import { THEME_IDS } from '../../shared/themes.ts';
 /** The quiz JSON format, built from the validator's own limits so the two cannot drift apart. */
 export const QUIZ_FORMAT = `Quiz JSON format:
 { "title": string (1-${LIMITS.title} chars), "theme": ${THEME_IDS.map((t) => `"${t}"`).join(' | ')} (default "neutre"),
-  "shuffleQuestions": boolean (default false), "questions": [1-${LIMITS.questions} slides] }
+  "questions": [1-${LIMITS.questions} slides] }
+(Whether the slides are shuffled is chosen when the game is launched, not in the quiz.)
 
 Every scored slide has: "question" (1-${LIMITS.question} chars), optional "timeLimit" (seconds, ${LIMITS.timeLimit[0]}-${LIMITS.timeLimit[1]}, default 20),
 "readTime" (seconds the question shows before answers open, ${LIMITS.readTime[0]}-${LIMITS.readTime[1]}, default 3),
-"points" (0 = no points, 1 = normal, 2 = double; default 1), "media" (null or an object, see below).
+"points" (0 = no points, 1 = normal, 2 = double; default 1), "media" (null or an object, see below),
+"keepPlace" (true = this slide keeps its number when the game shuffles the slides; default false).
 
 "media": {"type": "image" | "video" | "audio" | "youtube", "url": string, "place": "auto" | "top" | "left" | "right" | "full" (default "auto"),
   "start": seconds into a video/audio/YouTube clip (default 0)}. "youtube" takes any YouTube link (watch, youtu.be, shorts);

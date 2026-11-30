@@ -55,7 +55,6 @@ export type EditorAction =
   | { type: 'load'; draft: Draft; selected?: number }
   | { type: 'title'; value: string }
   | { type: 'theme'; value: Draft['theme'] }
-  | { type: 'shuffle'; value: boolean }
   | { type: 'select'; index: number }
   | { type: 'add'; kind: QuestionType }
   | { type: 'remove'; index: number }
@@ -79,8 +78,6 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
       return { ...state, draft: { ...draft, title: action.value } };
     case 'theme':
       return { ...state, draft: { ...draft, theme: action.value } };
-    case 'shuffle':
-      return { ...state, draft: { ...draft, shuffleQuestions: action.value } };
     case 'select':
       return { ...state, selected: clamp(action.index, draft.questions.length) };
     case 'add': {

@@ -88,6 +88,20 @@ export function shuffle<T>(items: readonly T[], random: () => number): T[] {
   return a;
 }
 
+/**
+ * A new order for the slides: the ones marked `keepPlace` stay at their number, the others are shuffled
+ * among the free numbers. Returns a new array; the input is left as it is.
+ */
+export function arrangeQuestions(questions: readonly Question[], random: () => number): Question[] {
+  const free = questions.flatMap((q, i) => (q.keepPlace ? [] : [i]));
+  const moved = shuffle(free.map((i) => questions[i]!), random);
+  const out = questions.slice();
+  free.forEach((at, k) => {
+    out[at] = moved[k]!;
+  });
+  return out;
+}
+
 export class Game {
   readonly code: string;
   readonly quiz: Quiz;
@@ -100,7 +114,7 @@ export class Game {
   protected _phase: Phase = 'lobby';
   protected index = -1;
   protected questions: Question[];
-  protected shuffleQuestions: boolean;
+  protected shuffleQuestions = false;
   protected muted = false;
   protected musicOn = true;
   protected reactionsOn = true;
@@ -156,7 +170,6 @@ export class Game {
     this.random = opts.random ?? Math.random;
     this.musicOrder = shuffle(TRACKS.map((_, i) => i), this.random);
     this.questions = opts.quiz.questions;
-    this.shuffleQuestions = opts.quiz.shuffleQuestions;
   }
 
   get phase(): Phase {
@@ -659,7 +672,7 @@ export class Game {
   }
 
   protected beforeStart(): void {
-    if (this.shuffleQuestions) this.questions = shuffle(this.questions, this.random);
+    if (this.shuffleQuestions) this.questions = arrangeQuestions(this.questions, this.random);
     if (this._mode === 'teams') this.placeUnassignedPlayers();
   }
 

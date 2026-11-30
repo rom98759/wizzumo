@@ -153,6 +153,7 @@ export function readBase(r: Reader) {
     timeLimit: r.number('timeLimit', { def: 20, integer: true, min: LIMITS.timeLimit[0], max: LIMITS.timeLimit[1] }),
     readTime: r.number('readTime', { def: 3, integer: true, min: LIMITS.readTime[0], max: LIMITS.readTime[1] }),
     points,
+    keepPlace: r.bool('keepPlace', false),
   };
 }
 

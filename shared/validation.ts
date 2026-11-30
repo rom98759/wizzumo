@@ -14,7 +14,6 @@ export function validateQuiz(raw: unknown): { ok: true; quiz: QuizInput } | { ok
   }
   const r = reader(raw, '', issues);
   const title = r.text('title', { max: LIMITS.title, required: true });
-  const shuffleQuestions = r.bool('shuffleQuestions', false);
 
   let theme = DEFAULT_THEME;
   if (raw.theme !== undefined && raw.theme !== null) {
@@ -46,5 +45,5 @@ export function validateQuiz(raw: unknown): { ok: true; quiz: QuizInput } | { ok
   }
 
   if (issues.length > 0) return { ok: false, issues };
-  return { ok: true, quiz: { title, theme, shuffleQuestions, questions } };
+  return { ok: true, quiz: { title, theme, questions } };
 }

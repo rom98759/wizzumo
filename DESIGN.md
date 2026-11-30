@@ -192,6 +192,7 @@ Source : `design/04-assemblage.html`. Les autres thèmes redéfinissent les mêm
   doigt sur une zone carrée avec un cercle repère, 6 encres, annuler le dernier trait / tout effacer, jauge d'encre ; il garde son propre papier clair
   (toute encre reste lisible), la couleur du joueur devient un anneau. Pas de gomme (annuler suffit). L'animateur peut remplacer un dessin
   par un emoji (↺ sur la pastille de la TV) et le joueur ne peut plus redessiner. Refusé : image envoyée (poids, modération).
+- Mélange et épingle (2026-11-30, demande Romain) : « Mélanger » sort de l'éditeur et reste dans le menu « Lancer » (le choix se fait à chaque partie). Dans l'éditeur, chaque diapo peut être « Garder à sa place si on mélange » : elle reste à son numéro, les autres sont mélangées entre elles. Ordre du quiz par défaut inchangé.
 - Nouveaux thèmes (2026-11-29, « on garde tout ») : 9 ajoutés. Entreprise (sobre, bleu ardoise + un accent turquoise, aucun décor, validé tel quel).
   École : « Tableau » (tableau vert, craie, cadre en bois, étoile / crayon / règle) et « Trousse » (rayures de crayon jaune, feutre épais, ombres dures).
   Fêtes, une par fête, avec décor dessiné + réponses en objets : Noël (guirlande, neige qui tombe, paquets-cadeaux avec ruban), Anniversaire (fanions,

@@ -12,13 +12,15 @@ type Base = {
   /** seconds the question is shown before answers open */
   readTime: number;
   points: 0 | 1 | 2;
+  /** with « mélanger » on, this slide keeps its number and the others are shuffled around it */
+  keepPlace?: boolean;
 };
 
 export type ChoiceQuestion = Base & { type: 'quiz'; options: string[]; correct: number[]; shuffleAnswers: boolean };
 /** correct: 0 = Vrai, 1 = Faux */
 export type TrueFalseQuestion = Base & { type: 'true_false'; correct: 0 | 1 };
 export type PollQuestion = Base & { type: 'poll'; options: string[]; allowMultiple: boolean };
-export type ContentSlide = { type: 'content'; title: string; body: string; media: Media };
+export type ContentSlide = { type: 'content'; title: string; body: string; media: Media; keepPlace?: boolean };
 export type SliderQuestion = Base & {
   type: 'slider';
   min: number;
@@ -66,7 +68,6 @@ export type Quiz = {
   id: string;
   title: string;
   theme: ThemeId;
-  shuffleQuestions: boolean;
   questions: Question[];
 };
 

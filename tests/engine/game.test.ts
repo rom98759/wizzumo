@@ -804,3 +804,16 @@ test('brainstorm: everyone leaving during the vote round still reveals', () => {
   game.disconnectPlayer(ids.c);
   assert.equal(game.phase, 'reveal');
 });
+
+test('a shuffled game still opens on a slide pinned to the first place', () => {
+  for (let seed = 1; seed <= 10; seed++) {
+    let n = seed;
+    const quiz = makeQuiz([Q.quiz({ question: 'Présentation', keepPlace: true }), Q.quiz(), Q.quiz()]);
+    const game = new Game({ code: '123456', quiz, clock: fakeClock(), onChange: () => {}, random: () => ((n = (n * 16807) % 2147483647) / 2147483647) });
+    game.setShuffleQuestions(true);
+    assert.ok(game.addPlayer({ name: 'A', avatar: '🐱', color: '#ff0000' }).ok);
+    game.next();
+    const now = game.currentQuestion();
+    assert.equal(now && 'question' in now ? now.question : null, 'Présentation', `seed ${seed}`);
+  }
+});
