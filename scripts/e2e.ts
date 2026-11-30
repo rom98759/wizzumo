@@ -26,6 +26,18 @@ const CHROME = process.env.CHROME || 'google-chrome';
 const QUIZ_TITLE = 'Démo';
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+// Everything this run leaves on disk or running (Chrome profiles, the game data folder) is listed here,
+// so that an exit, Ctrl-C or a timeout removes it too, not only the happy path.
+const litter = { dirs: new Set<string>(), procs: new Set<ChildProcess>() };
+function cleanUp() {
+  for (const p of litter.procs) p.kill('SIGKILL');
+  litter.procs.clear();
+  for (const d of litter.dirs) fs.rmSync(d, { recursive: true, force: true, maxRetries: 3 });
+  litter.dirs.clear();
+}
+process.on('exit', cleanUp);
+for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) process.on(sig, () => process.exit(130));
+
 export type Tab = {
   size(w: number, h: number): Promise<void>;
   go(url: string): Promise<void>;
@@ -39,7 +51,9 @@ export type Tab = {
 /** Minimal DevTools Protocol driver over Node's built-in WebSocket: one page per Chrome process. */
 export async function chrome(port: number): Promise<Tab> {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kl-chrome-'));
+  litter.dirs.add(dir);
   const proc: ChildProcess = spawn(CHROME, ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--no-first-run', `--remote-debugging-port=${port}`, `--user-data-dir=${dir}`, 'about:blank'], { stdio: 'ignore' });
+  litter.procs.add(proc);
   type Target = { type: string; webSocketDebuggerUrl: string };
   let page: Target | undefined;
   for (let i = 0; i < 100 && !page; i++) {
@@ -89,7 +103,9 @@ export async function chrome(port: number): Promise<Tab> {
       const exited = new Promise((r) => proc.once('exit', r));
       proc.kill();
       await exited;
+      litter.procs.delete(proc);
       fs.rmSync(dir, { recursive: true, force: true, maxRetries: 3 });
+      litter.dirs.delete(dir);
     },
   };
 }
@@ -135,6 +151,7 @@ export function botAnswer(v: Extract<PlayerView, { phase: 'answering' }>, n: num
 async function main() {
   fs.mkdirSync(OUT, { recursive: true });
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kl-e2e-'));
+  litter.dirs.add(dataDir);
   seedExamples(dataDir, path.join(ROOT, 'examples'));
   if (THEME) {
     const dir = path.join(dataDir, 'quizzes');
@@ -268,6 +285,7 @@ async function main() {
     await Promise.all(tabs.map((t) => t.close()));
     await srv.close();
     fs.rmSync(dataDir, { recursive: true, force: true });
+    litter.dirs.delete(dataDir);
   }
 }
 

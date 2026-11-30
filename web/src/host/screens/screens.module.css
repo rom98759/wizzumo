@@ -220,9 +220,9 @@
 
 /* ---------- end-of-game results ---------- */
 .resGrid { grid-template-rows: auto minmax(0, 1fr) auto; gap: var(--space-5); }
-.resHead { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-5); flex-wrap: wrap; }
-.resTitle { font-family: var(--font-display); font-size: calc(var(--step-5) * var(--display-scale)); font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
-.resSub { color: var(--text-2); font-size: var(--step-1); font-weight: 600; }
+.resHead { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-5); }
+.resTitle { flex: none; font-family: var(--font-display); font-size: calc(var(--step-5) * var(--display-scale)); font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
+.resSub { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-2); font-size: var(--step-1); font-weight: 600; }
 .resBody { display: grid; grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem); gap: var(--space-6); min-height: 0; }
 .resTableWrap { min-height: 0; overflow: hidden; }
 .resTable { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: var(--space-1); font-size: var(--step-1); font-weight: 600; }
