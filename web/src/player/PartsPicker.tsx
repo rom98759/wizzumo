@@ -1,14 +1,13 @@
 import { useState } from 'react';
-import { ANIMALS, FACES, HATS, MONSTERS, NECKS, encodeDressed, parseDressed, randomDressed, type Dressed } from '../../../shared/dressed.ts';
+import { BASES, FACES, HATS, NECKS, encodeDressed, parseDressed, randomDressed, type Dressed } from '../../../shared/dressed.ts';
 import { tp } from '../i18n/parts.ts';
 import { Avatar } from '../ui/Avatar.tsx';
-import s from './player.module.css';
+import s from './parts.module.css';
 
-type Tab = 'animals' | 'monsters' | 'hats' | 'faces' | 'necks';
+type Tab = 'characters' | 'hats' | 'faces' | 'necks';
 type Kind = 'base' | 'hat' | 'face' | 'neck';
 const TABS: { id: Tab; kind: Kind; parts: readonly string[]; optional: boolean }[] = [
-  { id: 'animals', kind: 'base', parts: ANIMALS, optional: false },
-  { id: 'monsters', kind: 'base', parts: MONSTERS, optional: false },
+  { id: 'characters', kind: 'base', parts: BASES, optional: false },
   { id: 'hats', kind: 'hat', parts: HATS, optional: true },
   { id: 'faces', kind: 'face', parts: FACES, optional: true },
   { id: 'necks', kind: 'neck', parts: NECKS, optional: true },
@@ -20,16 +19,16 @@ const setPart = (d: Dressed, kind: Kind, id: string | null): Dressed =>
 
 /** Random, colour disc on/off, then one tab per kind of part. Loaded on demand (see LazyPartsPicker). */
 export default function PartsPicker({ avatar, locked, onAvatar }: { avatar: string; locked: boolean; onAvatar: (a: string) => void }) {
-  const [tab, setTab] = useState<Tab>('animals');
+  const [tab, setTab] = useState<Tab>('characters');
   const look = parseDressed(avatar);
   // starting from a drawing or an old emoji, the first part chosen begins a bare animal
-  const from: Dressed = look ?? { ...randomDressed(), hat: null, face: null, neck: null, disc: true };
+  const from: Dressed = look ?? { ...randomDressed(), hat: null, face: null, neck: null, disc: true, ink: null };
   const current = TABS.find((x) => x.id === tab)!;
   const picked = look ? getPart(look, current.kind) : null;
   const commit = (d: Dressed) => onAvatar(encodeDressed(d));
   // each tile shows the part on the animal the player has now
   const model = look?.base ?? from.base;
-  const tile = (id: string) => encodeDressed({ base: current.kind === 'base' ? id : model, hat: current.kind === 'hat' ? id : null, face: current.kind === 'face' ? id : null, neck: current.kind === 'neck' ? id : null, disc: false });
+  const tile = (id: string) => encodeDressed({ base: current.kind === 'base' ? id : model, hat: current.kind === 'hat' ? id : null, face: current.kind === 'face' ? id : null, neck: current.kind === 'neck' ? id : null, disc: false, ink: null });
 
   return (
     <>

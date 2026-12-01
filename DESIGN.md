@@ -209,3 +209,7 @@ Source : `design/04-assemblage.html`. Les autres thèmes redéfinissent les mêm
   couleur du joueur facultative (Avec / Sans). Téléphone : aperçu, « Au hasard », Avec/Sans, cinq onglets (Animaux, Monstres, Chapeaux, Visage, Cou), « Dessiner », couleur.
   Refusé : visages dessinés façon portrait, DiceBear, emoji Noto habillés ; selfies (A, C) et portrait par un autre joueur (B) laissés pour plus tard, en option « soirée en famille ».
   À compléter : plus d'animaux, des monstres plus fous, des pièces absurdes.
+- Avatars, suite (2026-12-01) : animaux et monstres réunis dans un seul onglet « Personnages » (25 tuiles), pièces absurdes ajoutées (chapeaux : cône de chantier, canard en plastique,
+  baguette, magicien, pot de fleurs, pizza, pirate, licorne ; visage : faux nez et moustache, masque et tuba, monocle, gros sourcils, langue tirée, bec de canard, cache-œil ;
+  cou : cape, bouée, médaille, fraise, grosse chaîne). Le dessin au doigt peut se faire par-dessus le personnage (« Dessiner sur mon personnage », le personnage est dessous et
+  reste, on peut le garder sans dessin) et il y a maintenant un curseur de taille du trait (Fin / Moyen / Épais) ; avant, il n'y avait aucun réglage de taille (seule la jauge d'encre, qui n'est pas un curseur).

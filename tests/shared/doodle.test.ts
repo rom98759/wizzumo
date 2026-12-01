@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { MAX_DOODLE_CHARS, MAX_DOODLE_STROKES, avatarText, doodlePaths, encodeDoodle, fitDoodle, isDoodle, parseDoodle } from '../../shared/doodle.ts';
+import { DOODLE_WIDTHS, MAX_DOODLE_CHARS, MAX_DOODLE_STROKES, doodlePaths, encodeDoodle, fitDoodle, isDoodle, parseDoodle } from '../../shared/doodle.ts';
+import { avatarText } from '../../shared/dressed.ts';
 
 const smile = [
   { c: 1, pts: [[10, 10], [30, 10], [30, 30]] as [number, number][] },
@@ -10,7 +11,7 @@ const smile = [
 test('a drawing survives encode then parse', () => {
   const s = encodeDoodle(smile);
   assert.ok(s.startsWith('~'));
-  assert.deepEqual(parseDoodle(s), smile);
+  assert.deepEqual(parseDoodle(s), smile.map((st) => ({ ...st, w: 0 })));
   assert.ok(isDoodle(s));
 });
 
@@ -40,7 +41,7 @@ test('doodlePaths gives a visible dot for a one-point stroke', () => {
 
 test('fitDoodle quantises 0..1 points and drops repeated ones', () => {
   const s = fitDoodle([{ c: 0, pts: [[0, 0], [0.001, 0.001], [1, 1]] }]);
-  assert.deepEqual(parseDoodle(s!), [{ c: 0, pts: [[0, 0], [63, 63]] }]);
+  assert.deepEqual(parseDoodle(s!), [{ c: 0, w: 0, pts: [[0, 0], [63, 63]] }]);
 });
 
 test('fitDoodle simplifies a long wobbly line to fit the size limit', () => {
@@ -58,4 +59,18 @@ test('fitDoodle refuses an empty drawing', () => {
 test('avatarText keeps an emoji and names a drawing with a palette emoji', () => {
   assert.equal(avatarText('🦊'), '🦊');
   assert.equal(avatarText(encodeDoodle(smile)), '🎨');
+});
+
+test('a stroke keeps its width, and an old drawing without widths reads as the first width', () => {
+  const thick = encodeDoodle([{ c: 2, w: 2, pts: [[1, 1], [9, 9]] }]);
+  const back = parseDoodle(thick)!;
+  assert.equal(back[0]!.c, 2);
+  assert.equal(back[0]!.w, 2);
+  assert.deepEqual(doodlePaths(back).map((p) => p.width), [DOODLE_WIDTHS[2]]);
+  const old = parseDoodle('~BAAFF')!;
+  assert.equal(old[0]!.w, 0);
+  assert.equal(parseDoodle('~' + 'A'.repeat(1) + 'AA')!.length, 1);
+  assert.equal(parseDoodle('~_AAFF'), null, 'a width index past the last one is refused');
+  const fitted = parseDoodle(fitDoodle([{ c: 1, w: 1, pts: [[0, 0], [1, 1]] }])!)!;
+  assert.equal(fitted[0]!.w, 1);
 });

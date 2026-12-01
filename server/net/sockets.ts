@@ -13,7 +13,7 @@ import type { Auth } from '../http/auth.ts';
 import { parseJoinBase, resolveJoinBase } from '../http/joinUrl.ts';
 import { createRateLimiter } from '../http/rateLimit.ts';
 import { isReaction } from '../../shared/reactions.ts';
-import { avatarText } from '../../shared/doodle.ts';
+import { avatarText } from '../../shared/dressed.ts';
 import type { HistoryStore } from '../store/historyStore.ts';
 import type { QuizStore } from '../store/quizStore.ts';
 import type { Room, RoomRegistry } from './rooms.ts';

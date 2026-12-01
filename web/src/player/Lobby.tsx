@@ -38,7 +38,7 @@ export function Lobby({ view, socket, compact, onToggleCompact }: { view: LobbyV
   }
 
   if (editing === 'draw') {
-    return <DoodlePad initial={me.avatar} onChange={(avatar) => void setProfile({ avatar })} onBack={() => setEditing('pick')} onDone={(avatar) => { void setProfile({ avatar }); setEditing('pick'); }} />;
+    return <DoodlePad initial={me.avatar} color={me.color} onChange={(avatar) => void setProfile({ avatar })} onBack={() => setEditing('pick')} onDone={(avatar) => { void setProfile({ avatar }); setEditing('pick'); }} />;
   }
 
   return (

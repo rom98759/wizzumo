@@ -8,6 +8,19 @@ import s from './avatar.module.css';
  * a dressed animal that asks for one or behind an emoji, a ring around a drawing, which always keeps its own
  * paper so every ink stays readable).
  */
+/** A finger drawing over a character, on the same square as the character itself. */
+function Ink({ packed }: { packed: string | null }) {
+  const doodle = parseDoodle(packed);
+  if (!doodle) return null;
+  return (
+    <svg className={s.ink} viewBox="0 0 64 64" fill="none" strokeLinecap="round" strokeLinejoin="round">
+      {doodlePaths(doodle).map((p, i) => (
+        <path key={i} d={p.d} stroke={p.color} strokeWidth={p.width} />
+      ))}
+    </svg>
+  );
+}
+
 export function Avatar({ emoji, size = 'md', color }: { emoji: string; size?: 'sm' | 'md' | 'lg' | 'xl' | 'fit'; color?: string | undefined }) {
   const dressed = parseDressed(emoji);
   if (dressed) {
@@ -17,6 +30,7 @@ export function Avatar({ emoji, size = 'md', color }: { emoji: string; size?: 's
         {dressedLayers(dressed).map((src) => (
           <img key={src} src={src} alt="" draggable={false} decoding="async" />
         ))}
+        <Ink packed={dressed.ink} />
       </span>
     );
   }
@@ -25,9 +39,9 @@ export function Avatar({ emoji, size = 'md', color }: { emoji: string; size?: 's
   return (
     <span className={`${s.av} ${s[size]} ${color ? s.disc : ''} ${doodle ? s.drawn : ''}`} style={style} aria-hidden="true">
       {doodle ? (
-        <svg viewBox="0 0 64 64" fill="none" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round">
+        <svg viewBox="0 0 64 64" fill="none" strokeLinecap="round" strokeLinejoin="round">
           {doodlePaths(doodle).map((p, i) => (
-            <path key={i} d={p.d} stroke={p.color} />
+            <path key={i} d={p.d} stroke={p.color} strokeWidth={p.width} />
           ))}
         </svg>
       ) : (

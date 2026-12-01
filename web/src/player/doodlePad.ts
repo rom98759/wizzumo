@@ -14,7 +14,7 @@ export function toPoint(rect: { left: number; top: number; width: number; height
 export function appendPoint(stroke: Stroke, p: Pt): Stroke {
   const last = stroke.pts[stroke.pts.length - 1];
   if (last && Math.hypot(p[0] - last[0], p[1] - last[1]) < MIN_STEP) return stroke;
-  return { c: stroke.c, pts: [...stroke.pts, p] };
+  return { ...stroke, pts: [...stroke.pts, p] };
 }
 
 /** Share of the size budget the drawing takes, 0..1; 1 also when it would not fit at all. */

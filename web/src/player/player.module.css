@@ -27,13 +27,6 @@
 .codeInput { font-size: var(--step-3) !important; font-weight: 700 !important; letter-spacing: 0.08em; font-variant-numeric: tabular-nums; }
 .avatarField { border: 0; padding: 0; margin: 0; display: grid; gap: var(--space-2); }
 .avatarField legend { font-weight: 600; padding: 0; margin-bottom: var(--space-2); }
-.avatars { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: var(--space-2); }
-.avatars button {
-  aspect-ratio: 1; min-height: 44px; border: 0; border-radius: var(--radius-md); background: var(--surface);
-  font-size: var(--step-2); cursor: pointer; transition: background var(--dur-fast) var(--ease-out);
-}
-.avatars button:hover { background: var(--surface-2); }
-.avatars button[aria-pressed="true"] { background: var(--surface-2); box-shadow: inset 0 0 0 2px var(--text); }
 .formError { color: var(--danger); background: var(--danger-soft); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); }
 .push { margin-top: auto; }
 
@@ -132,18 +125,7 @@
 @media (prefers-reduced-motion: reduce) { .reaction[data-pop] > span { animation: none; } }
 
 /* finger drawing */
-.doodle { display: grid; gap: var(--space-4); align-content: start; }
-.pad { width: 100%; max-width: min(100%, 60dvh); aspect-ratio: 1; justify-self: center; border-radius: var(--radius-lg); box-shadow: inset 0 0 0 2px var(--border); touch-action: none; cursor: crosshair; display: block; }
-.padOutside { fill: var(--text); opacity: 0.08; pointer-events: none; }
-.padGuide { fill: none; stroke: var(--text-2); stroke-width: 0.5; stroke-dasharray: 2 2; pointer-events: none; }
-.inks { display: flex; gap: var(--space-3); justify-content: center; flex-wrap: wrap; }
-.ink { width: 44px; height: 44px; border-radius: var(--radius-pill); border: 0; cursor: pointer; }
-.ink[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--text); }
-.ink:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
-.gauge { height: var(--space-2); border-radius: var(--radius-pill); background: var(--surface-2); overflow: hidden; }
-.gauge i { display: block; height: 100%; background: var(--text); transition: width var(--dur-fast) linear; }
-.doodleTools { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
-.doodleBar { margin-top: auto; display: grid; grid-template-columns: 1fr 2fr; gap: var(--space-3); padding-top: var(--space-4); }
+
 
 /* choosing avatar and colour */
 .profile { display: grid; gap: var(--space-5); }
@@ -151,21 +133,6 @@
 .swatch { width: 44px; height: 44px; border-radius: var(--radius-pill); border: 0; cursor: pointer; }
 .swatch[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--text); }
 .swatch:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
-.avatars button:disabled { opacity: 0.4; cursor: not-allowed; }
-.avatars button { padding: 0; }
-.avatars button .tile { width: 100%; height: 100%; display: grid; place-items: center; font-size: 2rem; pointer-events: none; }
-.avatars .noneTile { font: 600 var(--step--1) var(--font); color: var(--text-2); }
-.pickBar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
-.randomBtn { min-width: 0; }
-.seg { display: flex; align-items: center; gap: var(--space-1); }
-.segLabel { color: var(--text-2); font-size: var(--step--1); font-weight: 500; margin-right: var(--space-2); }
-.seg button { min-height: 44px; padding: 0 var(--space-3); border: 0; border-radius: var(--radius-md); background: var(--surface); color: var(--text-2); font: 600 var(--step--1) var(--font); cursor: pointer; }
-.seg button[aria-pressed="true"] { background: var(--text); color: var(--bg); }
-.seg button:disabled { opacity: 0.4; cursor: not-allowed; }
-.partTabs { display: flex; gap: var(--space-1); padding: var(--space-1); background: var(--surface); border-radius: var(--radius-md); }
-.partTabs button { flex: 1; min-height: 44px; padding: 0 var(--space-1); border: 0; border-radius: var(--radius-md); background: transparent; color: var(--text-2); font: 600 var(--step--1) var(--font); cursor: pointer; }
-.partTabs button[aria-selected="true"] { background: var(--bg); color: var(--text); }
-.partTabs button:focus-visible, .seg button:focus-visible, .avatars button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .drawBtn { justify-self: stretch; display: flex; gap: var(--space-2); align-items: center; justify-content: center; }
 .drawBtn[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--text); }
 .previewRow { display: flex; align-items: center; gap: var(--space-4); }

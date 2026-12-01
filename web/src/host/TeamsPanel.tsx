@@ -1,5 +1,5 @@
 import type { TeamEntry, PlayerEntry } from '../../../shared/protocol.ts';
-import { avatarText } from '../../../shared/doodle.ts';
+import { avatarText } from '../../../shared/dressed.ts';
 import { t } from '../i18n/fr.ts';
 import type { KClient } from '../net/client.ts';
 import s from './host.module.css';

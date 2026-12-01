@@ -42,7 +42,7 @@ export function Join({ socket, initialCode, notice, onJoined }: {
   }
 
   if (drawing) {
-    return <DoodlePad initial={look.avatar} onBack={() => setDrawing(false)} onDone={(avatar) => { setLook({ ...look, avatar }); setDrawing(false); }} />;
+    return <DoodlePad initial={look.avatar} color={look.color} onBack={() => setDrawing(false)} onDone={(avatar) => { setLook({ ...look, avatar }); setDrawing(false); }} />;
   }
 
   return (

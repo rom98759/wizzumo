@@ -1,17 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { encodeDoodle } from '../../shared/doodle.ts';
 import path from 'node:path';
-import { ANIMALS, BASES, FACES, HATS, MONSTERS, NECKS, dressedLayers, encodeDressed, parseDressed, partSrc, randomDressed } from '../../shared/dressed.ts';
-import { avatarText } from '../../shared/doodle.ts';
+import { ANIMALS, BASES, FACES, HATS, MONSTERS, NECKS, avatarText, dressedLayers, encodeDressed, parseDressed, partSrc, randomDressed } from '../../shared/dressed.ts';
 
 const DIR = path.resolve(import.meta.dirname, '../../web/public/avatars');
 
 test('a dressed character survives a round trip', () => {
-  const look = { base: 'panda', hat: 'crown', face: null, neck: 'bow', disc: true };
+  const look = { base: 'panda', hat: 'crown', face: null, neck: 'bow', disc: true, ink: null };
   assert.equal(encodeDressed(look), '@panda.crown.-.bow.p');
   assert.deepEqual(parseDressed('@panda.crown.-.bow.p'), look);
-  assert.deepEqual(parseDressed('@bear.-.-.-.-'), { base: 'bear', hat: null, face: null, neck: null, disc: false });
+  assert.deepEqual(parseDressed('@bear.-.-.-.-'), { base: 'bear', hat: null, face: null, neck: null, disc: false, ink: null });
 });
 
 test('anything that is not an exact combination of known parts is refused', () => {
@@ -45,8 +45,8 @@ test('every part has its picture, drawn on the shared canvas, with nothing activ
 });
 
 test('layers stack from back to front: base, neck, face, hat', () => {
-  assert.deepEqual(dressedLayers({ base: 'fox', hat: 'top', face: 'shades', neck: 'scarf', disc: true }), ['/avatars/base-fox.svg', '/avatars/neck-scarf.svg', '/avatars/face-shades.svg', '/avatars/hat-top.svg']);
-  assert.deepEqual(dressedLayers({ base: 'imp', hat: null, face: null, neck: null, disc: false }), ['/avatars/base-imp.svg']);
+  assert.deepEqual(dressedLayers({ base: 'fox', hat: 'top', face: 'shades', neck: 'scarf', disc: true, ink: null }), ['/avatars/base-fox.svg', '/avatars/neck-scarf.svg', '/avatars/face-shades.svg', '/avatars/hat-top.svg']);
+  assert.deepEqual(dressedLayers({ base: 'imp', hat: null, face: null, neck: null, disc: false, ink: null }), ['/avatars/base-imp.svg']);
   assert.equal(partSrc('hat', 'party'), '/avatars/hat-party.svg');
 });
 
@@ -72,4 +72,14 @@ test('random looks are always valid, with accessories sometimes and not always',
   }
   assert.ok(hats.has(null) && hats.size > 5);
   assert.deepEqual(randomDressed(() => 0.5), randomDressed(() => 0.5));
+});
+
+test('a drawing can ride over the character, and only a real drawing', () => {
+  const ink = encodeDoodle([{ c: 1, w: 2, pts: [[5, 5], [20, 30]] }]);
+  const avatar = `@panda.crown.-.bow.p${ink}`;
+  const look = parseDressed(avatar)!;
+  assert.equal(look.ink, ink);
+  assert.equal(encodeDressed(look), avatar);
+  assert.equal(avatarText(avatar), '🐼');
+  for (const bad of ['@panda.-.-.-.p~', '@panda.-.-.-.p~zz', `@panda.-.-.-.p${ink}${ink}`]) assert.equal(parseDressed(bad), null, bad);
 });
