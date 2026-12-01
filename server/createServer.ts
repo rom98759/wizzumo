@@ -33,7 +33,8 @@ export async function createServer(cfg: Config, o: ServerOverrides = {}) {
   const registry = createRoomRegistry({ clock, random: o.random, graceMs });
   // the sockets own the waiting TVs; the HTTP API (phone's launch button) reaches them through this
   const screens: Screens = { list: () => [], launch: async () => ({ ok: false, error: 'screen' }) };
-  const app = createApp({ cfg, quizzes, history, auth, rooms: registry.list, screens: { list: () => screens.list(), launch: (l, p) => screens.launch(l, p) } });
+  const lifecycle = { endRoom: (_code: string): boolean => false };
+  const app = createApp({ cfg, quizzes, history, auth, rooms: registry.list, endRoom: (code) => lifecycle.endRoom(code), screens: { list: () => screens.list(), launch: (l, p) => screens.launch(l, p) } });
 
   const server = http.createServer(app);
   const io: IO = new Server(server, { serveClient: false, maxHttpBufferSize: MAX_SOCKET_MESSAGE_BYTES });
@@ -57,6 +58,7 @@ export async function createServer(cfg: Config, o: ServerOverrides = {}) {
     interfaces: o.interfaces,
   });
   Object.assign(screens, sockets.screens);
+  lifecycle.endRoom = sockets.endRoom;
 
   return {
     url: `http://localhost:${port}`,

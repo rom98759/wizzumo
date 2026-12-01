@@ -233,6 +233,23 @@ test('running games are listed for the admin, with the link to drive each one fr
   ]);
 });
 
+test('ending a game needs the admin and names the room', async (t) => {
+  const ended: string[] = [];
+  const dataDir = tempDir('http');
+  const cfg: Config = { ...loadConfig({}), dataDir, adminPassword: 'x' };
+  const app = createApp({ cfg, quizzes: createQuizStore(dataDir), history: createHistoryStore(dataDir), auth: createAuth(cfg), rooms: () => [], endRoom: (code) => (code === '482913' ? (ended.push(code), true) : false) });
+  const server = app.listen(0);
+  await new Promise((r) => server.once('listening', r));
+  t.after(() => void server.close());
+  const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  assert.equal((await fetch(`${base}/api/rooms/482913`, { method: 'DELETE' })).status, 401);
+  const login = await fetch(`${base}/api/login`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ password: 'x' }) });
+  const cookie = (login.headers.get('set-cookie') ?? '').split(';')[0] ?? '';
+  assert.equal((await fetch(`${base}/api/rooms/111111`, { method: 'DELETE', headers: { cookie } })).status, 404);
+  assert.equal((await fetch(`${base}/api/rooms/482913`, { method: 'DELETE', headers: { cookie } })).status, 204);
+  assert.deepEqual(ended, ['482913']);
+});
+
 test('pages cannot be framed and only run their own scripts', async (t) => {
   const s = await start();
   t.after(s.close);

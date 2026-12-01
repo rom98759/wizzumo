@@ -194,6 +194,18 @@ test('room closes after last controller leaves', async (t) => {
   assert.deepEqual(await call(late, 'host:attach', { code: created.code, hostToken: created.hostToken, role: 'screen' }), { ok: false, error: 'session' });
 });
 
+test('the admin can end a running game from the list: everyone is told and the room is gone', async (t) => {
+  const b = await boot();
+  t.after(b.close);
+  const { host, player, created } = await hostWithPlayer(b);
+  assert.equal((await fetch(`${b.srv.url}/api/rooms/000000`, { method: 'DELETE' })).status, 404);
+  assert.equal((await fetch(`${b.srv.url}/api/rooms/${created.code}`, { method: 'DELETE' })).status, 204);
+  assert.equal(await until(() => player.closedWith), 'hostLeft');
+  assert.equal(await until(() => host.closedWith), 'hostLeft');
+  assert.deepEqual(await (await fetch(`${b.srv.url}/api/rooms`)).json(), []);
+  assert.equal((await fetch(`${b.srv.url}/api/rooms/${created.code}`, { method: 'DELETE' })).status, 404);
+});
+
 test('controller coming back within grace keeps the room', async (t) => {
   const b = await boot({}, { graceMs: 300 });
   t.after(b.close);

@@ -85,9 +85,9 @@ const CSP = [
 ].join('; ');
 const SPA_ROUTES = ['/host', '/host/*', '/admin', '/admin/*'];
 
-export type AppDeps = { cfg: Config; quizzes: QuizStore; history: HistoryStore; auth: Auth; rooms: () => RoomSummary[]; screens?: Screens };
+export type AppDeps = { cfg: Config; quizzes: QuizStore; history: HistoryStore; auth: Auth; rooms: () => RoomSummary[]; endRoom?: (code: string) => boolean; screens?: Screens };
 
-export function createApp({ cfg, quizzes, history, auth, rooms, screens }: AppDeps): express.Express {
+export function createApp({ cfg, quizzes, history, auth, rooms, endRoom, screens }: AppDeps): express.Express {
   const app = express();
   app.set('trust proxy', cfg.trustProxy);
   app.disable('x-powered-by');
@@ -243,6 +243,11 @@ export function createApp({ cfg, quizzes, history, auth, rooms, screens }: AppDe
     res.json(
       rooms().map(({ hostToken, ...r }) => ({ ...r, remotePath: `/host/remote#code=${r.code}&token=${encodeURIComponent(hostToken)}` })),
     );
+  });
+
+  app.delete('/api/rooms/:code', admin, (req, res) => {
+    if (!endRoom?.(String(req.params.code ?? ''))) return void res.status(404).json({ error: 'room' });
+    res.status(204).end();
   });
 
   // ---- waiting TVs: a phone launches a quiz on one and gets the remote link ----

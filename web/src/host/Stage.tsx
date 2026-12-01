@@ -4,6 +4,7 @@ import type { KClient } from '../net/client.ts';
 import { t } from '../i18n/fr.ts';
 import { toggleFullscreen } from './fullscreen.ts';
 import { SoundIcon } from '../ui/SoundIcon.tsx';
+import { EndGame } from './EndGame.tsx';
 import { MusicControls } from './MusicControls.tsx';
 import { isIdeaRound, nextLabel } from './keys.ts';
 import { Content } from './screens/Content.tsx';
@@ -44,6 +45,8 @@ export function Stage({ view, socket, audible }: { view: InGame; socket: KClient
           </svg>
         </button>
         <MusicControls view={view} socket={socket} audible={audible} />
+        {/* the podium has its own, bigger one */}
+        {view.phase !== 'podium' && <EndGame socket={socket} />}
         {view.paused && running && <Paused />}
         {view.autoNext && <NextIn next={view.autoNext} screen={`${view.phase}-${key}`} />}
         {/* sound and full screen stay at hand; the game controls fade out while the mouse rests */}

@@ -46,6 +46,7 @@
 
 .games { list-style: none; padding: 0; display: grid; gap: var(--space-3); }
 .game { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); padding: var(--space-4) var(--space-5); background: var(--surface); border-radius: var(--radius-lg); }
+.gameEnd { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); font-weight: 600; }
 .gameInfo { display: grid; gap: var(--space-1); margin-right: auto; min-width: 0; }
 .gameTitle { font-weight: 700; }
 

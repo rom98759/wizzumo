@@ -11,6 +11,7 @@ import { TeamsPanel } from './TeamsPanel.tsx';
 import { rememberJoinBase } from './joinBase.ts';
 import { toggleFullscreen } from './fullscreen.ts';
 import { SoundIcon } from '../ui/SoundIcon.tsx';
+import { EndGame } from './EndGame.tsx';
 import { MusicControls } from './MusicControls.tsx';
 
 type LobbyView = Extract<HostView, { phase: 'lobby' }>;
@@ -92,6 +93,7 @@ export function Lobby({ view, join, socket, onJoinInfo, onNext, audible }: {
             </svg>
           </button>
           <MusicControls view={view} socket={socket} audible={audible} />
+          <EndGame socket={socket} />
           {settings && (
             <div className={s.popover} role="dialog" aria-label={t.lobby.urlLabel} onKeyDown={(e) => e.key === 'Escape' && setSettings(false)}>
               {!join.joinUrlCertain && <p className={s.muted}>{t.lobby.urlUncertain}</p>}

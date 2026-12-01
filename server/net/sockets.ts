@@ -70,7 +70,7 @@ export type ScreenLaunch = { ok: true; code: string; remotePath: string } | { ok
 
 export type Screens = { list(): ScreenSummary[]; launch(label: string, p: Record<string, unknown>): Promise<ScreenLaunch> };
 
-export function attachSockets(io: IO, deps: SocketDeps): { closeAll(): void; screens: Screens } {
+export function attachSockets(io: IO, deps: SocketDeps): { closeAll(): void; endRoom(code: string): boolean; screens: Screens } {
   const { registry, clock } = deps;
   const joinFailures = createRateLimiter(JOIN_FAILURES_PER_MIN, 60_000, clock);
   // a reaction is a little burst on the TV: a few per player per moment, the rest is noise
@@ -507,6 +507,12 @@ export function attachSockets(io: IO, deps: SocketDeps): { closeAll(): void; scr
   return {
     closeAll() {
       for (const code of registry.codes()) close(code, 'hostLeft');
+    },
+    /** The admin ends a game from the list of running games: everyone is told, the room is gone. */
+    endRoom(code: string): boolean {
+      if (!registry.get(code)) return false;
+      close(code, 'hostLeft');
+      return true;
     },
     screens: {
       list: (): ScreenSummary[] => [...waiting].sort((a, b) => b[1].since - a[1].since).map(([label]) => ({ label })),
