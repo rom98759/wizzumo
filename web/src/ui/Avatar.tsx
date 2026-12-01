@@ -12,7 +12,7 @@ export function Avatar({ emoji, size = 'md', color }: { emoji: string; size?: 's
   const dressed = parseDressed(emoji);
   if (dressed) {
     return (
-      <span className={`${s.av} ${s[size]} ${s.dressed}`} style={{ '--who': color } as CSSProperties} aria-hidden="true">
+      <span className={`${s.av} ${s[size]} ${s.dressed} ${dressed.disc && color ? s.withPlate : ''}`} style={{ '--who': color } as CSSProperties} aria-hidden="true">
         {dressed.disc && color && <i className={s.plate} />}
         {dressedLayers(dressed).map((src) => (
           <img key={src} src={src} alt="" draggable={false} decoding="async" />
