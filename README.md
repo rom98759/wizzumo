@@ -49,7 +49,7 @@ du PC. Le pare-feu du PC s'applique désormais au jeu ; autorise le port depuis 
    mélanger les questions (les diapos « Garder à sa place » restent à leur numéro), anonyme (pas de classement entre les questions), en équipes. La salle d'attente
    n'affiche ensuite que le QR code, le code à 6 chiffres et les joueurs.
 2. **Joueurs** : même Wi-Fi, ils scannent le QR code (ou tapent l'adresse et le code), choisissent un pseudo
-   et un avatar (emoji, ou dessin au doigt sur le téléphone).
+   et un personnage (un animal ou un monstre avec chapeau, lunettes et objet, ou un dessin au doigt sur le téléphone).
 3. **Équipes** (si choisi) : création, mélange et retrait d'équipes dans la salle d'attente.
 4. **Animer** :
    - clavier : `Espace`/`Entrée` = suivant, `P` = pause, `M` = son, `F` = plein écran (les boutons du bas s'effacent pendant la partie et reviennent quand la souris bouge) ;
@@ -190,6 +190,8 @@ npm run dev:web             # front Vite (avec `npm start` à côté pour le ser
 MIT, voir [LICENSE](LICENSE).
 
 ## Crédits
+
+Personnages (`web/public/avatars/`) : images du projet [Noto Emoji](https://github.com/googlefonts/noto-emoji) de Google, licence Apache 2.0 (texte dans le dossier).
 
 Cartes de la question « épingle » (`web/public/maps/`) : contours de [Natural Earth](https://www.naturalearthdata.com)
 (domaine public) via [world-atlas](https://github.com/topojson/world-atlas) (licence ISC), dessinées par `scripts/build-maps.ts`.

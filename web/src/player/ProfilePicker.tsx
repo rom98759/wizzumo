@@ -1,10 +1,11 @@
 import { isDoodle } from '../../../shared/doodle.ts';
-import { AVATARS, PLAYER_COLORS } from '../../../shared/avatars.ts';
+import { PLAYER_COLORS } from '../../../shared/avatars.ts';
 import { t } from '../i18n/fr.ts';
 import { Avatar } from '../ui/Avatar.tsx';
+import { PartsPicker } from './LazyPartsPicker.tsx';
 import s from './player.module.css';
 
-/** Avatar (emoji or drawing) and colour, with a live preview; used when joining and in the lobby. */
+/** Character (a dressed-up animal or a drawing) and colour, with a live preview; used when joining and in the lobby. */
 export function ProfilePicker({ avatar, color, name, locked = false, preview = true, onAvatar, onColor, onDraw }: {
   avatar: string;
   color: string;
@@ -27,15 +28,11 @@ export function ProfilePicker({ avatar, color, name, locked = false, preview = t
       )}
       <fieldset className={s.avatarField}>
         <legend>{t.profile.avatar}</legend>
-        <div className={s.avatars}>
-          {AVATARS.map((a) => (
-            <button key={a} type="button" disabled={locked} aria-pressed={a === avatar} aria-label={t.join.avatarNames[a] ?? a} onClick={() => onAvatar(a)}>{a}</button>
-          ))}
-          <button className={s.drawTile} type="button" disabled={locked} aria-pressed={drawn} onClick={onDraw}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>
-            {drawn ? t.profile.redraw : t.profile.draw}
-          </button>
-        </div>
+        <PartsPicker avatar={avatar} locked={locked} onAvatar={onAvatar} />
+        <button className={`btn btn-secondary ${s.drawBtn}`} type="button" disabled={locked} aria-pressed={drawn} onClick={onDraw}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>
+          {drawn ? t.profile.redraw : t.profile.draw}
+        </button>
         {locked && <p className={s.hint} role="status">{t.profile.locked}</p>}
       </fieldset>
       <fieldset className={s.avatarField}>

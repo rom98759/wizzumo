@@ -1,4 +1,5 @@
 import { isDoodle } from '../../shared/doodle.ts';
+import { isDressed } from '../../shared/dressed.ts';
 
 const segmenter = new Intl.Segmenter();
 
@@ -45,10 +46,10 @@ export function sanitizeName(raw: unknown, taken: string[], max = 20): string | 
 export const DEFAULT_AVATAR = '🙂';
 export const DEFAULT_COLOR = '#7c3aed';
 
-/** An emoji (its first grapheme) or a finger drawing; null for anything else. */
+/** An emoji (its first grapheme), a dressed-up animal or a finger drawing; null for anything else. */
 export function validAvatar(raw: unknown): string | null {
   if (typeof raw !== 'string') return null;
-  if (isDoodle(raw)) return raw;
+  if (isDoodle(raw) || isDressed(raw)) return raw;
   const first = graphemes(raw.trim())[0];
   return first && /\p{Extended_Pictographic}/u.test(first) ? first : null;
 }

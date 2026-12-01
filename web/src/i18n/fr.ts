@@ -47,12 +47,6 @@ export const t = {
     empty: 'Dessine quelque chose d’abord.',
   },
   join: {
-    // read aloud instead of the emoji, which some screen readers skip
-    avatarNames: {
-      '🦊': 'Renard', '🐱': 'Chat', '🐸': 'Grenouille', '🐶': 'Chien', '🐼': 'Panda', '🦁': 'Lion', '🐙': 'Pieuvre', '🐵': 'Singe',
-      '🐯': 'Tigre', '🐨': 'Koala', '🐷': 'Cochon', '🐮': 'Vache', '🐰': 'Lapin', '🐻': 'Ours', '🐧': 'Pingouin', '🦄': 'Licorne',
-      '🐢': 'Tortue', '🦉': 'Hibou',
-    } as Record<string, string>,
     title: 'Rejoindre la partie',
     code: 'Code de la partie',
     codeHelp: 'Les 6 chiffres affichés sur la TV',
@@ -111,7 +105,7 @@ export const t = {
     more: (n: number) => `+ ${n} autre${n > 1 ? 's' : ''}`,
     kickAsk: (name: string) => `Exclure ${name} ?`,
     kickNow: (name: string) => `Exclure ${name}`,
-    resetAvatar: (name: string) => `Remplacer le dessin de ${name} par un emoji`,
+    resetAvatar: (name: string) => `Remplacer le dessin de ${name} par un animal au hasard`,
     settings: 'Adresse des joueurs',
     settingsCheck: 'Adresse des joueurs : à vérifier',
     kick: 'Exclure',

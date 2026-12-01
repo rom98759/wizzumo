@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Game } from '../../server/engine/game.ts';
-import { AVATARS, PLAYER_COLORS } from '../../shared/avatars.ts';
+import { PLAYER_COLORS } from '../../shared/avatars.ts';
+import { isDressed } from '../../shared/dressed.ts';
 import { encodeDoodle } from '../../shared/doodle.ts';
 import { fakeClock } from '../helpers/fakeClock.ts';
 import { Q, makeQuiz } from '../helpers/quizzes.ts';
@@ -33,6 +34,14 @@ test('an emoji can be chosen too, and each field is optional', () => {
   assert.equal(game.getPlayer(id)!.color, '#0f7a80');
 });
 
+test('a dressed-up animal is accepted, a made-up one is not', () => {
+  const { game, id } = setup();
+  assert.deepEqual(game.setProfile(id, { avatar: '@1f43c.1f451.-.1f339.p' }), { ok: true });
+  assert.equal(game.getPlayer(id)!.avatar, '@1f43c.1f451.-.1f339.p');
+  assert.deepEqual(game.setProfile(id, { avatar: '@1f43c.1f43c.-.-.p' }), { ok: false, error: 'shape' });
+  assert.deepEqual(game.setProfile(id, { avatar: '@nope.-.-.-.p' }), { ok: false, error: 'shape' });
+});
+
 test('junk avatars and colours are refused instead of silently replaced', () => {
   const { game, id } = setup();
   for (const avatar of ['hello', '~zz', '<img>', '']) assert.deepEqual(game.setProfile(id, { avatar }), { ok: false, error: 'shape' }, avatar);
@@ -59,12 +68,12 @@ test('a profile change notifies everyone so the TV redraws', () => {
   assert.ok(changes() > before);
 });
 
-test('the animator can swap a drawing for an emoji, and the player cannot draw again', () => {
+test('the animator can swap a drawing for a random dressed-up animal, and the player cannot draw again', () => {
   const { game, id } = setup();
   game.setProfile(id, { avatar: drawing });
   assert.equal(game.resetAvatar(id), true);
   const p = game.getPlayer(id)!;
-  assert.ok((AVATARS as readonly string[]).includes(p.avatar));
+  assert.ok(isDressed(p.avatar));
   assert.deepEqual(game.setProfile(id, { avatar: drawing }), { ok: false, error: 'locked' });
   assert.deepEqual(game.setProfile(id, { color: PLAYER_COLORS[2] }), { ok: true });
   assert.equal(game.resetAvatar('nope'), false);

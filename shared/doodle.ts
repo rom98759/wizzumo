@@ -1,3 +1,5 @@
+import { dressedEmoji, parseDressed } from './dressed.ts';
+
 /**
  * A finger drawing used as an avatar, packed in one short string so it travels in the same `avatar`
  * field as an emoji: `~` then strokes joined by `|`; a stroke is one palette character followed by
@@ -99,4 +101,8 @@ export function fitDoodle(strokes: { c: number; pts: [number, number][] }[]): st
 }
 
 /** Plain-text stand-in for places that can't draw (lists, history). */
-export const avatarText = (avatar: string): string => (isDoodle(avatar) ? '🎨' : avatar);
+export const avatarText = (avatar: string): string => {
+  if (isDoodle(avatar)) return '🎨';
+  const dressed = parseDressed(avatar);
+  return dressed ? dressedEmoji(dressed) : avatar;
+};

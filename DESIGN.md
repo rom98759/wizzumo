@@ -143,6 +143,8 @@ Source : `design/04-assemblage.html`. Les autres thèmes redéfinissent les mêm
 ## Refusé (ne pas reproposer)
 - Mini classement à côté de la question / de la correction (2026-11-28) : « écran séparé ».
 - Arcade néon / pixel : déjà pris par le projet borne-arcade.
+- Visages générés (2026-12-01) : pièces assemblées en SVG (5 ambiances, puis personnages en buste) et bibliothèque DiceBear
+  refusés : « immonde, pas fun, je n'arrive pas à le voir dans un jeu en famille ». Un avatar seul sur une planche ne parle pas.
 
 ## Exceptions à la liste noire (choix assumés)
 - (aucune pour l'instant)
@@ -200,3 +202,8 @@ Source : `design/04-assemblage.html`. Les autres thèmes redéfinissent les mêm
   Soirée : Boîte de nuit (faisceaux de projecteurs, boule à facettes, néons) et Salle d'arcade (police pixel, grille néon, lignes de balayage).
   Retours de Romain qui ont guidé : « pas assez Noël / fête », « plus sympa et drôle » → décor et objets plutôt que simple changement de couleurs.
   Sur téléphone (< 700 px) le décor se limite à un bandeau en haut pour ne pas gêner le pied de page et les formulaires.
+- Avatars déguisés (2026-12-01, « simple, drôle, enfantin : monstres, animaux avec chapeau et accessoires ; parfait, mais peaufiner ») : un animal ou monstre
+  (images Noto, pas d'emoji dessiné par l'appareil) + chapeau + lunettes + objet, tous facultatifs, pastille de la couleur du joueur facultative (Avec / Sans,
+  au choix de chacun). Téléphone : aperçu, « Au hasard », Avec/Sans, cinq onglets (Animaux, Monstres, Chapeaux, Lunettes, Objets), « Dessiner », couleur.
+  Refusé : style dessiné à la main, DiceBear, selfies (A, C) et portrait par un autre joueur (B) laissés pour plus tard, en option « soirée en famille ».
+  Retiré après essai : animaux de profil (pingouin, licorne, tortue, pieuvre, raton laveur), masque de ski, casques (la sangle barre le visage).

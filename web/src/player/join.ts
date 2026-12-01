@@ -1,5 +1,6 @@
 import { AVATARS, PLAYER_COLORS } from '../../../shared/avatars.ts';
 import { isDoodle } from '../../../shared/doodle.ts';
+import { encodeDressed, isDressed, randomDressed } from '../../../shared/dressed.ts';
 import { t } from '../i18n/fr.ts';
 
 export const CODE_LENGTH = 6;
@@ -45,7 +46,8 @@ export const randomOf = <T,>(list: readonly T[]): T => list[Math.floor(Math.rand
 
 /** The look a player used last time (if still valid), otherwise a random one. */
 export function startingProfile(saved: { avatar?: string | null; color?: string | null }): { avatar: string; color: string } {
-  const avatar = saved.avatar && ((AVATARS as readonly string[]).includes(saved.avatar) || isDoodle(saved.avatar)) ? saved.avatar : randomOf(AVATARS);
+  const keep = saved.avatar && (isDressed(saved.avatar) || isDoodle(saved.avatar) || (AVATARS as readonly string[]).includes(saved.avatar));
+  const avatar = keep && saved.avatar ? saved.avatar : encodeDressed(randomDressed());
   const color = saved.color && (PLAYER_COLORS as readonly string[]).includes(saved.color) ? saved.color : randomOf(PLAYER_COLORS);
   return { avatar, color };
 }

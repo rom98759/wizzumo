@@ -9,7 +9,7 @@ import { PIN_DROP_MS, isPoint } from '../../shared/pin.ts';
 import { MAX_IDEAS, MIN_IDEAS_TO_VOTE, addIdeas, cleanVotes, rankIdeas, votableIdeas, type Idea } from '../../shared/brainstorm.ts';
 import type { Clock } from './clock.ts';
 import { sanitizeAvatar, sanitizeColor, sanitizeName, validAvatar } from './names.ts';
-import { AVATARS } from '../../shared/avatars.ts';
+import { encodeDressed, randomDressed } from '../../shared/dressed.ts';
 import { MAX_TEAMS, TEAM_PRESETS, teamScore, type Team } from './teams.ts';
 import { computeAwards, computeFacts } from './facts.ts';
 import { buildResults, type QuestionLog } from './results.ts';
@@ -349,11 +349,11 @@ export class Game {
     return { ok: true };
   }
 
-  /** The animator swaps a player's avatar for a random emoji; that player can't change it again. */
+  /** The animator swaps a player's avatar for a random dressed-up animal; that player can't change it again. */
   resetAvatar(playerId: string): boolean {
     const p = this.players.get(playerId);
     if (!p) return false;
-    p.avatar = AVATARS[Math.floor(Math.random() * AVATARS.length)]!;
+    p.avatar = encodeDressed(randomDressed());
     this.avatarLocked.add(playerId);
     this.notify('all');
     return true;
