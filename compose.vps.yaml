@@ -1,7 +1,7 @@
 # VPS: behind Nginx Proxy Manager (+ Cloudflare), no port published on the host.
 #   docker compose -f compose.vps.yaml up -d --build
 # .env (chmod 600, never committed): ADMIN_PASSWORD, SESSION_SECRET, PUBLIC_URL, TRUST_PROXY=2, KAHOOT_UID, KAHOOT_GID
-# NPM proxy host: quiz.caillier-romain.fr -> http://kahoot-local:3000, Websockets Support ON.
+# NPM proxy host -> http://kahoot-local:3000, Websockets Support ON (details in CLAUDE.local.md).
 services:
   kahoot:
     build: .
