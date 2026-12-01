@@ -8,4 +8,5 @@ e2e-shots/
 !.env.example
 .superpowers/
 .claude/
+CLAUDE.local.md
 *.log
