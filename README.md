@@ -12,17 +12,19 @@ sur ton Wi-Fi.
 
 **Statut** : jouable de bout en bout (simulé jusqu'à 300 joueurs) ; interface en français uniquement.
 
-- 7 types de questions : quiz (2 à 6 réponses, simple ou multiple), vrai/faux, sondage, curseur,
-  réponse libre, remettre dans l'ordre, diapo de contenu.
+- 11 types de questions : quiz (2 à 6 réponses, simple ou multiple), vrai/faux, sondage, curseur,
+  réponse libre, remettre dans l'ordre, nuage de mots, échelle (1-5 ou NPS 0-10), épingle sur une carte
+  ou une photo, remue-méninges (idées puis vote), diapo de contenu.
 - Solo ou en équipes ; reprise automatique si un téléphone se déconnecte.
 - Correction avec la répartition anonyme des votes, classement animé, petites phrases drôles, podium et trophées.
-- 5 thèmes : neutre, Plateau télé, Kermesse, Copie corrigée, Stickers.
+- 14 thèmes (neutre, Plateau télé, Kermesse, Copie corrigée, Stickers, Entreprise, Tableau, Trousse, Noël,
+  Anniversaire, Nouvel an, Halloween, Boîte, Arcade) : chacun a ses couleurs, sa police et son décor.
 - Animation au clavier, à la souris ou depuis une télécommande sur téléphone.
 - Éditeur de quiz façon Google Slides (`/admin`) : tu écris directement sur la vraie diapo, avec le thème du
   quiz, aperçu TV ou téléphone ; import/export JSON, historique.
 - Interface claire ou sombre (bouton soleil/lune) ; le thème du quiz ne s'applique qu'en jeu.
 - Génération de quiz par une IA (Claude Code, Claude Desktop…) via un serveur MCP (`mcp/`).
-- Sons synthétisés dans le navigateur (aucun fichier audio), coupables à tout moment.
+- Musique de fond instrumentale (domaine public, CC0), coupable à tout moment ; effets sonores synthétisés dans le navigateur.
 
 ## Démarrer (Docker)
 
@@ -44,10 +46,10 @@ du PC. Le pare-feu du PC s'applique désormais au jeu ; autorise le port depuis 
 ## Jouer
 
 1. **TV** : `/host` → « Lancer ce quiz » (ou « Jouer » depuis `/admin`). Une petite fenêtre demande les options :
-   mélanger les questions, anonyme (pas de classement entre les questions), en équipes. La salle d'attente
+   mélanger les questions (les diapos « Garder à sa place » restent à leur numéro), anonyme (pas de classement entre les questions), en équipes. La salle d'attente
    n'affiche ensuite que le QR code, le code à 6 chiffres et les joueurs.
 2. **Joueurs** : même Wi-Fi, ils scannent le QR code (ou tapent l'adresse et le code), choisissent un pseudo
-   et un avatar.
+   et un avatar (emoji, ou dessin au doigt sur le téléphone).
 3. **Équipes** (si choisi) : création, mélange et retrait d'équipes dans la salle d'attente.
 4. **Animer** :
    - clavier : `Espace`/`Entrée` = suivant, `P` = pause, `M` = son, `F` = plein écran (les boutons du bas s'effacent pendant la partie et reviennent quand la souris bouge) ;
@@ -105,7 +107,6 @@ pas besoin de redémarrer). Exemple complet : `examples/demo-tous-les-types.json
 {
   "title": "Culture générale",
   "theme": "plateau",
-  "shuffleQuestions": false,
   "questions": [
     { "type": "quiz", "question": "Quel animal dort jusqu'à 22 h par jour ?",
       "options": ["Le koala", "Le dauphin"], "correct": [0], "timeLimit": 20 },
@@ -121,15 +122,16 @@ pas besoin de redémarrer). Exemple complet : `examples/demo-tous-les-types.json
 ```
 
 Champs facultatifs par question : `timeLimit` et `readTime` (secondes), `points` (0, 1 ou 2),
-`media` (`{ "type": "image" | "video" | "audio" | "youtube", "url": "…", "size": "normal" | "large" | "full", "start": 0 }`), `shuffleAnswers`, `allowMultiple` (sondage). Thèmes :
-`neutre`, `plateau`, `kermesse`, `copie`, `stickers`. Un fichier invalide est ignoré ; pour savoir
+`media` (`{ "type": "image" | "video" | "audio" | "youtube", "url": "…", "size": "normal" | "large" | "full", "start": 0 }`), `shuffleAnswers`, `allowMultiple` (sondage), `keepPlace` (ne pas déplacer si on mélange). Thèmes :
+`neutre`, `plateau`, `kermesse`, `copie`, `stickers`, `entreprise`, `tableau`, `trousse`, `noel`, `anniversaire`,
+`nouvelan`, `halloween`, `boite`, `arcade`. Un fichier invalide est ignoré ; pour savoir
 pourquoi, envoie-le à `POST /api/quizzes/import`, qui répond avec les erreurs en français.
 
 ## Générer des quiz avec une IA (MCP)
 
 `mcp/` est un serveur MCP (stdio) qui donne à un assistant IA cinq outils : `list_quizzes`, `get_quiz`,
 `create_quiz`, `update_quiz`, `delete_quiz`. Il passe par l'API du jeu : le serveur Kahoot Local doit
-tourner (Docker ou `npm start`). L'IA reçoit le format des 7 types ; si un quiz est invalide, elle reçoit
+tourner (Docker ou `npm start`). L'IA reçoit le format des 11 types ; si un quiz est invalide, elle reçoit
 la liste des erreurs et se corrige.
 
 ```bash
@@ -170,7 +172,7 @@ Le design (tokens, thèmes, choix validés) est décrit dans `DESIGN.md`.
 - **Front** : une seule app React 18 + Vite (TV, téléphone, télécommande, éditeur), CSS Modules et tokens,
   dnd-kit pour l'éditeur ; bundle joueur < 100 Ko gzip.
 - **IA** : serveur MCP avec le SDK officiel (`mcp/`).
-- **Tests** : `node --test` (moteur, API, sockets, simulation de 300 bots) et une vraie partie dans Chrome headless.
+- **Tests** : `node --test` (moteur, API, sockets, simulation de 100 bots) et une vraie partie dans Chrome headless.
 
 ## Développer
 
