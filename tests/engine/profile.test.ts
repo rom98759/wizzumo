@@ -36,9 +36,9 @@ test('an emoji can be chosen too, and each field is optional', () => {
 
 test('a dressed-up animal is accepted, a made-up one is not', () => {
   const { game, id } = setup();
-  assert.deepEqual(game.setProfile(id, { avatar: '@1f43c.1f451.-.1f339.p' }), { ok: true });
-  assert.equal(game.getPlayer(id)!.avatar, '@1f43c.1f451.-.1f339.p');
-  assert.deepEqual(game.setProfile(id, { avatar: '@1f43c.1f43c.-.-.p' }), { ok: false, error: 'shape' });
+  assert.deepEqual(game.setProfile(id, { avatar: '@panda.crown.-.bow.p' }), { ok: true });
+  assert.equal(game.getPlayer(id)!.avatar, '@panda.crown.-.bow.p');
+  assert.deepEqual(game.setProfile(id, { avatar: '@panda.panda.-.-.p' }), { ok: false, error: 'shape' });
   assert.deepEqual(game.setProfile(id, { avatar: '@nope.-.-.-.p' }), { ok: false, error: 'shape' });
 });
 

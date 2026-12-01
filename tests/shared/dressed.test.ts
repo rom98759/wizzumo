@@ -1,17 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ANIMALS, BASES, EYES, EYE_CLEAR, HATS, HAT_CEILING, ITEMS, MONSTERS, dressedLayers, encodeDressed, layerBox, parseDressed, randomDressed } from '../../shared/dressed.ts';
+import fs from 'node:fs';
+import path from 'node:path';
+import { ANIMALS, BASES, FACES, HATS, MONSTERS, NECKS, dressedLayers, encodeDressed, parseDressed, partSrc, randomDressed } from '../../shared/dressed.ts';
 import { avatarText } from '../../shared/doodle.ts';
 
-test('a dressed avatar survives a round trip', () => {
-  const look = { base: '1f43c', hat: '1f451', eyes: null, item: '1f339', disc: true };
-  assert.equal(encodeDressed(look), '@1f43c.1f451.-.1f339.p');
-  assert.deepEqual(parseDressed('@1f43c.1f451.-.1f339.p'), look);
-  assert.deepEqual(parseDressed('@1f981.-.-.-.-'), { base: '1f981', hat: null, eyes: null, item: null, disc: false });
+const DIR = path.resolve(import.meta.dirname, '../../web/public/avatars');
+
+test('a dressed character survives a round trip', () => {
+  const look = { base: 'panda', hat: 'crown', face: null, neck: 'bow', disc: true };
+  assert.equal(encodeDressed(look), '@panda.crown.-.bow.p');
+  assert.deepEqual(parseDressed('@panda.crown.-.bow.p'), look);
+  assert.deepEqual(parseDressed('@bear.-.-.-.-'), { base: 'bear', hat: null, face: null, neck: null, disc: false });
 });
 
 test('anything that is not an exact combination of known parts is refused', () => {
-  for (const bad of ['', '@', '@1f43c', '@zzzz.-.-.-.p', '@1f43c.1f43c.-.-.p', '@1f43c.-.1f451.-.p', '@1f43c.-.-.1f451.p', '@1f43c.-.-.-.x', '@1f43c.-.-.-.p.-', '1f43c.-.-.-.p', '@1f43c.<img>.-.-.p', '@' + 'a'.repeat(60)]) {
+  for (const bad of ['', '@', '@bear', '@nope.-.-.-.p', '@bear.bear.-.-.p', '@bear.-.crown.-.p', '@bear.-.-.crown.-.p', '@bear.-.-.-.x', '@bear.-.-.-.p.-', 'bear.-.-.-.p', '@bear.<img>.-.-.p', '@' + 'a'.repeat(80), '@bear.crown.-.-']) {
     assert.equal(parseDressed(bad), null, bad);
   }
   assert.equal(parseDressed(42), null);
@@ -19,52 +23,53 @@ test('anything that is not an exact combination of known parts is refused', () =
 });
 
 test('the lists have no duplicates and the base lists do not overlap', () => {
-  for (const list of [ANIMALS, MONSTERS, HATS, EYES, ITEMS]) assert.equal(new Set(list).size, list.length);
-  assert.equal(BASES.length, ANIMALS.length + MONSTERS.length);
-  assert.equal(new Set(BASES).size, BASES.length);
+  for (const list of [ANIMALS, MONSTERS, HATS, FACES, NECKS]) assert.equal(new Set(list).size, list.length);
+  assert.equal(new Set(BASES).size, ANIMALS.length + MONSTERS.length);
+});
+
+test('every part has its picture, drawn on the shared canvas, with nothing active inside', () => {
+  const parts: [string, readonly string[]][] = [['base', BASES], ['hat', HATS], ['face', FACES], ['neck', NECKS]];
+  for (const [kind, ids] of parts) {
+    for (const id of ids) {
+      const file = path.join(DIR, `${kind}-${id}.svg`);
+      assert.ok(fs.existsSync(file), `${kind}-${id}.svg is missing`);
+      const svg = fs.readFileSync(file, 'utf8');
+      assert.match(svg, /^<svg [^>]*viewBox="-8 -12 216 216"/, `${kind}-${id} is not on the shared canvas`);
+      assert.doesNotMatch(svg, /<script|<image|href=|onload|<foreignObject/i, `${kind}-${id} carries something active`);
+      assert.ok(svg.length < 6000, `${kind}-${id} is heavy: ${svg.length}`);
+    }
+  }
+  // and no picture is left over that nothing can pick
+  const known = new Set([...BASES.map((i) => `base-${i}.svg`), ...HATS.map((i) => `hat-${i}.svg`), ...FACES.map((i) => `face-${i}.svg`), ...NECKS.map((i) => `neck-${i}.svg`)]);
+  for (const f of fs.readdirSync(DIR)) assert.ok(known.has(f), `${f} is not a part`);
+});
+
+test('layers stack from back to front: base, neck, face, hat', () => {
+  assert.deepEqual(dressedLayers({ base: 'fox', hat: 'top', face: 'shades', neck: 'scarf', disc: true }), ['/avatars/base-fox.svg', '/avatars/neck-scarf.svg', '/avatars/face-shades.svg', '/avatars/hat-top.svg']);
+  assert.deepEqual(dressedLayers({ base: 'imp', hat: null, face: null, neck: null, disc: false }), ['/avatars/base-imp.svg']);
+  assert.equal(partSrc('hat', 'party'), '/avatars/hat-party.svg');
 });
 
 test('plain-text lists show the animal itself', () => {
-  assert.equal(avatarText('@1f43c.1f451.-.-.p'), '🐼');
+  assert.equal(avatarText('@panda.crown.-.-.p'), '🐼');
   assert.equal(avatarText('🦊'), '🦊');
   assert.equal(avatarText('~BFFPP'), '🎨');
 });
 
-test('random looks are always valid and deterministic for a given source', () => {
-  let n = 0.1;
-  const rand = () => (n = (n * 9301 + 49297) % 233280 / 233280);
-  for (let i = 0; i < 200; i++) assert.ok(parseDressed(encodeDressed(randomDressed(rand))));
-  const a = randomDressed(() => 0.5);
-  assert.deepEqual(a, randomDressed(() => 0.5));
-});
-
-test('every hat sits on every head: inside the frame, above the eyes, never past the top limit', () => {
-  for (const base of BASES) {
-    for (const hat of HATS) {
-      const layers = dressedLayers({ base, hat, eyes: null, item: null, disc: false });
-      const box = layerBox(layers[1]!);
-      assert.ok(box.top >= HAT_CEILING - 0.001, `${hat} on ${base} rises to ${box.top}`);
-      assert.ok(box.left >= -0.05 && box.right <= 1.05, `${hat} on ${base} leaves the sides: ${box.left}..${box.right}`);
-      assert.ok(box.bottom < 0.62, `${hat} on ${base} comes down to ${box.bottom}`);
-    }
+test('random looks are always valid, with accessories sometimes and not always', () => {
+  let a = 12345;
+  const rand = () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const hats = new Set<string | null>();
+  for (let i = 0; i < 300; i++) {
+    const look = randomDressed(rand);
+    assert.ok(parseDressed(encodeDressed(look)));
+    hats.add(look.hat);
   }
-});
-
-test('glasses and objects stay inside the frame on every head', () => {
-  for (const base of BASES) {
-    for (const eyes of EYES) {
-      const box = layerBox(dressedLayers({ base, hat: null, eyes, item: null, disc: false })[1]!);
-      assert.ok(box.left >= 0 && box.right <= 1 && box.top >= 0 && box.bottom <= 1, `${eyes} on ${base}`);
-    }
-    for (const item of ITEMS) {
-      const box = layerBox(dressedLayers({ base, hat: null, eyes: null, item, disc: false })[1]!);
-      assert.ok(box.right <= 1.2 && box.bottom <= 1.2 && box.left >= 0.4, `${item} on ${base}: ${JSON.stringify(box)}`);
-    }
-  }
-});
-
-test('with several accessories the order is base, glasses, hat, object', () => {
-  const layers = dressedLayers({ base: '1f981', hat: '1f3a9', eyes: '1f576', item: '1f388', disc: true });
-  assert.deepEqual(layers.map((l) => l.cp), ['1f981', '1f576', '1f3a9', '1f388']);
-  assert.equal(EYE_CLEAR > 0, true);
+  assert.ok(hats.has(null) && hats.size > 5);
+  assert.deepEqual(randomDressed(() => 0.5), randomDressed(() => 0.5));
 });

@@ -191,7 +191,7 @@ MIT, voir [LICENSE](LICENSE).
 
 ## Crédits
 
-Personnages (`web/public/avatars/`) : images du projet [Noto Emoji](https://github.com/googlefonts/noto-emoji) de Google, licence Apache 2.0 (texte dans le dossier).
+Personnages (`web/public/avatars/`) : dessinés pour le projet, même licence MIT.
 
 Cartes de la question « épingle » (`web/public/maps/`) : contours de [Natural Earth](https://www.naturalearthdata.com)
 (domaine public) via [world-atlas](https://github.com/topojson/world-atlas) (licence ISC), dessinées par `scripts/build-maps.ts`.

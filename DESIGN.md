@@ -202,8 +202,10 @@ Source : `design/04-assemblage.html`. Les autres thèmes redéfinissent les mêm
   Soirée : Boîte de nuit (faisceaux de projecteurs, boule à facettes, néons) et Salle d'arcade (police pixel, grille néon, lignes de balayage).
   Retours de Romain qui ont guidé : « pas assez Noël / fête », « plus sympa et drôle » → décor et objets plutôt que simple changement de couleurs.
   Sur téléphone (< 700 px) le décor se limite à un bandeau en haut pour ne pas gêner le pied de page et les formulaires.
-- Avatars déguisés (2026-12-01, « simple, drôle, enfantin : monstres, animaux avec chapeau et accessoires ; parfait, mais peaufiner ») : un animal ou monstre
-  (images Noto, pas d'emoji dessiné par l'appareil) + chapeau + lunettes + objet, tous facultatifs, pastille de la couleur du joueur facultative (Avec / Sans,
-  au choix de chacun). Téléphone : aperçu, « Au hasard », Avec/Sans, cinq onglets (Animaux, Monstres, Chapeaux, Lunettes, Objets), « Dessiner », couleur.
-  Refusé : style dessiné à la main, DiceBear, selfies (A, C) et portrait par un autre joueur (B) laissés pour plus tard, en option « soirée en famille ».
-  Retiré après essai : animaux de profil (pingouin, licorne, tortue, pieuvre, raton laveur), masque de ski, casques (la sangle barre le visage).
+- Avatars déguisés (2026-12-01, « simple, drôle, enfantin : monstres, animaux avec chapeau et accessoires ») : premier jet en emoji Noto + emoji collés = « mouais, pas fan »
+  (pièces de dessinateurs différents). Recherche : Kahoot (personnages illustrés dans un seul style, gros yeux ronds, accessoires dessinés pour aller avec), Blooket
+  (créatures au style unique, le comique vient du sujet), Mii (traits interchangeables). Retenu : un jeu de personnages dessinés pour le projet, **un seul gabarit de visage**
+  (aplats, gros yeux blancs à pupille, joues roses, pas de contour) : 8 animaux, 4 monstres, 9 chapeaux, 4 accessoires de visage, 2 de cou, tous empilables ; pastille de la
+  couleur du joueur facultative (Avec / Sans). Téléphone : aperçu, « Au hasard », Avec/Sans, cinq onglets (Animaux, Monstres, Chapeaux, Visage, Cou), « Dessiner », couleur.
+  Refusé : visages dessinés façon portrait, DiceBear, emoji Noto habillés ; selfies (A, C) et portrait par un autre joueur (B) laissés pour plus tard, en option « soirée en famille ».
+  À compléter : plus d'animaux, des monstres plus fous, des pièces absurdes.

@@ -1,26 +1,35 @@
 import { useState } from 'react';
-import { ANIMALS, EYES, HATS, ITEMS, MONSTERS, dressedSrc, encodeDressed, parseDressed, randomDressed, type Dressed } from '../../../shared/dressed.ts';
+import { ANIMALS, FACES, HATS, MONSTERS, NECKS, encodeDressed, parseDressed, randomDressed, type Dressed } from '../../../shared/dressed.ts';
 import { tp } from '../i18n/parts.ts';
+import { Avatar } from '../ui/Avatar.tsx';
 import s from './player.module.css';
 
-type Tab = 'animals' | 'monsters' | 'hats' | 'eyes' | 'items';
-const TABS: { id: Tab; parts: readonly string[]; set: (d: Dressed, cp: string | null) => Dressed; get: (d: Dressed) => string | null; optional: boolean }[] = [
-  { id: 'animals', parts: ANIMALS, set: (d, cp) => ({ ...d, base: cp! }), get: (d) => d.base, optional: false },
-  { id: 'monsters', parts: MONSTERS, set: (d, cp) => ({ ...d, base: cp! }), get: (d) => d.base, optional: false },
-  { id: 'hats', parts: HATS, set: (d, cp) => ({ ...d, hat: cp }), get: (d) => d.hat, optional: true },
-  { id: 'eyes', parts: EYES, set: (d, cp) => ({ ...d, eyes: cp }), get: (d) => d.eyes, optional: true },
-  { id: 'items', parts: ITEMS, set: (d, cp) => ({ ...d, item: cp }), get: (d) => d.item, optional: true },
+type Tab = 'animals' | 'monsters' | 'hats' | 'faces' | 'necks';
+type Kind = 'base' | 'hat' | 'face' | 'neck';
+const TABS: { id: Tab; kind: Kind; parts: readonly string[]; optional: boolean }[] = [
+  { id: 'animals', kind: 'base', parts: ANIMALS, optional: false },
+  { id: 'monsters', kind: 'base', parts: MONSTERS, optional: false },
+  { id: 'hats', kind: 'hat', parts: HATS, optional: true },
+  { id: 'faces', kind: 'face', parts: FACES, optional: true },
+  { id: 'necks', kind: 'neck', parts: NECKS, optional: true },
 ];
+
+const getPart = (d: Dressed, kind: Kind): string | null => (kind === 'base' ? d.base : kind === 'hat' ? d.hat : kind === 'face' ? d.face : d.neck);
+const setPart = (d: Dressed, kind: Kind, id: string | null): Dressed =>
+  kind === 'base' ? { ...d, base: id! } : kind === 'hat' ? { ...d, hat: id } : kind === 'face' ? { ...d, face: id } : { ...d, neck: id };
 
 /** Random, colour disc on/off, then one tab per kind of part. Loaded on demand (see LazyPartsPicker). */
 export default function PartsPicker({ avatar, locked, onAvatar }: { avatar: string; locked: boolean; onAvatar: (a: string) => void }) {
   const [tab, setTab] = useState<Tab>('animals');
   const look = parseDressed(avatar);
   // starting from a drawing or an old emoji, the first part chosen begins a bare animal
-  const from: Dressed = look ?? { ...randomDressed(), hat: null, eyes: null, item: null, disc: true };
+  const from: Dressed = look ?? { ...randomDressed(), hat: null, face: null, neck: null, disc: true };
   const current = TABS.find((x) => x.id === tab)!;
-  const picked = look ? current.get(look) : null;
+  const picked = look ? getPart(look, current.kind) : null;
   const commit = (d: Dressed) => onAvatar(encodeDressed(d));
+  // each tile shows the part on the animal the player has now
+  const model = look?.base ?? from.base;
+  const tile = (id: string) => encodeDressed({ base: current.kind === 'base' ? id : model, hat: current.kind === 'hat' ? id : null, face: current.kind === 'face' ? id : null, neck: current.kind === 'neck' ? id : null, disc: false });
 
   return (
     <>
@@ -41,11 +50,11 @@ export default function PartsPicker({ avatar, locked, onAvatar }: { avatar: stri
       </div>
       <div className={s.avatars} role="tabpanel">
         {current.optional && (
-          <button type="button" className={s.noneTile} disabled={locked || !look} aria-pressed={look !== null && picked === null} onClick={() => look && commit(current.set(look, null))}>{tp.none}</button>
+          <button type="button" className={s.noneTile} disabled={locked || !look} aria-pressed={look !== null && picked === null} onClick={() => look && commit(setPart(look, current.kind, null))}>{tp.none}</button>
         )}
-        {current.parts.map((cp) => (
-          <button key={cp} type="button" disabled={locked} aria-pressed={picked === cp} aria-label={tp.parts[cp] ?? cp} onClick={() => commit(current.set(from, cp))}>
-            <img src={dressedSrc(cp)} alt="" width="48" height="48" loading="lazy" draggable={false} />
+        {current.parts.map((id) => (
+          <button key={id} type="button" disabled={locked} aria-pressed={picked === id} aria-label={tp.parts[id] ?? id} onClick={() => commit(setPart(from, current.kind, id))}>
+            <span className={s.tile}><Avatar emoji={tile(id)} size="fit" /></span>
           </button>
         ))}
       </div>

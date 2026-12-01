@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import { DOODLE_PAPER, doodlePaths, parseDoodle } from '../../../shared/doodle.ts';
-import { dressedLayers, dressedSrc, parseDressed } from '../../../shared/dressed.ts';
+import { dressedLayers, parseDressed } from '../../../shared/dressed.ts';
 import s from './avatar.module.css';
 
 /**
@@ -14,11 +14,9 @@ export function Avatar({ emoji, size = 'md', color }: { emoji: string; size?: 's
     return (
       <span className={`${s.av} ${s[size]} ${s.dressed}`} style={{ '--who': color } as CSSProperties} aria-hidden="true">
         {dressed.disc && color && <i className={s.plate} />}
-        <span className={s.head}>
-          {dressedLayers(dressed).map((l) => (
-            <img key={l.cp} src={dressedSrc(l.cp)} alt="" draggable={false} decoding="async" style={{ left: `${l.left}%`, top: `${l.top}%`, width: `${l.width}%`, transform: l.rotate ? `rotate(${l.rotate}deg)` : undefined }} />
-          ))}
-        </span>
+        {dressedLayers(dressed).map((src) => (
+          <img key={src} src={src} alt="" draggable={false} decoding="async" />
+        ))}
       </span>
     );
   }

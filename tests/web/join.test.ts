@@ -38,7 +38,7 @@ test('avatars are single emoji and colours are hex the server accepts', () => {
 test('startingProfile reuses a valid saved look and falls back to a random one', () => {
   assert.deepEqual(startingProfile({ avatar: '🦊', color: '#0f7a80' }), { avatar: '🦊', color: '#0f7a80' });
   assert.equal(startingProfile({ avatar: '~BFFPP', color: null }).avatar, '~BFFPP');
-  assert.equal(startingProfile({ avatar: '@1f43c.1f451.-.-.p', color: null }).avatar, '@1f43c.1f451.-.-.p');
+  assert.equal(startingProfile({ avatar: '@panda.crown.-.-.p', color: null }).avatar, '@panda.crown.-.-.p');
   const junk = startingProfile({ avatar: '<img>', color: 'red' });
   assert.ok(isDressed(junk.avatar), 'a new player starts as a random dressed-up animal');
   assert.ok((PLAYER_COLORS as readonly string[]).includes(junk.color));
