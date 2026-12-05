@@ -36,7 +36,7 @@ Aucune DB : parties en mémoire, quiz et historique en JSON dans `DATA_DIR` (dé
 - `web/` (React 18 + Vite, build → `public/`) : une SPA, routes `/` joueur, `/host` TV, `/host/remote`
   télécommande (token dans le hash, effacé après lecture), `/admin` éditeur, `/host?quiz=<id>` lance un quiz. `net/` (client socket, `useRoom`, sessions en
   `sessionStorage`), `player/`, `host/` (`Stage` aiguille les écrans de `host/screens/`), `remote/`,
-  `admin/` (éditeur façon Google Slides : `canvas/TvSlide.tsx` = la vraie diapo TV, classes de
+  `admin/` (éditeur façon Google Slides : à droite un rail d'outils (`SideRail`) et un seul panneau (`SidePanel`, largeur 280–480 px, état en `localStorage`, logique pure `sidePanel.ts`) : Propriétés (`SettingsPanel`, type par `TypePicker` = grille de vignettes `TypeGlyph`, aussi derrière « + Diapo »), Thèmes (`ThemePanel` : la diapo courante dans chaque thème), Problèmes, Aide ; `canvas/TvSlide.tsx` = la vraie diapo TV, classes de
   `host/screens/screens.module.css`, textes tapés sur place, posée à 1280×720 puis réduite par `canvas/Scaled.tsx` ;
   mêmes composants en lecture seule pour les vignettes ; `canvas/PhoneSlide.tsx` = composants du joueur ;
   `editor.ts` = modèle pur + reducer, `Preview.tsx` + `preview.ts` = bouton « Aperçu » : les vrais écrans TV (question puis correction) construits depuis le brouillon, sans partie, flèches/espace pour avancer, `autosave.ts` = sauvegarde sans chevauchement + brouillons

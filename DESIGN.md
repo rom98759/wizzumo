@@ -136,7 +136,9 @@ Source : `design/04-assemblage.html`. Les autres thèmes redéfinissent les mêm
 - Éditeur `/admin` (refait 2026-11-28) : **A · Google Slides** — vignettes = vrais rendus (glisser pour
   réordonner, contour rouge + nombre de problèmes), au centre la vraie diapo TV dans le thème du quiz où l'on
   tape directement (✓ = bonne réponse, × au survol, « + Ajouter une réponse »), bascule TV / Téléphone,
-  réglages à droite (type en grille, temps/points/lecture en pastilles) ; les deux panneaux se replient.
+  rail d'icônes à droite (Propriétés, Thèmes, Problèmes, Aide) ouvrant un seul panneau (2026-12-05) : Propriétés en blocs fixes
+  (type en grille de vignettes, temps/points/lecture en pastilles, pied monter/descendre/dupliquer/supprimer), Thèmes groupés
+  avec la diapo courante rendue dans chaque thème ; panneau 280–480 px (≤ 35 % de l'écran), par-dessus la scène sous 1100 px, fermable.
   « + Diapo » ajoute une question quiz, le type se change ensuite.
 - Interface : clair/sombre suit le système + bouton soleil/lune mémorisé ; le thème du quiz seulement en jeu.
 
@@ -213,3 +215,16 @@ Source : `design/04-assemblage.html`. Les autres thèmes redéfinissent les mêm
   baguette, magicien, pot de fleurs, pizza, pirate, licorne ; visage : faux nez et moustache, masque et tuba, monocle, gros sourcils, langue tirée, bec de canard, cache-œil ;
   cou : cape, bouée, médaille, fraise, grosse chaîne). Le dessin au doigt peut se faire par-dessus le personnage (« Dessiner sur mon personnage », le personnage est dessous et
   reste, on peut le garder sans dessin) et il y a maintenant un curseur de taille du trait (Fin / Moyen / Épais) ; avant, il n'y avait aucun réglage de taille (seule la jauge d'encre, qui n'est pas un curseur).
+- Galerie de types (2026-12-05, /directions) : ambiance et ingrédients sautés (déjà tranchés plus haut). Premier assemblage refusé (« pas comme ça ») :
+  accordéon Réglages / Type / Thème dans un seul panneau et aperçu au survol sur la scène. Modèle retenu = celui de Kahoot : rail d'icônes à l'extrême droite
+  (Propriétés, Thèmes, Aide), un seul panneau ouvert à la fois à gauche du rail ; « Type de question » est un menu dont la grille de vignettes dessinées
+  s'ouvre vers la gauche par-dessus la scène, groupée (Tester les connaissances / Recueillir des avis / Contenu) ; panneau redimensionnable par une poignée
+  et fermable en entier (il reste le rail). Les aperçus sont des vignettes qui montrent déjà le rendu, pas un survol. Maquette : `design/07-assemblage-galerie.html`.
+- Galerie de types, suite (2026-12-05) : maquette 07 validée (« parfait »). Peaufinage par cas de figure (`design/08-cas-de-figure.html`) :
+  panneau Propriétés toujours dans le même ordre (Question : type, temps, points, lecture → réglages du type sous son nom → média → place dans le quiz),
+  pied fixe (monter, descendre, dupliquer, supprimer) ; ce qui ne s'applique pas est dit en une ligne (« Sans points : question d'avis ») ; pastilles jusqu'à
+  5 choix, au-delà menu à vignettes ; le panneau garde l'interface claire/sombre, le thème du quiz n'habille que la diapo ; thèmes groupés (Classiques, École,
+  Fêtes, Soirée) en vignettes rendues avec la vraie police ; nouvelle fonction = un champ dans le bon bloc ou une icône dans le rail (ex. « Problèmes » avec
+  son nombre), jamais un bouton de plus en haut ; panneau 280–480 px et ≤ 35 % de l'écran, par-dessus la scène sous 1100 px.
+  Vignettes de thèmes : la diapo sélectionnée elle-même, rendue dans chaque thème (s'adapte au type et au contenu). Validé par Romain : groupes
+  Classiques / École / Fêtes / Soirée, « Problèmes » rangé dans le rail avec son nombre.

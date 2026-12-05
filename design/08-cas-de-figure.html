@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kahoot Local — panneau de droite : cas de figure</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;800&family=Bungee&family=Alfa+Slab+One&family=Caveat:wght@700&family=Rubik+Mono+One&family=Manrope:wght@700&family=Gochi+Hand&family=Permanent+Marker&family=Mountains+of+Christmas:wght@700&family=Chewy&family=Limelight&family=Creepster&family=Unbounded:wght@700&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: oklch(0.975 0.008 80); --surface: oklch(0.945 0.011 80); --surface-2: oklch(0.91 0.014 80); --border: oklch(0.86 0.014 80);
+  --text: oklch(0.24 0.02 60); --text-2: oklch(0.44 0.02 60); --text-3: oklch(0.56 0.018 60);
+  --accent: oklch(0.58 0.19 35); --accent-fg: oklch(0.99 0.01 80); --danger: oklch(0.52 0.19 25); --focus: oklch(0.45 0.15 250);
+  --ans-1: oklch(0.58 0.19 35); --ans-2: oklch(0.5 0.1 200); --ans-3: oklch(0.76 0.14 80); --ans-4: oklch(0.44 0.12 330);
+  --font: "Lexend", system-ui, sans-serif;
+  --step--1: 0.8rem; --step-0: 1rem; --step-1: 1.25rem; --step-2: 1.5625rem;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --space-6: 32px; --space-7: 48px;
+  --radius-sm: 4px; --radius-md: 8px; --radius-lg: 12px; --radius-pill: 999px;
+  --shadow-1: 0 1px 2px oklch(0.3 0.03 60 / 0.08), 0 2px 8px oklch(0.3 0.03 60 / 0.06);
+  --shadow-2: 0 2px 4px oklch(0.3 0.03 60 / 0.1), 0 12px 32px oklch(0.3 0.03 60 / 0.16);
+}
+.dark {
+  --bg: oklch(0.21 0.012 60); --surface: oklch(0.26 0.014 60); --surface-2: oklch(0.31 0.016 60); --border: oklch(0.36 0.016 60);
+  --text: oklch(0.94 0.01 80); --text-2: oklch(0.77 0.015 70); --text-3: oklch(0.64 0.015 70);
+  --accent: oklch(0.7 0.16 40); --accent-fg: oklch(0.2 0.03 40); --danger: oklch(0.72 0.15 25);
+  --ans-1: oklch(0.68 0.17 35); --ans-2: oklch(0.64 0.1 200); --ans-3: oklch(0.79 0.13 80); --ans-4: oklch(0.62 0.13 330);
+}
+* { box-sizing: border-box; margin: 0; }
+body { font-family: var(--font); font-size: var(--step-0); line-height: 1.5; color: var(--text); background: var(--bg); padding: var(--space-5); }
+h1 { font-size: var(--step-2); font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
+.lead { color: var(--text-2); margin: var(--space-1) 0 var(--space-5); max-width: 90ch; }
+svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* règles */
+.rules { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-5); margin-bottom: var(--space-6); max-width: 1400px; }
+.rules section h2 { font-size: var(--step-0); font-weight: 600; margin-bottom: var(--space-2); }
+.rules ul { padding-left: var(--space-4); color: var(--text-2); font-size: var(--step--1); display: flex; flex-direction: column; gap: var(--space-1); }
+.rules b { color: var(--text); font-weight: 600; }
+
+/* cas */
+.cases { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-6) var(--space-5); max-width: 1500px; }
+.case h3 { font-size: var(--step-1); font-weight: 600; letter-spacing: -0.01em; }
+.case p.what { font-size: var(--step--1); color: var(--text-2); margin: var(--space-1) 0 var(--space-3); max-width: 70ch; min-height: 2.6em; }
+.frame { --pw: 320px; height: 540px; border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; display: grid; grid-template-columns: 1fr var(--pw) 64px; position: relative; background: var(--bg); color: var(--text); box-shadow: var(--shadow-1); }
+.frame.closed { grid-template-columns: 1fr 64px; }
+.stage { background: var(--surface-2); display: flex; align-items: center; justify-content: center; padding: var(--space-5); min-width: 0; }
+
+/* diapo rendue dans le thème du quiz */
+.slide { --s-bg: oklch(0.975 0.008 80); --s-text: oklch(0.24 0.02 60); --s-a1: var(--ans-1); --s-a2: var(--ans-2); --s-a3: var(--ans-3); --s-a4: var(--ans-4); --s-font: var(--font);
+  width: 100%; aspect-ratio: 16/9; background: var(--s-bg); color: var(--s-text); border-radius: var(--radius-md); box-shadow: var(--shadow-1); padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); container-type: inline-size; }
+.slide .meta { display: flex; justify-content: space-between; font-size: 11px; opacity: 0.75; }
+.slide h4 { font-family: var(--s-font); font-size: 6.4cqw; line-height: 1.1; font-weight: 800; letter-spacing: -0.01em; text-wrap: balance; }
+.slide .ans { margin-top: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.slide .ans b { height: 34px; border-radius: 6px; }
+.slide .ans b:nth-child(1) { background: var(--s-a1); } .slide .ans b:nth-child(2) { background: var(--s-a2); } .slide .ans b:nth-child(3) { background: var(--s-a3); } .slide .ans b:nth-child(4) { background: var(--s-a4); }
+.notes { margin-top: auto; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.notes i { width: 52px; height: 52px; border-radius: 3px; transform: rotate(-3deg); }
+.notes i:nth-child(2n) { transform: rotate(4deg); }
+.slider { margin-top: auto; } .slider .tr { height: 10px; border-radius: 99px; background: color-mix(in oklch, var(--s-text) 25%, transparent); position: relative; }
+.slider .tr::after { content: ""; position: absolute; left: 69%; top: -9px; width: 26px; height: 26px; border-radius: 50%; background: var(--s-bg); border: 5px solid var(--s-a2); }
+.slider .sc { display: flex; justify-content: space-between; font-size: 11px; margin-top: var(--space-3); font-variant-numeric: tabular-nums; }
+.big { font-family: var(--s-font); font-size: 9cqw; text-align: center; font-variant-numeric: tabular-nums; }
+
+/* panneau */
+.panel { position: relative; border-left: 1px solid var(--border); background: var(--bg); display: flex; flex-direction: column; min-height: 0; }
+.grip { position: absolute; left: -6px; top: 0; bottom: 0; width: 12px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 88px; z-index: 6; cursor: col-resize; }
+.grip::after { content: ""; width: 4px; height: 40px; border-radius: var(--radius-pill); background: var(--text-3); }
+.phead { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--border); }
+.phead b { font-weight: 600; } .phead .x { margin-left: auto; color: var(--text-2); }
+.body { flex: 1; overflow: hidden; padding: var(--space-2) var(--space-4) var(--space-4); display: flex; flex-direction: column; gap: var(--space-5); }
+.blk { display: flex; flex-direction: column; gap: var(--space-3); }
+.bh { font-size: var(--step--1); font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.06em; padding-top: var(--space-2); }
+.lab { font-size: var(--step--1); font-weight: 600; margin-bottom: var(--space-1); display: block; }
+.help { font-size: 12px; color: var(--text-2); margin-top: var(--space-1); display: block; }
+.sel { height: 40px; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 0 var(--space-3); display: flex; align-items: center; gap: var(--space-3); font-size: var(--step--1); font-weight: 500; background: var(--bg); }
+.sel .chev { margin-left: auto; color: var(--text-2); }
+.sel.open { border: 2px solid var(--accent); padding: 0 11px; }
+.mini { width: 28px; height: 20px; border-radius: 3px; background: var(--surface-2); display: flex; gap: 2px; padding: 3px; }
+.mini s { flex: 1; border-radius: 1px; text-decoration: none; }
+.pills { display: flex; gap: var(--space-1); flex-wrap: wrap; }
+.pill { height: 32px; min-width: 40px; justify-content: center; padding: 0 var(--space-3); border-radius: var(--radius-pill); border: 1px solid var(--border); font-size: var(--step--1); display: inline-flex; align-items: center; background: var(--bg); }
+.pill.on { background: var(--text); color: var(--bg); border-color: var(--text); font-weight: 600; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+.inp { height: 40px; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 0 var(--space-3); display: flex; align-items: center; font-size: var(--step--1); font-variant-numeric: tabular-nums; }
+.inp em { margin-left: auto; font-style: normal; color: var(--text-3); }
+.chk { display: flex; gap: var(--space-2); align-items: flex-start; font-size: var(--step--1); }
+.chk i { width: 18px; height: 18px; border: 1.5px solid var(--text-3); border-radius: var(--radius-sm); flex: none; margin-top: 2px; }
+.chk.on i { background: var(--text); border-color: var(--text); }
+.info { font-size: var(--step--1); color: var(--text-2); background: var(--surface); border-radius: var(--radius-md); padding: var(--space-2) var(--space-3); }
+.media { height: 40px; border: 1px dashed var(--text-3); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; gap: var(--space-2); font-size: var(--step--1); color: var(--text-2); }
+.pfoot { display: flex; gap: var(--space-2); align-items: center; padding: var(--space-3) var(--space-4); border-top: 1px solid var(--border); background: var(--bg); }
+.btn { height: 32px; padding: 0 var(--space-3); border-radius: var(--radius-md); border: 1px solid var(--border); background: var(--bg); font-size: var(--step--1); font-weight: 500; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); color: var(--text); }
+.btn.d { color: var(--danger); margin-left: auto; }
+.btn.ic { width: 32px; padding: 0; color: var(--text-2); }
+.btn.ic svg { width: 16px; height: 16px; }
+.fade { position: absolute; left: 0; right: 0; bottom: 57px; height: 32px; background: linear-gradient(to bottom, transparent, var(--bg)); pointer-events: none; }
+
+/* rail */
+.rail { border-left: 1px solid var(--border); background: var(--surface); display: flex; flex-direction: column; align-items: center; gap: var(--space-2); padding: var(--space-3) 0; }
+.rt { position: relative; width: 56px; padding: var(--space-2) 0; border-radius: var(--radius-md); display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10.5px; color: var(--text-2); font-weight: 500; }
+.rt.on { background: var(--bg); color: var(--text); box-shadow: inset 0 0 0 2px var(--accent); font-weight: 600; }
+.rt .badge { position: absolute; top: 2px; right: 8px; min-width: 18px; height: 18px; border-radius: var(--radius-pill); background: var(--danger); color: var(--bg); font-size: 11px; font-weight: 600; display: grid; place-items: center; padding: 0 4px; }
+.rail .bot { margin-top: auto; }
+
+/* thèmes */
+.tgrp { font-size: var(--step--1); font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.06em; }
+.tgrid { display: grid; grid-template-columns: repeat(var(--tc, 2), 1fr); gap: var(--space-2); }
+.tm { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 500; }
+.tm .sl { aspect-ratio: 16/9; border-radius: var(--radius-sm); padding: 6px; display: flex; flex-direction: column; gap: 4px; container-type: inline-size; border: 1px solid var(--border); }
+.tm .sl h5 { font-size: 9.5cqw; line-height: 1.05; font-weight: 400; }
+.tm .sl .ans { margin-top: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 3px; } .tm .sl .ans b { height: 9px; border-radius: 2px; }
+.tm.now .sl { outline: 2px solid var(--text); outline-offset: 2px; }
+.tm.now span::after { content: " · choisi"; color: var(--text-3); }
+
+/* petit écran : l'éditeur entier à 1280 × 720, réduit */
+.small { width: 1280px; height: 720px; zoom: 0.555; border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; display: grid; grid-template-rows: 48px 1fr; background: var(--bg); box-shadow: var(--shadow-1); }
+.small .top { display: flex; align-items: center; gap: var(--space-3); padding: 0 var(--space-4); border-bottom: 1px solid var(--border); background: var(--surface); font-size: var(--step--1); }
+.small .work { display: grid; grid-template-columns: 112px 1fr 300px 64px; min-height: 0; position: relative; }
+.small .slides { border-right: 1px solid var(--border); background: var(--surface); padding: var(--space-3); display: flex; flex-direction: column; gap: var(--space-2); }
+.small .slides i { display: block; aspect-ratio: 16/9; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg); }
+.small .slides i.on { outline: 2px solid var(--accent); }
+.fly { position: absolute; z-index: 5; top: 56px; right: 352px; width: 420px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-2); padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-2); }
+.fly .grp { font-size: var(--step--1); color: var(--text-3); font-weight: 600; }
+.fly .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); }
+.card { display: flex; flex-direction: column; align-items: center; gap: var(--space-1); padding: var(--space-2); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); font-size: 12px; font-weight: 500; text-align: center; line-height: 1.25; }
+.card .gl { width: 100%; height: 26px; border-radius: 3px; background: var(--surface-2); display: flex; gap: 2px; padding: 4px; }
+.card .gl s { flex: 1; border-radius: 1px; text-decoration: none; }
+.card.now { border: 2px solid var(--text); padding: 7px; background: var(--bg); font-weight: 600; }
+.c1 { background: var(--ans-1); } .c2 { background: var(--ans-2); } .c3 { background: var(--ans-3); } .c4 { background: var(--ans-4); }
+</style>
+</head>
+<body>
+<h1>Panneau de droite : vérifier les cas de figure</h1>
+<p class="lead">Même modèle que la maquette validée (rail d'icônes, un panneau à la fois, grille des types vers la gauche). Ici on le pousse dans les situations réelles du projet, pour vérifier qu'il reste lisible.</p>
+
+<div class="rules">
+  <section><h2>Toujours le même ordre</h2><ul>
+    <li><b>Question</b> : type, temps, points, lecture.</li>
+    <li><b>Réglages du type</b> : seulement ceux du type choisi, sous son nom.</li>
+    <li><b>Média</b>, puis <b>place dans le quiz</b>.</li>
+    <li>Pied fixe : monter, descendre, dupliquer, supprimer.</li>
+  </ul></section>
+  <section><h2>Rester lisible</h2><ul>
+    <li>Ce qui ne s'applique pas n'est pas caché en silence : une ligne dit pourquoi (« Sans points : question d'avis »).</li>
+    <li>Pastilles jusqu'à 5 choix ; au-delà, un menu à vignettes (type, thème).</li>
+    <li>La diapo reste le plus gros élément ; seule la grille des types passe par-dessus, le temps du choix.</li>
+    <li>Le panneau garde l'interface claire ou sombre ; le thème du quiz n'habille que la diapo.</li>
+  </ul></section>
+  <section><h2>Ajouter une fonction</h2><ul>
+    <li>Un réglage de diapo = un champ dans le bon bloc.</li>
+    <li>Un nouvel outil = une icône de plus dans le rail (ex. « Problèmes » avec son nombre).</li>
+    <li>Jamais un bouton de plus dans la barre du haut.</li>
+    <li>Largeur du panneau : 280 à 480 px à la poignée, et jamais plus de 35 % de l'écran : la diapo garde la plus grande place. Sous 1100 px d'écran, il passe par-dessus la scène au lieu de la pousser.</li>
+  </ul></section>
+</div>
+
+<div class="cases">
+
+<!-- 1 · beaucoup de réglages -->
+<div class="case">
+  <h3>1 · Type avec beaucoup de réglages : remue-méninges</h3>
+  <p class="what">Le cas le plus long. Les réglages propres au type sont regroupés sous son nom ; « Points » est remplacé par une ligne d'explication. Le corps défile, le pied (monter, descendre, dupliquer, supprimer) reste en place.</p>
+  <div class="frame">
+    <div class="stage"><div class="slide">
+      <div class="meta"><span>Question 3 / 8</span><span>Remue-méninges</span></div>
+      <h4>Une idée de jeu pour la prochaine soirée ?</h4>
+      <div class="notes"><i style="background:var(--ans-3)"></i><i style="background:var(--ans-2)"></i><i style="background:var(--ans-1)"></i><i style="background:var(--ans-4)"></i></div>
+    </div></div>
+    <aside class="panel"><div class="grip"></div>
+      <div class="phead"><b>Paramètres de la diapo</b><svg class="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></div>
+      <div class="body">
+        <div class="blk"><div class="bh">Question</div>
+          <div><span class="lab">Type de question</span><div class="sel"><span class="mini"><s class="c3"></s><s class="c1"></s><s class="c2"></s></span>Remue-méninges<svg class="chev" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></div></div>
+          <div><span class="lab">Temps pour les idées</span><div class="pills"><span class="pill">10 s</span><span class="pill">20 s</span><span class="pill on">30 s</span><span class="pill">60 s</span><span class="pill">Autre</span></div></div>
+          <div class="info">Sans points : question d'avis.</div>
+        </div>
+        <div class="blk"><div class="bh">Remue-méninges</div>
+          <div><span class="lab">Idées par joueur</span><div class="pills"><span class="pill">1</span><span class="pill">2</span><span class="pill on">3</span></div></div>
+          <div><span class="lab">Votes par joueur</span><div class="pills"><span class="pill">1</span><span class="pill">2</span><span class="pill on">3</span><span class="pill">4</span><span class="pill">5</span></div></div>
+          <div><span class="lab">Temps du vote</span><div class="pills"><span class="pill">15 s</span><span class="pill on">30 s</span><span class="pill">60 s</span></div></div>
+        </div>
+      </div>
+      <div class="fade"></div>
+      <div class="pfoot">
+        <span class="btn ic" title="Monter"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span>
+        <span class="btn ic" title="Descendre"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span>
+        <span class="btn">Dupliquer</span><span class="btn d">Supprimer</span>
+      </div>
+    </aside>
+    <nav class="rail"><div class="rt on"><svg viewBox="0 0 24 24"><path d="M5 5v14M12 5v14M19 5v14"/><circle cx="5" cy="9" r="2" fill="var(--bg)"/><circle cx="12" cy="15" r="2" fill="var(--bg)"/><circle cx="19" cy="8" r="2" fill="var(--bg)"/></svg>Propriétés</div><div class="rt"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="8.5" cy="10" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="15.5" cy="10" r="1"/></svg>Thèmes</div><div class="rt bot"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.5a2.5 2.5 0 015 .5c0 1.5-2.5 2-2.5 3.5M12 17h.01"/></svg>Aide</div></nav>
+  </div>
+</div>
+
+<!-- 2 · thème sombre du quiz, curseur -->
+<div class="case">
+  <h3>2 · Curseur, quiz en thème « Plateau télé »</h3>
+  <p class="what">Le thème habille seulement la diapo. Le panneau reste clair et neutre : on lit les réglages de la même façon quel que soit le thème.</p>
+  <div class="frame">
+    <div class="stage"><div class="slide" style="--s-bg:oklch(0.28 0.12 262);--s-text:oklch(0.97 0.02 90);--s-a2:oklch(0.82 0.15 85);--s-font:'Bungee',var(--font)">
+      <div class="meta"><span>Question 5 / 12</span><span>Curseur</span></div>
+      <h4 style="font-weight:400">En quelle année l'homme a-t-il marché sur la Lune ?</h4>
+      <div class="big">1969</div>
+      <div class="slider"><div class="tr"></div><div class="sc"><span>1900</span><span>2000</span></div></div>
+    </div></div>
+    <aside class="panel"><div class="grip"></div>
+      <div class="phead"><b>Paramètres de la diapo</b><svg class="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></div>
+      <div class="body">
+        <div class="blk"><div class="bh">Question</div>
+          <div><span class="lab">Type de question</span><div class="sel"><span class="mini" style="align-items:center"><s style="height:3px;background:var(--border)"></s></span>Curseur<svg class="chev" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></div></div>
+          <div><span class="lab">Temps pour répondre</span><div class="pills"><span class="pill">10 s</span><span class="pill on">20 s</span><span class="pill">30 s</span><span class="pill">60 s</span><span class="pill">Autre</span></div></div>
+          <div><span class="lab">Points</span><div class="pills"><span class="pill">Aucun</span><span class="pill on">Normaux</span><span class="pill">Doubles</span></div></div>
+        </div>
+        <div class="blk"><div class="bh">Curseur</div>
+          <div class="two"><div><span class="lab">Pas</span><div class="inp">1</div></div><div><span class="lab">Marge</span><div class="inp">5<em>ans</em></div></div></div>
+          <span class="help" style="margin-top:calc(-1 * var(--space-2))">Points pleins à 5 ans près, puis de moins en moins. Début, fin et unité se tapent sur la diapo.</span>
+        </div>
+      </div>
+      <div class="fade"></div>
+      <div class="pfoot"><span class="btn ic"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span><span class="btn ic"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span><span class="btn">Dupliquer</span><span class="btn d">Supprimer</span></div>
+    </aside>
+    <nav class="rail"><div class="rt on"><svg viewBox="0 0 24 24"><path d="M5 5v14M12 5v14M19 5v14"/><circle cx="5" cy="9" r="2" fill="var(--bg)"/><circle cx="12" cy="15" r="2" fill="var(--bg)"/><circle cx="19" cy="8" r="2" fill="var(--bg)"/></svg>Propriétés</div><div class="rt"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="8.5" cy="10" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="15.5" cy="10" r="1"/></svg>Thèmes</div><div class="rt bot"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.5a2.5 2.5 0 015 .5c0 1.5-2.5 2-2.5 3.5M12 17h.01"/></svg>Aide</div></nav>
+  </div>
+</div>
+
+<!-- 3 · thèmes, panneau élargi -->
+<div class="case">
+  <h3>3 · Les 14 thèmes, panneau élargi à la poignée</h3>
+  <p class="what">Chaque vignette est la vraie diapo dans ce thème (couleurs, police des titres). Élargi, le panneau passe à 3 colonnes ; groupés pour ne pas chercher. Ici la vignette de la scène est petite parce que le cadre est à demi-largeur ; à l'écran, la limite de 35 % la protège.</p>
+  <div class="frame" style="--pw:440px">
+    <div class="stage"><div class="slide" style="--s-bg:oklch(0.3 0.09 25);--s-text:oklch(0.98 0.01 90);--s-a1:oklch(0.5 0.15 25);--s-a2:oklch(0.42 0.11 155);--s-a3:oklch(0.97 0.01 90);--s-a4:oklch(0.76 0.13 85);--s-font:'Mountains of Christmas',var(--font)">
+      <div class="meta"><span>Question 1 / 12</span><span>Quiz</span></div>
+      <h4>Combien de cœurs a une pieuvre ?</h4>
+      <div class="ans"><b></b><b></b><b></b><b></b></div>
+    </div></div>
+    <aside class="panel"><div class="grip"></div>
+      <div class="phead"><b>Thèmes du quiz</b><svg class="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></div>
+      <div class="body" id="themes" style="--tc:3;gap:var(--space-3)"></div>
+      <div class="fade" style="bottom:0"></div>
+    </aside>
+    <nav class="rail"><div class="rt"><svg viewBox="0 0 24 24"><path d="M5 5v14M12 5v14M19 5v14"/><circle cx="5" cy="9" r="2" fill="var(--bg)"/><circle cx="12" cy="15" r="2" fill="var(--bg)"/><circle cx="19" cy="8" r="2" fill="var(--bg)"/></svg>Propriétés</div><div class="rt on"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="8.5" cy="10" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="15.5" cy="10" r="1"/></svg>Thèmes</div><div class="rt bot"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.5a2.5 2.5 0 015 .5c0 1.5-2.5 2-2.5 3.5M12 17h.01"/></svg>Aide</div></nav>
+  </div>
+</div>
+
+<!-- 4 · panneau fermé, interface sombre, nouvel outil -->
+<div class="case">
+  <h3>4 · Panneau fermé, interface sombre, un outil de plus</h3>
+  <p class="what">Fermé, il ne reste que le rail : la diapo prend toute la place. « Problèmes » montre comment une nouvelle fonction se range : une icône, avec son nombre.</p>
+  <div class="frame closed dark">
+    <div class="stage"><div class="slide" style="max-width:640px">
+      <div class="meta"><span>Question 7 / 12</span><span>Quiz</span></div>
+      <h4>Quel est le plus grand désert du monde ?</h4>
+      <div class="ans"><b></b><b></b><b></b><b></b></div>
+    </div></div>
+    <nav class="rail"><div class="rt"><svg viewBox="0 0 24 24"><path d="M5 5v14M12 5v14M19 5v14"/><circle cx="5" cy="9" r="2" fill="var(--surface)"/><circle cx="12" cy="15" r="2" fill="var(--surface)"/><circle cx="19" cy="8" r="2" fill="var(--surface)"/></svg>Propriétés</div><div class="rt"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="8.5" cy="10" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="15.5" cy="10" r="1"/></svg>Thèmes</div><div class="rt"><span class="badge">2</span><svg viewBox="0 0 24 24"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg>Problèmes</div><div class="rt bot"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.5a2.5 2.5 0 015 .5c0 1.5-2.5 2-2.5 3.5M12 17h.01"/></svg>Aide</div></nav>
+  </div>
+</div>
+
+<!-- 5 · petit écran -->
+<div class="case" style="grid-column:1/-1">
+  <h3>5 · Petit écran (portable 1280 × 720), grille des types ouverte</h3>
+  <p class="what">Tout l'éditeur à 1280 × 720, réduit pour tenir ici. Vignettes de diapos plus étroites, panneau à 300 px, grille des types en 3 colonnes par-dessus la scène ; la diapo reste le plus gros élément dès que la grille se ferme.</p>
+  <div class="small">
+    <div class="top"><span style="color:var(--text-2)">← Mes quiz</span><b>Culture générale (avec mauvaise foi)</b><span style="margin-left:auto;display:flex;gap:8px"><span class="btn">Aperçu</span><span class="btn" style="background:var(--accent);border-color:var(--accent);color:var(--accent-fg);font-weight:600">Jouer</span></span></div>
+    <div class="work">
+      <div class="slides"><i class="on"></i><i></i><i></i><i></i><i></i><span class="btn" style="margin-top:auto">+ Diapo</span></div>
+      <div class="stage"><div class="slide"><div class="meta"><span>Question 1 / 12</span><span>Quiz</span></div><h4>Combien de cœurs a une pieuvre ?</h4><div class="ans"><b></b><b></b><b></b><b></b></div></div></div>
+      <aside class="panel" style="--pw:300px"><div class="grip"></div>
+        <div class="phead"><b>Paramètres de la diapo</b><svg class="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></div>
+        <div class="body"><div class="blk"><div class="bh">Question</div>
+          <div><span class="lab">Type de question</span><div class="sel open"><span class="mini"><s class="c1"></s><s class="c2"></s></span>Quiz<svg class="chev" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></div></div>
+          <div><span class="lab">Temps pour répondre</span><div class="pills"><span class="pill">10 s</span><span class="pill on">20 s</span><span class="pill">30 s</span><span class="pill">60 s</span><span class="pill">Autre</span></div></div>
+          <div><span class="lab">Points</span><div class="pills"><span class="pill">Aucun</span><span class="pill on">Normaux</span><span class="pill">Doubles</span></div></div>
+          <div><span class="lab">Lecture avant les réponses</span><div class="pills"><span class="pill">Aucune</span><span class="pill on">3 s</span><span class="pill">5 s</span></div></div>
+        </div><div class="blk"><div class="bh">Quiz</div><div class="chk"><i></i>Mélanger l'ordre des réponses</div></div></div>
+        <div class="pfoot"><span class="btn ic"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span><span class="btn ic"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span><span class="btn">Dupliquer</span><span class="btn d">Supprimer</span></div>
+      </aside>
+      <nav class="rail"><div class="rt on"><svg viewBox="0 0 24 24"><path d="M5 5v14M12 5v14M19 5v14"/><circle cx="5" cy="9" r="2" fill="var(--bg)"/><circle cx="12" cy="15" r="2" fill="var(--bg)"/><circle cx="19" cy="8" r="2" fill="var(--bg)"/></svg>Propriétés</div><div class="rt"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="8.5" cy="10" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="15.5" cy="10" r="1"/></svg>Thèmes</div><div class="rt bot"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.5a2.5 2.5 0 015 .5c0 1.5-2.5 2-2.5 3.5M12 17h.01"/></svg>Aide</div></nav>
+      <div class="fly">
+        <div class="grp">Tester les connaissances</div>
+        <div class="cards">
+          <div class="card now"><div class="gl"><s class="c1"></s><s class="c2"></s><s class="c3"></s></div>Quiz</div>
+          <div class="card"><div class="gl"><s class="c1"></s><s class="c2"></s></div>Vrai ou faux</div>
+          <div class="card"><div class="gl" style="align-items:center"><s style="height:4px;background:var(--border)"></s></div>Curseur</div>
+          <div class="card"><div class="gl"><s style="background:var(--bg);border:1px solid var(--border)"></s></div>Réponse libre</div>
+          <div class="card"><div class="gl" style="flex-direction:column"><s class="c3"></s><s class="c2"></s></div>Remettre dans l'ordre</div>
+          <div class="card"><div class="gl" style="background:oklch(0.88 0.04 200);justify-content:center;align-items:center"><s style="flex:0 0 8px;height:8px;border-radius:50%;background:var(--ans-1)"></s></div>Épingle</div>
+        </div>
+        <div class="grp">Recueillir des avis</div>
+        <div class="cards">
+          <div class="card"><div class="gl" style="align-items:flex-end"><s class="c3" style="height:90%"></s><s class="c2" style="height:55%"></s><s class="c4" style="height:30%"></s></div>Sondage</div>
+          <div class="card"><div class="gl"><s class="c2" style="opacity:.35"></s><s class="c2" style="opacity:.6"></s><s class="c2"></s></div>Échelle</div>
+          <div class="card"><div class="gl" style="flex-direction:column;justify-content:center"><s class="c4" style="flex:0 0 6px"></s><s class="c1" style="flex:0 0 4px;width:60%"></s></div>Nuage de mots</div>
+          <div class="card"><div class="gl"><s class="c3"></s><s class="c1"></s><s class="c2"></s></div>Remue-méninges</div>
+        </div>
+        <div class="grp">Contenu</div>
+        <div class="cards"><div class="card"><div class="gl" style="flex-direction:column"><s style="flex:0 0 5px;width:55%;background:var(--text)"></s><s style="background:var(--border)"></s></div>Diapo</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+// the real colours and display fonts of web/src/ui/themes/*.css
+const groups = [
+  ['Classiques', [
+    ['Neutre', 'oklch(0.975 0.008 80)', 'oklch(0.24 0.02 60)', ['oklch(0.58 0.19 35)', 'oklch(0.5 0.1 200)', 'oklch(0.76 0.14 80)', 'oklch(0.44 0.12 330)'], 'Lexend'],
+    ['Entreprise', 'oklch(0.97 0.006 250)', 'oklch(0.25 0.04 255)', ['oklch(0.45 0.1 255)', 'oklch(0.5 0.11 200)', 'oklch(0.78 0.1 85)', 'oklch(0.5 0.12 20)'], 'Manrope'],
+    ['Plateau télé', 'oklch(0.28 0.12 262)', 'oklch(0.97 0.02 90)', ['oklch(0.56 0.21 27)', 'oklch(0.82 0.15 85)', 'oklch(0.76 0.12 210)', 'oklch(0.54 0.2 340)'], 'Bungee'],
+    ['Kermesse', 'oklch(0.88 0.05 75)', 'oklch(0.3 0.08 30)', ['oklch(0.52 0.2 28)', 'oklch(0.85 0.15 95)', 'oklch(0.48 0.12 150)', 'oklch(0.46 0.11 245)'], 'Alfa Slab One'],
+    ['Copie corrigée', 'oklch(0.99 0.005 95)', 'oklch(0.35 0.12 265)', ['oklch(0.55 0.21 28)', 'oklch(0.42 0.14 265)', 'oklch(0.91 0.17 115)', 'oklch(0.48 0.12 160)'], 'Caveat'],
+    ['Stickers', 'oklch(0.93 0.04 350)', 'oklch(0.2 0.02 300)', ['oklch(0.88 0.16 95)', 'oklch(0.78 0.12 190)', 'oklch(0.72 0.18 350)', 'oklch(0.78 0.15 55)'], 'Rubik Mono One'],
+  ]],
+  ['École', [
+    ['Tableau noir', 'oklch(0.33 0.05 160)', 'oklch(0.97 0.01 100)', ['oklch(0.86 0.1 20)', 'oklch(0.87 0.1 215)', 'oklch(0.91 0.12 95)', 'oklch(0.86 0.11 150)'], 'Gochi Hand'],
+    ['Trousse', 'oklch(0.9 0.15 95)', 'oklch(0.2 0.03 60)', ['oklch(0.78 0.12 15)', 'oklch(0.82 0.1 210)', 'oklch(0.97 0.03 95)', 'oklch(0.78 0.14 150)'], 'Permanent Marker'],
+  ]],
+  ['Fêtes', [
+    ['Noël', 'oklch(0.3 0.09 25)', 'oklch(0.98 0.01 90)', ['oklch(0.5 0.15 25)', 'oklch(0.42 0.11 155)', 'oklch(0.97 0.01 90)', 'oklch(0.76 0.13 85)'], 'Mountains of Christmas', true],
+    ['Anniversaire', 'oklch(0.97 0.025 90)', 'oklch(0.28 0.09 300)', ['oklch(0.56 0.22 25)', 'oklch(0.78 0.14 205)', 'oklch(0.88 0.16 95)', 'oklch(0.55 0.2 320)'], 'Chewy'],
+    ['Nouvel An', 'oklch(0.18 0.06 265)', 'oklch(0.97 0.02 90)', ['oklch(0.3 0.08 265)', 'oklch(0.32 0.12 15)', 'oklch(0.32 0.09 160)', 'oklch(0.34 0.13 305)'], 'Limelight'],
+    ['Halloween', 'oklch(0.2 0.06 300)', 'oklch(0.96 0.02 90)', ['oklch(0.72 0.19 55)', 'oklch(0.5 0.2 305)', 'oklch(0.82 0.22 135)', 'oklch(0.38 0.1 300)'], 'Creepster'],
+  ]],
+  ['Soirée', [
+    ['Boîte de nuit', 'oklch(0.16 0.04 295)', 'oklch(0.97 0.01 300)', ['oklch(0.72 0.21 345)', 'oklch(0.83 0.13 205)', 'oklch(0.89 0.16 100)', 'oklch(0.55 0.21 295)'], 'Unbounded'],
+    ['Salle d’arcade', 'oklch(0.13 0.02 280)', 'oklch(0.93 0.2 145)', ['oklch(0.7 0.28 340)', 'oklch(0.85 0.14 205)', 'oklch(0.9 0.2 105)', 'oklch(0.75 0.18 145)'], 'Press Start 2P'],
+  ]],
+];
+const host = document.getElementById('themes');
+for (const [name, list] of groups) {
+  const h = document.createElement('div'); h.className = 'tgrp'; h.textContent = name; host.append(h);
+  const g = document.createElement('div'); g.className = 'tgrid';
+  for (const [label, bg, text, ans, font, now] of list) {
+    const size = font === 'Press Start 2P' ? '6cqw' : font === 'Rubik Mono One' || font === 'Bungee' ? '8cqw' : '9.5cqw';
+    g.insertAdjacentHTML('beforeend', `<div class="tm${now ? ' now' : ''}"><div class="sl" style="background:${bg};color:${text}"><h5 style="font-family:'${font}';font-size:${size}">Combien de cœurs a une pieuvre ?</h5><div class="ans">${ans.map((c) => `<b style="background:${c}"></b>`).join('')}</div></div><span>${label}</span></div>`);
+  }
+  host.append(g);
+}
+</script>
+</body>
+</html>
