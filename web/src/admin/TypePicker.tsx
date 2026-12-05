@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { t } from '../i18n/fr.ts';
+import { cards } from '../i18n/editorCards.ts';
 import { TypeGlyph } from './TypeGlyph.tsx';
 import { CARD_ORDER, TYPE_GROUPS, gridMove, type CardId } from './sidePanel.ts';
 import s from './picker.module.css';
@@ -14,8 +15,8 @@ type Place = { style: CSSProperties; columns: 3 | 4 };
  * The type grid. With a `value` it is the "Type de question" menu; with `null` its trigger is the « + Diapo » button.
  * It opens beside the trigger, over the stage (`side` is the way it opens), grouped like the types themselves.
  */
-export const cardName = (id: CardId): string => t.editor.cardNames[id] ?? t.editor.types[id as keyof typeof t.editor.types];
-export const cardHelp = (id: CardId): string => t.editor.cardHelp[id] ?? t.editor.typeHelp[id as keyof typeof t.editor.typeHelp];
+export const cardName = (id: CardId): string => cards.cardNames[id] ?? t.editor.types[id as keyof typeof t.editor.types];
+export const cardHelp = (id: CardId): string => cards.cardHelp[id] ?? t.editor.typeHelp[id as keyof typeof t.editor.typeHelp];
 
 export function TypePicker({ value, onPick, side }: { value: CardId | null; onPick: (card: CardId) => void; side: 'left' | 'right' }) {
   const [place, setPlace] = useState<Place | null>(null);

@@ -5,6 +5,7 @@ import s from './answers.module.css';
 
 type Labels = { one: string; many: (max: number) => string; help: (n: number) => string; add: string; remove: (w: string) => string; send: (n: number, max: number) => string; validate: string };
 export const WORD_LABELS: Labels = { one: t.answer.wordLabel, many: t.answer.wordsLabel, help: t.answer.openHelp, add: t.answer.addWord, remove: t.answer.removeWord, send: t.answer.sendWords, validate: t.answer.validate };
+export const ANSWER_LABELS: Labels = { one: t.answer.answerLabel, many: t.answer.ideasLabel, help: (n) => `${t.answer.answerHelp} ${t.answer.openHelp(n)}`, add: t.answer.addIdea, remove: t.answer.removeIdea, send: t.answer.sendIdeas, validate: t.answer.validate };
 export const IDEA_LABELS: Labels = { one: t.answer.ideaLabel, many: t.answer.ideasLabel, help: (n) => `${t.answer.ideaHelp} ${t.answer.openHelp(n)}`, add: t.answer.addIdea, remove: t.answer.removeIdea, send: t.answer.sendIdeas, validate: t.answer.validate };
 
 /**

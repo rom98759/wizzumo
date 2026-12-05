@@ -35,7 +35,7 @@ export const overlays = (screen: number): boolean => screen < OVERLAY_BELOW;
  * A card of the type grid: a slide type, sometimes with settings ready (an NPS card is a 0-10 scale).
  * Cards of one type each set the fields that tell them apart, so going from one to another is clean.
  */
-export type CardId = QuestionType | 'nps' | 'title_slide' | 'list_slide' | 'quote_slide' | 'image_slide' | 'video_slide';
+export type CardId = QuestionType | 'nps' | 'open_opinion' | 'title_slide' | 'list_slide' | 'quote_slide' | 'image_slide' | 'video_slide';
 /** `is` tells a variant card from the plain card of its type. */
 export type TypeCard = { type: QuestionType; preset?: Record<string, unknown>; is?: (q: Question) => boolean };
 const layoutIs = (layout: string) => (q: Question) => q.type === 'content' && q.layout === layout;
@@ -51,7 +51,8 @@ export const CARDS: Record<CardId, TypeCard> = {
   scale: { type: 'scale', preset: { scale: '1-5' } },
   nps: { type: 'scale', preset: { scale: '0-10' }, is: (q) => q.type === 'scale' && q.scale === '0-10' },
   word_cloud: { type: 'word_cloud' },
-  brainstorm: { type: 'brainstorm' },
+  brainstorm: { type: 'brainstorm', preset: { votes: 3, maxIdeas: 3 } },
+  open_opinion: { type: 'brainstorm', preset: { votes: 0, maxIdeas: 1 }, is: (q) => q.type === 'brainstorm' && q.votes === 0 },
   content: { type: 'content', preset: { layout: undefined } },
   title_slide: { type: 'content', preset: { layout: 'title' }, is: layoutIs('title') },
   list_slide: { type: 'content', preset: { layout: 'list' }, is: layoutIs('list') },
@@ -62,7 +63,7 @@ export const CARDS: Record<CardId, TypeCard> = {
 
 export const TYPE_GROUPS: readonly { id: 'knowledge' | 'opinion' | 'content'; cards: readonly CardId[] }[] = [
   { id: 'knowledge', cards: ['quiz', 'true_false', 'open', 'slider', 'pin', 'order'] },
-  { id: 'opinion', cards: ['poll', 'scale', 'nps', 'word_cloud', 'brainstorm'] },
+  { id: 'opinion', cards: ['poll', 'scale', 'nps', 'word_cloud', 'open_opinion', 'brainstorm'] },
   { id: 'content', cards: ['content', 'title_slide', 'list_slide', 'quote_slide', 'image_slide', 'video_slide'] },
 ];
 /** The cards in grid order, for the arrow keys. */

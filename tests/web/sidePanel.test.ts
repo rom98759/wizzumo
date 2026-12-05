@@ -80,3 +80,12 @@ test('slide layouts are cards of the content type; a big media slide with a vide
   const video = { ...big, media: { type: 'video', url: '/uploads/a.mp4', place: 'auto', start: 0 } } as Question;
   assert.equal(cardOf(video), 'video_slide');
 });
+
+test('the open question card is a brainstorm without votes; the brainstorm card brings the vote back', () => {
+  const open = withCard(newQuestion('quiz'), 'open_opinion');
+  assert.equal(open.type, 'brainstorm');
+  assert.equal(cardOf(open), 'open_opinion');
+  const back = withCard(open, 'brainstorm');
+  assert.ok(back.type === 'brainstorm' && back.votes > 0);
+  assert.equal(cardOf(back), 'brainstorm');
+});

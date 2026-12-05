@@ -51,7 +51,7 @@ export function SettingsPanel({ q, index, issues, patch, setType, image, onBoard
         <span className={s.help}>{cardHelp(cardOf(q))}</span>
         {q.type !== 'content' && (
           <>
-            <Pills label={q.type === 'brainstorm' ? t.editor.ideaTime : t.editor.timeLimit} value={TIMES.includes(q.timeLimit) ? q.timeLimit : -1} options={[...TIMES, -1]} format={(v) => (v === -1 ? t.editor.otherTime : t.editor.seconds(v))} onChange={(v) => patch({ timeLimit: v === -1 ? (TIMES.includes(q.timeLimit) ? 45 : q.timeLimit) : v })} />
+            <Pills label={q.type === 'brainstorm' && q.votes > 0 ? t.editor.ideaTime : t.editor.timeLimit} value={TIMES.includes(q.timeLimit) ? q.timeLimit : -1} options={[...TIMES, -1]} format={(v) => (v === -1 ? t.editor.otherTime : t.editor.seconds(v))} onChange={(v) => patch({ timeLimit: v === -1 ? (TIMES.includes(q.timeLimit) ? 45 : q.timeLimit) : v })} />
             {!TIMES.includes(q.timeLimit) && (
               <NumberField name={`questions.${index}.timeLimit`} label={t.editor.timeLimitCustom} value={q.timeLimit} min={LIMITS.timeLimit[0]} max={LIMITS.timeLimit[1]} step={1} error={err('timeLimit')} onChange={(v) => patch({ timeLimit: v })} />
             )}
@@ -64,7 +64,7 @@ export function SettingsPanel({ q, index, issues, patch, setType, image, onBoard
           </>
         )}
       </section>
-      {OWN_SETTINGS.has(q.type) && (
+      {OWN_SETTINGS.has(q.type) && !(q.type === 'brainstorm' && q.votes === 0) && (
         <section className={s.block} aria-label={t.editor.types[q.type]}>
           <h3 className={s.blockTitle}>{t.editor.types[q.type]}</h3>
         {q.type === 'slider' && (

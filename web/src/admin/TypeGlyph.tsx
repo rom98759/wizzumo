@@ -79,6 +79,13 @@ const DRAWINGS: Record<CardId, ReactNode> = {
       <rect x="44" y="12" width="15" height="15" rx="2" fill={A[1]} transform="rotate(-3 51 19)" />
     </>
   ),
+  open_opinion: (
+    <>
+      <rect x="7" y="11" width="52" height="14" rx="3" fill={A[2]} />
+      <rect x="12" y="16" width="30" height="4" rx="2" fill="var(--surface-2)" />
+      <rect x="7" y="29" width="40" height="10" rx="3" fill={A[0]} opacity="0.85" />
+    </>
+  ),
   nps: (
     <>
       {Array.from({ length: 11 }, (_, i) => (

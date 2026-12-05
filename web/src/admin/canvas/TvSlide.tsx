@@ -17,6 +17,7 @@ import { cardName } from '../TypePicker.tsx';
 import { LIMITS, type ValidationIssue } from '../../../../shared/validation.ts';
 import sc from '../../host/screens/screens.module.css';
 import { t } from '../../i18n/fr.ts';
+import { cards } from '../../i18n/editorCards.ts';
 import { Shape, ansColorVars } from '../../ui/Shape.tsx';
 import { fieldError } from '../editor.ts';
 import { InlineNumber, InlineText } from './InlineText.tsx';
@@ -71,7 +72,7 @@ export function TvSlide(props: SlideProps) {
         <div className={`${sc.tv} ${sc.qGrid} ${c.screen} ${c.qScreen}`} data-layout={place.layout}>
           <div className={`${sc.meta} num`}>
             <span>{t.progress(index + 1, total)}</span>
-            <span>{t.editor.types[q.type]}{pointsNote}</span>
+            <span>{cardName(cardOf(q))}{pointsNote}</span>
           </div>
           <Placed
             media={q.media}
@@ -340,8 +341,8 @@ function Answers(props: SlideProps) {
       // what the TV will look like once the players have voted: made-up ideas and votes, faded, with a caption
       return (
         <div className={c.cloudSample}>
-          <PostItWall mode="result" still ideas={t.editor.ideaSample.map(([text, votes], id) => ({ id, text, votes }))} />
-          <p className={c.caption}>{t.editor.brainstormHint}</p>
+          <PostItWall mode="result" still ideas={t.editor.ideaSample.map(([text, votes], id) => ({ id, text, votes: q.votes === 0 ? 0 : votes }))} />
+          <p className={c.caption}>{q.votes === 0 ? cards.openOpinionHint : t.editor.brainstormHint}</p>
         </div>
       );
     case 'word_cloud':
@@ -406,7 +407,7 @@ function ContentFields(props: SlideProps & { q: ContentSlide }) {
   const err = (field: string) => fieldError(props.issues, index, field);
   const name = (field: string) => `questions.${index}.${field}`;
   const layout = q.layout ?? 'classic';
-  const p = t.editor.layoutFields[layout];
+  const p = cards.layoutFields[layout];
   const title = <InlineText readOnly={readOnly} name={name('title')} label={p.title} placeholder={p.title} maxLength={LIMITS.contentTitle} value={q.title} error={err('title')} onChange={(v) => props.patch({ title: v })} />;
   const body = <InlineText readOnly={readOnly} multiline name={name('body')} label={p.body} placeholder={p.body} maxLength={LIMITS.body} value={q.body} error={err('body')} onChange={(v) => props.patch({ body: v })} />;
   // a bulleted slide is typed point by point; the points are the lines of `body`
@@ -415,19 +416,19 @@ function ContentFields(props: SlideProps & { q: ContentSlide }) {
   // a new point gets the cursor, like a new line in a text editor
   const addAt = (at: number) => {
     setLines([...lines.slice(0, at), '', ...lines.slice(at)]);
-    requestAnimationFrame(() => document.querySelector<HTMLElement>(`textarea[aria-label="${t.editor.bulletN(at + 1)}"]`)?.focus());
+    requestAnimationFrame(() => document.querySelector<HTMLElement>(`textarea[aria-label="${cards.bulletN(at + 1)}"]`)?.focus());
   };
   const items = lines.map((line, i) => (
     <span key={i} className={c.bullet}>
-      <InlineText readOnly={readOnly} name={name('body')} label={t.editor.bulletN(i + 1)} placeholder={t.editor.bulletPlaceholder} maxLength={LIMITS.body} value={line} onChange={(v) => setLines(lines.map((l, j) => (j === i ? v : l)))} onEnter={() => q.body.length < LIMITS.body && addAt(i + 1)} />
+      <InlineText readOnly={readOnly} name={name('body')} label={cards.bulletN(i + 1)} placeholder={cards.bulletPlaceholder} maxLength={LIMITS.body} value={line} onChange={(v) => setLines(lines.map((l, j) => (j === i ? v : l)))} onEnter={() => q.body.length < LIMITS.body && addAt(i + 1)} />
       {lines.length > 1 && (
-        <Act ro={readOnly} className={c.removeInline} type="button" aria-label={`${t.editor.remove} : ${t.editor.bulletN(i + 1)}`} title={t.editor.remove} onClick={() => setLines(lines.filter((_, j) => j !== i))}><Cross /></Act>
+        <Act ro={readOnly} className={c.removeInline} type="button" aria-label={`${t.editor.remove} : ${cards.bulletN(i + 1)}`} title={t.editor.remove} onClick={() => setLines(lines.filter((_, j) => j !== i))}><Cross /></Act>
       )}
     </span>
   ));
   const after = readOnly ? null : (
     <>
-      {layout === 'list' && q.body.length < LIMITS.body && <button className={c.addChip} type="button" onClick={() => addAt(lines.length)}>+ {t.editor.addBullet}</button>}
+      {layout === 'list' && q.body.length < LIMITS.body && <button className={c.addChip} type="button" onClick={() => addAt(lines.length)}>+ {cards.addBullet}</button>}
       {!q.media && <AddMedia onImage={props.onImage} />}
     </>
   );

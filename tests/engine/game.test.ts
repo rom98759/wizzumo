@@ -817,3 +817,14 @@ test('a shuffled game still opens on a slide pinned to the first place', () => {
     assert.equal(now && 'question' in now ? now.question : null, 'Présentation', `seed ${seed}`);
   }
 });
+
+test('brainstorm without votes (an open question): once the answers are in, straight to the wall of answers', () => {
+  const { game, ids } = brainstormGame({ votes: 0, maxIdeas: 1 });
+  game.submitAnswer(ids.a, 0, { ideas: ['Vélo'] }, 0);
+  game.submitAnswer(ids.b, 0, { ideas: ['Dîner'] }, 0);
+  game.submitAnswer(ids.c, 0, { ideas: ['Voyage'] }, 0);
+  assert.equal(game.phase, 'reveal');
+  const r = game.hostView();
+  assert.ok(r.phase === 'reveal' && r.reveal?.kind === 'brainstorm');
+  assert.deepEqual(r.reveal.ideas.map((i) => i.text), ['Vélo', 'Dîner', 'Voyage']);
+});

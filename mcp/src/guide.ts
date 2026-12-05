@@ -30,7 +30,7 @@ Slide types ("type" field):
   no right answer, no points. Great for icebreakers ("Un mot pour décrire…").
 - "brainstorm": two rounds, no right answer, no points. Round 1 ("timeLimit" seconds): each player sends up to "maxIdeas" (1-3, default 3)
   ideas (max ${LIMITS.idea} chars each) that appear as sticky notes on the TV; the same idea typed twice is one note. Round 2 ("voteTime"
-  seconds, ${LIMITS.voteTime[0]}-${LIMITS.voteTime[1]}, default 30): each player spends "votes" (1-5, default 3) votes on the others' ideas, never their own.
+  seconds, ${LIMITS.voteTime[0]}-${LIMITS.voteTime[1]}, default 30): each player spends "votes" (1-5, default 3) votes on the others' ideas, never their own; "votes": 0 = no vote round, an open question whose answers fill the wall (use "maxIdeas": 1).
   The ranking is shown at the end; authors stay hidden unless the animator shows them from the remote. Suggest "timeLimit" 60.
 - "scale": opinion on a scale, no right answer, no points. "scale": "1-5" (default) or "0-10" (NPS: the TV shows the net
   promoter score), "low"/"high": optional words under the smallest/largest value (max ${LIMITS.scaleLabel} chars,

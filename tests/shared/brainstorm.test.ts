@@ -13,7 +13,7 @@ test('a brainstorm question has defaults, is never scored, and keeps its limits'
   assert.equal(isScored(q), false);
   const bad = (extra: Record<string, unknown>) => validateQuiz({ title: 'T', questions: [{ type: 'brainstorm', question: '?', ...extra }] }).ok;
   assert.equal(bad({ maxIdeas: 4 }), false);
-  assert.equal(bad({ votes: 0 }), false);
+  assert.equal(bad({ votes: -1 }), false);
   assert.equal(bad({ votes: 6 }), false);
   assert.equal(bad({ voteTime: 5 }), false);
   assert.equal(bad({ voteTime: 121 }), false);

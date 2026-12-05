@@ -9,7 +9,7 @@ import { answerSummary, buildAnswer, type DraftAnswer } from './answer.ts';
 import s from './answers/answers.module.css';
 import { OpenText } from './answers/OpenText.tsx';
 import { Order } from './answers/Order.tsx';
-import { IDEA_LABELS, Words } from './answers/Words.tsx';
+import { ANSWER_LABELS, IDEA_LABELS, Words } from './answers/Words.tsx';
 import { ScaleKeys } from './answers/ScaleKeys.tsx';
 import { PinPad } from './answers/PinPad.tsx';
 import { VotePad } from './answers/VotePad.tsx';
@@ -50,7 +50,7 @@ export function Answer({ view, socket, compact, onSent }: {
   return (
     // the display choice (question shown or shapes only) is made once, in the waiting room
     <Phone game progress={view.progress} right={<TimerRing left={left} total={view.totalMs} />} me={view.me}>
-      <p className={s.mode}><TypeIcon type={q.type} size={20} />{t.tv.modes[q.type]}{isOpinionType(q.type) && <span className={s.modeChip}>{t.tv.noPoints}</span>}</p>
+      <p className={s.mode}><TypeIcon type={q.type} size={20} />{t.tv.modeOf(q)}{isOpinionType(q.type) && <span className={s.modeChip}>{t.tv.noPoints}</span>}</p>
       {!hideQuestion && <h1 className={s.question} data-fit={fitLevel(q.question, FIT.phoneQuestion)}>{q.question}</h1>}
       {(q.type === 'quiz' || q.type === 'poll') && (
         <Tiles options={q.options} multi={q.multi} compact={compact} busy={busy} onSubmit={(choices) => send({ choices })} />
@@ -62,7 +62,7 @@ export function Answer({ view, socket, compact, onSent }: {
       {q.type === 'pin' && <PinPad board={q.board} busy={busy} onSubmit={(point) => send({ point })} />}
       {q.type === 'scale' && <ScaleKeys scale={q.scale} low={q.low} high={q.high} busy={busy} onSubmit={(value) => send({ value })} />}
       {q.type === 'word_cloud' && <Words max={q.maxWords} maxLength={q.maxLength} busy={busy} onSubmit={(words) => send({ words })} />}
-      {brainstorm?.stage === 'ideas' && <Words max={brainstorm.maxIdeas} maxLength={brainstorm.maxLength} labels={IDEA_LABELS} busy={busy} onSubmit={(ideas) => send({ ideas })} />}
+      {brainstorm?.stage === 'ideas' && <Words max={brainstorm.maxIdeas} maxLength={brainstorm.maxLength} labels={brainstorm.votes === 0 ? ANSWER_LABELS : IDEA_LABELS} busy={busy} onSubmit={(ideas) => send({ ideas })} />}
       {brainstorm?.stage === 'vote' && <VotePad ideas={brainstorm.ideas} votes={brainstorm.votes} busy={busy} onSubmit={(votes) => send({ votes })} />}
       {error && <p className={s.error} role="alert">{error}</p>}
     </Phone>

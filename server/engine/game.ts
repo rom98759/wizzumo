@@ -739,7 +739,7 @@ export class Game {
   private endIdeas(): void {
     const q = this.open?.question;
     if (this._phase !== 'answering' || q?.type !== 'brainstorm' || this.stage !== 'ideas') return;
-    if (this.ideas.length < MIN_IDEAS_TO_VOTE) {
+    if (q.votes === 0 || this.ideas.length < MIN_IDEAS_TO_VOTE) {
       this.reveal();
       return;
     }

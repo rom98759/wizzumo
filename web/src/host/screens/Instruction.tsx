@@ -28,7 +28,7 @@ export function Instruction({ q, big }: { q: PublicQuestion; big: boolean }) {
   return (
     <div className={s.how} data-big={big}>
       <span className={s.howIcon}><TypeIcon type={q.type} size={big ? 56 : 28} /></span>
-      <span className={s.howMode}>{t.tv.modes[q.type]}</span>
+      <span className={s.howMode}>{t.tv.modeOf(q)}</span>
       <span className={s.howText}>{howTo(q)} <span className={s.howPhone}>{t.tv.onPhone}</span></span>
       {isOpinionType(q.type) && <span className={s.howChip}>{t.tv.noPoints}</span>}
       <span className={s.howDevice} aria-hidden="true"><TypeIcon type="phone" size={big ? 56 : 28} /></span>

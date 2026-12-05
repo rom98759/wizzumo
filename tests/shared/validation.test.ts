@@ -128,3 +128,9 @@ test('keeps a known theme id and rejects an unknown one', () => {
   assert.equal(r.ok && r.quiz.theme, 'kermesse');
   assert.deepEqual(issuesFor({ ...allTypes(), theme: 'xyz' }), [{ path: 'theme', message: 'Thème inconnu.' }]);
 });
+
+test('a brainstorm may have no vote round (votes: 0)', () => {
+  const r = validateQuiz({ title: 'T', theme: 'neutre', questions: [{ type: 'brainstorm', question: 'Un mot sur la soirée ?', timeLimit: 30, votes: 0 }] });
+  assert.ok(r.ok);
+  assert.equal((r.quiz.questions[0] as { votes: number }).votes, 0);
+});

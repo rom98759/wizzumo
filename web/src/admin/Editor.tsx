@@ -2,6 +2,7 @@ import { useEffect, useMemo, useReducer, useState } from 'react';
 import type { ValidationIssue } from '../../../shared/validation.ts';
 import { LIMITS, validateQuiz } from '../../../shared/validation.ts';
 import { t } from '../i18n/fr.ts';
+import { cards } from '../i18n/editorCards.ts';
 import { api } from '../net/api.ts';
 import type { AdminPage } from '../router.ts';
 import { ModeToggle } from '../ui/ModeToggle.tsx';
@@ -15,7 +16,7 @@ import { EditorNav } from './EditorNav.tsx';
 import { SideRail } from './SideRail.tsx';
 import { ThemePanel } from './ThemePanel.tsx';
 import { SidePanel } from './SidePanel.tsx';
-import { CARDS, SIDE_KEY, clampWidth, overlays, readSide, type Side, type Tool } from './sidePanel.ts';
+import { CARDS, SIDE_KEY, cardOf, clampWidth, overlays, readSide, type Side, type Tool } from './sidePanel.ts';
 import side from './side.module.css';
 import { FoldButton, SlideList } from './SlideList.tsx';
 import { PANELS_KEY, readPanels, type Panels } from './canvas/model.ts';
@@ -260,7 +261,7 @@ export function Editor({ id, go }: { id: string | null; go: (page: AdminPage, re
               ))}
             </ul>
           ) : (
-            <p className={s.stageHint}>{q && isBlankSlide(q) && saving !== draft ? t.editor.blankSlide : view === 'tv' ? t.editor.tvHint[q?.type ?? 'quiz'] : t.editor.phoneHint}</p>
+            <p className={s.stageHint}>{q && isBlankSlide(q) && saving !== draft ? t.editor.blankSlide : view === 'tv' ? (q && cards.tvHint[cardOf(q)]) ?? t.editor.tvHint[q?.type ?? 'quiz'] : t.editor.phoneHint}</p>
           )}
         </main>
         {panelOpen && sidePref.tool && (

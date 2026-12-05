@@ -5,7 +5,7 @@ import { t } from '../../i18n/fr.ts';
 import a from '../../player/answers/answers.module.css';
 import { OpenText } from '../../player/answers/OpenText.tsx';
 import { Order } from '../../player/answers/Order.tsx';
-import { IDEA_LABELS, Words } from '../../player/answers/Words.tsx';
+import { ANSWER_LABELS, IDEA_LABELS, Words } from '../../player/answers/Words.tsx';
 import { ScaleKeys } from '../../player/answers/ScaleKeys.tsx';
 import { PinPad } from '../../player/answers/PinPad.tsx';
 import { Slider } from '../../player/answers/Slider.tsx';
@@ -38,7 +38,7 @@ export function PhoneSlide({ q, index, total }: { q: Question; index: number; to
           {q.type === 'pin' && <PinPad key={JSON.stringify(q.board)} board={q.board} busy={false} onSubmit={noop} />}
           {q.type === 'scale' && <ScaleKeys scale={q.scale} low={q.low} high={q.high} busy={false} onSubmit={noop} />}
           {q.type === 'word_cloud' && <Words key={q.maxWords} max={q.maxWords} maxLength={LIMITS.cloudWord} busy={false} onSubmit={noop} />}
-          {q.type === 'brainstorm' && <Words key={q.maxIdeas} max={q.maxIdeas} maxLength={LIMITS.idea} labels={IDEA_LABELS} busy={false} onSubmit={noop} />}
+          {q.type === 'brainstorm' && <Words key={q.maxIdeas} max={q.maxIdeas} maxLength={LIMITS.idea} labels={q.votes === 0 ? ANSWER_LABELS : IDEA_LABELS} busy={false} onSubmit={noop} />}
           {q.type === 'order' && <Order key={q.items.join('\n')} items={orPlaceholder(q.items, t.editor.item)} busy={false} onSubmit={noop} />}
         </Phone>
       )}
