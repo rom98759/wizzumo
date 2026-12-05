@@ -42,7 +42,9 @@ Slide types ("type" field):
   chars), shown with the answer. Maps cover lon -5.6…10 lat 41.2…51.3 (france), lon -25…45 lat 34…72 (europe), the world (monde).
 - "order": put items in order. "items": 3-6 strings listed in the CORRECT order (the game shuffles them).
 - "content": an information slide between questions, no answer. "title" (max ${LIMITS.contentTitle} chars), "body" (max ${LIMITS.body} chars),
-  "media"; needs at least a title, a body or an image. No question/timeLimit/points.
+  "media"; needs at least a title, a body or an image. No question/timeLimit/points. Optional "layout": "classic" (default),
+  "title" (big title, body = subtitle), "list" (body = one bullet per line), "quote" (body = the quote, title = its author),
+  "media" (the image or video fills the screen, title = caption).
 
 Tips: the game is played on a TV with phones as buzzers, in French by default; keep questions short enough to read
 from a sofa and answers short enough for a phone button. Mix types, and a light, funny tone suits party games.`;

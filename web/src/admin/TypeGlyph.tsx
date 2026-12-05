@@ -93,6 +93,44 @@ const DRAWINGS: Record<CardId, ReactNode> = {
       <rect x="10" y="33" width="38" height="4" rx="2" fill={GROUND} opacity="0.5" />
     </>
   ),
+  title_slide: (
+    <>
+      <rect x="11" y="17" width="44" height="9" rx="2" fill={GROUND} />
+      <rect x="20" y="30" width="26" height="4" rx="2" fill={GROUND} opacity="0.5" />
+    </>
+  ),
+  list_slide: (
+    <>
+      {[14, 23, 32].map((y) => (
+        <g key={y}>
+          <circle cx="12" cy={y + 2} r="2" fill={A[0]} />
+          <rect x="17" y={y} width={y === 23 ? 30 : 38} height="4" rx="2" fill={GROUND} opacity="0.6" />
+        </g>
+      ))}
+    </>
+  ),
+  quote_slide: (
+    <>
+      <path d="M10 14h6v6l-3 5h-3l2-5h-2zM19 14h6v6l-3 5h-3l2-5h-2z" fill={A[0]} />
+      <rect x="29" y="16" width="27" height="4" rx="2" fill={GROUND} />
+      <rect x="10" y="27" width="46" height="4" rx="2" fill={GROUND} />
+      <rect x="36" y="36" width="20" height="3" rx="1.5" fill={GROUND} opacity="0.5" />
+    </>
+  ),
+  image_slide: (
+    <>
+      <rect x="6" y="9" width="54" height="26" rx="3" fill={A[1]} opacity="0.35" />
+      <path d="M10 33l12-13 9 9 6-5 19 9z" fill={A[1]} />
+      <circle cx="46" cy="16" r="3" fill={A[2]} />
+      <rect x="18" y="39" width="30" height="4" rx="2" fill={GROUND} opacity="0.6" />
+    </>
+  ),
+  video_slide: (
+    <>
+      <rect x="6" y="9" width="54" height="32" rx="3" fill={GROUND} opacity="0.8" />
+      <path d="M29 18v14l11-7z" fill="var(--surface-2)" />
+    </>
+  ),
 };
 
 export function TypeGlyph({ type }: { type: CardId }) {

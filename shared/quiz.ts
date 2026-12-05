@@ -1,3 +1,4 @@
+import type { ContentLayout } from './content.ts';
 import type { MediaPlace, MediaType } from './media.ts';
 import type { ThemeId } from './themes.ts';
 
@@ -20,7 +21,8 @@ export type ChoiceQuestion = Base & { type: 'quiz'; options: string[]; correct: 
 /** correct: 0 = Vrai, 1 = Faux */
 export type TrueFalseQuestion = Base & { type: 'true_false'; correct: 0 | 1 };
 export type PollQuestion = Base & { type: 'poll'; options: string[]; allowMultiple: boolean };
-export type ContentSlide = { type: 'content'; title: string; body: string; media: Media; keepPlace?: boolean };
+/** `layout` absent = classic (see `content.ts`) */
+export type ContentSlide = { type: 'content'; title: string; body: string; media: Media; layout?: ContentLayout; keepPlace?: boolean };
 export type SliderQuestion = Base & {
   type: 'slider';
   min: number;

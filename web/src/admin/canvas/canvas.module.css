@@ -148,3 +148,4 @@
 .pinBoard { height: 100%; }
 .pinClick { position: absolute; inset: 0; z-index: 1; cursor: crosshair; }
 .readOnly .pinClick { cursor: default; }
+.bullet { display: inline-flex; align-items: baseline; gap: var(--space-2); }

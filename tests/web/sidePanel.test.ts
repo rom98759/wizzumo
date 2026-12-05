@@ -69,3 +69,14 @@ test('picking a card keeps the question text', () => {
   const q = { ...newQuestion('quiz'), question: 'Vous recommanderiez ?' } as Question;
   assert.equal((withCard(q, 'nps') as { question: string }).question, 'Vous recommanderiez ?');
 });
+
+test('slide layouts are cards of the content type; a big media slide with a video shows as the video card', () => {
+  const list = withCard(newQuestion('content'), 'list_slide');
+  assert.equal(list.type, 'content');
+  assert.equal(cardOf(list), 'list_slide');
+  assert.equal(cardOf(withCard(list, 'content')), 'content');
+  const big = withCard(newQuestion('content'), 'image_slide');
+  assert.equal(cardOf(big), 'image_slide');
+  const video = { ...big, media: { type: 'video', url: '/uploads/a.mp4', place: 'auto', start: 0 } } as Question;
+  assert.equal(cardOf(video), 'video_slide');
+});

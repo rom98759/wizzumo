@@ -10,3 +10,7 @@ test('answer tiles and long texts are what push a media beside the question', ()
   assert.deepEqual(slideShape({ type: 'content', title: 'Las Vegas', body: '  ' }), { tiles: 0, longText: false });
   assert.equal(slideShape({ type: 'open', question: 'x'.repeat(170) }).longText, true);
 });
+
+test('a big-media slide leaves the screen to its media: its text never counts as long', () => {
+  assert.equal(slideShape({ type: 'content', title: 'Légende', body: 'Un texte resté là quand on a changé de mise en page', layout: 'media' }).longText, false);
+});

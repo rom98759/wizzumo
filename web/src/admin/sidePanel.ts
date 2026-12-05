@@ -35,8 +35,11 @@ export const overlays = (screen: number): boolean => screen < OVERLAY_BELOW;
  * A card of the type grid: a slide type, sometimes with settings ready (an NPS card is a 0-10 scale).
  * Cards of one type each set the fields that tell them apart, so going from one to another is clean.
  */
-export type CardId = QuestionType | 'nps';
-export type TypeCard = { type: QuestionType; preset?: Record<string, unknown> };
+export type CardId = QuestionType | 'nps' | 'title_slide' | 'list_slide' | 'quote_slide' | 'image_slide' | 'video_slide';
+/** `is` tells a variant card from the plain card of its type. */
+export type TypeCard = { type: QuestionType; preset?: Record<string, unknown>; is?: (q: Question) => boolean };
+const layoutIs = (layout: string) => (q: Question) => q.type === 'content' && q.layout === layout;
+const bigMedia = (video: boolean) => (q: Question) => q.type === 'content' && q.layout === 'media' && (q.media?.type === 'video') === video;
 export const CARDS: Record<CardId, TypeCard> = {
   quiz: { type: 'quiz' },
   true_false: { type: 'true_false' },
@@ -46,29 +49,28 @@ export const CARDS: Record<CardId, TypeCard> = {
   order: { type: 'order' },
   poll: { type: 'poll' },
   scale: { type: 'scale', preset: { scale: '1-5' } },
-  nps: { type: 'scale', preset: { scale: '0-10' } },
+  nps: { type: 'scale', preset: { scale: '0-10' }, is: (q) => q.type === 'scale' && q.scale === '0-10' },
   word_cloud: { type: 'word_cloud' },
   brainstorm: { type: 'brainstorm' },
-  content: { type: 'content' },
+  content: { type: 'content', preset: { layout: undefined } },
+  title_slide: { type: 'content', preset: { layout: 'title' }, is: layoutIs('title') },
+  list_slide: { type: 'content', preset: { layout: 'list' }, is: layoutIs('list') },
+  quote_slide: { type: 'content', preset: { layout: 'quote' }, is: layoutIs('quote') },
+  image_slide: { type: 'content', preset: { layout: 'media' }, is: bigMedia(false) },
+  video_slide: { type: 'content', preset: { layout: 'media' }, is: bigMedia(true) },
 };
 
 export const TYPE_GROUPS: readonly { id: 'knowledge' | 'opinion' | 'content'; cards: readonly CardId[] }[] = [
   { id: 'knowledge', cards: ['quiz', 'true_false', 'open', 'slider', 'pin', 'order'] },
   { id: 'opinion', cards: ['poll', 'scale', 'nps', 'word_cloud', 'brainstorm'] },
-  { id: 'content', cards: ['content'] },
+  { id: 'content', cards: ['content', 'title_slide', 'list_slide', 'quote_slide', 'image_slide', 'video_slide'] },
 ];
 /** The cards in grid order, for the arrow keys. */
 export const CARD_ORDER: readonly CardId[] = TYPE_GROUPS.flatMap((g) => g.cards);
 
-/** The card a slide shows as: the most specific one whose preset it matches. */
+/** The card a slide shows as: a variant card when one recognises it, else the plain card of its type. */
 export function cardOf(q: Question): CardId {
-  let best: CardId = q.type;
-  for (const id of CARD_ORDER) {
-    const c = CARDS[id];
-    if (c.type !== q.type || !c.preset) continue;
-    if (Object.entries(c.preset).every(([k, v]) => (q as Record<string, unknown>)[k] === v) && id !== q.type) best = id;
-  }
-  return best;
+  return CARD_ORDER.find((id) => CARDS[id].is?.(q)) ?? q.type;
 }
 
 /** The slide turned into `card`: its type changes (keeping what it can), then the card's settings apply. */

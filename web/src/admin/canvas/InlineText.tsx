@@ -6,7 +6,7 @@ import c from './canvas.module.css';
  * Text typed straight on the slide: a textarea that grows with its content (a hidden copy of the
  * text sizes the grid cell) and takes the font of the place it sits in.
  */
-export function InlineText({ value, onChange, name, label, placeholder, maxLength, error, multiline, readOnly, className = '' }: {
+export function InlineText({ value, onChange, name, label, placeholder, maxLength, error, multiline, readOnly, onEnter, className = '' }: {
   value: string;
   onChange: (v: string) => void;
   name: string;
@@ -16,11 +16,15 @@ export function InlineText({ value, onChange, name, label, placeholder, maxLengt
   error?: string | undefined;
   multiline?: boolean;
   readOnly?: boolean;
+  /** a one-line field: what Enter does (the next point of a list) */
+  onEnter?: () => void;
   className?: string;
 }) {
   if (readOnly) return <span className={`${c.static} ${value ? '' : c.ghost} ${className}`}>{value || placeholder}</span>;
   const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (!multiline && e.key === 'Enter') e.preventDefault();
+    if (multiline || e.key !== 'Enter') return;
+    e.preventDefault();
+    onEnter?.();
   };
   return (
     <span className={`${c.grow} ${className}`} data-value={`${value || placeholder} `}>

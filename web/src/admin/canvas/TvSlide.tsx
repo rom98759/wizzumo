@@ -9,7 +9,11 @@ import { scaleSample } from '../preview.ts';
 import { Board, BoardSvg } from '../../host/screens/Board.tsx';
 import { boardRatio, radiusOnBoard } from '../../../../shared/pin.ts';
 import { FIT, fitLevel, longest } from '../../ui/fit.ts';
-import { isOpinionType, type Question } from '../../../../shared/quiz.ts';
+import { isOpinionType, type ContentSlide, type Question } from '../../../../shared/quiz.ts';
+import { listItems } from '../../../../shared/content.ts';
+import { ContentText } from '../../host/screens/ContentText.tsx';
+import { cardOf } from '../sidePanel.ts';
+import { cardName } from '../TypePicker.tsx';
 import { LIMITS, type ValidationIssue } from '../../../../shared/validation.ts';
 import sc from '../../host/screens/screens.module.css';
 import { t } from '../../i18n/fr.ts';
@@ -54,21 +58,11 @@ export function TvSlide(props: SlideProps) {
     <div className={`${c.tv} ${readOnly ? c.readOnly : ''}`}>
       {q.type === 'content' ? (
         <div className={`${sc.tv} ${sc.contentGrid} ${c.screen}`} data-layout={place.layout}>
-          <div className={`${sc.meta} num`}><span>{t.progress(index + 1, total)}</span><span>{t.editor.types.content}</span></div>
+          <div className={`${sc.meta} num`}><span>{t.progress(index + 1, total)}</span><span>{cardName(cardOf(q))}</span></div>
           <Placed
             media={q.media}
             place={place}
-            text={
-              <>
-                <h1 className={sc.q} data-fit={fitLevel(q.title, FIT.tvQuestion)}>
-                  <InlineText readOnly={readOnly} name={name('title')} label={t.editor.slideTitle} placeholder={t.editor.titlePlaceholder} maxLength={LIMITS.contentTitle} value={q.title} error={err('title')} onChange={(v) => props.patch({ title: v })} />
-                </h1>
-                <p className={sc.contentText}>
-                  <InlineText readOnly={readOnly} multiline name={name('body')} label={t.editor.body} placeholder={t.editor.bodyPlaceholder} maxLength={LIMITS.body} value={q.body} error={err('body')} onChange={(v) => props.patch({ body: v })} />
-                </p>
-                {!q.media && !readOnly && <AddMedia onImage={props.onImage} />}
-              </>
-            }
+            text={<ContentFields {...props} q={q} />}
             editing={media}
           />
           {drag !== false && <Zones over={drag} />}
@@ -404,4 +398,38 @@ const Cross = () => (
 function Act({ ro, children, ...rest }: { ro: boolean | undefined; 'data-ok'?: boolean; 'data-drag'?: boolean } & ButtonHTMLAttributes<HTMLButtonElement>) {
   if (ro) return <span className={rest.className} style={rest.style} aria-pressed={rest['aria-pressed']} data-ok={rest['data-ok']}>{children}</span>;
   return <button {...rest}>{children}</button>;
+}
+
+/** The words of an information slide, typed in place, in the slide's own layout. */
+function ContentFields(props: SlideProps & { q: ContentSlide }) {
+  const { q, index, readOnly } = props;
+  const err = (field: string) => fieldError(props.issues, index, field);
+  const name = (field: string) => `questions.${index}.${field}`;
+  const layout = q.layout ?? 'classic';
+  const p = t.editor.layoutFields[layout];
+  const title = <InlineText readOnly={readOnly} name={name('title')} label={p.title} placeholder={p.title} maxLength={LIMITS.contentTitle} value={q.title} error={err('title')} onChange={(v) => props.patch({ title: v })} />;
+  const body = <InlineText readOnly={readOnly} multiline name={name('body')} label={p.body} placeholder={p.body} maxLength={LIMITS.body} value={q.body} error={err('body')} onChange={(v) => props.patch({ body: v })} />;
+  // a bulleted slide is typed point by point; the points are the lines of `body`
+  const lines = readOnly ? listItems(q.body) : q.body === '' ? [''] : q.body.split('\n');
+  const setLines = (next: string[]) => props.patch({ body: next.join('\n') });
+  // a new point gets the cursor, like a new line in a text editor
+  const addAt = (at: number) => {
+    setLines([...lines.slice(0, at), '', ...lines.slice(at)]);
+    requestAnimationFrame(() => document.querySelector<HTMLElement>(`textarea[aria-label="${t.editor.bulletN(at + 1)}"]`)?.focus());
+  };
+  const items = lines.map((line, i) => (
+    <span key={i} className={c.bullet}>
+      <InlineText readOnly={readOnly} name={name('body')} label={t.editor.bulletN(i + 1)} placeholder={t.editor.bulletPlaceholder} maxLength={LIMITS.body} value={line} onChange={(v) => setLines(lines.map((l, j) => (j === i ? v : l)))} onEnter={() => q.body.length < LIMITS.body && addAt(i + 1)} />
+      {lines.length > 1 && (
+        <Act ro={readOnly} className={c.removeInline} type="button" aria-label={`${t.editor.remove} : ${t.editor.bulletN(i + 1)}`} title={t.editor.remove} onClick={() => setLines(lines.filter((_, j) => j !== i))}><Cross /></Act>
+      )}
+    </span>
+  ));
+  const after = readOnly ? null : (
+    <>
+      {layout === 'list' && q.body.length < LIMITS.body && <button className={c.addChip} type="button" onClick={() => addAt(lines.length)}>+ {t.editor.addBullet}</button>}
+      {!q.media && <AddMedia onImage={props.onImage} />}
+    </>
+  );
+  return <ContentText layout={layout} title={title} body={body} items={items} fit={fitLevel(q.title, FIT.tvQuestion)} after={after} />;
 }
