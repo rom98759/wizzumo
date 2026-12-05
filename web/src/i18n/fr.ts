@@ -598,6 +598,8 @@ export const t = {
     slideN: (n: number) => `Diapo ${n}`,
     foldSlides: 'Replier les diapos',
     unfoldSlides: 'Afficher les diapos',
+    cardNames: { nps: 'Échelle NPS' } as Record<string, string>,
+    cardHelp: { nps: 'De 0 à 10 : la TV calcule le NPS (promoteurs moins détracteurs).' } as Record<string, string>,
     typeGroups: { knowledge: 'Tester les connaissances', opinion: 'Recueillir des avis', content: 'Contenu' },
     typeLabel: 'Type de question',
     themeGroups: { classic: 'Classiques', school: 'École', party: 'Fêtes', night: 'Soirée' },

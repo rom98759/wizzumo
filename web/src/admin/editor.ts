@@ -56,12 +56,13 @@ export type EditorAction =
   | { type: 'title'; value: string }
   | { type: 'theme'; value: Draft['theme'] }
   | { type: 'select'; index: number }
-  | { type: 'add'; kind: QuestionType }
+  /** `preset` = settings of a card of the type grid, applied over the defaults */
+  | { type: 'add'; kind: QuestionType; preset?: Record<string, unknown> | undefined }
   | { type: 'remove'; index: number }
   | { type: 'duplicate'; index: number }
   | { type: 'move'; from: number; to: number }
   | { type: 'patch'; index: number; changes: Partial<Record<string, unknown>> }
-  | { type: 'type'; index: number; kind: QuestionType };
+  | { type: 'type'; index: number; kind: QuestionType; preset?: Record<string, unknown> | undefined };
 
 const clamp = (i: number, length: number) => (length === 0 ? 0 : Math.min(Math.max(i, 0), length - 1));
 
@@ -81,7 +82,7 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
     case 'select':
       return { ...state, selected: clamp(action.index, draft.questions.length) };
     case 'add': {
-      const questions = [...draft.questions, newQuestion(action.kind)];
+      const questions = [...draft.questions, { ...newQuestion(action.kind), ...action.preset } as Question];
       return withQuestions(questions, questions.length - 1);
     }
     case 'remove': {
@@ -110,7 +111,7 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
     case 'patch':
       return withQuestions(draft.questions.map((q, i) => (i === action.index ? ({ ...q, ...action.changes } as Question) : q)));
     case 'type':
-      return withQuestions(draft.questions.map((q, i) => (i === action.index ? changeType(q, action.kind) : q)));
+      return withQuestions(draft.questions.map((q, i) => (i === action.index ? ({ ...changeType(q, action.kind), ...action.preset } as Question) : q)));
   }
 }
 

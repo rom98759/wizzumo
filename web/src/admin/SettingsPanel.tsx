@@ -13,8 +13,8 @@ const RADIUS_STEPS = [0.5, 1, 2] as const;
 import { useConfirmFocus } from './useConfirmFocus.ts';
 import s from './editor.module.css';
 
-import { OWN_SETTINGS } from './sidePanel.ts';
-import { TypePicker } from './TypePicker.tsx';
+import { OWN_SETTINGS, cardOf, type CardId } from './sidePanel.ts';
+import { TypePicker, cardHelp } from './TypePicker.tsx';
 const TIMES = [10, 20, 30, 60];
 const READ_TIMES = [0, 3, 5];
 const VOTE_TIMES = [15, 30, 60];
@@ -38,7 +38,7 @@ export function SettingsPanel({ q, index, issues, patch, setType, image, onBoard
   index: number;
   issues: ValidationIssue[];
   patch: (changes: Record<string, unknown>) => void;
-  setType: (type: QuestionType) => void;
+  setType: (card: CardId) => void;
   image: ReactNode;
   onBoardImage: () => void;
 }) {
@@ -47,8 +47,8 @@ export function SettingsPanel({ q, index, issues, patch, setType, image, onBoard
     <div className={s.settingsBody}>
       <section className={s.block} aria-label={t.editor.blocks.question}>
         <h3 className={s.blockTitle}>{t.editor.blocks.question}</h3>
-        <TypePicker value={q.type} side="left" onPick={setType} />
-        <span className={s.help}>{t.editor.typeHelp[q.type]}</span>
+        <TypePicker value={cardOf(q)} side="left" onPick={setType} />
+        <span className={s.help}>{cardHelp(cardOf(q))}</span>
         {q.type !== 'content' && (
           <>
             <Pills label={q.type === 'brainstorm' ? t.editor.ideaTime : t.editor.timeLimit} value={TIMES.includes(q.timeLimit) ? q.timeLimit : -1} options={[...TIMES, -1]} format={(v) => (v === -1 ? t.editor.otherTime : t.editor.seconds(v))} onChange={(v) => patch({ timeLimit: v === -1 ? (TIMES.includes(q.timeLimit) ? 45 : q.timeLimit) : v })} />

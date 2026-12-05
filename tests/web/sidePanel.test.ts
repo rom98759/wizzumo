@@ -1,12 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { THEME_IDS } from '../../shared/themes.ts';
-import { OWN_SETTINGS, THEME_GROUPS, TYPE_GROUPS, TYPE_ORDER, clampWidth, gridMove, overlays, readSide, themeColumns } from '../../web/src/admin/sidePanel.ts';
+import type { Question } from '../../shared/quiz.ts';
+import { newQuestion } from '../../web/src/admin/editor.ts';
+import { CARDS, CARD_ORDER, OWN_SETTINGS, THEME_GROUPS, TYPE_GROUPS, TYPE_ORDER, cardOf, clampWidth, gridMove, overlays, readSide, themeColumns, withCard } from '../../web/src/admin/sidePanel.ts';
 
-test('every slide type is in exactly one group, and so is every theme', () => {
-  const types = TYPE_GROUPS.flatMap((g) => g.types);
-  assert.equal(types.length, new Set(types).size);
-  assert.deepEqual(new Set(types), new Set(TYPE_ORDER));
+test('every card is in exactly one group, every slide type has a card, and so is every theme', () => {
+  const cards = TYPE_GROUPS.flatMap((g) => g.cards);
+  assert.equal(cards.length, new Set(cards).size);
+  assert.deepEqual(cards, CARD_ORDER);
+  assert.deepEqual(new Set(cards.map((c) => CARDS[c].type)), new Set(TYPE_ORDER));
   const themes = THEME_GROUPS.flatMap((g) => g.themes);
   assert.equal(themes.length, new Set(themes).size);
   assert.deepEqual(new Set(themes), new Set(THEME_IDS));
@@ -50,4 +53,19 @@ test('a wide panel shows themes in three columns', () => {
 test('only types with their own settings get a titled block', () => {
   assert.equal(OWN_SETTINGS.has('true_false'), false);
   assert.equal(OWN_SETTINGS.has('pin'), true);
+});
+
+test('the NPS card makes a 0-10 scale, and a 0-10 scale shows as the NPS card', () => {
+  const nps = withCard(newQuestion('quiz'), 'nps');
+  assert.equal(nps.type, 'scale');
+  assert.equal((nps as Extract<Question, { type: 'scale' }>).scale, '0-10');
+  assert.equal(cardOf(nps), 'nps');
+  const back = withCard(nps, 'scale');
+  assert.equal((back as Extract<Question, { type: 'scale' }>).scale, '1-5');
+  assert.equal(cardOf(back), 'scale');
+});
+
+test('picking a card keeps the question text', () => {
+  const q = { ...newQuestion('quiz'), question: 'Vous recommanderiez ?' } as Question;
+  assert.equal((withCard(q, 'nps') as { question: string }).question, 'Vous recommanderiez ?');
 });

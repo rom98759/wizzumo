@@ -8,6 +8,7 @@ import { t } from '../i18n/fr.ts';
 import { Scaled } from './canvas/Scaled.tsx';
 import { TvSlide } from './canvas/TvSlide.tsx';
 import { TypePicker } from './TypePicker.tsx';
+import type { CardId } from './sidePanel.ts';
 import s from './editor.module.css';
 
 const THUMB_W = 168;
@@ -21,7 +22,7 @@ export function SlideList({ questions, theme, selected, issues, onSelect, onMove
   issues: Map<number, ValidationIssue[]>;
   onSelect: (i: number) => void;
   onMove: (from: number, to: number) => void;
-  onAdd: (kind: QuestionType) => void;
+  onAdd: (card: CardId) => void;
   onFold: () => void;
 }) {
   // A small drag threshold keeps a plain click a selection.

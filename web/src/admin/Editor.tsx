@@ -15,7 +15,7 @@ import { EditorNav } from './EditorNav.tsx';
 import { SideRail } from './SideRail.tsx';
 import { ThemePanel } from './ThemePanel.tsx';
 import { SidePanel } from './SidePanel.tsx';
-import { SIDE_KEY, clampWidth, overlays, readSide, type Side, type Tool } from './sidePanel.ts';
+import { CARDS, SIDE_KEY, clampWidth, overlays, readSide, type Side, type Tool } from './sidePanel.ts';
 import side from './side.module.css';
 import { FoldButton, SlideList } from './SlideList.tsx';
 import { PANELS_KEY, readPanels, type Panels } from './canvas/model.ts';
@@ -228,7 +228,7 @@ export function Editor({ id, go }: { id: string | null; go: (page: AdminPage, re
             issues={pristine ? new Map() : grouped.slides}
             onSelect={(index) => dispatch({ type: 'select', index })}
             onMove={(from, to) => dispatch({ type: 'move', from, to })}
-            onAdd={(kind) => dispatch({ type: 'add', kind })}
+            onAdd={(card) => dispatch({ type: 'add', kind: CARDS[card].type, preset: CARDS[card].preset })}
             onFold={() => fold('slides')}
           />
         ) : (
@@ -288,7 +288,7 @@ export function Editor({ id, go }: { id: string | null; go: (page: AdminPage, re
                 index={selected}
                 issues={shown}
                 patch={patch}
-                setType={(kind) => dispatch({ type: 'type', index: selected, kind })}
+                setType={(card) => dispatch({ type: 'type', index: selected, kind: CARDS[card].type, preset: CARDS[card].preset })}
                 onBoardImage={() => setPickingBoard(true)}
                 image={<MediaField media={q.media} name={`questions.${selected}.media`} startError={fieldError(shown, selected, 'media.start')} onChange={(media) => patch({ media })} />}
               />

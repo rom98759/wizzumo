@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { QuestionType } from '../../../shared/quiz.ts';
+import type { CardId } from './sidePanel.ts';
 
 const A = ['var(--ans-1)', 'var(--ans-2)', 'var(--ans-3)', 'var(--ans-4)'] as const;
 const GROUND = 'var(--text-3)';
@@ -7,7 +7,7 @@ const GROUND = 'var(--text-3)';
 const tile = (x: number, y: number, w: number, c: string, o = 1) => <rect key={`${x}-${y}`} x={x} y={y} width={w} height="11" rx="2" fill={c} opacity={o} />;
 
 /** A small drawing of what the players see for each type, in the answer colours only. */
-const DRAWINGS: Record<QuestionType, ReactNode> = {
+const DRAWINGS: Record<CardId, ReactNode> = {
   quiz: (
     <>
       {tile(6, 14, 26, A[0])}
@@ -79,6 +79,13 @@ const DRAWINGS: Record<QuestionType, ReactNode> = {
       <rect x="44" y="12" width="15" height="15" rx="2" fill={A[1]} transform="rotate(-3 51 19)" />
     </>
   ),
+  nps: (
+    <>
+      {Array.from({ length: 11 }, (_, i) => (
+        <rect key={i} x={5 + i * 5.2} y="20" width="4" height="12" rx="1" fill={i <= 6 ? A[0] : i <= 8 ? GROUND : A[1]} opacity={i >= 7 && i <= 8 ? 0.5 : 1} />
+      ))}
+    </>
+  ),
   content: (
     <>
       <rect x="10" y="14" width="34" height="7" rx="2" fill={GROUND} />
@@ -88,7 +95,7 @@ const DRAWINGS: Record<QuestionType, ReactNode> = {
   ),
 };
 
-export function TypeGlyph({ type }: { type: QuestionType }) {
+export function TypeGlyph({ type }: { type: CardId }) {
   return (
     <svg viewBox="0 0 66 50" width="100%" aria-hidden="true" focusable="false">
       <rect width="66" height="50" rx="6" fill="var(--surface-2)" />
