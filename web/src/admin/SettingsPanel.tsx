@@ -14,7 +14,7 @@ import { FoldButton } from './SlideList.tsx';
 import { useConfirmFocus } from './useConfirmFocus.ts';
 import s from './editor.module.css';
 
-export const TYPE_ORDER: QuestionType[] = ['quiz', 'true_false', 'poll', 'slider', 'open', 'order', 'pin', 'word_cloud', 'brainstorm', 'scale', 'content'];
+import { TYPE_ORDER } from './sidePanel.ts';
 const TIMES = [10, 20, 30, 60];
 const READ_TIMES = [0, 3, 5];
 const VOTE_TIMES = [15, 30, 60];
