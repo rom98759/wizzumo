@@ -3,6 +3,7 @@ import type { HostView, PlayerEntry, TeamEntry } from '../../../../shared/protoc
 import { formatPoints } from '../../i18n/format.ts';
 import { t } from '../../i18n/fr.ts';
 import { Avatar } from '../../ui/Avatar.tsx';
+import { FLAME_FROM, Flame } from '../../ui/Flame.tsx';
 import { useCountUp } from '../../ui/useCountUp.ts';
 import { flip } from '../flip.ts';
 import { Fact } from './Fact.tsx';
@@ -12,8 +13,8 @@ type LeaderboardView = Extract<HostView, { phase: 'leaderboard' }>;
 const TOP = 5;
 const SLIDE_DELAY = 300;
 
-export type Row = { id: string; rank: number; name: string; score: number; delta: number; gained: number; avatar?: string; color?: string };
-export const fromPlayer = (p: PlayerEntry): Row => ({ id: p.id, rank: p.rank, name: p.name, score: p.score, delta: p.delta, gained: p.gained, avatar: p.avatar, color: p.color });
+export type Row = { id: string; rank: number; name: string; score: number; delta: number; gained: number; avatar?: string; color?: string; streak?: number };
+export const fromPlayer = (p: PlayerEntry): Row => ({ id: p.id, rank: p.rank, name: p.name, score: p.score, delta: p.delta, gained: p.gained, avatar: p.avatar, color: p.color, streak: p.streak });
 export const fromTeam = (x: TeamEntry): Row => ({ id: x.id, rank: x.rank, name: x.name, score: x.score, delta: x.delta, gained: x.gained, color: x.color });
 
 export function Leaderboard({ view }: { view: LeaderboardView }) {
@@ -58,7 +59,12 @@ function BoardRow({ row: r }: { row: Row }) {
     <li className={s.line} data-delta={r.delta}>
       <span className={s.rk}>{r.rank}</span>
       {r.avatar ? <Avatar emoji={r.avatar} size="lg" color={r.color} /> : <span className={s.teamDot} style={{ background: r.color }} aria-hidden="true" />}
-      <span className={s.lineName}>{r.name}</span>
+      <span className={s.lineName}>
+        <span className={s.lineNameText}>{r.name}</span>
+        {(r.streak ?? 0) >= FLAME_FROM && (
+          <span className={s.flame} aria-label={t.tv.streakLabel(r.streak!)}><Flame />{r.streak}</span>
+        )}
+      </span>
       <span className={s.lineGain}>{r.gained > 0 ? `+${formatPoints(r.gained)}` : ''}</span>
       <span className={s.pts}>{formatPoints(score)}</span>
       <span className={`${s.dl} ${r.delta > 0 ? s.up : r.delta < 0 ? s.down : s.same}`} aria-label={t.tv.deltaLabel(r.delta)}>

@@ -3,6 +3,7 @@ import type { PlayerView } from '../../../shared/protocol.ts';
 import { formatPoints, formatRank } from '../i18n/format.ts';
 import { myLine, t } from '../i18n/fr.ts';
 import { correctText, resultTone, vibrationPattern } from './feedback.ts';
+import { Flame } from '../ui/Flame.tsx';
 import s from './player.module.css';
 
 type RevealView = Extract<PlayerView, { phase: 'reveal' }>;
@@ -31,7 +32,7 @@ export function Result({ view }: { view: RevealView }) {
         {answer && <p className={s.resAnswer}>{r.answerWasLead} <strong>{answer}</strong></p>}
         {tone !== 'neutral' && (
           <div className={s.chips}>
-            {result.streak >= 2 && <span className={s.chip}>{r.streak(result.streak)}</span>}
+            {result.streak >= 2 && <span className={`${s.chip} ${s.streakChip}`}><Flame />{r.streak(result.streak)}</span>}
             <span className={s.chip} aria-label={r.rankLabel(rank, me.delta)}>{r.rankMove(rank, me.delta)}</span>
           </div>
         )}
