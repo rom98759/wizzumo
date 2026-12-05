@@ -23,15 +23,16 @@ export function listMove(values: string[], i: number, dir: -1 | 1): string[] {
 export const toggleCorrect = (correct: number[], i: number): number[] =>
   correct.includes(i) ? correct.filter((c) => c !== i) : [...correct, i].sort((a, b) => a - b);
 
-export type Panels = { slides: boolean; settings: boolean };
+/** Only the slide strip folds on its own; the right-hand tools live in `sidePanel.ts`. */
+export type Panels = { slides: boolean };
 export const PANELS_KEY = 'kl:editor:panels';
 
 export function readPanels(raw: string | null): Panels {
   try {
     const v = JSON.parse(raw ?? 'null') as Partial<Panels> | null;
-    if (v && typeof v.slides === 'boolean' && typeof v.settings === 'boolean') return { slides: v.slides, settings: v.settings };
+    if (v && typeof v.slides === 'boolean') return { slides: v.slides };
   } catch {
     // fall through
   }
-  return { slides: true, settings: true };
+  return { slides: true };
 }

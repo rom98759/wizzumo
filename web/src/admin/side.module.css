@@ -1,0 +1,54 @@
+/* The right-hand side of the editor: a rail of tools and the one panel they open. */
+.body { position: relative; }
+.rail {
+  grid-column: 4; display: flex; flex-direction: column; align-items: center; gap: var(--space-2);
+  padding: var(--space-3) var(--space-1); border-left: 1px solid var(--border); background: var(--surface);
+}
+.tool {
+  position: relative; width: 100%; padding: var(--space-2) 0; border: 0; border-radius: var(--radius-md); cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: var(--space-1);
+  background: transparent; color: var(--text-2); font: 500 11px/1.2 var(--font);
+  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+.tool:hover { background: var(--surface-2); color: var(--text); }
+.tool[aria-pressed='true'] { background: var(--bg); color: var(--text); font-weight: 600; box-shadow: inset 0 0 0 2px var(--accent); }
+.bottom { margin-top: auto; }
+.badge {
+  position: absolute; top: var(--space-1); right: var(--space-2); min-width: 18px; height: 18px; padding: 0 var(--space-1);
+  display: grid; place-items: center; border-radius: var(--radius-pill); background: var(--danger); color: var(--bg);
+  font-size: 11px; font-weight: 700;
+}
+
+.panel { grid-column: 3; position: relative; min-height: 0; display: flex; flex-direction: column; border-left: 1px solid var(--border); background: var(--bg); }
+/* under 1100 px it covers the stage instead of squeezing it */
+.panel[data-overlay='true'] { grid-column: 1 / -1; justify-self: end; position: absolute; z-index: 4; top: 0; bottom: 0; right: 4.5rem; box-shadow: var(--shadow-1); }
+.panelHead { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--border); }
+.panelTitle { font-size: var(--step-0); font-weight: 600; }
+.panelBody { flex: 1; min-height: 0; overflow-y: auto; padding: var(--space-4); }
+.panelFoot { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--space-4); border-top: 1px solid var(--border); background: var(--bg); }
+
+.grip { position: absolute; z-index: 1; left: -6px; top: 0; bottom: 0; width: 12px; cursor: col-resize; touch-action: none; display: flex; align-items: center; justify-content: center; }
+.grip::after { content: ''; width: 4px; height: 40px; border-radius: var(--radius-pill); background: var(--border); transition: background-color var(--dur-fast) var(--ease-out); }
+.grip:hover::after, .grip:focus-visible::after { background: var(--text-3); }
+.grip:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+
+.shortcuts { list-style: none; padding: 0; display: grid; gap: var(--space-4); }
+.shortcuts li { display: grid; gap: var(--space-1); }
+.shortcuts kbd { font: 600 var(--step--1)/1.4 var(--font); }
+.shortcuts span { color: var(--text-2); font-size: var(--step--1); }
+.issueList { list-style: none; padding: 0; display: grid; gap: var(--space-1); }
+.issueList button {
+  width: 100%; display: grid; gap: var(--space-1); padding: var(--space-2) var(--space-3); text-align: left;
+  border: 0; border-radius: var(--radius-md); background: transparent; color: var(--text); font: 400 var(--step--1)/1.4 var(--font); cursor: pointer;
+}
+.issueList button:hover { background: var(--surface); }
+.issueWhere { font-weight: 700; color: var(--danger); }
+.empty { color: var(--text-2); font-size: var(--step--1); }
+
+@media (max-width: 900px) {
+  .rail { grid-column: auto; order: 3; flex-direction: row; justify-content: flex-start; border-left: 0; border-top: 1px solid var(--border); padding: var(--space-2) var(--space-4); }
+  .tool { width: 4.5rem; }
+  .bottom { margin-top: 0; margin-left: auto; }
+  .panel, .panel[data-overlay='true'] { grid-column: auto; order: 4; position: static; width: auto !important; border-left: 0; box-shadow: none; }
+  .grip { display: none; }
+}

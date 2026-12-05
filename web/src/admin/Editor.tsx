@@ -13,6 +13,10 @@ import { Check, SelectField } from './form.tsx';
 import { MediaField, MediaPicker, withPicked } from './MediaPicker.tsx';
 import { IMAGE_RADIUS } from '../../../shared/pin.ts';
 import { SettingsPanel } from './SettingsPanel.tsx';
+import { SideRail } from './SideRail.tsx';
+import { SidePanel } from './SidePanel.tsx';
+import { SIDE_KEY, clampWidth, overlays, readSide, type Side, type Tool } from './sidePanel.ts';
+import side from './side.module.css';
 import { FoldButton, SlideList } from './SlideList.tsx';
 import { PANELS_KEY, readPanels, type Panels } from './canvas/model.ts';
 import { PhoneSlide } from './canvas/PhoneSlide.tsx';
@@ -37,7 +41,6 @@ export function Editor({ id, go }: { id: string | null; go: (page: AdminPage, re
   const [history, send] = useReducer(editorHistoryReducer, null, () => initHistory({ draft: blank(), selected: 0 }));
   const state = history.present;
   const dispatch = (action: EditorAction) => send({ type: 'do', action, at: Date.now() });
-  const [issuesOpen, setIssuesOpen] = useState(false);
   const [launching, setLaunching] = useState(false);
   const [previewing, setPreviewing] = useState(false);
   const [load, setLoad] = useState<Load>(id ? { kind: 'loading' } : { kind: 'ready' });
@@ -53,6 +56,21 @@ export function Editor({ id, go }: { id: string | null; go: (page: AdminPage, re
     localStorage.setItem(PANELS_KEY, JSON.stringify(next));
     setPanels(next);
   };
+  const [sidePref, setSidePref] = useState<Side>(() => readSide(localStorage.getItem(SIDE_KEY)));
+  const [screen, setScreen] = useState(() => window.innerWidth);
+  useEffect(() => {
+    const onResize = () => setScreen(window.innerWidth);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+  const updateSide = (next: Side) => {
+    localStorage.setItem(SIDE_KEY, JSON.stringify(next));
+    setSidePref(next);
+  };
+  // a width saved on a big screen is brought back in range on a small one
+  const panelWidth = clampWidth(sidePref.width, screen);
+  const openTool = (tool: Tool) => updateSide({ ...sidePref, tool });
+  const toggleTool = (tool: Tool) => updateSide({ ...sidePref, tool: sidePref.tool === tool ? null : tool });
   // Errors show on a field once it has been touched, so a new quiz does not open as a wall of red.
   // Thumbnails always count every problem.
   const [touched, setTouched] = useState<ReadonlySet<string>>(() => new Set());
@@ -102,12 +120,11 @@ export function Editor({ id, go }: { id: string | null; go: (page: AdminPage, re
     const { slide } = describeIssue(issue, draft.questions);
     if (slide !== null) dispatch({ type: 'select', index: slide });
     setTouched(new Set(touched).add(issue.path));
-    setIssuesOpen(false);
     const find = () => document.querySelector<HTMLElement>(`[name="${issue.path}"], [name^="${issue.path}."]`);
     requestAnimationFrame(() => {
       const el = find();
       if (el) return el.focus();
-      if (!panels.settings) fold('settings');
+      if (sidePref.tool !== 'props') openTool('props');
       requestAnimationFrame(() => find()?.focus());
     });
   };
@@ -146,7 +163,9 @@ export function Editor({ id, go }: { id: string | null; go: (page: AdminPage, re
 
   const playable = save.savedId !== null && save.status !== 'pending' && save.status !== 'saving' && save.status !== 'conflict' && savable;
   const slideIssues = shown.filter((i) => describeIssue(i, draft.questions).slide === selected && TEXT_FIELD.test(i.path));
-  const columns = `${panels.slides ? '15rem' : '3.5rem'} minmax(0, 1fr) ${panels.settings ? '20rem' : '3.5rem'}`;
+  const panelOpen = sidePref.tool !== null && (sidePref.tool !== 'props' || !!q);
+  const inFlow = panelOpen && !overlays(screen);
+  const columns = `${panels.slides ? '15rem' : '3.5rem'} minmax(0, 1fr) ${inFlow ? `${panelWidth}px` : '0px'} 4.5rem`;
 
   return (
     <div className={s.editor} onBlurCapture={touch} onChangeCapture={touch}>
@@ -168,12 +187,6 @@ export function Editor({ id, go }: { id: string | null; go: (page: AdminPage, re
           {draft.title.length >= LIMITS.title - 10 && (
             <span className={`${s.titleCount} num`} aria-live="polite" data-full={draft.title.length >= LIMITS.title}>{t.editor.titleCount(draft.title.length, LIMITS.title)}</span>
           )}
-          {issues.length > 0 && !pristine && (
-            <button className={s.issuesBtn} type="button" aria-expanded={issuesOpen} aria-controls="editor-issues" onClick={() => setIssuesOpen(!issuesOpen)}>
-              <WarnIcon />
-              {t.editor.issues(issues.length)}
-            </button>
-          )}
           <p className={s.saveStatus} data-status={save.status} role="status">
             {t.editor.status[save.status]}
             {(save.status === 'error' || save.status === 'offline') && (
@@ -189,7 +202,6 @@ export function Editor({ id, go }: { id: string | null; go: (page: AdminPage, re
                 <ArrowIcon flip />
               </button>
             </div>
-            <SelectField label={t.editor.theme} hideLabel value={draft.theme} options={themeOptions} onChange={(v) => dispatch({ type: 'theme', value: v })} />
             <div className={s.seg} role="group" aria-label={t.editor.preview}>
               <button type="button" aria-pressed={view === 'tv'} onClick={() => setView('tv')}>{t.editor.tv}</button>
               <button type="button" aria-pressed={view === 'phone'} onClick={() => setView('phone')}>{t.editor.phone}</button>
@@ -203,23 +215,6 @@ export function Editor({ id, go }: { id: string | null; go: (page: AdminPage, re
             )}
           </div>
         </header>
-        {issuesOpen && issues.length > 0 && (
-          <section id="editor-issues" className={s.issuesPanel} aria-label={t.editor.issuesTitle}>
-            <ul>
-              {issues.map((issue) => {
-                const where = describeIssue(issue, draft.questions);
-                return (
-                  <li key={issue.path}>
-                    <button type="button" onClick={() => goTo(issue)}>
-                      <span className={s.issueWhere}>{where.slide === null ? t.editor.wholeQuiz : t.editor.slideN(where.slide + 1)} · {where.field}</span>
-                      <span>{issue.message}</span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        )}
         {save.conflict && (
           <div className={s.restore} role="alert">
             <span>{t.editor.conflict}</span>
@@ -235,7 +230,7 @@ export function Editor({ id, go }: { id: string | null; go: (page: AdminPage, re
           </div>
         )}
       </div>
-      <div className={s.body} style={{ gridTemplateColumns: columns }}>
+      <div className={`${s.body} ${side.body}`} style={{ gridTemplateColumns: columns }}>
         {panels.slides ? (
           <SlideList
             questions={draft.questions}
@@ -279,26 +274,63 @@ export function Editor({ id, go }: { id: string | null; go: (page: AdminPage, re
             <p className={s.stageHint}>{q && isBlankSlide(q) && saving !== draft ? t.editor.blankSlide : view === 'tv' ? t.editor.tvHint[q?.type ?? 'quiz'] : t.editor.phoneHint}</p>
           )}
         </main>
-        {q && panels.settings ? (
-          <SettingsPanel
-            q={q}
-            index={selected}
-            total={draft.questions.length}
-            issues={shown}
-            onMove={(dir) => dispatch({ type: 'move', from: selected, to: selected + dir })}
-            patch={patch}
-            setType={(kind) => dispatch({ type: 'type', index: selected, kind })}
-            onDuplicate={() => dispatch({ type: 'duplicate', index: selected })}
-            onDelete={() => dispatch({ type: 'remove', index: selected })}
-            onFold={() => fold('settings')}
-            onBoardImage={() => setPickingBoard(true)}
-            image={<MediaField media={q.media} name={`questions.${selected}.media`} startError={fieldError(shown, selected, 'media.start')} onChange={(media) => patch({ media })} />}
-          />
-        ) : (
-          <div className={`${s.rail} ${s.railRight}`}>
-            <FoldButton side="right" open={false} label={t.editor.unfoldSettings} onClick={() => fold('settings')} />
-          </div>
+        {panelOpen && sidePref.tool && (
+          <SidePanel
+            title={t.editor.panelTitles[sidePref.tool]}
+            width={panelWidth}
+            overlay={!inFlow}
+            onWidth={(w) => updateSide({ ...sidePref, width: clampWidth(w, screen) })}
+            onClose={() => updateSide({ ...sidePref, tool: null })}
+          >
+            {sidePref.tool === 'props' && q && (
+              <SettingsPanel
+                q={q}
+                index={selected}
+                total={draft.questions.length}
+                issues={shown}
+                onMove={(dir) => dispatch({ type: 'move', from: selected, to: selected + dir })}
+                patch={patch}
+                setType={(kind) => dispatch({ type: 'type', index: selected, kind })}
+                onDuplicate={() => dispatch({ type: 'duplicate', index: selected })}
+                onDelete={() => dispatch({ type: 'remove', index: selected })}
+                onBoardImage={() => setPickingBoard(true)}
+                image={<MediaField media={q.media} name={`questions.${selected}.media`} startError={fieldError(shown, selected, 'media.start')} onChange={(media) => patch({ media })} />}
+              />
+            )}
+            {sidePref.tool === 'themes' && (
+              <SelectField label={t.editor.theme} value={draft.theme} options={themeOptions} onChange={(v) => dispatch({ type: 'theme', value: v })} />
+            )}
+            {sidePref.tool === 'issues' &&
+              (issues.length === 0 || pristine ? (
+                <p className={side.empty}>{t.editor.noIssues}</p>
+              ) : (
+                <ul className={side.issueList}>
+                  {issues.map((issue) => {
+                    const where = describeIssue(issue, draft.questions);
+                    return (
+                      <li key={issue.path}>
+                        <button type="button" onClick={() => goTo(issue)}>
+                          <span className={side.issueWhere}>{where.slide === null ? t.editor.wholeQuiz : t.editor.slideN(where.slide + 1)} · {where.field}</span>
+                          <span>{issue.message}</span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ))}
+            {sidePref.tool === 'help' && (
+              <ul className={side.shortcuts}>
+                {t.editor.shortcuts.map(([keys, what]) => (
+                  <li key={keys}>
+                    <kbd>{keys}</kbd>
+                    <span>{what}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </SidePanel>
         )}
+        <SideRail tool={sidePref.tool} issues={pristine ? 0 : issues.length} onTool={toggleTool} />
       </div>
       {previewing && (
         <Preview
@@ -363,15 +395,6 @@ function ArrowIcon({ flip }: { flip?: boolean }) {
     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={flip ? { transform: 'scaleX(-1)' } : undefined}>
       <path d="M9 14 4 9l5-5" />
       <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
-    </svg>
-  );
-}
-
-function WarnIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M12 3 2 21h20L12 3z" />
-      <path d="M12 10v5M12 18h.01" />
     </svg>
   );
 }

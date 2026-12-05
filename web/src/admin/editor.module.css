@@ -28,26 +28,6 @@
 .titleCount { font-size: var(--step--1); font-weight: 600; color: var(--text-2); }
 .titleCount[data-full='true'] { color: var(--danger); }
 .history { display: inline-flex; gap: var(--space-1); }
-.issuesBtn {
-  display: inline-flex; align-items: center; gap: var(--space-2); height: 40px; padding: 0 var(--space-3);
-  border: 0; border-radius: var(--radius-md); background: var(--danger-soft); color: var(--danger);
-  font: 700 var(--step--1)/1 var(--font); cursor: pointer;
-}
-.issuesBtn:hover { box-shadow: inset 0 0 0 1px var(--danger); }
-.issuesBtn svg { flex: none; }
-/* floats over the editor so opening it never pushes the slide down */
-.issuesPanel {
-  position: absolute; z-index: 5; top: calc(100% + var(--space-1)); left: var(--space-4); width: min(32rem, calc(100% - 2 * var(--space-4)));
-  max-height: 60dvh; overflow: auto; padding: var(--space-2); border-radius: var(--radius-lg);
-  background: var(--bg); box-shadow: var(--shadow-1), 0 0 0 1px var(--border);
-}
-.issuesPanel ul { list-style: none; padding: 0; display: grid; gap: var(--space-1); }
-.issuesPanel button {
-  width: 100%; display: grid; gap: var(--space-1); padding: var(--space-2) var(--space-3); text-align: left;
-  border: 0; border-radius: var(--radius-md); background: transparent; color: var(--text); font: 400 var(--step--1)/1.4 var(--font); cursor: pointer;
-}
-.issuesPanel button:hover { background: var(--surface); }
-.issueWhere { font-weight: 700; color: var(--danger); }
 .slideIssues { list-style: none; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); }
 .slideIssues button {
   border: 0; border-radius: var(--radius-pill); padding: var(--space-1) var(--space-3); cursor: pointer;
@@ -58,11 +38,10 @@
 
 .panelHead { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
 .panelTitle { font-size: var(--step--1); font-weight: 700; color: var(--text-2); text-transform: uppercase; letter-spacing: 0.04em; }
-.slides, .settings { overflow-y: auto; padding: var(--space-3) var(--space-4) var(--space-5); display: grid; gap: var(--space-4); align-content: start; }
+.slides { overflow-y: auto; padding: var(--space-3) var(--space-4) var(--space-5); display: grid; gap: var(--space-4); align-content: start; }
 .slides { border-right: 1px solid var(--border); background: var(--surface); }
-.settings { border-left: 1px solid var(--border); gap: var(--space-5); }
+.settingsBody { display: grid; gap: var(--space-5); align-content: start; }
 .rail { display: grid; justify-items: center; align-content: start; gap: var(--space-3); padding-top: var(--space-3); border-right: 1px solid var(--border); background: var(--surface); }
-.railRight { border-right: 0; border-left: 1px solid var(--border); background: var(--bg); }
 .railText { font-size: var(--step--1); color: var(--text-3); writing-mode: vertical-rl; }
 
 /* thumbnails */
@@ -160,11 +139,10 @@ textarea.input { resize: vertical; }
 @media (max-width: 900px) {
   .editor { height: auto; }
   .body { grid-template-columns: 1fr !important; }
-  .slides, .settings, .rail { border: 0; }
+  .slides, .rail { border: 0; }
   /* the slide first, the strip of slides under it, settings last: the canvas stays above the fold */
   .stage { height: min(60vh, 70vw); order: 1; padding: var(--space-3); }
-  .slides, .rail:not(.railRight) { order: 2; }
-  .settings, .railRight { order: 3; }
+  .slides, .rail { order: 2; }
   .rail { grid-auto-flow: column; justify-content: start; padding: var(--space-2) var(--space-4); }
   .railText { writing-mode: horizontal-tb; }
   .thumbs { grid-auto-flow: column; grid-auto-columns: 168px; overflow-x: auto; padding-bottom: var(--space-2); }

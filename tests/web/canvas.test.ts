@@ -24,8 +24,9 @@ test('several answers can be right; ticking one again unticks it', () => {
   assert.deepEqual(toggleCorrect([0, 2], 0), [2]);
 });
 
-test('folded panels are remembered, anything unreadable opens both', () => {
-  assert.deepEqual(readPanels('{"slides":false,"settings":true}'), { slides: false, settings: true });
-  assert.deepEqual(readPanels('oops'), { slides: true, settings: true });
-  assert.deepEqual(readPanels(null), { slides: true, settings: true });
+test('a folded slide strip is remembered, anything unreadable opens it; an old two-panel value is still read', () => {
+  assert.deepEqual(readPanels('{"slides":false}'), { slides: false });
+  assert.deepEqual(readPanels('{"slides":false,"settings":true}'), { slides: false });
+  assert.deepEqual(readPanels('oops'), { slides: true });
+  assert.deepEqual(readPanels(null), { slides: true });
 });

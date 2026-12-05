@@ -10,7 +10,6 @@ import { MAPS, MAP_IDS, defaultRadius } from '../../../shared/pin.ts';
 
 /** circle sizes offered, as multiples of the board's default */
 const RADIUS_STEPS = [0.5, 1, 2] as const;
-import { FoldButton } from './SlideList.tsx';
 import { useConfirmFocus } from './useConfirmFocus.ts';
 import s from './editor.module.css';
 
@@ -33,7 +32,7 @@ export function Pills<V extends string | number>({ label, value, options, format
   );
 }
 
-export function SettingsPanel({ q, index, total, issues, patch, setType, onMove, onDuplicate, onDelete, onFold, image, onBoardImage }: {
+export function SettingsPanel({ q, index, total, issues, patch, setType, onMove, onDuplicate, onDelete, image, onBoardImage }: {
   q: Question;
   index: number;
   total: number;
@@ -43,7 +42,6 @@ export function SettingsPanel({ q, index, total, issues, patch, setType, onMove,
   setType: (type: QuestionType) => void;
   onDuplicate: () => void;
   onDelete: () => void;
-  onFold: () => void;
   image: ReactNode;
   onBoardImage: () => void;
 }) {
@@ -51,11 +49,7 @@ export function SettingsPanel({ q, index, total, issues, patch, setType, onMove,
   const focus = useConfirmFocus(confirm);
   const err = (field: string) => fieldError(issues, index, field);
   return (
-    <aside className={s.settings} aria-label={t.editor.settings}>
-      <div className={s.panelHead}>
-        <h2 className={s.panelTitle}>{t.editor.slideN(index + 1)}</h2>
-        <FoldButton side="right" label={t.editor.foldSettings} onClick={onFold} />
-      </div>
+    <div className={s.settingsBody}>
       <div className={s.field} role="group" aria-label={t.editor.type}>
         <span className={s.label} aria-hidden="true">{t.editor.type}</span>
         <div className={s.types}>
@@ -149,6 +143,6 @@ export function SettingsPanel({ q, index, total, issues, patch, setType, onMove,
           <button ref={focus.ask} className="btn btn-ghost btn-sm" type="button" onClick={() => setConfirm(true)}>{t.editor.delete}</button>
         )}
       </div>
-    </aside>
+    </div>
   );
 }
