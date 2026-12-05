@@ -274,6 +274,8 @@ export const ta = {
     readTime: 'Lecture avant les réponses',
     points: 'Points',
     pointsOptions: { 0: 'Aucun', 1: 'Normaux', 2: 'Doubles' },
+    shuffleNow: 'Mélanger maintenant',
+    shuffleNowHelp: 'Change l’ordre des réponses dans le quiz ; les bonnes réponses suivent (Ctrl+Z pour revenir).',
     shuffleAnswers: 'Réponses dans le désordre',
     shuffleAnswersHelp: 'Les tuiles de réponse changent de place à chaque partie.',
     keepPlace: 'Ne jamais déplacer cette diapo',

@@ -12,6 +12,18 @@ export function listRemove(values: string[], correct: number[], i: number): { va
   };
 }
 
+/** The answers in a new order (never the same one), each right answer following its text. */
+export function listShuffle(values: string[], correct: number[], rand: () => number): { values: string[]; correct: number[] } {
+  const order = values.map((_, i) => i);
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [order[i], order[j]] = [order[j]!, order[i]!];
+  }
+  // a shuffle can land on the same order: a button that does nothing looks broken, so turn it by one
+  if (order.every((o, i) => o === i)) order.push(order.shift()!);
+  return { values: order.map((o) => values[o]!), correct: correct.map((c) => order.indexOf(c)).sort((a, b) => a - b) };
+}
+
 export function listMove(values: string[], i: number, dir: -1 | 1): string[] {
   const j = i + dir;
   if (j < 0 || j >= values.length) return values;
