@@ -93,7 +93,9 @@
 /* centre: the real slide */
 .stage { min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: var(--space-3); padding: var(--space-5) var(--space-6) var(--space-4); background: var(--surface-2); }
 .stageSlide { min-height: 0; min-width: 0; }
+.stageFoot { display: flex; align-items: center; justify-content: center; gap: var(--space-4); flex-wrap: wrap; }
 .stageHint { text-align: center; color: var(--text-2); font-size: var(--step--1); }
+.shuffleBtn { display: inline-flex; align-items: center; gap: var(--space-2); }
 
 /* settings */
 .pill {

@@ -30,6 +30,7 @@ import { useAutosave } from './useAutosave.ts';
 import s from './editor.module.css';
 import { LaunchDialog } from '../ui/LaunchDialog.tsx';
 import { startGame } from '../ui/openGame.ts';
+import { listShuffle } from './canvas/model.ts';
 
 const blank = (): Draft => ({ title: '', theme: 'neutre', questions: [newQuestion('quiz')] });
 // The preview is laid out at these sizes, the same as a 1280×720 TV and a common phone.
@@ -264,7 +265,26 @@ export function Editor({ id, go }: { id: string | null; go: (page: AdminPage, re
               ))}
             </ul>
           ) : (
-            <p className={s.stageHint}>{q && isBlankSlide(q) && saving !== draft ? ta.editor.blankSlide : view === 'tv' ? (q && cards.tvHint[cardOf(q)]) ?? ta.editor.tvHint[q?.type ?? 'quiz'] : ta.editor.phoneHint}</p>
+            <div className={s.stageFoot}>
+              <p className={s.stageHint}>{q && isBlankSlide(q) && saving !== draft ? ta.editor.blankSlide : view === 'tv' ? (q && cards.tvHint[cardOf(q)]) ?? ta.editor.tvHint[q?.type ?? 'quiz'] : ta.editor.phoneHint}</p>
+              {/* outside the slide on purpose: inside, it would take room the TV gives to the question */}
+              {q && (q.type === 'quiz' || q.type === 'poll') && q.options.length > 1 && (
+                <button
+                  className={`btn btn-secondary btn-sm ${s.shuffleBtn}`}
+                  type="button"
+                  title={ta.editor.shuffleNowHelp}
+                  onClick={() => {
+                    const r = listShuffle(q.options, q.type === 'quiz' ? q.correct : [], Math.random);
+                    patch(q.type === 'quiz' ? { options: r.values, correct: r.correct } : { options: r.values });
+                  }}
+                >
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5" />
+                  </svg>
+                  {ta.editor.shuffleNow}
+                </button>
+              )}
+            </div>
           )}
         </main>
         {panelOpen && sidePref.tool && (

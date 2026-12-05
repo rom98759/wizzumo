@@ -8,7 +8,7 @@ import { ScaleBars } from '../../host/screens/ScaleBars.tsx';
 import { scaleSample } from '../preview.ts';
 import { Board, BoardSvg } from '../../host/screens/Board.tsx';
 import { boardRatio, radiusOnBoard } from '../../../../shared/pin.ts';
-import { FIT, fitLevel, longest } from '../../ui/fit.ts';
+import { FIT, fitLevel, longest, questionFit } from '../../ui/fit.ts';
 import { isOpinion, type ContentSlide, type Question } from '../../../../shared/quiz.ts';
 import { listItems } from '../../../../shared/content.ts';
 import { ContentText } from '../../host/screens/ContentText.tsx';
@@ -23,7 +23,7 @@ import { Shape, ansColorVars } from '../../ui/Shape.tsx';
 import { fieldError } from '../editor.ts';
 import { InlineNumber, InlineText } from './InlineText.tsx';
 import { MediaThumb, SoundIcon } from '../MediaPicker.tsx';
-import { listAdd, listMove, listRemove, listSet, listShuffle, toggleCorrect } from './model.ts';
+import { listAdd, listMove, listRemove, listSet, toggleCorrect } from './model.ts';
 import c from './canvas.module.css';
 
 type Patch = (changes: Record<string, unknown>) => void;
@@ -80,7 +80,7 @@ export function TvSlide(props: SlideProps) {
             place={place}
             text={
               <>
-                <h1 className={sc.q} data-fit={fitLevel(q.question, FIT.tvQuestion)}>
+                <h1 className={sc.q} data-fit={questionFit(q.question, 'options' in q ? q.options.length : 0)}>
                   <InlineText
                     readOnly={readOnly}
                     name={name('question')}
@@ -250,23 +250,6 @@ function Answers(props: SlideProps) {
               <button className={c.addTile} type="button" onClick={() => patch({ options: listAdd(q.options) })}>+ {ta.editor.addOption}</button>
             )}
           </div>
-          {!readOnly && q.options.length > 1 && (
-            // faster than dragging every answer around; Ctrl+Z puts them back
-            <button
-              className={c.shuffleBtn}
-              type="button"
-              title={ta.editor.shuffleNowHelp}
-              onClick={() => {
-                const r = listShuffle(q.options, correct, Math.random);
-                patch(q.type === 'quiz' ? renamed(r) : { options: r.values });
-              }}
-            >
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5" />
-              </svg>
-              {ta.editor.shuffleNow}
-            </button>
-          )}
           <ListError message={err('options') ?? err('correct')} readOnly={readOnly} />
         </div>
       );

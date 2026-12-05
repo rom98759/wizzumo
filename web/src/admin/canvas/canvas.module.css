@@ -124,16 +124,6 @@
 .removeInline:hover:not(:disabled) { background: var(--surface-2); color: var(--text); }
 .removeInline:disabled { opacity: 0.3; cursor: default; }
 .removeInline svg { width: 100%; height: 100%; }
-/* small, on the side: an editing tool, not part of the slide */
-.shuffleBtn {
-  justify-self: end; display: inline-flex; align-items: center; gap: var(--space-2); height: 48px; padding: 0 var(--space-5);
-  border: 2px solid var(--border); border-radius: var(--radius-pill); background: var(--surface); color: var(--text-2);
-  font: 600 var(--step-1)/1 var(--font); cursor: pointer;
-}
-.shuffleBtn:hover { color: var(--text); background: var(--surface-2); }
-.shuffleBtn:active { transform: scale(0.97); }
-.shuffleBtn svg { width: 1.2em; height: 1.2em; }
-.shuffleBtn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .addChip {
   height: 48px; padding: 0 var(--space-5); border-radius: var(--radius-pill); cursor: pointer; justify-self: start;
   border: 2px dashed color-mix(in oklch, var(--text) 35%, transparent); background: transparent; color: var(--text-2);
