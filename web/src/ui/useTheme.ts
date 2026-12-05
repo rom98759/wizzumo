@@ -36,6 +36,22 @@ export function useTheme(theme: ThemeId | undefined) {
   }, [theme]);
 }
 
+/** Loads every theme stylesheet once `enabled`, for a gallery of previews; returns the themes ready so far. */
+export function useAllThemeStyles(enabled: boolean): ReadonlySet<ThemeId> {
+  const [ready, setReady] = useState<ReadonlySet<ThemeId>>(() => new Set<ThemeId>(['neutre']));
+  useEffect(() => {
+    if (!enabled) return;
+    let alive = true;
+    for (const [id, load] of Object.entries(LOADERS) as [ThemeId, () => Promise<unknown>][]) {
+      void load().then(() => alive && setReady((r) => new Set(r).add(id)), () => {});
+    }
+    return () => {
+      alive = false;
+    };
+  }, [enabled]);
+  return ready;
+}
+
 /** Loads a theme stylesheet without applying it to the page: for previews scoped with `data-theme`. */
 export function useThemeStyles(theme: ThemeId): boolean {
   const [ready, setReady] = useState<ThemeId | null>(null);

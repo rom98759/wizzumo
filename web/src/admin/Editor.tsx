@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useReducer, useState } from 'react';
 import type { ValidationIssue } from '../../../shared/validation.ts';
-import { THEME_IDS } from '../../../shared/themes.ts';
 import { LIMITS, validateQuiz } from '../../../shared/validation.ts';
 import { t } from '../i18n/fr.ts';
 import { api } from '../net/api.ts';
@@ -9,11 +8,11 @@ import { ModeToggle } from '../ui/ModeToggle.tsx';
 import { useThemeStyles } from '../ui/useTheme.ts';
 import { describeIssue, editorHistoryReducer, fieldError, issueId, forServer, isBlankSlide, issuesBySlide, newQuestion, visibleIssues, type Draft, type EditorAction } from './editor.ts';
 import { initHistory } from './history.ts';
-import { Check, SelectField } from './form.tsx';
 import { MediaField, MediaPicker, withPicked } from './MediaPicker.tsx';
 import { IMAGE_RADIUS } from '../../../shared/pin.ts';
 import { SettingsFooter, SettingsPanel } from './SettingsPanel.tsx';
 import { SideRail } from './SideRail.tsx';
+import { ThemePanel } from './ThemePanel.tsx';
 import { SidePanel } from './SidePanel.tsx';
 import { SIDE_KEY, clampWidth, overlays, readSide, type Side, type Tool } from './sidePanel.ts';
 import side from './side.module.css';
@@ -29,7 +28,6 @@ import s from './editor.module.css';
 import { LaunchDialog } from '../ui/LaunchDialog.tsx';
 import { startGame } from '../ui/openGame.ts';
 
-const themeOptions = THEME_IDS.map((value) => ({ value, label: t.themes[value] }));
 const blank = (): Draft => ({ title: '', theme: 'neutre', questions: [newQuestion('quiz')] });
 // The preview is laid out at these sizes, the same as a 1280×720 TV and a common phone.
 const TV = { w: 1280, h: 720 };
@@ -304,8 +302,8 @@ export function Editor({ id, go }: { id: string | null; go: (page: AdminPage, re
                 image={<MediaField media={q.media} name={`questions.${selected}.media`} startError={fieldError(shown, selected, 'media.start')} onChange={(media) => patch({ media })} />}
               />
             )}
-            {sidePref.tool === 'themes' && (
-              <SelectField label={t.editor.theme} value={draft.theme} options={themeOptions} onChange={(v) => dispatch({ type: 'theme', value: v })} />
+            {sidePref.tool === 'themes' && q && (
+              <ThemePanel q={q} index={selected} total={draft.questions.length} theme={draft.theme} width={panelWidth} onTheme={(value) => dispatch({ type: 'theme', value })} />
             )}
             {sidePref.tool === 'issues' &&
               (issues.length === 0 || pristine ? (

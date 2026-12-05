@@ -606,6 +606,8 @@ export const t = {
     unfoldSlides: 'Afficher les diapos',
     typeGroups: { knowledge: 'Tester les connaissances', opinion: 'Recueillir des avis', content: 'Contenu' },
     typeLabel: 'Type de question',
+    themeGroups: { classic: 'Classiques', school: 'École', party: 'Fêtes', night: 'Soirée' },
+    themeCard: { tableau: 'Tableau noir', trousse: 'Trousse' } as Record<string, string>,
     duplicateShort: 'Dupliquer',
     deleteShort: 'Supprimer',
     addSlideOf: 'Ajouter une diapo',

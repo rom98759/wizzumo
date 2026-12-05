@@ -1,0 +1,16 @@
+/* Theme gallery: previews of the current slide, grouped. */
+.themes { display: grid; gap: var(--space-5); }
+.group { display: grid; gap: var(--space-2); }
+.groupTitle { font-size: var(--step--1); font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.06em; }
+.cards { display: grid; gap: var(--space-2); }
+.card {
+  display: grid; gap: var(--space-1); padding: 0; border: 0; background: none; color: var(--text); cursor: pointer; text-align: left;
+  font: 500 var(--step--1)/1.25 var(--font);
+}
+.preview { display: block; overflow: hidden; border-radius: var(--radius-md); background: var(--surface-2); outline: 2px solid transparent; outline-offset: 2px; transition: outline-color var(--dur-fast) var(--ease-out); }
+.card:hover .preview { outline-color: var(--border); }
+.card[aria-pressed='true'] .preview { outline: 3px solid var(--focus); }
+.card[aria-pressed='true'] .name { font-weight: 700; }
+.card:focus-visible { outline: none; }
+.card:focus-visible .preview { outline: 3px solid var(--focus); }
+.frame { width: 100%; height: 100%; }
