@@ -27,7 +27,7 @@ const session = createSession(sessionStorage);
 
 type HostProps = { quiz: string | null; launch: LaunchOptions | null; join: string | null };
 
-/** Every TV screen is drawn for 1280×720 and enlarged as a whole on a bigger screen (zoom.ts). */
+/** Every TV screen is drawn for 1280×720 and scaled as a whole to the window (zoom.ts). */
 export default function HostApp(props: HostProps) {
   const zoom = useTvZoom();
   // the page decor of a theme (garlands, stickers) is sized in px at 1280×720 and follows the TV zoom
