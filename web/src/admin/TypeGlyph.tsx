@@ -1,0 +1,98 @@
+import type { ReactNode } from 'react';
+import type { QuestionType } from '../../../shared/quiz.ts';
+
+const A = ['var(--ans-1)', 'var(--ans-2)', 'var(--ans-3)', 'var(--ans-4)'] as const;
+const GROUND = 'var(--text-3)';
+
+const tile = (x: number, y: number, w: number, c: string, o = 1) => <rect key={`${x}-${y}`} x={x} y={y} width={w} height="11" rx="2" fill={c} opacity={o} />;
+
+/** A small drawing of what the players see for each type, in the answer colours only. */
+const DRAWINGS: Record<QuestionType, ReactNode> = {
+  quiz: (
+    <>
+      {tile(6, 14, 26, A[0])}
+      {tile(34, 14, 26, A[1])}
+      {tile(6, 27, 26, A[2])}
+      {tile(34, 27, 26, A[3])}
+    </>
+  ),
+  true_false: (
+    <>
+      {tile(6, 16, 26, A[1])}
+      {tile(34, 16, 26, A[0])}
+    </>
+  ),
+  slider: (
+    <>
+      <rect x="8" y="23" width="50" height="4" rx="2" fill={GROUND} opacity="0.5" />
+      <rect x="28" y="23" width="14" height="4" rx="2" fill={A[1]} />
+      <circle cx="36" cy="25" r="5" fill={A[0]} />
+    </>
+  ),
+  open: (
+    <>
+      <rect x="8" y="17" width="50" height="16" rx="3" fill="none" stroke={GROUND} strokeWidth="2" />
+      <rect x="13" y="23" width="20" height="4" rx="2" fill={GROUND} />
+    </>
+  ),
+  order: (
+    <>
+      <rect x="8" y="12" width="46" height="8" rx="2" fill={A[1]} />
+      <rect x="8" y="22" width="36" height="8" rx="2" fill={A[2]} />
+      <rect x="8" y="32" width="26" height="8" rx="2" fill={A[0]} />
+    </>
+  ),
+  pin: (
+    <>
+      <rect x="6" y="10" width="54" height="30" rx="3" fill={A[1]} opacity="0.25" />
+      <circle cx="30" cy="22" r="6" fill={A[0]} />
+      <circle cx="30" cy="22" r="2" fill="var(--bg)" />
+      <path d="M30 28v7" stroke={A[0]} strokeWidth="2" strokeLinecap="round" />
+    </>
+  ),
+  poll: (
+    <>
+      <rect x="10" y="26" width="12" height="14" rx="2" fill={A[0]} />
+      <rect x="27" y="14" width="12" height="26" rx="2" fill={A[1]} />
+      <rect x="44" y="22" width="12" height="18" rx="2" fill={A[2]} />
+    </>
+  ),
+  scale: (
+    <>
+      {[0, 1, 2, 3, 4].map((i) => (
+        <rect key={i} x={7 + i * 11} y="19" width="9" height="14" rx="2" fill={A[1]} opacity={0.3 + i * 0.17} />
+      ))}
+    </>
+  ),
+  word_cloud: (
+    <>
+      <rect x="10" y="14" width="34" height="9" rx="4.5" fill={A[0]} />
+      <rect x="30" y="26" width="26" height="6" rx="3" fill={A[1]} />
+      <rect x="12" y="29" width="14" height="5" rx="2.5" fill={A[3]} />
+      <rect x="40" y="35" width="14" height="4" rx="2" fill={A[2]} />
+    </>
+  ),
+  brainstorm: (
+    <>
+      <rect x="8" y="13" width="15" height="15" rx="2" fill={A[2]} transform="rotate(-6 15 20)" />
+      <rect x="26" y="19" width="15" height="15" rx="2" fill={A[0]} transform="rotate(4 33 26)" />
+      <rect x="44" y="12" width="15" height="15" rx="2" fill={A[1]} transform="rotate(-3 51 19)" />
+    </>
+  ),
+  content: (
+    <>
+      <rect x="10" y="14" width="34" height="7" rx="2" fill={GROUND} />
+      <rect x="10" y="26" width="46" height="4" rx="2" fill={GROUND} opacity="0.5" />
+      <rect x="10" y="33" width="38" height="4" rx="2" fill={GROUND} opacity="0.5" />
+    </>
+  ),
+};
+
+export function TypeGlyph({ type }: { type: QuestionType }) {
+  return (
+    <svg viewBox="0 0 66 50" width="100%" aria-hidden="true" focusable="false">
+      <rect width="66" height="50" rx="6" fill="var(--surface-2)" />
+      {DRAWINGS[type]}
+    </svg>
+  );
+}

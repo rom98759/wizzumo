@@ -1,0 +1,31 @@
+/* The grid of slide types, opened beside its trigger over the stage. */
+.field { display: grid; gap: var(--space-1); }
+.label { font-weight: 600; font-size: var(--step--1); color: var(--text-2); }
+.trigger {
+  display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: 48px; padding: var(--space-2) var(--space-3);
+  border: 0; border-radius: var(--radius-md); background: transparent; color: var(--text); cursor: pointer; text-align: left;
+  box-shadow: inset 0 0 0 1px var(--border); font: 600 var(--step-0)/1.2 var(--font);
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+.trigger:hover { background: var(--surface); }
+.trigger[aria-expanded='true'] { box-shadow: inset 0 0 0 2px var(--text); }
+.triggerGlyph { flex: none; width: 48px; }
+.triggerName { flex: 1; }
+.add { justify-self: stretch; margin-left: calc(2ch + var(--space-2)); }
+
+.flyout {
+  position: fixed; z-index: 10; max-height: calc(100dvh - 88px); overflow-y: auto; display: grid; gap: var(--space-4);
+  padding: var(--space-4); border-radius: var(--radius-lg); background: var(--bg); box-shadow: var(--shadow-1), 0 0 0 1px var(--border);
+}
+.group { display: grid; gap: var(--space-2); }
+.groupTitle { font-size: var(--step--1); font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.06em; }
+.cards { display: grid; gap: var(--space-2); }
+.card {
+  display: grid; gap: var(--space-1); padding: var(--space-2); border: 0; border-radius: var(--radius-md); cursor: pointer;
+  background: transparent; color: var(--text); font: 500 var(--step--1)/1.25 var(--font); text-align: center; align-content: start;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+.card:hover { background: var(--surface); }
+.card[aria-selected='true'] { box-shadow: inset 0 0 0 2px var(--text); font-weight: 700; }
+.card:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.help { color: var(--text-2); font-size: var(--step--1); min-height: 2.5em; }

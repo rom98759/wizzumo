@@ -61,7 +61,6 @@
 .thumb[data-bad='true'][aria-current='true'] > :first-child { outline: 3px solid var(--danger); }
 .thumbFrame { width: 100%; height: 100%; }
 .thumbBad { font-size: var(--step--1); color: var(--danger); font-weight: 700; }
-.addBtn { justify-self: stretch; margin-left: calc(2ch + var(--space-2)); }
 
 /* centre: the real slide */
 .stage { min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: var(--space-3); padding: var(--space-5) var(--space-6) var(--space-4); background: var(--surface-2); }
@@ -69,15 +68,13 @@
 .stageHint { text-align: center; color: var(--text-2); font-size: var(--step--1); }
 
 /* settings */
-.types { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
-.typeBtn, .pill {
+.pill {
   min-height: 40px; padding: 0 var(--space-3); border: 0; border-radius: var(--radius-md); cursor: pointer;
   background: transparent; color: var(--text); box-shadow: inset 0 0 0 1px var(--border);
   font: 500 var(--step--1)/1.2 var(--font); text-align: left;
   transition: background-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
 }
-.typeBtn:hover, .pill:hover { background: var(--surface); }
-.typeBtn[aria-pressed='true'] { box-shadow: inset 0 0 0 2px var(--text); background: var(--surface); font-weight: 700; }
+.pill:hover { background: var(--surface); }
 .pills { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .pill { min-height: 32px; border-radius: var(--radius-pill); text-align: center; font-variant-numeric: tabular-nums; }
 .pill[aria-pressed='true'] { background: var(--text); color: var(--bg); box-shadow: none; }

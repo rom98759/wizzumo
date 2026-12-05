@@ -1,18 +1,19 @@
 import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core';
 import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import type { Question } from '../../../shared/quiz.ts';
+import type { Question, QuestionType } from '../../../shared/quiz.ts';
 import type { ThemeId } from '../../../shared/themes.ts';
 import type { ValidationIssue } from '../../../shared/validation.ts';
 import { t } from '../i18n/fr.ts';
 import { Scaled } from './canvas/Scaled.tsx';
 import { TvSlide } from './canvas/TvSlide.tsx';
+import { TypePicker } from './TypePicker.tsx';
 import s from './editor.module.css';
 
 const THUMB_W = 168;
 const noop = () => {};
 
-/** Real miniatures of the slides; drag (or arrows + space) to reorder, "+ Diapo" adds a quiz question. */
+/** Real miniatures of the slides; drag (or arrows + space) to reorder, "+ Diapo" opens the type grid and adds a slide of the chosen type. */
 export function SlideList({ questions, theme, selected, issues, onSelect, onMove, onAdd, onFold }: {
   questions: Question[];
   theme: ThemeId;
@@ -20,7 +21,7 @@ export function SlideList({ questions, theme, selected, issues, onSelect, onMove
   issues: Map<number, ValidationIssue[]>;
   onSelect: (i: number) => void;
   onMove: (from: number, to: number) => void;
-  onAdd: () => void;
+  onAdd: (kind: QuestionType) => void;
   onFold: () => void;
 }) {
   // A small drag threshold keeps a plain click a selection.
@@ -49,7 +50,7 @@ export function SlideList({ questions, theme, selected, issues, onSelect, onMove
           </ol>
         </SortableContext>
       </DndContext>
-      <button className={`btn btn-secondary btn-sm ${s.addBtn}`} type="button" onClick={onAdd}>+ {t.editor.addSlide}</button>
+      <TypePicker value={null} side="right" onPick={onAdd} />
     </nav>
   );
 }

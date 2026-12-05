@@ -13,7 +13,8 @@ const RADIUS_STEPS = [0.5, 1, 2] as const;
 import { useConfirmFocus } from './useConfirmFocus.ts';
 import s from './editor.module.css';
 
-import { OWN_SETTINGS, TYPE_ORDER } from './sidePanel.ts';
+import { OWN_SETTINGS } from './sidePanel.ts';
+import { TypePicker } from './TypePicker.tsx';
 const TIMES = [10, 20, 30, 60];
 const READ_TIMES = [0, 3, 5];
 const VOTE_TIMES = [15, 30, 60];
@@ -46,15 +47,8 @@ export function SettingsPanel({ q, index, issues, patch, setType, image, onBoard
     <div className={s.settingsBody}>
       <section className={s.block} aria-label={t.editor.blocks.question}>
         <h3 className={s.blockTitle}>{t.editor.blocks.question}</h3>
-        <div className={s.field} role="group" aria-label={t.editor.type}>
-          <span className={s.label} aria-hidden="true">{t.editor.type}</span>
-          <div className={s.types}>
-            {TYPE_ORDER.map((type) => (
-              <button key={type} className={s.typeBtn} type="button" aria-pressed={q.type === type} onClick={() => setType(type)}>{t.editor.types[type]}</button>
-            ))}
-          </div>
-          <span className={s.help}>{t.editor.typeHelp[q.type]}</span>
-        </div>
+        <TypePicker value={q.type} side="left" onPick={setType} />
+        <span className={s.help}>{t.editor.typeHelp[q.type]}</span>
         {q.type !== 'content' && (
           <>
             <Pills label={q.type === 'brainstorm' ? t.editor.ideaTime : t.editor.timeLimit} value={TIMES.includes(q.timeLimit) ? q.timeLimit : -1} options={[...TIMES, -1]} format={(v) => (v === -1 ? t.editor.otherTime : t.editor.seconds(v))} onChange={(v) => patch({ timeLimit: v === -1 ? (TIMES.includes(q.timeLimit) ? 45 : q.timeLimit) : v })} />
@@ -174,8 +168,8 @@ export function SettingsFooter({ index, total, onMove, onDuplicate, onDelete }: 
         <button className="btn btn-secondary btn-sm btn-icon" type="button" disabled={index === 0} aria-label={t.editor.slideUp} title={t.editor.slideUp} onClick={() => onMove(-1)}><ArrowIcon /></button>
         <button className="btn btn-secondary btn-sm btn-icon" type="button" disabled={index === total - 1} aria-label={t.editor.slideDown} title={t.editor.slideDown} onClick={() => onMove(1)}><ArrowIcon down /></button>
       </div>
-      <button className="btn btn-secondary btn-sm" type="button" onClick={onDuplicate}>{t.editor.duplicate}</button>
-      <button ref={focus.ask} className={`btn btn-ghost btn-sm ${s.deleteBtn}`} type="button" onClick={() => setConfirm(true)}>{t.editor.delete}</button>
+      <button className="btn btn-secondary btn-sm" type="button" title={t.editor.duplicate} onClick={onDuplicate}>{t.editor.duplicateShort}</button>
+      <button ref={focus.ask} className={`btn btn-ghost btn-sm ${s.deleteBtn}`} type="button" title={t.editor.delete} onClick={() => setConfirm(true)}>{t.editor.deleteShort}</button>
     </>
   );
 }

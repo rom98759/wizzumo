@@ -239,7 +239,7 @@ export function Editor({ id, go }: { id: string | null; go: (page: AdminPage, re
             issues={pristine ? new Map() : grouped.slides}
             onSelect={(index) => dispatch({ type: 'select', index })}
             onMove={(from, to) => dispatch({ type: 'move', from, to })}
-            onAdd={() => dispatch({ type: 'add', kind: 'quiz' })}
+            onAdd={(kind) => dispatch({ type: 'add', kind })}
             onFold={() => fold('slides')}
           />
         ) : (
