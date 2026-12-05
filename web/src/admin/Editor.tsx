@@ -12,7 +12,7 @@ import { initHistory } from './history.ts';
 import { Check, SelectField } from './form.tsx';
 import { MediaField, MediaPicker, withPicked } from './MediaPicker.tsx';
 import { IMAGE_RADIUS } from '../../../shared/pin.ts';
-import { SettingsPanel } from './SettingsPanel.tsx';
+import { SettingsFooter, SettingsPanel } from './SettingsPanel.tsx';
 import { SideRail } from './SideRail.tsx';
 import { SidePanel } from './SidePanel.tsx';
 import { SIDE_KEY, clampWidth, overlays, readSide, type Side, type Tool } from './sidePanel.ts';
@@ -281,18 +281,25 @@ export function Editor({ id, go }: { id: string | null; go: (page: AdminPage, re
             overlay={!inFlow}
             onWidth={(w) => updateSide({ ...sidePref, width: clampWidth(w, screen) })}
             onClose={() => updateSide({ ...sidePref, tool: null })}
+            footer={
+              sidePref.tool === 'props' && q ? (
+                <SettingsFooter
+                  index={selected}
+                  total={draft.questions.length}
+                  onMove={(dir) => dispatch({ type: 'move', from: selected, to: selected + dir })}
+                  onDuplicate={() => dispatch({ type: 'duplicate', index: selected })}
+                  onDelete={() => dispatch({ type: 'remove', index: selected })}
+                />
+              ) : undefined
+            }
           >
             {sidePref.tool === 'props' && q && (
               <SettingsPanel
                 q={q}
                 index={selected}
-                total={draft.questions.length}
                 issues={shown}
-                onMove={(dir) => dispatch({ type: 'move', from: selected, to: selected + dir })}
                 patch={patch}
                 setType={(kind) => dispatch({ type: 'type', index: selected, kind })}
-                onDuplicate={() => dispatch({ type: 'duplicate', index: selected })}
-                onDelete={() => dispatch({ type: 'remove', index: selected })}
                 onBoardImage={() => setPickingBoard(true)}
                 image={<MediaField media={q.media} name={`questions.${selected}.media`} startError={fieldError(shown, selected, 'media.start')} onChange={(media) => patch({ media })} />}
               />
