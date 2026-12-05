@@ -280,7 +280,7 @@ export const ta = {
     allowMultiple: 'Plusieurs votes par joueur',
     image: 'Média',
     duplicate: 'Dupliquer la diapo',
-    moveSlide: 'Déplacer la diapo',
+    slideActions: (n: number) => `Diapo ${n}`,
     slideUp: '↑ Monter',
     slideDown: '↓ Descendre',
     titleCount: (n: number, max: number) => `${n} / ${max}`,

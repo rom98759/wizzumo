@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { isOpinion, type Question, type QuestionType } from '../../../shared/quiz.ts';
 import { LIMITS } from '../../../shared/validation.ts';
 import type { ValidationIssue } from '../../../shared/validation.ts';
@@ -11,7 +11,6 @@ import { MAPS, MAP_IDS, defaultRadius } from '../../../shared/pin.ts';
 
 /** circle sizes offered, as multiples of the board's default */
 const RADIUS_STEPS = [0.5, 1, 2] as const;
-import { useConfirmFocus } from './useConfirmFocus.ts';
 import s from './editor.module.css';
 
 import { OWN_SETTINGS, cardOf, type CardId } from './sidePanel.ts';
@@ -134,47 +133,5 @@ export function SettingsPanel({ q, index, issues, patch, setType, image, onBoard
         <Check label={ta.editor.keepPlace} help={ta.editor.keepPlaceHelp} checked={q.keepPlace === true} onChange={(v) => patch({ keepPlace: v })} />
       </section>
     </div>
-  );
-}
-
-function ArrowIcon({ down }: { down?: boolean }) {
-  return (
-    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d={down ? 'M12 5v14m-6-6 6 6 6-6' : 'M12 19V5m-6 6 6-6 6 6'} />
-    </svg>
-  );
-}
-
-/** Always visible under the properties: move, duplicate, delete (the last one asks first, in place). */
-export function SettingsFooter({ index, total, onMove, onDuplicate, onDelete }: {
-  index: number;
-  total: number;
-  onMove: (dir: -1 | 1) => void;
-  onDuplicate: () => void;
-  onDelete: () => void;
-}) {
-  const [confirm, setConfirm] = useState(false);
-  const focus = useConfirmFocus(confirm);
-  if (confirm) {
-    return (
-      <div className={s.confirm} role="group" aria-label={ta.editor.deleteAsk}>
-        <span>{ta.editor.deleteAsk}</span>
-        <div className={s.inlineBtns}>
-          <button className="btn btn-danger btn-sm" type="button" onClick={() => { setConfirm(false); onDelete(); }}>{ta.admin.delete}</button>
-          <button ref={focus.cancel} className="btn btn-secondary btn-sm" type="button" onClick={() => setConfirm(false)}>{ta.editor.cancel}</button>
-        </div>
-      </div>
-    );
-  }
-  return (
-    <>
-      {/* the same as dragging the thumbnail, for keyboards and fingers */}
-      <div className={s.footMove} role="group" aria-label={ta.editor.moveSlide}>
-        <button className="btn btn-secondary btn-sm btn-icon" type="button" disabled={index === 0} aria-label={ta.editor.slideUp} title={ta.editor.slideUp} onClick={() => onMove(-1)}><ArrowIcon /></button>
-        <button className="btn btn-secondary btn-sm btn-icon" type="button" disabled={index === total - 1} aria-label={ta.editor.slideDown} title={ta.editor.slideDown} onClick={() => onMove(1)}><ArrowIcon down /></button>
-      </div>
-      <button className="btn btn-secondary btn-sm" type="button" title={ta.editor.duplicate} onClick={onDuplicate}>{ta.editor.duplicateShort}</button>
-      <button ref={focus.ask} className={`btn btn-ghost btn-sm ${s.deleteBtn}`} type="button" title={ta.editor.delete} onClick={() => setConfirm(true)}>{ta.editor.deleteShort}</button>
-    </>
   );
 }

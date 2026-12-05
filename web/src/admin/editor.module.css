@@ -46,7 +46,7 @@
 
 .panelHead { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
 .panelTitle { font-size: var(--step--1); font-weight: 700; color: var(--text-2); text-transform: uppercase; letter-spacing: 0.04em; }
-.slides { overflow-y: auto; padding: var(--space-3) var(--space-4) var(--space-5); display: grid; gap: var(--space-4); align-content: start; }
+.slides { overflow-y: auto; padding: var(--space-3) var(--space-3) var(--space-5); display: grid; gap: var(--space-4); align-content: start; }
 .slides { border-right: 1px solid var(--border); background: var(--surface); }
 .settingsBody { display: grid; gap: var(--space-6); align-content: start; }
 .rail { display: grid; justify-items: center; align-content: start; gap: var(--space-3); padding-top: var(--space-3); border-right: 1px solid var(--border); background: var(--surface); }
@@ -68,6 +68,26 @@
 .thumb[data-bad='true'] > :first-child { outline: 2px solid var(--danger); }
 .thumb[data-bad='true'][aria-current='true'] > :first-child { outline: 3px solid var(--danger); }
 .thumbFrame { width: 100%; height: 100%; }
+.thumbBox { position: relative; }
+/* the slide's own actions show on the chosen miniature, and on the one under the pointer or the keyboard */
+.thumbTools { position: absolute; top: var(--space-1); right: var(--space-1); display: flex; gap: var(--space-1); opacity: 0; transition: opacity var(--dur-fast) var(--ease-out); }
+.thumbBox[data-selected='true'] .thumbTools, .thumbBox:hover .thumbTools, .thumbBox:focus-within .thumbTools { opacity: 1; }
+.thumbTool {
+  display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: var(--surface); color: var(--text-2); cursor: pointer; box-shadow: var(--shadow-1);
+}
+.thumbTool:hover { color: var(--text); background: var(--surface-2); }
+.thumbTool[data-danger]:hover { color: var(--danger); }
+.thumbTool:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+/* always in view at the bottom of the list, however long it is */
+.slideBar {
+  position: sticky; bottom: calc(-1 * var(--space-5)); z-index: 2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2);
+  margin-bottom: calc(-1 * var(--space-5)); padding: var(--space-3) 0 var(--space-4); border-top: 1px solid var(--border); background: var(--surface);
+}
+.slideMove { grid-column: 1 / -1; display: flex; align-items: center; gap: var(--space-2); }
+.slideWhere { margin-left: auto; font-size: var(--step--1); color: var(--text-3); }
+.slideBar .deleteBtn { margin-left: 0; }
+.slideBar.confirm { grid-template-columns: 1fr; padding-inline: var(--space-3); border-radius: var(--radius-md) var(--radius-md) 0 0; }
 .thumbBad { font-size: var(--step--1); color: var(--danger); font-weight: 700; }
 
 /* centre: the real slide */

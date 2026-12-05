@@ -12,7 +12,7 @@ import { describeIssue, editorHistoryReducer, fieldError, issueId, forServer, is
 import { initHistory } from './history.ts';
 import { MediaField, MediaPicker, withPicked } from './MediaPicker.tsx';
 import { IMAGE_RADIUS } from '../../../shared/pin.ts';
-import { SettingsFooter, SettingsPanel } from './SettingsPanel.tsx';
+import { SettingsPanel } from './SettingsPanel.tsx';
 import { EditorNav } from './EditorNav.tsx';
 import { SideRail } from './SideRail.tsx';
 import { ThemePanel } from './ThemePanel.tsx';
@@ -231,6 +231,8 @@ export function Editor({ id, go }: { id: string | null; go: (page: AdminPage, re
             onSelect={(index) => dispatch({ type: 'select', index })}
             onMove={(from, to) => dispatch({ type: 'move', from, to })}
             onAdd={(card) => dispatch({ type: 'add', kind: CARDS[card].type, preset: CARDS[card].preset })}
+            onDuplicate={(index) => dispatch({ type: 'duplicate', index })}
+            onDelete={(index) => dispatch({ type: 'remove', index })}
             onFold={() => fold('slides')}
           />
         ) : (
@@ -272,17 +274,6 @@ export function Editor({ id, go }: { id: string | null; go: (page: AdminPage, re
             overlay={!inFlow}
             onWidth={(w) => updateSide({ ...sidePref, width: clampWidth(w, screen) })}
             onClose={() => updateSide({ ...sidePref, tool: null })}
-            footer={
-              sidePref.tool === 'props' && q ? (
-                <SettingsFooter
-                  index={selected}
-                  total={draft.questions.length}
-                  onMove={(dir) => dispatch({ type: 'move', from: selected, to: selected + dir })}
-                  onDuplicate={() => dispatch({ type: 'duplicate', index: selected })}
-                  onDelete={() => dispatch({ type: 'remove', index: selected })}
-                />
-              ) : undefined
-            }
           >
             {sidePref.tool === 'props' && q && (
               <SettingsPanel

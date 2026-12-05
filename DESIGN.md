@@ -137,7 +137,7 @@ Source : `design/04-assemblage.html`. Les autres thèmes redéfinissent les mêm
   réordonner, contour rouge + nombre de problèmes), au centre la vraie diapo TV dans le thème du quiz où l'on
   tape directement (✓ = bonne réponse, × au survol, « + Ajouter une réponse »), bascule TV / Téléphone,
   rail d'icônes à droite (Propriétés, Thèmes, Problèmes, Aide) ouvrant un seul panneau (2026-12-05) : Propriétés en blocs fixes
-  (type en grille de vignettes, temps/points/lecture en pastilles, pied monter/descendre/dupliquer/supprimer), Thèmes groupés
+  (type en grille de vignettes, temps/points/lecture en pastilles), Thèmes groupés
   avec la diapo courante rendue dans chaque thème ; panneau 280–480 px (≤ 35 % de l'écran), par-dessus la scène sous 1100 px, fermable.
   « + Diapo » ajoute une question quiz, le type se change ensuite.
 - Interface : clair/sombre suit le système + bouton soleil/lune mémorisé ; le thème du quiz seulement en jeu.
@@ -222,7 +222,8 @@ Source : `design/04-assemblage.html`. Les autres thèmes redéfinissent les mêm
   et fermable en entier (il reste le rail). Les aperçus sont des vignettes qui montrent déjà le rendu, pas un survol. Maquette : `design/07-assemblage-galerie.html`.
 - Galerie de types, suite (2026-12-05) : maquette 07 validée (« parfait »). Peaufinage par cas de figure (`design/08-cas-de-figure.html`) :
   panneau Propriétés toujours dans le même ordre (Question : type, temps, points, lecture → réglages du type sous son nom → média → place dans le quiz),
-  pied fixe (monter, descendre, dupliquer, supprimer) ; ce qui ne s'applique pas est dit en une ligne (« Sans points : question d'avis ») ; pastilles jusqu'à
+  actions de la diapo à gauche, toujours visibles (choix de Romain 2026-12-05, « les deux ») : icônes dupliquer / supprimer sur la vignette choisie
+  ou survolée + barre fixe sous la liste (↑ ↓ position, Dupliquer, Supprimer ; la suppression demande toujours dans cette barre) ; ce qui ne s'applique pas est dit en une ligne (« Sans points : question d'avis ») ; pastilles jusqu'à
   5 choix, au-delà menu à vignettes ; le panneau garde l'interface claire/sombre, le thème du quiz n'habille que la diapo ; thèmes groupés (Classiques, École,
   Fêtes, Soirée) en vignettes rendues avec la vraie police ; nouvelle fonction = un champ dans le bon bloc ou une icône dans le rail (ex. « Problèmes » avec
   son nombre), jamais un bouton de plus en haut ; panneau 280–480 px et ≤ 35 % de l'écran, par-dessus la scène sous 1100 px.
