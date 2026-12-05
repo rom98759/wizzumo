@@ -19,3 +19,7 @@ export function fitLevel(text: string | number, limits: readonly number[]): numb
 }
 
 export const longest = (texts: readonly string[]): number => Math.max(0, ...texts.map((x) => [...x].length));
+
+/** Above 4 tiles the answers take three rows on the TV: the question gets one step smaller to keep its room. */
+export const questionFit = (question: string, tiles: number): number =>
+  Math.min(FIT.tvQuestion.length, fitLevel(question, FIT.tvQuestion) + (tiles > 4 ? 1 : 0));

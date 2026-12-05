@@ -1,5 +1,5 @@
 import type { HostView, PublicQuestion } from '../../../../shared/protocol.ts';
-import { FIT, fitLevel, longest } from '../../ui/fit.ts';
+import { FIT, fitLevel, longest, questionFit } from '../../ui/fit.ts';
 import { TRUE_FALSE_OPTIONS } from '../../../../shared/quiz.ts';
 import { t } from '../../i18n/fr.ts';
 import { Shape, ansVars } from '../../ui/Shape.tsx';
@@ -59,7 +59,7 @@ export function Question({ view, timeLimitKey }: { view: Running; timeLimitKey: 
         place={place}
         paused={view.paused}
         muted={view.muted}
-        text={<h1 className={s.q} data-fit={q.type === 'brainstorm' && !reading ? Math.max(2, fitLevel(q.question, FIT.tvQuestion)) : fitLevel(q.question, FIT.tvQuestion)}>{q.question}</h1>}
+        text={<h1 className={s.q} data-fit={q.type === 'brainstorm' && !reading ? Math.max(2, fitLevel(q.question, FIT.tvQuestion)) : questionFit(q.question, 'options' in q ? q.options.length : 0)}>{q.question}</h1>}
         below={answers || null}
       />
       <div className={s.timer} aria-hidden={view.phase === 'reading'}>
