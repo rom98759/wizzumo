@@ -9,6 +9,7 @@ import { RemoteResults } from './RemoteResults.tsx';
 import { LivePanel } from './LivePanel.tsx';
 import { hostAction, isIdeaRound, nextLabel } from '../host/keys.ts';
 import { t } from '../i18n/fr.ts';
+import { EndConfirm } from '../ui/EndConfirm.tsx';
 import { connect, emitAck } from '../net/client.ts';
 import { createSession } from '../net/session.ts';
 import { useRoom } from '../net/useRoom.ts';
@@ -149,13 +150,7 @@ function Controls({ view, connected, socket }: { view: HostView; connected: bool
             {t.lobby.leaderboard}
           </label>
           {confirmEnd ? (
-            <div className={s.confirm} role="group" aria-label={t.remote.endAsk}>
-              <p>{t.remote.endAsk}</p>
-              <div className={s.row}>
-                <button className="btn btn-danger" type="button" onClick={() => socket.emit('host:end')}>{t.remote.endConfirm}</button>
-                <button className="btn btn-secondary" type="button" onClick={() => setConfirmEnd(false)}>{t.remote.cancel}</button>
-              </div>
-            </div>
+            <EndConfirm className={s.confirm} onCancel={() => setConfirmEnd(false)} onEnd={() => socket.emit('host:end')} />
           ) : (
             <button className="btn btn-ghost" type="button" onClick={() => setConfirmEnd(true)}>{t.remote.end}</button>
           )}
@@ -166,10 +161,7 @@ function Controls({ view, connected, socket }: { view: HostView; connected: bool
       <footer className={s.dock}>
         {view.phase === 'podium' ? (
           confirmEnd ? (
-            <div className={s.row} role="group" aria-label={t.remote.endAsk}>
-              <button className="btn btn-secondary btn-lg" type="button" onClick={() => setConfirmEnd(false)}>{t.remote.cancel}</button>
-              <button className="btn btn-danger btn-lg" type="button" onClick={() => socket.emit('host:end')}>{t.remote.endConfirm}</button>
-            </div>
+            <EndConfirm className={s.confirm} big onCancel={() => setConfirmEnd(false)} onEnd={() => socket.emit('host:end')} />
           ) : view.graded > 0 ? (
             <div className={s.dockCol}>
               <button className={`btn btn-primary ${s.next}`} type="button" disabled={!connected} onClick={() => show(stepResults(shownNow, 1, view.graded) ?? 'grid')}>

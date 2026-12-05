@@ -82,6 +82,7 @@
 @media (prefers-reduced-motion: reduce) { .chip { animation: none; } }
 .settings { display: grid; gap: 0; }
 .lobbyBar .btn { white-space: nowrap; }
+.launch { display: flex; align-items: center; gap: var(--space-3); }
 .switch { display: inline-flex; align-items: center; gap: var(--space-2); font-weight: 600; cursor: pointer; min-height: 32px; }
 .switch input { width: 24px; height: 24px; accent-color: var(--accent); margin: 0; }
 

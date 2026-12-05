@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import type { HostView, ResultsTarget } from '../../../shared/protocol.ts';
 import type { KClient } from '../net/client.ts';
 import { t } from '../i18n/fr.ts';
@@ -28,7 +27,6 @@ export function Stage({ view, socket, audible }: { view: InGame; socket: KClient
   const live = useScreenChange(screenKey(view), screenAnnouncement(view));
   // Controls stay out of the picture until the mouse moves; a paused game keeps its pill in view.
   const idle = useIdle(2500);
-  const [confirmEnd, setConfirmEnd] = useState(false);
   const hide = idle && !(view.paused && running);
   return (
     <div className={s.stage} data-idle={hide}>
@@ -69,18 +67,10 @@ export function Stage({ view, socket, audible }: { view: InGame; socket: KClient
           </button>
         )}
         {view.phase === 'podium' ? (
-          confirmEnd ? (
-            <span className={s.endAsk} role="group" aria-label={t.remote.endAsk}>
-              {t.remote.endAsk}
-              <button className="btn btn-secondary" type="button" onClick={() => setConfirmEnd(false)}>{t.lobby.cancel}</button>
-              <button className="btn btn-danger" type="button" onClick={() => socket.emit('host:end')}>{t.remote.endConfirm}</button>
-            </span>
-          ) : (
-            <button className="btn btn-secondary" type="button" onClick={() => setConfirmEnd(true)}>{t.tv.end}</button>
-          )
+          <EndGame socket={socket} text />
         ) : (
           // a paused question waits for "Reprendre": no reveal behind the pause
-          <button className="btn btn-primary btn-lg" type="button" disabled={view.paused && running} onClick={() => socket.emit('host:next', { expected: view.phase })}>{nextLabel(view.phase, isIdeaRound(view))}</button>
+          <button className="btn btn-primary btn-lg" type="button" disabled={view.paused && running} title={view.paused && running ? t.tv.resumeFirst : undefined} onClick={() => socket.emit('host:next', { expected: view.phase })}>{nextLabel(view.phase, isIdeaRound(view))}</button>
         )}
         </div>
       </div>
