@@ -73,7 +73,7 @@ export function SettingsPanel({ q, index, issues, patch, setType, image, onBoard
             <NumberField name={`questions.${index}.margin`} label={ta.editor.margin} help={ta.editor.marginHelp} value={q.margin} error={err('margin')} min={0} onChange={(v) => patch({ margin: v })} />
           </div>
         )}
-        {q.type === 'quiz' && <Check label={ta.editor.shuffleAnswers} checked={q.shuffleAnswers} onChange={(v) => patch({ shuffleAnswers: v })} />}
+        {q.type === 'quiz' && <Check label={ta.editor.shuffleAnswers} help={ta.editor.shuffleAnswersHelp} checked={q.shuffleAnswers} onChange={(v) => patch({ shuffleAnswers: v })} />}
         {q.type === 'word_cloud' && (
           <Pills label={ta.editor.maxWords} value={q.maxWords} options={[1, 2, 3] as const} format={String} onChange={(v) => patch({ maxWords: v })} />
         )}

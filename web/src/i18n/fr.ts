@@ -75,8 +75,8 @@ export const t = {
   },
   launch: {
     title: (quiz: string) => `Lancer « ${quiz} »`,
-    shuffle: 'Mélanger les questions',
-    shuffleHelp: 'Un ordre différent à chaque partie. Les diapos « Garder à sa place » restent à leur numéro.',
+    shuffle: 'Questions dans le désordre',
+    shuffleHelp: 'Un ordre différent à chaque partie. Les diapos « Ne jamais déplacer » restent à leur numéro.',
     anonymous: 'Anonyme',
     anonymousHelp: 'Pas de classement entre les questions : chacun voit seulement son résultat. Podium à la fin.',
     teams: 'En équipes',
