@@ -9,13 +9,13 @@
   --tv-h: 720px; --tv-w: 1280px;
   position: relative; isolation: isolate;
   width: 100%; height: 100%; overflow: hidden; border-radius: var(--radius-lg);
+  /* the TV keeps this room for its control bar: the slide here is exactly the screen the room sees */
+  padding-bottom: var(--tv-bar-h); box-sizing: border-box;
   background-color: var(--bg); background-image: var(--page-image); background-size: var(--page-size); background-position: var(--page-position); background-repeat: var(--page-repeat);
   color: var(--text); font: 400 var(--step-0)/1.5 var(--font);
   box-shadow: var(--shadow-1);
 }
 .screen { height: 100%; }
-/* The editor adds controls the game does not have: the question area never shrinks under its content. */
-.qScreen { grid-template-rows: auto minmax(min-content, 1fr) auto; }
 .readOnly { pointer-events: none; user-select: none; }
 .readOnly .addImage, .readOnly .remove, .readOnly .removeInline { display: none; }
 .readOnly .tick[aria-pressed='false'] { display: none; }

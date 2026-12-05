@@ -16,24 +16,17 @@ import { Shape, ansColorVars } from '../../ui/Shape.tsx';
 import s from './screens.module.css';
 
 /** What a TV can show without scrolling; the remote and the titles still use everyone. */
-const GRID_ROWS = 8;
 const LIST_MAX = 12;
 /** one line per player from here, two columns past DENSE_MAX: the whole room fits a TV, which cannot scroll */
 const ROOMY_MAX = 5;
 const DENSE_MAX = 8;
 const GROUPS_SHOWN = 8;
-/** past this, the grid's cells get smaller so every question still fits the width */
+/** past this the grid keeps readable cells and scrolls (the TV is a computer, with a mouse) */
 const MANY_QUESTIONS = 14;
 const NAMES_SHOWN = 5;
 const MARK: Record<ResultCell, string> = { right: '✓', partial: '≈', wrong: '✕', none: '–' };
 type Show = (target: ResultsTarget) => void;
 
-/** Many questions: just the number; a great many: only every fifth, so the labels never overlap. */
-function headerLabel(n: number, count: number): string {
-  if (count <= MANY_QUESTIONS) return t.results.q(n);
-  if (count <= 2 * MANY_QUESTIONS + 2) return String(n);
-  return n === 1 || n % 5 === 0 ? String(n) : '';
-}
 
 /** End of game: the whole game as a grid, or one question with what everybody answered. */
 export function Results({ quizTitle, results, onShow }: { quizTitle: string; results: GameResults; onShow: Show }) {
@@ -64,14 +57,14 @@ function Grid({ quizTitle, results, onShow }: { quizTitle: string; results: Game
                 <th /><th />
                 {cols.map(({ q, i }) => (
                   <th key={i} scope="col">
-                    <button className={s.resQ} type="button" aria-label={t.results.openQuestion(q.n ?? 0, q.title)} title={q.title} onClick={() => onShow(i)}>{headerLabel(q.n ?? 0, cols.length)}</button>
+                    <button className={s.resQ} type="button" aria-label={t.results.openQuestion(q.n ?? 0, q.title)} title={q.title} onClick={() => onShow(i)}>{cols.length > MANY_QUESTIONS ? q.n : t.results.q(q.n ?? 0)}</button>
                   </th>
                 ))}
                 <th scope="col" className={s.resPtsHead}>{t.results.points}</th>
               </tr>
             </thead>
             <tbody>
-              {players.slice(0, GRID_ROWS).map((p) => (
+              {players.map((p) => (
                 <tr key={p.id} data-first={p.rank === 1}>
                   <td className={s.resRank}>{p.rank}</td>
                   <th scope="row" className={s.resName}><Avatar emoji={p.avatar} size="sm" /> {p.name}</th>
@@ -82,12 +75,6 @@ function Grid({ quizTitle, results, onShow }: { quizTitle: string; results: Game
                   <td className={s.resPts}>{formatPoints(p.score)}</td>
                 </tr>
               ))}
-              {players.length > GRID_ROWS && (
-                <tr>
-                  <td />
-                  <td colSpan={cols.length + 2} className={s.resMoreRow}>{t.results.morePlayers(players.length - GRID_ROWS)}</td>
-                </tr>
-              )}
             </tbody>
             <tfoot>
               <tr>

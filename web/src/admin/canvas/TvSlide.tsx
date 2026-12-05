@@ -70,7 +70,7 @@ export function TvSlide(props: SlideProps) {
           {drag !== false && <Zones over={drag} />}
         </div>
       ) : (
-        <div className={`${sc.tv} ${sc.qGrid} ${c.screen} ${c.qScreen}`} data-layout={place.layout}>
+        <div className={`${sc.tv} ${sc.qGrid} ${c.screen}`} data-layout={place.layout}>
           <div className={`${sc.meta} num`}>
             <span>{t.progress(index + 1, total)}</span>
             <span>{cardName(cardOf(q))}{pointsNote}</span>

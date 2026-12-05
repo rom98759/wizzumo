@@ -380,7 +380,6 @@ export const t = {
     keys: [['←', 'précédente'], ['→', 'suivante'], ['Échap', 'vue d’ensemble']] as const,
     gridKeys: [['Espace', 'première question'], ['Échap', 'podium']] as const,
     fastestPill: 'le plus rapide',
-    morePlayers: (n: number) => `+ ${n} autre${n > 1 ? 's' : ''} joueur${n > 1 ? 's' : ''} (tout le détail sur la télécommande)`,
     players: (n: number) => `${n} joueur${n > 1 ? 's' : ''}`,
     moreNames: (n: number) => `+ ${n}`,
     opinion: { poll: 'Sondage', cloud: 'Nuage de mots', scale: 'Échelle', brainstorm: 'Remue-méninges', pin: 'Épingle d’avis' } as Record<string, string>,

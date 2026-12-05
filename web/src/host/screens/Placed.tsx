@@ -5,6 +5,8 @@ import { Media } from './Media.tsx';
 import s from './screens.module.css';
 
 const YOUTUBE_RATIO = 16 / 9;
+/** steps down the type scale a question may take to fit above its answers (screens.module.css) */
+const MAX_SHRINK = 3;
 
 /** The layout a slide's media gets, once its shape is known (auto picks top or beside from it). */
 export type Placement = { layout: MediaLayout | 'none'; ratio: number | null; onRatio: (r: number) => void };
@@ -39,6 +41,26 @@ export function Placed({ media, place, text, below, paused, muted, editing }: {
     const col = box.current?.querySelector<HTMLElement>(`.${s.textCol}`);
     if (col && !tight && col.scrollHeight > col.clientHeight + 1) setTight(true);
   });
+  // Above the answers the text only gets the room they leave: a question too tall for it steps down the type
+  // scale. Worked out again from its own size whenever the room or the text changes size (fonts loading,
+  // answers opening, typing in the editor), so a passing squeeze never leaves it small.
+  const [shrink, setShrink] = useState(0);
+  useLayoutEffect(() => {
+    const placed = box.current;
+    const room = placed?.querySelector<HTMLElement>(`:scope > .${s.text}`);
+    if (!placed || !room) return;
+    const fit = () => {
+      let n = 0;
+      placed.dataset.shrink = '0';
+      while (n < MAX_SHRINK && room.scrollHeight > room.clientHeight + 1) placed.dataset.shrink = String(++n);
+      setShrink(n);
+    };
+    fit();
+    const watch = new ResizeObserver(fit);
+    watch.observe(room);
+    for (const child of room.children) watch.observe(child);
+    return () => watch.disconnect();
+  }, [layout, text]);
   const slot = (child: ReactNode) => (
     <div className={s.slot} data-kind={media?.type} style={{ '--ratio': ratio ?? YOUTUBE_RATIO } as CSSProperties}>
       {child}
@@ -61,7 +83,7 @@ export function Placed({ media, place, text, below, paused, muted, editing }: {
     );
   }
   return (
-    <div ref={box} className={s.placed} data-layout={layout} data-kind={media?.type}>
+    <div ref={box} className={s.placed} data-layout={layout} data-kind={media?.type} data-shrink={shrink}>
       <div className={s.text}>{text}</div>
       {layout === 'top' ? shown : layout === 'full' ? shown : null}
       {below && <div className={s.below}>{below}</div>}

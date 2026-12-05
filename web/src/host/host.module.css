@@ -105,7 +105,7 @@
 /* a full-screen media runs behind the control bar too: its controls get solid backgrounds */
 .stage:has([data-layout='full']) .stageBar :global(.btn-ghost), .stage:has([data-layout='full']) .keysHint { background: var(--surface); }
 .stage:has([data-layout='full']) .keysHint { padding: var(--space-1) var(--space-3); border-radius: var(--radius-md); }
-.stageBar { position: relative; z-index: 1; display: flex; align-items: center; gap: var(--space-4); padding: 0 var(--space-8) var(--space-7); }
+.stageBar { position: relative; z-index: 1; height: var(--tv-bar-h); box-sizing: border-box; display: flex; align-items: center; gap: var(--space-4); padding: 0 var(--space-8) var(--space-7); }
 .fading { flex: 1; display: flex; justify-content: flex-end; align-items: center; gap: var(--space-4); transition: opacity var(--dur-base) var(--ease-out); }
 /* hidden while the mouse rests, but back as soon as a control gets the keyboard focus */
 .fading > * { transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out); }

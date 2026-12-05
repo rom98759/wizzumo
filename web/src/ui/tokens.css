@@ -43,6 +43,8 @@
 
   --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px;
   --space-6: 32px; --space-7: 48px; --space-8: 64px; --space-9: 96px;
+  /* the TV's control bar (a 64px button and space-7 under it): the editor keeps the same room so its slide is the TV's */
+  --tv-bar-h: 112px;
   --radius-sm: 4px; --radius-md: 8px; --radius-lg: 12px; --radius-pill: 999px;
   --shadow-1: 0 1px 2px oklch(0.3 0.03 60 / 0.08), 0 2px 8px oklch(0.3 0.03 60 / 0.06);
   --dur-fast: 120ms; --dur-base: 220ms;
