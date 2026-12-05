@@ -6,7 +6,7 @@ import { api } from '../net/api.ts';
 import type { AdminPage } from '../router.ts';
 import { ModeToggle } from '../ui/ModeToggle.tsx';
 import { useThemeStyles } from '../ui/useTheme.ts';
-import { describeIssue, editorHistoryReducer, fieldError, issueId, forServer, isBlankSlide, issuesBySlide, newQuestion, visibleIssues, type Draft, type EditorAction } from './editor.ts';
+import { describeIssue, editorHistoryReducer, fieldError, issueId, forServer, isBlankSlide, issuesBySlide, newQuestion, playState, visibleIssues, type Draft, type EditorAction } from './editor.ts';
 import { initHistory } from './history.ts';
 import { MediaField, MediaPicker, withPicked } from './MediaPicker.tsx';
 import { IMAGE_RADIUS } from '../../../shared/pin.ts';
@@ -159,7 +159,7 @@ export function Editor({ id, go }: { id: string | null; go: (page: AdminPage, re
     );
   }
 
-  const playable = save.savedId !== null && save.status !== 'pending' && save.status !== 'saving' && save.status !== 'conflict' && savable;
+  const play = playState(save.savedId, save.status, savable);
   const slideIssues = shown.filter((i) => describeIssue(i, draft.questions).slide === selected && TEXT_FIELD.test(i.path));
   const panelOpen = sidePref.tool !== null && (sidePref.tool !== 'props' || !!q);
   const inFlow = panelOpen && !overlays(screen);
@@ -200,16 +200,17 @@ export function Editor({ id, go }: { id: string | null; go: (page: AdminPage, re
                 <ArrowIcon flip />
               </button>
             </div>
-            <div className={s.seg} role="group" aria-label={t.editor.preview}>
+            <div className={s.seg} role="group" aria-label={t.editor.viewAs}>
               <button type="button" aria-pressed={view === 'tv'} onClick={() => setView('tv')}>{t.editor.tv}</button>
               <button type="button" aria-pressed={view === 'phone'} onClick={() => setView('phone')}>{t.editor.phone}</button>
             </div>
             <ModeToggle />
             <button className="btn btn-secondary btn-sm" type="button" title={t.editor.previewAllHelp} disabled={draft.questions.length === 0} onClick={() => setPreviewing(true)}>{t.editor.previewAll}</button>
-            {playable ? (
-              <button className="btn btn-primary btn-sm" type="button" onClick={() => setLaunching(true)}>{t.admin.play}</button>
+            {play === 'wait' ? (
+              <button className="btn btn-primary btn-sm" type="button" disabled title={t.editor.playWait}>{t.admin.play}</button>
             ) : (
-              <button className="btn btn-primary btn-sm" type="button" disabled title={t.editor.playLater}>{t.admin.play}</button>
+              // an incomplete quiz: « Jouer » shows what is missing instead of doing nothing
+              <button className="btn btn-primary btn-sm" type="button" onClick={() => (play === 'play' ? setLaunching(true) : openTool('issues'))}>{t.admin.play}</button>
             )}
           </div>
         </header>
@@ -306,9 +307,11 @@ export function Editor({ id, go }: { id: string | null; go: (page: AdminPage, re
               <ThemePanel q={q} index={selected} total={draft.questions.length} theme={draft.theme} width={panelWidth} onTheme={(value) => dispatch({ type: 'theme', value })} />
             )}
             {sidePref.tool === 'issues' &&
-              (issues.length === 0 || pristine ? (
+              (issues.length === 0 ? (
                 <p className={side.empty}>{t.editor.noIssues}</p>
               ) : (
+                <>
+                <p className={side.empty}>{t.editor.fixToPlay}</p>
                 <ul className={side.issueList}>
                   {issues.map((issue) => {
                     const where = describeIssue(issue, draft.questions);
@@ -322,6 +325,7 @@ export function Editor({ id, go }: { id: string | null; go: (page: AdminPage, re
                     );
                   })}
                 </ul>
+                </>
               ))}
             {sidePref.tool === 'help' && (
               <ul className={side.shortcuts}>

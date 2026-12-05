@@ -239,3 +239,11 @@ export function editorHistoryReducer(h: History<EditorState>, a: HistoryAction):
 
 /** Id of the visible message of a field, for aria-describedby. */
 export const issueId = (path: string) => `issue-${path.replace(/\./g, '-')}`;
+
+export type PlayState = 'play' | 'fix' | 'wait';
+/** What « Jouer » does: open the problems while the quiz cannot be saved, wait for a pending save, else launch. */
+export function playState(savedId: string | null, status: string, savable: boolean): PlayState {
+  if (!savable) return 'fix';
+  if (savedId === null || status === 'pending' || status === 'saving' || status === 'conflict') return 'wait';
+  return 'play';
+}

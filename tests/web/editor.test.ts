@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Question, QuestionType } from '../../shared/quiz.ts';
 import { validateQuiz } from '../../shared/validation.ts';
-import { changeType, describeIssue, editorHistoryReducer, editorReducer, fieldError, forServer, isBlankSlide, issuesBySlide, newQuestion, undoKey, visibleIssues, type Draft, type EditorState } from '../../web/src/admin/editor.ts';
+import { changeType, describeIssue, playState, editorHistoryReducer, editorReducer, fieldError, forServer, isBlankSlide, issuesBySlide, newQuestion, undoKey, visibleIssues, type Draft, type EditorState } from '../../web/src/admin/editor.ts';
 import { initHistory } from '../../web/src/admin/history.ts';
 
 const TYPES: QuestionType[] = ['quiz', 'true_false', 'poll', 'content', 'slider', 'open', 'order'];
@@ -166,4 +166,14 @@ test('undo brings back the change and the slide it was made on', () => {
   h = editorHistoryReducer(h, { type: 'undo' });
   assert.equal(h.present.selected, 1);
   assert.equal((h.present.draft.questions[1] as { question: string }).question, 'Q ?');
+});
+
+test('« Jouer » leads to the problems while the quiz is incomplete, waits for the save, then plays', () => {
+  assert.equal(playState(null, 'invalid', false), 'fix');
+  assert.equal(playState('q1', 'saved', false), 'fix');
+  assert.equal(playState(null, 'pending', true), 'wait');
+  assert.equal(playState('q1', 'saving', true), 'wait');
+  assert.equal(playState('q1', 'conflict', true), 'wait');
+  assert.equal(playState('q1', 'saved', true), 'play');
+  assert.equal(playState('q1', 'offline', true), 'play');
 });

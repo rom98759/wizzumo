@@ -21,7 +21,7 @@ export function MediaField({ media, name, startError, onChange }: { media: Media
   const [open, setOpen] = useState(false);
   return (
     <div className={s.field}>
-      <span className={s.label}>{t.editor.image}{media && ` · ${t.media.kinds[media.type]}`}</span>
+      {media && <span className={s.label}>{t.media.kinds[media.type]}</span>}
       {media && <MediaThumb media={media} className={s.preview} controls />}
       <div className={s.inlineBtns}>
         <button className="btn btn-secondary btn-sm" type="button" onClick={() => setOpen(true)}>{media ? t.media.change : t.media.choose}</button>

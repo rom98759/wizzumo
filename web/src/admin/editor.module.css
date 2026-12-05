@@ -84,6 +84,7 @@
 .blockTitle { font-size: var(--step--1); font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.06em; }
 .confirm { flex: 1; display: grid; gap: var(--space-2); padding: var(--space-3); background: var(--danger-soft); border-radius: var(--radius-md); }
 .deleteBtn { margin-left: auto; color: var(--danger); }
+.footMove { display: flex; gap: var(--space-2); }
 
 /* media */
 .preview { width: 100%; max-height: 10rem; object-fit: contain; border-radius: var(--radius-md); background: var(--surface-2); }
@@ -149,13 +150,13 @@ textarea.input { resize: vertical; }
 }
 
 /* full-screen preview: the real TV screens, one after the other */
-.preview {
+.previewDialog {
   width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: var(--space-4);
   border: 0; background: var(--bg); color: var(--text);
   display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: var(--space-4);
 }
-.preview:not([open]) { display: none; }
-.preview::backdrop { background: var(--bg); }
+.previewDialog:not([open]) { display: none; }
+.previewDialog::backdrop { background: var(--bg); }
 .previewStage { min-height: 0; min-width: 0; display: grid; }
 .previewTv > * { height: 100%; }
 .previewBar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-3); }

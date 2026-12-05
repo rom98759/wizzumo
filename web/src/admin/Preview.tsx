@@ -31,7 +31,7 @@ export function Preview({ quiz, start, onClose }: { quiz: Pick<Quiz, 'title' | '
   };
   const kind = step ? (step.view.phase === 'reveal' ? t.editor.previewKinds.reveal : step.view.phase === 'content' ? t.editor.previewKinds.content : t.editor.previewKinds.question) : '';
   return (
-    <dialog ref={dialog} className={s.preview} aria-label={t.editor.previewTitle(quiz.title)} onKeyDown={onKey} onClose={() => onClose(step?.slide ?? start)}>
+    <dialog ref={dialog} className={s.previewDialog} aria-label={t.editor.previewTitle(quiz.title)} onKeyDown={onKey} onClose={() => onClose(step?.slide ?? start)}>
       <div className={s.previewStage} data-theme={quiz.theme}>
         {step && themeReady && (
           <Scaled w={1280} h={720}>

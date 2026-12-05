@@ -164,7 +164,7 @@ export function SettingsFooter({ index, total, onMove, onDuplicate, onDelete }: 
   return (
     <>
       {/* the same as dragging the thumbnail, for keyboards and fingers */}
-      <div className={s.inlineBtns} role="group" aria-label={t.editor.moveSlide}>
+      <div className={s.footMove} role="group" aria-label={t.editor.moveSlide}>
         <button className="btn btn-secondary btn-sm btn-icon" type="button" disabled={index === 0} aria-label={t.editor.slideUp} title={t.editor.slideUp} onClick={() => onMove(-1)}><ArrowIcon /></button>
         <button className="btn btn-secondary btn-sm btn-icon" type="button" disabled={index === total - 1} aria-label={t.editor.slideDown} title={t.editor.slideDown} onClick={() => onMove(1)}><ArrowIcon down /></button>
       </div>
