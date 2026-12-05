@@ -108,9 +108,12 @@
 .stageBar { position: relative; z-index: 1; display: flex; align-items: center; gap: var(--space-4); padding: 0 var(--space-8) var(--space-7); }
 .fading { flex: 1; display: flex; justify-content: flex-end; align-items: center; gap: var(--space-4); transition: opacity var(--dur-base) var(--ease-out); }
 /* hidden while the mouse rests, but back as soon as a control gets the keyboard focus */
-.fading[data-hidden='true']:not(:focus-within) { opacity: 0; }
+.fading > * { transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out); }
+/* at rest only « Suivant » stays, small and faint: the host still knows where to click, the slide stays clear */
+.fading[data-hidden='true']:not(:focus-within) > :not(.keep) { opacity: 0; pointer-events: none; }
+.fading[data-hidden='true']:not(:focus-within) > .keep { opacity: 0.6; transform: scale(0.8); transform-origin: right center; }
 .stage[data-idle='true'] { cursor: none; }
-@media (prefers-reduced-motion: reduce) { .fading { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .fading, .fading > * { transition: none; } }
 .keysHint { margin-right: auto; display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); color: var(--text-2); font-size: var(--step--1); }
 .keysHint kbd {
   display: inline-block; min-width: 1.8em; padding: 0 var(--space-2); border-radius: var(--radius-sm); text-align: center;

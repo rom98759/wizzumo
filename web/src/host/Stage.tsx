@@ -47,7 +47,7 @@ export function Stage({ view, socket, audible }: { view: InGame; socket: KClient
         {view.phase !== 'podium' && <EndGame socket={socket} />}
         {view.paused && running && <Paused />}
         {view.autoNext && <NextIn next={view.autoNext} screen={`${view.phase}-${key}`} />}
-        {/* sound and full screen stay at hand; the game controls fade out while the mouse rests */}
+        {/* sound and full screen stay at hand; while the mouse rests the game controls fade, « Suivant » only shrinks */}
         <div className={s.fading} data-hidden={hide}>
         {!(view.paused && running) && (
           <p className={s.keysHint} aria-hidden="true">
@@ -70,7 +70,7 @@ export function Stage({ view, socket, audible }: { view: InGame; socket: KClient
           <EndGame socket={socket} text />
         ) : (
           // a paused question waits for "Reprendre": no reveal behind the pause
-          <button className="btn btn-primary btn-lg" type="button" disabled={view.paused && running} title={view.paused && running ? t.tv.resumeFirst : undefined} onClick={() => socket.emit('host:next', { expected: view.phase })}>{nextLabel(view.phase, isIdeaRound(view))}</button>
+          <button className={`btn btn-primary btn-lg ${s.keep}`} type="button" disabled={view.paused && running} title={view.paused && running ? t.tv.resumeFirst : undefined} onClick={() => socket.emit('host:next', { expected: view.phase })}>{nextLabel(view.phase, isIdeaRound(view))}</button>
         )}
         </div>
       </div>
