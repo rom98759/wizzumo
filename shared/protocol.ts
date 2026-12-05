@@ -203,6 +203,8 @@ export type ClientToServer = {
   'host:end': () => void;
   'player:join': (p: { code: string; name: string; avatar: string; color: string }, ack: Ack<{ playerId: string; token: string }>) => void;
   'player:attach': (p: { code: string; playerId: string; token: string }, ack: Ack<Empty>) => void;
+  /** In the lobby the seat is freed; once the game has started the player keeps their score, shown as gone. */
+  'player:leave': (p: Empty, ack: Ack<Empty>) => void;
   'player:team:create': (p: { name: string }, ack: Ack<{ teamId: string }>) => void;
   'player:profile': (p: { avatar?: string; color?: string }, ack: Ack<Empty>) => void;
   'player:team:join': (p: { teamId: string }) => void;

@@ -466,6 +466,15 @@ export function attachSockets(io: IO, deps: SocketDeps): { closeAll(): void; end
       return r.ok ? OK : fail(r.error);
     });
 
+    on('player:leave', () => {
+      const ctx = playing(socket);
+      if (!ctx) return fail('role');
+      const { room, playerId } = ctx;
+      release(socket);
+      if (room.game.phase === 'lobby') room.game.kick(playerId);
+      return OK;
+    });
+
     on('player:react', (p) => {
       const ctx = playing(socket);
       if (!ctx) return fail('role');

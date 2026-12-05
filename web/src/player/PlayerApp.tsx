@@ -19,6 +19,7 @@ import { screenAnnouncement, screenKey } from '../ui/screen.ts';
 import { useScreenChange } from '../ui/useScreenChange.ts';
 import { useOnline } from '../ui/useOnline.ts';
 import { Closed, Status } from './Status.tsx';
+import { LeaveContext } from './leave.ts';
 import { revealDelayFor } from '../host/reveal.ts';
 
 const session = createSession(sessionStorage);
@@ -36,6 +37,7 @@ export default function PlayerApp({ initialCode }: { initialCode: string | null 
     void emitAck(socket, 'player:attach', { code, playerId: saved.playerId, token: saved.token }).then((r) => {
       if (r.ok || r.error === 'timeout') return;
       session.clearPlayer(code);
+      setNotice(t.join.resumeFailed);
       setCode(null);
     });
   }, [code, socket]);
@@ -73,15 +75,21 @@ export default function PlayerApp({ initialCode }: { initialCode: string | null 
     );
   }
 
-  return <InGame view={room.view} socket={socket} connected={room.connected && online} onLeave={leave} />;
+  const quit = () => {
+    // the answer does not matter: the seat is given up here either way
+    void emitAck(socket, 'player:leave', {});
+    leave();
+  };
+  return <InGame view={room.view} socket={socket} connected={room.connected && online} onLeave={leave} onQuit={quit} />;
 }
 
-function InGame({ view, socket, connected, onLeave }: { view: PlayerView; socket: ReturnType<typeof connect>; connected: boolean; onLeave: () => void }) {
+function InGame({ view, socket, connected, onLeave, onQuit }: { view: PlayerView; socket: ReturnType<typeof connect>; connected: boolean; onLeave: () => void; onQuit: () => void }) {
   const live = useScreenChange(screenKey(view), screenAnnouncement(view));
   // never while choosing an answer: a stray tap must not cost a question
-  const react = view.reactions && !view.paused && !(view.phase === 'answering' && !view.answered);
+  const choosing = view.phase === 'answering' && !view.answered;
+  const react = view.reactions && !view.paused && !choosing;
   return (
-    <>
+    <LeaveContext.Provider value={choosing || view.phase === 'podium' ? null : onQuit}>
       {/* same element either way: the screen is not rebuilt when the row comes and goes */}
       <div className={react ? s.withReactions : undefined}>
         <PlayerScreen view={view} socket={socket} onLeave={onLeave} />
@@ -89,7 +97,7 @@ function InGame({ view, socket, connected, onLeave }: { view: PlayerView; socket
       {react && <Reactions socket={socket} />}
       <p className="sr-only" role="status">{live}</p>
       {!connected && <p className={s.banner} role="status">{t.reconnecting}</p>}
-    </>
+    </LeaveContext.Provider>
   );
 }
 

@@ -503,3 +503,32 @@ test('a player redraws their avatar in the lobby; junk, floods and non-players a
   assert.equal((await call(host, 'host:avatar:reset', { playerId: 'nope' })).ok, false);
   void created;
 });
+
+test('a player who leaves the lobby frees their seat and can no longer act', async (t) => {
+  const b = await boot();
+  t.after(b.close);
+  const { host, player, created, joined } = await hostWithPlayer(b);
+  assert.equal((await call(player, 'player:leave')).ok, true);
+  await until(() => host.views.findLast((v) => 'players' in v && v.players.length === 0));
+  assert.deepEqual(await call(player, 'player:team:create', { name: 'X' }), { ok: false, error: 'role' });
+  const again = await b.client();
+  assert.equal((await call(again, 'player:attach', { code: created.code, playerId: joined.playerId, token: joined.token })).ok, false);
+});
+
+test('a player who leaves during the game keeps their score on the board, shown as gone', async (t) => {
+  const b = await boot();
+  t.after(b.close);
+  const { host, player } = await hostWithPlayer(b);
+  host.emit('host:next', { expected: 'lobby' });
+  await viewIn(player, 'answering');
+  assert.equal((await call(player, 'player:leave')).ok, true);
+  const v = await until(() => host.views.findLast((x) => 'players' in x && x.players[0]?.connected === false));
+  assert.equal((v as HostView).players.length, 1);
+});
+
+test('leaving without being a player is refused', async (t) => {
+  const b = await boot();
+  t.after(b.close);
+  const stranger = await b.client();
+  assert.deepEqual(await call(stranger, 'player:leave'), { ok: false, error: 'role' });
+});

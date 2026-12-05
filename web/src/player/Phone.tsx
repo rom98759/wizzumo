@@ -1,8 +1,9 @@
-import type { ReactNode } from 'react';
+import { useContext, useState, type ReactNode } from 'react';
 import type { PlayerEntry, Progress } from '../../../shared/protocol.ts';
 import { formatPoints } from '../i18n/format.ts';
 import { t } from '../i18n/fr.ts';
 import { Avatar } from '../ui/Avatar.tsx';
+import { LeaveContext } from './leave.ts';
 import s from './player.module.css';
 
 const RING = 2 * Math.PI * 19;
@@ -35,12 +36,32 @@ export function Phone({ progress, right, me, game = false, children }: { progres
         </div>
       )}
       {children}
-      {me && (
-        <footer className={`${s.foot} num`}>
-          <span className={s.me}><Avatar emoji={me.avatar} size="sm" color={me.color} />{me.name}</span>
-          <span>{t.pts(formatPoints(me.score))}</span>
-        </footer>
-      )}
+      {me && <Footer me={me} />}
     </main>
+  );
+}
+
+function Footer({ me }: { me: PlayerEntry }) {
+  const leave = useContext(LeaveContext);
+  const [asking, setAsking] = useState(false);
+  if (leave && asking) {
+    return (
+      <footer className={s.foot} role="group" aria-label={t.leave.ask}>
+        <span>{t.leave.ask}</span>
+        <span className={s.footBtns}>
+          <button className="btn btn-secondary btn-sm" type="button" onClick={() => setAsking(false)}>{t.leave.stay}</button>
+          <button className="btn btn-danger btn-sm" type="button" onClick={leave}>{t.leave.confirm}</button>
+        </span>
+      </footer>
+    );
+  }
+  return (
+    <footer className={`${s.foot} num`}>
+      <span className={s.me}><Avatar emoji={me.avatar} size="sm" color={me.color} />{me.name}</span>
+      <span className={s.footBtns}>
+        {t.pts(formatPoints(me.score))}
+        {leave && <button className="btn btn-ghost btn-sm" type="button" onClick={() => setAsking(true)}>{t.leave.button}</button>}
+      </span>
+    </footer>
   );
 }
