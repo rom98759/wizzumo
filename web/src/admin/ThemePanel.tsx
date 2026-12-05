@@ -1,6 +1,7 @@
 import type { Question } from '../../../shared/quiz.ts';
 import type { ThemeId } from '../../../shared/themes.ts';
 import { t } from '../i18n/fr.ts';
+import { ta } from '../i18n/frAdmin.ts';
 import { useAllThemeStyles } from '../ui/useTheme.ts';
 import { Scaled } from './canvas/Scaled.tsx';
 import { TvSlide } from './canvas/TvSlide.tsx';
@@ -27,8 +28,8 @@ export function ThemePanel({ q, index, total, theme, width, onTheme }: {
   return (
     <div className={s.themes}>
       {THEME_GROUPS.map((g) => (
-        <section key={g.id} className={s.group} aria-label={t.editor.themeGroups[g.id]}>
-          <h3 className={s.groupTitle}>{t.editor.themeGroups[g.id]}</h3>
+        <section key={g.id} className={s.group} aria-label={ta.editor.themeGroups[g.id]}>
+          <h3 className={s.groupTitle}>{ta.editor.themeGroups[g.id]}</h3>
           <div className={s.cards} style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
             {g.themes.map((id) => (
               <button key={id} type="button" className={s.card} aria-pressed={id === theme} onClick={() => onTheme(id)}>
@@ -41,7 +42,7 @@ export function ThemePanel({ q, index, total, theme, width, onTheme }: {
                     </Scaled>
                   )}
                 </span>
-                <span className={s.name}>{t.editor.themeCard[id] ?? t.themes[id]}</span>
+                <span className={s.name}>{ta.editor.themeCard[id] ?? t.themes[id]}</span>
               </button>
             ))}
           </div>

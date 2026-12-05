@@ -2,6 +2,7 @@ import { useEffect, useMemo, useReducer, useState } from 'react';
 import type { ValidationIssue } from '../../../shared/validation.ts';
 import { LIMITS, validateQuiz } from '../../../shared/validation.ts';
 import { t } from '../i18n/fr.ts';
+import { ta } from '../i18n/frAdmin.ts';
 import { cards } from '../i18n/editorCards.ts';
 import { api } from '../net/api.ts';
 import type { AdminPage } from '../router.ts';
@@ -145,7 +146,7 @@ export function Editor({ id, go }: { id: string | null; go: (page: AdminPage, re
     return (
       <main className={s.state}>
         {back}
-        {load.kind === 'loading' ? <p className={s.help}>{t.loading}</p> : <p className={s.alert} role="alert">{t.editor.loadFailed}</p>}
+        {load.kind === 'loading' ? <p className={s.help}>{t.loading}</p> : <p className={s.alert} role="alert">{ta.editor.loadFailed}</p>}
       </main>
     );
   }
@@ -164,8 +165,8 @@ export function Editor({ id, go }: { id: string | null; go: (page: AdminPage, re
           <input
             className={s.titleInput}
             name="title"
-            aria-label={t.editor.quizTitle}
-            placeholder={t.editor.quizTitlePlaceholder}
+            aria-label={ta.editor.quizTitle}
+            placeholder={ta.editor.quizTitlePlaceholder}
             value={draft.title}
             maxLength={LIMITS.title}
             aria-invalid={!!titleError}
@@ -174,49 +175,49 @@ export function Editor({ id, go }: { id: string | null; go: (page: AdminPage, re
           />
           {/* near the limit the field stops taking letters: say why */}
           {draft.title.length >= LIMITS.title - 10 && (
-            <span className={`${s.titleCount} num`} aria-live="polite" data-full={draft.title.length >= LIMITS.title}>{t.editor.titleCount(draft.title.length, LIMITS.title)}</span>
+            <span className={`${s.titleCount} num`} aria-live="polite" data-full={draft.title.length >= LIMITS.title}>{ta.editor.titleCount(draft.title.length, LIMITS.title)}</span>
           )}
           <p className={s.saveStatus} data-status={save.status} role="status">
-            {t.editor.status[save.status]}
+            {ta.editor.status[save.status]}
             {(save.status === 'error' || save.status === 'offline') && (
-              <button className="btn btn-secondary btn-sm" type="button" onClick={save.retry}>{t.editor.retry}</button>
+              <button className="btn btn-secondary btn-sm" type="button" onClick={save.retry}>{ta.editor.retry}</button>
             )}
           </p>
           <div className={s.topTools}>
-            <div className={s.history} role="group" aria-label={t.editor.history}>
-              <button className="btn btn-ghost btn-sm btn-icon" type="button" disabled={history.past.length === 0} aria-label={t.editor.undo} title={t.editor.undo} onClick={() => send({ type: 'undo' })}>
+            <div className={s.history} role="group" aria-label={ta.editor.history}>
+              <button className="btn btn-ghost btn-sm btn-icon" type="button" disabled={history.past.length === 0} aria-label={ta.editor.undo} title={ta.editor.undo} onClick={() => send({ type: 'undo' })}>
                 <ArrowIcon />
               </button>
-              <button className="btn btn-ghost btn-sm btn-icon" type="button" disabled={history.future.length === 0} aria-label={t.editor.redo} title={t.editor.redo} onClick={() => send({ type: 'redo' })}>
+              <button className="btn btn-ghost btn-sm btn-icon" type="button" disabled={history.future.length === 0} aria-label={ta.editor.redo} title={ta.editor.redo} onClick={() => send({ type: 'redo' })}>
                 <ArrowIcon flip />
               </button>
             </div>
-            <div className={s.seg} role="group" aria-label={t.editor.viewAs}>
-              <button type="button" aria-pressed={view === 'tv'} onClick={() => setView('tv')}>{t.editor.tv}</button>
-              <button type="button" aria-pressed={view === 'phone'} onClick={() => setView('phone')}>{t.editor.phone}</button>
+            <div className={s.seg} role="group" aria-label={ta.editor.viewAs}>
+              <button type="button" aria-pressed={view === 'tv'} onClick={() => setView('tv')}>{ta.editor.tv}</button>
+              <button type="button" aria-pressed={view === 'phone'} onClick={() => setView('phone')}>{ta.editor.phone}</button>
             </div>
             <ModeToggle />
-            <button className="btn btn-secondary btn-sm" type="button" title={t.editor.previewAllHelp} disabled={draft.questions.length === 0} onClick={() => setPreviewing(true)}>{t.editor.previewAll}</button>
+            <button className="btn btn-secondary btn-sm" type="button" title={ta.editor.previewAllHelp} disabled={draft.questions.length === 0} onClick={() => setPreviewing(true)}>{ta.editor.previewAll}</button>
             {play === 'wait' ? (
-              <button className="btn btn-primary btn-sm" type="button" disabled title={t.editor.playWait}>{t.admin.play}</button>
+              <button className="btn btn-primary btn-sm" type="button" disabled title={ta.editor.playWait}>{ta.admin.play}</button>
             ) : (
               // an incomplete quiz: « Jouer » shows what is missing instead of doing nothing
-              <button className="btn btn-primary btn-sm" type="button" onClick={() => (play === 'play' ? setLaunching(true) : openTool('issues'))}>{t.admin.play}</button>
+              <button className="btn btn-primary btn-sm" type="button" onClick={() => (play === 'play' ? setLaunching(true) : openTool('issues'))}>{ta.admin.play}</button>
             )}
           </div>
         </header>
         {save.conflict && (
           <div className={s.restore} role="alert">
-            <span>{t.editor.conflict}</span>
-            <button className="btn btn-primary btn-sm" type="button" onClick={() => { const theirs = save.conflict!.draft; save.takeTheirs(); send({ type: 'reset', draft: theirs }); setLoaded(theirs); }}>{t.editor.takeTheirs}</button>
-            <button className="btn btn-secondary btn-sm" type="button" onClick={save.keepMine}>{t.editor.keepMine}</button>
+            <span>{ta.editor.conflict}</span>
+            <button className="btn btn-primary btn-sm" type="button" onClick={() => { const theirs = save.conflict!.draft; save.takeTheirs(); send({ type: 'reset', draft: theirs }); setLoaded(theirs); }}>{ta.editor.takeTheirs}</button>
+            <button className="btn btn-secondary btn-sm" type="button" onClick={save.keepMine}>{ta.editor.keepMine}</button>
           </div>
         )}
         {restore && (
           <div className={s.restore} role="alert">
-            <span>{t.editor.restoreAsk(new Date(restore.savedAt).toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' }))}</span>
-            <button className="btn btn-primary btn-sm" type="button" onClick={() => { dispatch({ type: 'load', draft: restore.draft }); setRestore(null); }}>{t.editor.restore}</button>
-            <button className="btn btn-ghost btn-sm" type="button" onClick={() => { save.dropLocal(); setRestore(null); }}>{t.editor.discard}</button>
+            <span>{ta.editor.restoreAsk(new Date(restore.savedAt).toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' }))}</span>
+            <button className="btn btn-primary btn-sm" type="button" onClick={() => { dispatch({ type: 'load', draft: restore.draft }); setRestore(null); }}>{ta.editor.restore}</button>
+            <button className="btn btn-ghost btn-sm" type="button" onClick={() => { save.dropLocal(); setRestore(null); }}>{ta.editor.discard}</button>
           </div>
         )}
       </div>
@@ -234,7 +235,7 @@ export function Editor({ id, go }: { id: string | null; go: (page: AdminPage, re
           />
         ) : (
           <div className={s.rail}>
-            <FoldButton side="left" open={false} label={t.editor.unfoldSlides} onClick={() => fold('slides')} />
+            <FoldButton side="left" open={false} label={ta.editor.unfoldSlides} onClick={() => fold('slides')} />
             <span className={`${s.railText} num`}>{selected + 1} / {draft.questions.length}</span>
           </div>
         )}
@@ -261,12 +262,12 @@ export function Editor({ id, go }: { id: string | null; go: (page: AdminPage, re
               ))}
             </ul>
           ) : (
-            <p className={s.stageHint}>{q && isBlankSlide(q) && saving !== draft ? t.editor.blankSlide : view === 'tv' ? (q && cards.tvHint[cardOf(q)]) ?? t.editor.tvHint[q?.type ?? 'quiz'] : t.editor.phoneHint}</p>
+            <p className={s.stageHint}>{q && isBlankSlide(q) && saving !== draft ? ta.editor.blankSlide : view === 'tv' ? (q && cards.tvHint[cardOf(q)]) ?? ta.editor.tvHint[q?.type ?? 'quiz'] : ta.editor.phoneHint}</p>
           )}
         </main>
         {panelOpen && sidePref.tool && (
           <SidePanel
-            title={t.editor.panelTitles[sidePref.tool]}
+            title={ta.editor.panelTitles[sidePref.tool]}
             width={panelWidth}
             overlay={!inFlow}
             onWidth={(w) => updateSide({ ...sidePref, width: clampWidth(w, screen) })}
@@ -299,17 +300,17 @@ export function Editor({ id, go }: { id: string | null; go: (page: AdminPage, re
             )}
             {sidePref.tool === 'issues' &&
               (issues.length === 0 ? (
-                <p className={side.empty}>{t.editor.noIssues}</p>
+                <p className={side.empty}>{ta.editor.noIssues}</p>
               ) : (
                 <>
-                <p className={side.empty}>{t.editor.fixToPlay}</p>
+                <p className={side.empty}>{ta.editor.fixToPlay}</p>
                 <ul className={side.issueList}>
                   {issues.map((issue) => {
                     const where = describeIssue(issue, draft.questions);
                     return (
                       <li key={issue.path}>
                         <button type="button" onClick={() => goTo(issue)}>
-                          <span className={side.issueWhere}>{where.slide === null ? t.editor.wholeQuiz : t.editor.slideN(where.slide + 1)} · {where.field}</span>
+                          <span className={side.issueWhere}>{where.slide === null ? ta.editor.wholeQuiz : ta.editor.slideN(where.slide + 1)} · {where.field}</span>
                           <span>{issue.message}</span>
                         </button>
                       </li>
@@ -320,7 +321,7 @@ export function Editor({ id, go }: { id: string | null; go: (page: AdminPage, re
               ))}
             {sidePref.tool === 'help' && (
               <ul className={side.shortcuts}>
-                {t.editor.shortcuts.map(([keys, what]) => (
+                {ta.editor.shortcuts.map(([keys, what]) => (
                   <li key={keys}>
                     <kbd>{keys}</kbd>
                     <span>{what}</span>

@@ -1,20 +1,21 @@
 import type { ValidationIssue } from '../../../shared/validation.ts';
 import { LIMITS } from '../../../shared/validation.ts';
 import { t } from '../i18n/fr.ts';
+import { ta } from '../i18n/frAdmin.ts';
 import type { HistoryEntry } from '../net/api.ts';
 
 /** "Question 3 : message" — the author fixes problems by slide, never by JSON path. */
 export function issueLines(issues: ValidationIssue[]): string[] {
   return issues.map(({ path, message }) => {
     const slide = /^questions\.(\d+)/.exec(path);
-    if (slide) return `${t.admin.questionN(Number(slide[1]) + 1)} : ${message}`;
-    if (path === 'title') return `${t.admin.titleLabel} : ${message}`;
+    if (slide) return `${ta.admin.questionN(Number(slide[1]) + 1)} : ${message}`;
+    if (path === 'title') return `${ta.admin.titleLabel} : ${message}`;
     return message;
   });
 }
 
 export function copyTitle(title: string): string {
-  const suffix = ` ${t.admin.copySuffix}`;
+  const suffix = ` ${ta.admin.copySuffix}`;
   return title.slice(0, LIMITS.title - suffix.length).trimEnd() + suffix;
 }
 
@@ -26,10 +27,10 @@ export function imageUrl(input: string): string | null {
 }
 
 export function uploadError(status: number): string {
-  if (status === 413) return t.media.tooBig;
-  if (status === 400) return t.media.badType;
+  if (status === 413) return ta.media.tooBig;
+  if (status === 400) return ta.media.badType;
   if (status === 401) return t.picker.authLost;
-  return status === 0 ? t.admin.networkError : t.admin.actionFailed;
+  return status === 0 ? ta.admin.networkError : ta.admin.actionFailed;
 }
 
 export function gameSummary(g: HistoryEntry): { players: number; winner: string | null; score: number } {
@@ -42,9 +43,9 @@ export function gameSummary(g: HistoryEntry): { players: number; winner: string 
 export const IMPORT_MAX_BYTES = 1024 * 1024;
 
 export function importError(status: number): string {
-  if (status === 413) return t.admin.importTooBig;
+  if (status === 413) return ta.admin.importTooBig;
   if (status === 401) return t.picker.authLost;
-  return status === 0 ? t.admin.networkError : t.admin.actionFailed;
+  return status === 0 ? ta.admin.networkError : ta.admin.actionFailed;
 }
 
 export type QuizSort = 'recent' | 'title';

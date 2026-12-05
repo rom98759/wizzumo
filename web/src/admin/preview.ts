@@ -1,7 +1,7 @@
 import type { HostView, PollReveal, PublicQuestion, Reveal } from '../../../shared/protocol.ts';
 import type { Question, Quiz } from '../../../shared/quiz.ts';
 import { LIMITS } from '../../../shared/validation.ts';
-import { t } from '../i18n/fr.ts';
+import { ta } from '../i18n/frAdmin.ts';
 
 /** Made-up votes so the author sees the scale's bars before anyone plays. */
 export function scaleSample(scale: '1-5' | '0-10'): number[] {
@@ -36,7 +36,7 @@ function shown(q: Scored): PublicQuestion {
       return { type: 'pin', ...base, board: q.board, opinion: q.opinion === true };
     case 'brainstorm':
       // made-up ideas so the author sees the wall before anyone plays
-      return { type: 'brainstorm', ...base, stage: 'ideas', maxIdeas: q.maxIdeas, maxLength: LIMITS.idea, votes: q.votes, ideas: t.editor.ideaSample.map(([text], id) => ({ id, text })) };
+      return { type: 'brainstorm', ...base, stage: 'ideas', maxIdeas: q.maxIdeas, maxLength: LIMITS.idea, votes: q.votes, ideas: ta.editor.ideaSample.map(([text], id) => ({ id, text })) };
   }
 }
 
@@ -58,11 +58,11 @@ function correction(q: Scored): Reveal | PollReveal {
       return { kind: 'order', correctOrder: q.items.map((_, i) => i), perfectCount: 0 };
     case 'word_cloud':
       // a sample so the author sees what the cloud looks like before anyone plays
-      return { kind: 'cloud', words: t.editor.cloudSample.map(([text, count]) => ({ text, count })) };
+      return { kind: 'cloud', words: ta.editor.cloudSample.map(([text, count]) => ({ text, count })) };
     case 'scale':
       return { kind: 'scale', counts: scaleSample(q.scale) };
     case 'brainstorm':
-      return { kind: 'brainstorm', ideas: t.editor.ideaSample.map(([text, votes], id) => ({ id, text, votes, authors: [] })) };
+      return { kind: 'brainstorm', ideas: ta.editor.ideaSample.map(([text, votes], id) => ({ id, text, votes, authors: [] })) };
     case 'pin':
       return { kind: 'pin', target: q.opinion ? null : q.target, radius: q.radius, unit: q.board.kind === 'map' ? 'km' : '%', label: q.label, pins: [] };
   }

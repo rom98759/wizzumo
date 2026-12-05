@@ -1,5 +1,5 @@
 import { useRef, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
-import { t } from '../i18n/fr.ts';
+import { ta } from '../i18n/frAdmin.ts';
 import { PANEL_MAX, PANEL_MIN } from './sidePanel.ts';
 import s from './side.module.css';
 
@@ -41,7 +41,7 @@ export function SidePanel({ title, width, overlay, onWidth, onClose, footer, chi
         className={s.grip}
         role="separator"
         aria-orientation="vertical"
-        aria-label={t.editor.resizePanel}
+        aria-label={ta.editor.resizePanel}
         aria-valuemin={PANEL_MIN}
         aria-valuemax={PANEL_MAX}
         aria-valuenow={width}
@@ -54,7 +54,7 @@ export function SidePanel({ title, width, overlay, onWidth, onClose, footer, chi
       />
       <div className={s.panelHead}>
         <h2 className={s.panelTitle}>{title}</h2>
-        <button className="btn btn-ghost btn-sm btn-icon" type="button" aria-label={t.editor.closePanel} title={t.editor.closePanel} onClick={onClose}>
+        <button className="btn btn-ghost btn-sm btn-icon" type="button" aria-label={ta.editor.closePanel} title={ta.editor.closePanel} onClick={onClose}>
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
             <path d="M6 6l12 12M18 6 6 18" />
           </svg>

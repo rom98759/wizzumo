@@ -1,6 +1,6 @@
 import type { Media, Question, QuestionType, Quiz } from '../../../shared/quiz.ts';
 import type { ValidationIssue } from '../../../shared/validation.ts';
-import { t } from '../i18n/fr.ts';
+import { ta } from '../i18n/frAdmin.ts';
 import { MAPS } from '../../../shared/pin.ts';
 import { initHistory, record, redo, undo, type History } from './history.ts';
 
@@ -32,7 +32,7 @@ export function newQuestion(type: QuestionType, from: Common = COMMON): Question
     case 'brainstorm':
       return { type, ...from, points: 0, timeLimit: Math.max(from.timeLimit, 60), maxIdeas: 3, votes: 3, voteTime: 30 };
     case 'scale':
-      return { type, ...from, points: 0, scale: '1-5', low: t.editor.scaleLowDefault, high: t.editor.scaleHighDefault };
+      return { type, ...from, points: 0, scale: '1-5', low: ta.editor.scaleLowDefault, high: ta.editor.scaleHighDefault };
     case 'content':
       return { type, title: from.question, body: '', media: from.media };
   }
@@ -190,13 +190,13 @@ const FIELD = /^(\w+)(?:\.(\d+))?/;
 /** Where a validator problem is, in the words the editor shows: the slide (null = the whole quiz) and the field. */
 export function describeIssue(issue: ValidationIssue, questions: Question[]): { slide: number | null; field: string } {
   const m = SLIDE.exec(issue.path);
-  if (!m) return { slide: null, field: issue.path === 'title' ? t.editor.quizTitle : t.editor.slides };
+  if (!m) return { slide: null, field: issue.path === 'title' ? ta.editor.quizTitle : ta.editor.slides };
   const slide = Number(m[1]);
   const q = questions[slide];
   const f = FIELD.exec(m[2] ?? '');
   const key = f?.[1] ?? '';
   const n = f?.[2] === undefined ? null : Number(f[2]) + 1;
-  const e = t.editor;
+  const e = ta.editor;
   const labels: Record<string, string> = {
     question: q?.type === 'true_false' ? e.statement : e.question,
     title: e.slideTitle,

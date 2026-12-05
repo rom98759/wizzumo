@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Login } from '../host/Login.tsx';
 import { t } from '../i18n/fr.ts';
+import { ta } from '../i18n/frAdmin.ts';
 import { useAccess } from '../net/useAccess.ts';
 import { ModeToggle } from '../ui/ModeToggle.tsx';
 import { pageTitle, type AdminPage } from '../router.ts';
@@ -52,14 +53,14 @@ export default function AdminApp({ initial }: { initial: AdminPage }) {
   return (
     <div className={s.shell}>
       <header className={s.header}>
-        <span className={s.brand}>{t.admin.brand}</span>
-        <nav className={s.nav} aria-label={t.admin.navLabel}>
-          {link({ view: 'list' }, t.admin.navQuizzes)}
-          {link({ view: 'games' }, t.admin.navGames)}
-          {link({ view: 'history' }, t.admin.navHistory)}
+        <span className={s.brand}>{ta.admin.brand}</span>
+        <nav className={s.nav} aria-label={ta.admin.navLabel}>
+          {link({ view: 'list' }, ta.admin.navQuizzes)}
+          {link({ view: 'games' }, ta.admin.navGames)}
+          {link({ view: 'history' }, ta.admin.navHistory)}
         </nav>
         <ModeToggle />
-        <a className="btn btn-secondary btn-sm" href="/host">{t.admin.toHost}</a>
+        <a className="btn btn-secondary btn-sm" href="/host">{ta.admin.toHost}</a>
       </header>
       <LiveBanner onMany={() => go({ view: 'games' })} />
       {page.view === 'list' ? <QuizList go={go} /> : page.view === 'games' ? <LiveGames /> : <History />}

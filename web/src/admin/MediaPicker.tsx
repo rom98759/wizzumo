@@ -3,6 +3,7 @@ import { MEDIA_PLACES, guessMediaType, youtubeId, youtubeThumb, type MediaType }
 import type { Media } from '../../../shared/quiz.ts';
 import { LIMITS } from '../../../shared/validation.ts';
 import { t } from '../i18n/fr.ts';
+import { ta } from '../i18n/frAdmin.ts';
 import { api, type MediaItem } from '../net/api.ts';
 import { NumberField, TextField } from './form.tsx';
 import { imageUrl, uploadError } from './quizzes.ts';
@@ -21,20 +22,20 @@ export function MediaField({ media, name, startError, onChange }: { media: Media
   const [open, setOpen] = useState(false);
   return (
     <div className={s.field}>
-      {media && <span className={s.label}>{t.media.kinds[media.type]}</span>}
+      {media && <span className={s.label}>{ta.media.kinds[media.type]}</span>}
       {media && <MediaThumb media={media} className={s.preview} controls />}
       <div className={s.inlineBtns}>
-        <button className="btn btn-secondary btn-sm" type="button" onClick={() => setOpen(true)}>{media ? t.media.change : t.media.choose}</button>
-        {media && <button className="btn btn-ghost btn-sm" type="button" onClick={() => onChange(null)}>{t.media.remove}</button>}
+        <button className="btn btn-secondary btn-sm" type="button" onClick={() => setOpen(true)}>{media ? ta.media.change : ta.media.choose}</button>
+        {media && <button className="btn btn-ghost btn-sm" type="button" onClick={() => onChange(null)}>{ta.media.remove}</button>}
       </div>
       {media && media.type !== 'audio' && (
         <>
-          <Pills label={t.media.place} value={media.place} options={MEDIA_PLACES} format={(v) => t.media.places[v]} onChange={(place) => onChange({ ...media, place })} />
-          <span className={s.help}>{t.media.placeHelp[media.place]}</span>
+          <Pills label={ta.media.place} value={media.place} options={MEDIA_PLACES} format={(v) => ta.media.places[v]} onChange={(place) => onChange({ ...media, place })} />
+          <span className={s.help}>{ta.media.placeHelp[media.place]}</span>
         </>
       )}
       {media && media.type !== 'image' && (
-        <NumberField name={`${name}.start`} label={t.media.start} help={t.media.startHelp} value={media.start} min={0} max={LIMITS.mediaStart} step={1} error={startError} onChange={(start) => onChange({ ...media, start })} />
+        <NumberField name={`${name}.start`} label={ta.media.start} help={ta.media.startHelp} value={media.start} min={0} max={LIMITS.mediaStart} step={1} error={startError} onChange={(start) => onChange({ ...media, start })} />
       )}
       {open && (
         <MediaPicker
@@ -57,7 +58,7 @@ export function MediaThumb({ media, className, controls = false, onRatio, onBrok
     if (b) onBroken?.();
   };
   useEffect(() => setBrokenState(false), [media.url]);
-  if (broken) return <p className={s.err}>{t.media.broken}</p>;
+  if (broken) return <p className={s.err}>{ta.media.broken}</p>;
   switch (media.type) {
     case 'image':
       return <img className={className} src={media.url} alt="" loading="lazy" onLoad={(e) => e.currentTarget.naturalHeight > 0 && onRatio?.(e.currentTarget.naturalWidth / e.currentTarget.naturalHeight)} onError={() => setBroken(true)} />;
@@ -69,7 +70,7 @@ export function MediaThumb({ media, className, controls = false, onRatio, onBrok
       return controls ? (
         <audio className={s.audioPreview} src={media.url} preload="metadata" controls onError={() => setBroken(true)} />
       ) : (
-        <span className={`${className ?? ''} ${s.soundThumb}`}><SoundIcon />{t.media.soundCard}</span>
+        <span className={`${className ?? ''} ${s.soundThumb}`}><SoundIcon />{ta.media.soundCard}</span>
       );
   }
 }
@@ -117,57 +118,57 @@ export function MediaPicker({ onPick, onClose }: { onPick: (m: Picked) => void; 
 
   // A file still shown by a quiz is not deleted: the author is told which quizzes use it.
   const remove = async (m: MediaItem) => {
-    if (m.usedBy.length > 0) return setLibNote({ ok: false, text: t.media.inUse(m.usedBy) });
+    if (m.usedBy.length > 0) return setLibNote({ ok: false, text: ta.media.inUse(m.usedBy) });
     const r = await api.deleteMedia(m.url);
     if (!r.ok) return setLibNote({ ok: false, text: uploadError(r.status) });
-    setLibNote({ ok: true, text: t.media.deleted });
+    setLibNote({ ok: true, text: ta.media.deleted });
     if (library.kind === 'ready') setLibrary({ kind: 'ready', items: library.items.filter((x) => x.url !== m.url) });
   };
 
   const useUrl = (e: FormEvent) => {
     e.preventDefault();
     const ok = imageUrl(url);
-    if (!ok) return setUrlError(t.media.badUrl);
+    if (!ok) return setUrlError(ta.media.badUrl);
     onPick({ type: guessMediaType(ok), url: ok });
   };
 
   return (
     <dialog ref={dialog} className={s.dialog} aria-labelledby="media-title" onClose={onClose}>
       <div className={s.dialogHead}>
-        <h2 id="media-title" className={s.dialogTitle}>{t.media.title}</h2>
-        <button className="btn btn-ghost btn-sm" type="button" onClick={() => dialog.current?.close()}>{t.media.close}</button>
+        <h2 id="media-title" className={s.dialogTitle}>{ta.media.title}</h2>
+        <button className="btn btn-ghost btn-sm" type="button" onClick={() => dialog.current?.close()}>{ta.media.close}</button>
       </div>
 
       <section className={s.dialogPart}>
         <input ref={file} type="file" accept={ACCEPT} hidden onChange={(e) => void upload(e)} />
-        <button className="btn btn-primary" type="button" aria-busy={uploading} onClick={() => file.current?.click()}>{t.media.upload}</button>
-        {uploadErr ? <p className={s.err} role="alert">{uploadErr}</p> : <p className={s.help}>{t.media.uploadHelp}</p>}
+        <button className="btn btn-primary" type="button" aria-busy={uploading} onClick={() => file.current?.click()}>{ta.media.upload}</button>
+        {uploadErr ? <p className={s.err} role="alert">{uploadErr}</p> : <p className={s.help}>{ta.media.uploadHelp}</p>}
       </section>
 
       <form className={s.dialogPart} onSubmit={useUrl} noValidate>
-        <TextField label={t.media.url} placeholder={t.media.urlPlaceholder} value={url} error={urlError} help={youtubeId(url) ? t.media.youtubeNote : undefined} onChange={(v) => { setUrl(v); setUrlError(undefined); }} />
-        <button className="btn btn-secondary btn-sm" type="submit">{t.media.useUrl}</button>
+        <TextField label={ta.media.url} placeholder={ta.media.urlPlaceholder} value={url} error={urlError} help={youtubeId(url) ? ta.media.youtubeNote : undefined} onChange={(v) => { setUrl(v); setUrlError(undefined); }} />
+        <button className="btn btn-secondary btn-sm" type="submit">{ta.media.useUrl}</button>
       </form>
 
       <section className={s.dialogPart}>
-        <h3 className={s.label}>{t.media.library}</h3>
+        <h3 className={s.label}>{ta.media.library}</h3>
         {libNote && <p className={libNote.ok ? s.help : s.err} role={libNote.ok ? 'status' : 'alert'}>{libNote.text}</p>}
         {library.kind === 'loading' && <p className={s.help}>{t.loading}</p>}
         {library.kind === 'error' && (
           <div className={s.inlineBtns}>
-            <p className={s.err} role="alert">{t.media.libraryError}</p>
+            <p className={s.err} role="alert">{ta.media.libraryError}</p>
             <button className="btn btn-secondary btn-sm" type="button" onClick={load}>{t.picker.retry}</button>
           </div>
         )}
-        {library.kind === 'ready' && library.items.length === 0 && <p className={s.help}>{t.media.libraryEmpty}</p>}
+        {library.kind === 'ready' && library.items.length === 0 && <p className={s.help}>{ta.media.libraryEmpty}</p>}
         {library.kind === 'ready' && library.items.length > 0 && (
           <ul className={s.library}>
             {library.items.map((m) => (
               <li key={m.url} className={s.libraryCell}>
-                <button className={s.libraryItem} type="button" aria-label={t.media.pick(t.media.kinds[m.type]!)} onClick={() => onPick({ type: m.type, url: m.url })}>
+                <button className={s.libraryItem} type="button" aria-label={ta.media.pick(ta.media.kinds[m.type]!)} onClick={() => onPick({ type: m.type, url: m.url })}>
                   <MediaThumb media={m} />
                 </button>
-                <button className={s.libraryDelete} type="button" aria-label={t.media.deleteImage} title={t.media.deleteImage} onClick={() => void remove(m)}>
+                <button className={s.libraryDelete} type="button" aria-label={ta.media.deleteImage} title={ta.media.deleteImage} onClick={() => void remove(m)}>
                   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
                 </button>
               </li>

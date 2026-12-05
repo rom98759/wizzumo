@@ -17,6 +17,7 @@ import { cardName } from '../TypePicker.tsx';
 import { LIMITS, type ValidationIssue } from '../../../../shared/validation.ts';
 import sc from '../../host/screens/screens.module.css';
 import { t } from '../../i18n/fr.ts';
+import { ta } from '../../i18n/frAdmin.ts';
 import { cards } from '../../i18n/editorCards.ts';
 import { Shape, ansColorVars } from '../../ui/Shape.tsx';
 import { fieldError } from '../editor.ts';
@@ -47,7 +48,7 @@ export function TvSlide(props: SlideProps) {
   const { q, index, total, readOnly } = props;
   const err = (field: string) => fieldError(props.issues, index, field);
   const name = (field: string) => `questions.${index}.${field}`;
-  const pointsNote = q.type === 'content' || isOpinion(q) || q.points === 1 ? '' : ` · ${t.editor.pointsOptions[q.points]}`;
+  const pointsNote = q.type === 'content' || isOpinion(q) || q.points === 1 ? '' : ` · ${ta.editor.pointsOptions[q.points]}`;
   const place = useMediaLayout(q.media, slideShape(q));
   // while the picture is dragged: the zone under the pointer (null = none yet)
   const [drag, setDrag] = useState<MediaPlace | null | false>(false);
@@ -83,8 +84,8 @@ export function TvSlide(props: SlideProps) {
                   <InlineText
                     readOnly={readOnly}
                     name={name('question')}
-                    label={q.type === 'true_false' ? t.editor.statement : t.editor.question}
-                    placeholder={q.type === 'true_false' ? t.editor.statementPlaceholder : t.editor.questionPlaceholder}
+                    label={q.type === 'true_false' ? ta.editor.statement : ta.editor.question}
+                    placeholder={q.type === 'true_false' ? ta.editor.statementPlaceholder : ta.editor.questionPlaceholder}
                     maxLength={LIMITS.question}
                     value={q.question}
                     error={err('question')}
@@ -109,7 +110,7 @@ export function TvSlide(props: SlideProps) {
 }
 
 function AddMedia({ onImage }: { onImage?: () => void }) {
-  return <button className={c.addImage} type="button" onClick={onImage}>{t.editor.addImage}</button>;
+  return <button className={c.addImage} type="button" onClick={onImage}>{ta.editor.addImage}</button>;
 }
 
 /** Past this many pixels the pointer drags the picture instead of clicking it. */
@@ -133,7 +134,7 @@ function SlideMedia({ q, readOnly, onImage, patch, layout, slot, onRatio, onDrag
   if (!m) return null;
   if (broken === m.url) {
     // the message itself opens the picker: a broken media is fixed where it is seen
-    const msg = readOnly ? <p className={c.mediaBroken}>{t.media.broken}</p> : <button className={`${c.addImage} ${c.mediaBroken}`} type="button" onClick={onImage}>{t.media.brokenFix}</button>;
+    const msg = readOnly ? <p className={c.mediaBroken}>{ta.media.broken}</p> : <button className={`${c.addImage} ${c.mediaBroken}`} type="button" onClick={onImage}>{ta.media.brokenFix}</button>;
     return layout === 'full' ? msg : slot(msg);
   }
   const full = layout === 'full';
@@ -179,8 +180,8 @@ function SlideMedia({ q, readOnly, onImage, patch, layout, slot, onRatio, onDrag
       className={`${c.mediaBtn} ${full ? `${sc.mediaFull} ${c.mediaBtnFull}` : ''}`}
       type="button"
       tabIndex={readOnly ? -1 : 0}
-      aria-label={t.media.change}
-      title={canDrag ? t.media.dragHint : undefined}
+      aria-label={ta.media.change}
+      title={canDrag ? ta.media.dragHint : undefined}
       data-drag={canDrag}
       onClick={() => (moved.current ? (moved.current = false) : onImage?.())}
       {...drag}
@@ -203,7 +204,7 @@ function SlideMedia({ q, readOnly, onImage, patch, layout, slot, onRatio, onDrag
 function Zones({ over }: { over: MediaPlace | null }) {
   const zone = (place: MediaPlace) => (
     <div className={c.zone} data-zone={place} data-place={place} data-hot={over === place}>
-      {t.media.places[place]}
+      {ta.media.places[place]}
     </div>
   );
   return (
@@ -232,21 +233,21 @@ function Answers(props: SlideProps) {
             {q.options.map((o, i) => (
               <div key={i} className={`${sc.ans} ${c.ans}`} style={ansColorVars(i)} data-ok={q.type === 'quiz' && q.correct.length > 0 ? correct.includes(i) : undefined}>
                 <Shape index={i} className={sc.shape} />
-                <InlineText readOnly={readOnly} className={c.ansText} name={name(`options.${i}`)} label={t.editor.option(i + 1)} placeholder={t.editor.option(i + 1)} maxLength={LIMITS.option} value={o} error={err(`options.${i}`)} onChange={(v) => patch({ options: listSet(q.options, i, v) })} />
+                <InlineText readOnly={readOnly} className={c.ansText} name={name(`options.${i}`)} label={ta.editor.option(i + 1)} placeholder={ta.editor.option(i + 1)} maxLength={LIMITS.option} value={o} error={err(`options.${i}`)} onChange={(v) => patch({ options: listSet(q.options, i, v) })} />
                 {q.type === 'quiz' && (
-                  <Act ro={readOnly} className={c.tick} type="button" aria-pressed={correct.includes(i)} aria-label={`${t.editor.correct} : ${t.editor.option(i + 1)}`} title={t.editor.correct} onClick={() => patch({ correct: toggleCorrect(q.correct, i) })}>
+                  <Act ro={readOnly} className={c.tick} type="button" aria-pressed={correct.includes(i)} aria-label={`${ta.editor.correct} : ${ta.editor.option(i + 1)}`} title={ta.editor.correct} onClick={() => patch({ correct: toggleCorrect(q.correct, i) })}>
                     <Check />
                   </Act>
                 )}
                 {q.options.length > LIST_MIN.options && (
-                  <Act ro={readOnly} className={c.remove} type="button" aria-label={`${t.editor.remove} : ${t.editor.option(i + 1)}`} title={t.editor.remove} onClick={() => patch(q.type === 'quiz' ? { ...renamed(listRemove(q.options, q.correct, i)) } : { options: listRemove(q.options, [], i).values })}>
+                  <Act ro={readOnly} className={c.remove} type="button" aria-label={`${ta.editor.remove} : ${ta.editor.option(i + 1)}`} title={ta.editor.remove} onClick={() => patch(q.type === 'quiz' ? { ...renamed(listRemove(q.options, q.correct, i)) } : { options: listRemove(q.options, [], i).values })}>
                     <Cross />
                   </Act>
                 )}
               </div>
             ))}
             {q.options.length < LIST_MAX.options && !readOnly && (
-              <button className={c.addTile} type="button" onClick={() => patch({ options: listAdd(q.options) })}>+ {t.editor.addOption}</button>
+              <button className={c.addTile} type="button" onClick={() => patch({ options: listAdd(q.options) })}>+ {ta.editor.addOption}</button>
             )}
           </div>
           <ListError message={err('options') ?? err('correct')} readOnly={readOnly} />
@@ -257,7 +258,7 @@ function Answers(props: SlideProps) {
       return (
         <div className={sc.answers}>
           {(['Vrai', 'Faux'] as const).map((label, i) => (
-            <Act ro={readOnly} key={label} type="button" className={`${sc.ans} ${c.ans} ${c.tfAns}`} style={ansColorVars(i)} data-ok={q.correct === i} aria-pressed={q.correct === i} aria-label={`${t.editor.correct} : ${label}`} onClick={() => patch({ correct: i })}>
+            <Act ro={readOnly} key={label} type="button" className={`${sc.ans} ${c.ans} ${c.tfAns}`} style={ansColorVars(i)} data-ok={q.correct === i} aria-pressed={q.correct === i} aria-label={`${ta.editor.correct} : ${label}`} onClick={() => patch({ correct: i })}>
               <Shape index={i} className={sc.shape} />
               <span className={c.ansText}>{label}</span>
               <span className={c.tick} aria-hidden="true"><Check /></span>
@@ -271,15 +272,15 @@ function Answers(props: SlideProps) {
       return (
         <div className={sc.ruler}>
           <p className={`${sc.rulerAnswer} ${c.target}`}>
-            <InlineNumber readOnly={readOnly} name={name('correct')} label={t.editor.target} value={q.correct} error={err('correct')} onChange={(v) => patch({ correct: v })} />
-            <InlineText readOnly={readOnly} className={c.unit} name={name('unit')} label={t.editor.unit} placeholder={t.editor.unitPlaceholder} maxLength={LIMITS.unit} value={q.unit} error={err('unit')} onChange={(v) => patch({ unit: v })} />
+            <InlineNumber readOnly={readOnly} name={name('correct')} label={ta.editor.target} value={q.correct} error={err('correct')} onChange={(v) => patch({ correct: v })} />
+            <InlineText readOnly={readOnly} className={c.unit} name={name('unit')} label={ta.editor.unit} placeholder={ta.editor.unitPlaceholder} maxLength={LIMITS.unit} value={q.unit} error={err('unit')} onChange={(v) => patch({ unit: v })} />
           </p>
           <div className={sc.rulerTrack}>
             <div className={sc.rulerZone} style={{ left: `${pct(q.correct - q.margin)}%`, right: `${100 - pct(q.correct + q.margin)}%` }} />
           </div>
           <div className={sc.rulerEnds}>
-            <InlineNumber readOnly={readOnly} name={name('min')} label={t.editor.min} value={q.min} error={err('min')} onChange={(v) => patch({ min: v })} />
-            <InlineNumber readOnly={readOnly} name={name('max')} label={t.editor.max} value={q.max} error={err('max')} onChange={(v) => patch({ max: v })} />
+            <InlineNumber readOnly={readOnly} name={name('min')} label={ta.editor.min} value={q.min} error={err('min')} onChange={(v) => patch({ min: v })} />
+            <InlineNumber readOnly={readOnly} name={name('max')} label={ta.editor.max} value={q.max} error={err('max')} onChange={(v) => patch({ max: v })} />
           </div>
           <ListError message={err('min') ?? err('max') ?? err('correct') ?? err('step') ?? err('margin')} readOnly={readOnly} />
         </div>
@@ -288,18 +289,18 @@ function Answers(props: SlideProps) {
     case 'open':
       return (
         <div className={sc.openReveal}>
-          <p className={c.caption}>{t.editor.accepted}</p>
+          <p className={c.caption}>{ta.editor.accepted}</p>
           <ul className={c.chips}>
             {q.accepted.map((a, i) => (
               <li key={i} className={c.chip}>
-                <InlineText readOnly={readOnly} name={name(`accepted.${i}`)} label={t.editor.acceptedOne(i + 1)} placeholder={t.editor.acceptedPlaceholder} maxLength={LIMITS.openAnswer} value={a} error={err(`accepted.${i}`)} onChange={(v) => patch({ accepted: listSet(q.accepted, i, v) })} />
+                <InlineText readOnly={readOnly} name={name(`accepted.${i}`)} label={ta.editor.acceptedOne(i + 1)} placeholder={ta.editor.acceptedPlaceholder} maxLength={LIMITS.openAnswer} value={a} error={err(`accepted.${i}`)} onChange={(v) => patch({ accepted: listSet(q.accepted, i, v) })} />
                 {q.accepted.length > LIST_MIN.accepted && (
-                  <Act ro={readOnly} className={c.removeInline} type="button" aria-label={`${t.editor.remove} : ${t.editor.acceptedOne(i + 1)}`} title={t.editor.remove} onClick={() => patch({ accepted: listRemove(q.accepted, [], i).values })}><Cross /></Act>
+                  <Act ro={readOnly} className={c.removeInline} type="button" aria-label={`${ta.editor.remove} : ${ta.editor.acceptedOne(i + 1)}`} title={ta.editor.remove} onClick={() => patch({ accepted: listRemove(q.accepted, [], i).values })}><Cross /></Act>
                 )}
               </li>
             ))}
             {q.accepted.length < LIST_MAX.accepted && !readOnly && (
-              <li><button className={c.addChip} type="button" onClick={() => patch({ accepted: listAdd(q.accepted) })}>+ {t.editor.addAccepted}</button></li>
+              <li><button className={c.addChip} type="button" onClick={() => patch({ accepted: listAdd(q.accepted) })}>+ {ta.editor.addAccepted}</button></li>
             )}
           </ul>
           <ListError message={err('accepted')} readOnly={readOnly} />
@@ -325,7 +326,7 @@ function Answers(props: SlideProps) {
               </BoardSvg>
             ) : (
               <>
-                <div className={c.pinClick} onPointerDown={place} role={readOnly ? undefined : 'button'} aria-label={readOnly ? undefined : t.editor.pinPlace} />
+                <div className={c.pinClick} onPointerDown={place} role={readOnly ? undefined : 'button'} aria-label={readOnly ? undefined : ta.editor.pinPlace} />
                 <BoardSvg board={q.board}>
                   <circle className={sc.pinZone} cx={tx} cy={ty} r={radiusOnBoard(q.board, q.radius) * 100} />
                   <circle className={sc.pinTarget} cx={tx} cy={ty} r={1.4} />
@@ -333,7 +334,7 @@ function Answers(props: SlideProps) {
               </>
             )}
           </Board>
-          {!readOnly && <p className={c.caption}>{q.opinion ? cards.pinOpinionHint : t.editor.pinHint}</p>}
+          {!readOnly && <p className={c.caption}>{q.opinion ? cards.pinOpinionHint : ta.editor.pinHint}</p>}
           <ListError message={err('target') ?? err('board.url')} readOnly={readOnly} />
         </div>
       );
@@ -343,46 +344,46 @@ function Answers(props: SlideProps) {
       return (
         <div className={c.cloudSample}>
           <ScaleBars scale={q.scale} low={q.low} high={q.high} counts={scaleSample(q.scale)} />
-          <p className={c.caption}>{t.editor.scaleHint}</p>
+          <p className={c.caption}>{ta.editor.scaleHint}</p>
         </div>
       );
     case 'brainstorm':
       // what the TV will look like once the players have voted: made-up ideas and votes, faded, with a caption
       return (
         <div className={c.cloudSample}>
-          <PostItWall mode="result" still ideas={t.editor.ideaSample.map(([text, votes], id) => ({ id, text, votes: q.votes === 0 ? 0 : votes }))} />
-          <p className={c.caption}>{q.votes === 0 ? cards.openOpinionHint : t.editor.brainstormHint}</p>
+          <PostItWall mode="result" still ideas={ta.editor.ideaSample.map(([text, votes], id) => ({ id, text, votes: q.votes === 0 ? 0 : votes }))} />
+          <p className={c.caption}>{q.votes === 0 ? cards.openOpinionHint : ta.editor.brainstormHint}</p>
         </div>
       );
     case 'word_cloud':
       // what the TV will look like once the players have typed: a sample cloud, faded, with a caption
       return (
         <div className={c.cloudSample}>
-          <WordCloud words={t.editor.cloudSample.map(([text, count]) => ({ text, count }))} />
-          <p className={c.caption}>{t.editor.cloudHint}</p>
+          <WordCloud words={ta.editor.cloudSample.map(([text, count]) => ({ text, count }))} />
+          <p className={c.caption}>{ta.editor.cloudHint}</p>
         </div>
       );
     case 'order':
       return (
         <div className={c.answersWrap}>
-          <p className={c.caption}>{t.editor.items}</p>
+          <p className={c.caption}>{ta.editor.items}</p>
           <ol className={sc.orderList}>
             {q.items.map((item, i) => (
               <li key={i} className={c.orderItem}>
                 <span className="num">{i + 1}</span>
-                <InlineText readOnly={readOnly} className={c.ansText} name={name(`items.${i}`)} label={t.editor.item(i + 1)} placeholder={t.editor.item(i + 1)} maxLength={LIMITS.option} value={item} error={err(`items.${i}`)} onChange={(v) => patch({ items: listSet(q.items, i, v) })} />
+                <InlineText readOnly={readOnly} className={c.ansText} name={name(`items.${i}`)} label={ta.editor.item(i + 1)} placeholder={ta.editor.item(i + 1)} maxLength={LIMITS.option} value={item} error={err(`items.${i}`)} onChange={(v) => patch({ items: listSet(q.items, i, v) })} />
                 <span className={c.rowTools}>
-                  <Act ro={readOnly} className={c.removeInline} type="button" disabled={i === 0} aria-label={`${t.editor.moveUp} : ${t.editor.item(i + 1)}`} title={t.editor.moveUp} onClick={() => patch({ items: listMove(q.items, i, -1) })}>↑</Act>
-                  <Act ro={readOnly} className={c.removeInline} type="button" disabled={i === q.items.length - 1} aria-label={`${t.editor.moveDown} : ${t.editor.item(i + 1)}`} title={t.editor.moveDown} onClick={() => patch({ items: listMove(q.items, i, 1) })}>↓</Act>
+                  <Act ro={readOnly} className={c.removeInline} type="button" disabled={i === 0} aria-label={`${ta.editor.moveUp} : ${ta.editor.item(i + 1)}`} title={ta.editor.moveUp} onClick={() => patch({ items: listMove(q.items, i, -1) })}>↑</Act>
+                  <Act ro={readOnly} className={c.removeInline} type="button" disabled={i === q.items.length - 1} aria-label={`${ta.editor.moveDown} : ${ta.editor.item(i + 1)}`} title={ta.editor.moveDown} onClick={() => patch({ items: listMove(q.items, i, 1) })}>↓</Act>
                   {q.items.length > LIST_MIN.items && (
-                    <Act ro={readOnly} className={c.removeInline} type="button" aria-label={`${t.editor.remove} : ${t.editor.item(i + 1)}`} title={t.editor.remove} onClick={() => patch({ items: listRemove(q.items, [], i).values })}><Cross /></Act>
+                    <Act ro={readOnly} className={c.removeInline} type="button" aria-label={`${ta.editor.remove} : ${ta.editor.item(i + 1)}`} title={ta.editor.remove} onClick={() => patch({ items: listRemove(q.items, [], i).values })}><Cross /></Act>
                   )}
                 </span>
               </li>
             ))}
           </ol>
           {q.items.length < LIST_MAX.items && !readOnly && (
-            <button className={c.addChip} type="button" onClick={() => patch({ items: listAdd(q.items) })}>+ {t.editor.addItem}</button>
+            <button className={c.addChip} type="button" onClick={() => patch({ items: listAdd(q.items) })}>+ {ta.editor.addItem}</button>
           )}
           <ListError message={err('items')} readOnly={readOnly} />
         </div>
@@ -431,7 +432,7 @@ function ContentFields(props: SlideProps & { q: ContentSlide }) {
     <span key={i} className={c.bullet}>
       <InlineText readOnly={readOnly} name={name('body')} label={cards.bulletN(i + 1)} placeholder={cards.bulletPlaceholder} maxLength={LIMITS.body} value={line} onChange={(v) => setLines(lines.map((l, j) => (j === i ? v : l)))} onEnter={() => q.body.length < LIMITS.body && addAt(i + 1)} />
       {lines.length > 1 && (
-        <Act ro={readOnly} className={c.removeInline} type="button" aria-label={`${t.editor.remove} : ${cards.bulletN(i + 1)}`} title={t.editor.remove} onClick={() => setLines(lines.filter((_, j) => j !== i))}><Cross /></Act>
+        <Act ro={readOnly} className={c.removeInline} type="button" aria-label={`${ta.editor.remove} : ${cards.bulletN(i + 1)}`} title={ta.editor.remove} onClick={() => setLines(lines.filter((_, j) => j !== i))}><Cross /></Act>
       )}
     </span>
   ));

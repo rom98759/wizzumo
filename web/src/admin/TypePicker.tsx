@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
-import { t } from '../i18n/fr.ts';
+import { ta } from '../i18n/frAdmin.ts';
 import { cards } from '../i18n/editorCards.ts';
 import { TypeGlyph } from './TypeGlyph.tsx';
 import { CARD_ORDER, TYPE_GROUPS, gridMove, type CardId } from './sidePanel.ts';
@@ -15,8 +15,8 @@ type Place = { style: CSSProperties; columns: 3 | 4 };
  * The type grid. With a `value` it is the "Type de question" menu; with `null` its trigger is the « + Diapo » button.
  * It opens beside the trigger, over the stage (`side` is the way it opens), grouped like the types themselves.
  */
-export const cardName = (id: CardId): string => cards.cardNames[id] ?? t.editor.types[id as keyof typeof t.editor.types];
-export const cardHelp = (id: CardId): string => cards.cardHelp[id] ?? t.editor.typeHelp[id as keyof typeof t.editor.typeHelp];
+export const cardName = (id: CardId): string => cards.cardNames[id] ?? ta.editor.types[id as keyof typeof ta.editor.types];
+export const cardHelp = (id: CardId): string => cards.cardHelp[id] ?? ta.editor.typeHelp[id as keyof typeof ta.editor.typeHelp];
 
 export function TypePicker({ value, onPick, side }: { value: CardId | null; onPick: (card: CardId) => void; side: 'left' | 'right' }) {
   const [place, setPlace] = useState<Place | null>(null);
@@ -71,12 +71,12 @@ export function TypePicker({ value, onPick, side }: { value: CardId | null; onPi
   return (
     <>
       {value === null ? (
-        <button ref={trigger} className={`btn btn-secondary btn-sm ${s.add}`} type="button" aria-haspopup="listbox" aria-expanded={open} aria-label={t.editor.addSlideOf} onClick={() => (open ? close(false) : show())}>
-          + {t.editor.addSlide}
+        <button ref={trigger} className={`btn btn-secondary btn-sm ${s.add}`} type="button" aria-haspopup="listbox" aria-expanded={open} aria-label={ta.editor.addSlideOf} onClick={() => (open ? close(false) : show())}>
+          + {ta.editor.addSlide}
         </button>
       ) : (
         <div className={s.field}>
-          <span className={s.label} id="type-picker-label">{t.editor.typeLabel}</span>
+          <span className={s.label} id="type-picker-label">{ta.editor.typeLabel}</span>
           <button ref={trigger} className={s.trigger} type="button" aria-haspopup="listbox" aria-expanded={open} aria-labelledby="type-picker-label type-picker-value" onClick={() => (open ? close(false) : show())}>
             <span className={s.triggerGlyph}><TypeGlyph type={value} /></span>
             <span id="type-picker-value" className={s.triggerName}>{cardName(value)}</span>
@@ -85,10 +85,10 @@ export function TypePicker({ value, onPick, side }: { value: CardId | null; onPi
         </div>
       )}
       {place && (
-        <div ref={flyout} className={s.flyout} style={place.style} role="listbox" aria-label={t.editor.typeLabel} onKeyDown={onKey}>
+        <div ref={flyout} className={s.flyout} style={place.style} role="listbox" aria-label={ta.editor.typeLabel} onKeyDown={onKey}>
           {TYPE_GROUPS.map((g) => (
             <section key={g.id} className={s.group}>
-              <h3 className={s.groupTitle}>{t.editor.typeGroups[g.id]}</h3>
+              <h3 className={s.groupTitle}>{ta.editor.typeGroups[g.id]}</h3>
               <div className={s.cards} style={{ gridTemplateColumns: `repeat(${place.columns}, minmax(0, 1fr))` }}>
                 {g.cards.map((type) => (
                   <button

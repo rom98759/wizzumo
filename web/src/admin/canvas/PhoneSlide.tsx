@@ -2,6 +2,7 @@ import type { Question } from '../../../../shared/quiz.ts';
 import { LIMITS } from '../../../../shared/validation.ts';
 import { TRUE_FALSE_OPTIONS } from '../../../../shared/quiz.ts';
 import { t } from '../../i18n/fr.ts';
+import { ta } from '../../i18n/frAdmin.ts';
 import a from '../../player/answers/answers.module.css';
 import { OpenText } from '../../player/answers/OpenText.tsx';
 import { Order } from '../../player/answers/Order.tsx';
@@ -26,9 +27,9 @@ export function PhoneSlide({ q, index, total }: { q: Question; index: number; to
         <Status title={t.status.content} progress={progress} />
       ) : (
         <Phone progress={progress} right={<span className="num">{q.timeLimit}&nbsp;s</span>}>
-          <h1 className={a.question}>{q.question.trim() || t.editor.questionPlaceholder}</h1>
+          <h1 className={a.question}>{q.question.trim() || ta.editor.questionPlaceholder}</h1>
           {(q.type === 'quiz' || q.type === 'poll') && (
-            <Tiles options={orPlaceholder(q.options, t.editor.option)} multi={q.type === 'quiz' ? q.correct.length > 1 : q.allowMultiple} compact={false} busy={false} onSubmit={noop} />
+            <Tiles options={orPlaceholder(q.options, ta.editor.option)} multi={q.type === 'quiz' ? q.correct.length > 1 : q.allowMultiple} compact={false} busy={false} onSubmit={noop} />
           )}
           {q.type === 'true_false' && <Tiles options={TRUE_FALSE_OPTIONS} multi={false} compact={false} trueFalse busy={false} onSubmit={noop} />}
           {q.type === 'slider' && Number.isFinite(q.min) && Number.isFinite(q.max) && q.max > q.min && q.step > 0 && (
@@ -39,7 +40,7 @@ export function PhoneSlide({ q, index, total }: { q: Question; index: number; to
           {q.type === 'scale' && <ScaleKeys scale={q.scale} low={q.low} high={q.high} busy={false} onSubmit={noop} />}
           {q.type === 'word_cloud' && <Words key={q.maxWords} max={q.maxWords} maxLength={LIMITS.cloudWord} busy={false} onSubmit={noop} />}
           {q.type === 'brainstorm' && <Words key={q.maxIdeas} max={q.maxIdeas} maxLength={LIMITS.idea} labels={q.votes === 0 ? ANSWER_LABELS : IDEA_LABELS} busy={false} onSubmit={noop} />}
-          {q.type === 'order' && <Order key={q.items.join('\n')} items={orPlaceholder(q.items, t.editor.item)} busy={false} onSubmit={noop} />}
+          {q.type === 'order' && <Order key={q.items.join('\n')} items={orPlaceholder(q.items, ta.editor.item)} busy={false} onSubmit={noop} />}
         </Phone>
       )}
     </div>

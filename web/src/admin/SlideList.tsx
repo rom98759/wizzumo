@@ -4,7 +4,7 @@ import { CSS } from '@dnd-kit/utilities';
 import type { Question, QuestionType } from '../../../shared/quiz.ts';
 import type { ThemeId } from '../../../shared/themes.ts';
 import type { ValidationIssue } from '../../../shared/validation.ts';
-import { t } from '../i18n/fr.ts';
+import { ta } from '../i18n/frAdmin.ts';
 import { Scaled } from './canvas/Scaled.tsx';
 import { TvSlide } from './canvas/TvSlide.tsx';
 import { TypePicker } from './TypePicker.tsx';
@@ -36,12 +36,12 @@ export function SlideList({ questions, theme, selected, issues, onSelect, onMove
     onMove(ids.indexOf(String(active.id)), ids.indexOf(String(over.id)));
   };
   return (
-    <nav className={s.slides} aria-label={t.editor.slides}>
+    <nav className={s.slides} aria-label={ta.editor.slides}>
       <div className={s.panelHead}>
-        <h2 className={s.panelTitle}>{t.editor.slides}</h2>
-        <FoldButton side="left" label={t.editor.foldSlides} onClick={onFold} />
+        <h2 className={s.panelTitle}>{ta.editor.slides}</h2>
+        <FoldButton side="left" label={ta.editor.foldSlides} onClick={onFold} />
       </div>
-      {questions.length === 0 && <p className={s.help}>{t.editor.noSlides}</p>}
+      {questions.length === 0 && <p className={s.help}>{ta.editor.noSlides}</p>}
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
         <SortableContext items={ids} strategy={verticalListSortingStrategy}>
           <ol className={s.thumbs}>
@@ -66,7 +66,7 @@ function Thumb({ id, theme, q, index, total, selected, problems, onSelect }: { i
         type="button"
         className={s.thumb}
         aria-current={selected ? 'true' : undefined}
-        aria-label={`${index + 1}. ${t.editor.types[q.type]} : ${text || t.editor.emptySlide}${problems ? ` (${t.editor.issues(problems)})` : ''}`}
+        aria-label={`${index + 1}. ${ta.editor.types[q.type]} : ${text || ta.editor.emptySlide}${problems ? ` (${ta.editor.issues(problems)})` : ''}`}
         data-bad={problems > 0}
         onClick={onSelect}
         {...attributes}
@@ -77,7 +77,7 @@ function Thumb({ id, theme, q, index, total, selected, problems, onSelect }: { i
             <TvSlide q={q} index={index} total={total} issues={[]} patch={noop} readOnly />
           </div>
         </Scaled>
-        {problems > 0 && <span className={s.thumbBad}>{t.editor.issues(problems)}</span>}
+        {problems > 0 && <span className={s.thumbBad}>{ta.editor.issues(problems)}</span>}
       </button>
     </li>
   );

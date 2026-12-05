@@ -4,6 +4,7 @@ import { Content } from '../host/screens/Content.tsx';
 import { Question } from '../host/screens/Question.tsx';
 import { Reveal } from '../host/screens/Reveal.tsx';
 import { t } from '../i18n/fr.ts';
+import { ta } from '../i18n/frAdmin.ts';
 import { Scaled } from './canvas/Scaled.tsx';
 import { useThemeStyles } from '../ui/useTheme.ts';
 import { previewSteps, stepAt, type PreviewStep } from './preview.ts';
@@ -29,9 +30,9 @@ export function Preview({ quiz, start, onClose }: { quiz: Pick<Quiz, 'title' | '
     e.preventDefault();
     go(move);
   };
-  const kind = step ? (step.view.phase === 'reveal' ? t.editor.previewKinds.reveal : step.view.phase === 'content' ? t.editor.previewKinds.content : t.editor.previewKinds.question) : '';
+  const kind = step ? (step.view.phase === 'reveal' ? ta.editor.previewKinds.reveal : step.view.phase === 'content' ? ta.editor.previewKinds.content : ta.editor.previewKinds.question) : '';
   return (
-    <dialog ref={dialog} className={s.previewDialog} aria-label={t.editor.previewTitle(quiz.title)} onKeyDown={onKey} onClose={() => onClose(step?.slide ?? start)}>
+    <dialog ref={dialog} className={s.previewDialog} aria-label={ta.editor.previewTitle(quiz.title)} onKeyDown={onKey} onClose={() => onClose(step?.slide ?? start)}>
       <div className={s.previewStage} data-theme={quiz.theme}>
         {step && themeReady && (
           <Scaled w={1280} h={720}>
@@ -42,12 +43,12 @@ export function Preview({ quiz, start, onClose }: { quiz: Pick<Quiz, 'title' | '
         )}
       </div>
       <div className={s.previewBar}>
-        <button className="btn btn-secondary" type="button" disabled={at === 0} onClick={() => go(-1)}>← {t.editor.previewPrev}</button>
+        <button className="btn btn-secondary" type="button" disabled={at === 0} onClick={() => go(-1)}>← {ta.editor.previewPrev}</button>
         <p className={`${s.previewWhere} num`} aria-live="polite">
           {step ? `${t.progress(step.slide + 1, quiz.questions.length)} · ${kind}` : ''}
         </p>
-        <button className="btn btn-primary" type="button" autoFocus disabled={at === steps.length - 1} onClick={() => go(1)}>{t.editor.previewNext} →</button>
-        <button className="btn btn-ghost" type="button" onClick={() => dialog.current?.close()}>{t.editor.previewClose}</button>
+        <button className="btn btn-primary" type="button" autoFocus disabled={at === steps.length - 1} onClick={() => go(1)}>{ta.editor.previewNext} →</button>
+        <button className="btn btn-ghost" type="button" onClick={() => dialog.current?.close()}>{ta.editor.previewClose}</button>
       </div>
     </dialog>
   );

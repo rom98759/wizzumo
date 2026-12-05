@@ -1,4 +1,5 @@
 import { t } from '../i18n/fr.ts';
+import { ta } from '../i18n/frAdmin.ts';
 import { api } from '../net/api.ts';
 import { launchPath, type LaunchOptions } from '../router.ts';
 import { launchSettings } from './launch.ts';
@@ -19,7 +20,7 @@ export async function startGame(quizId: string, o: LaunchOptions, join: string |
     return null;
   }
   const r = await api.launchOnScreen(screen, { quizId, settings: launchSettings(o), ...(join ? { joinBase: join } : {}) });
-  if (!r.ok) return r.status === 404 ? t.launch.screenGone : r.status === 0 ? t.admin.networkError : t.admin.actionFailed;
+  if (!r.ok) return r.status === 404 ? t.launch.screenGone : r.status === 0 ? ta.admin.networkError : ta.admin.actionFailed;
   location.assign(r.data.remotePath);
   return null;
 }

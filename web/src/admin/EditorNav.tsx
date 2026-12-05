@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { t } from '../i18n/fr.ts';
+import { ta } from '../i18n/frAdmin.ts';
 import type { AdminPage } from '../router.ts';
 import s from './editor.module.css';
 
 const PAGES: { page: AdminPage; href: string; label: string }[] = [
-  { page: { view: 'list' }, href: '/admin', label: t.admin.navQuizzes },
-  { page: { view: 'games' }, href: '/admin/games', label: t.admin.navGames },
-  { page: { view: 'history' }, href: '/admin/history', label: t.admin.navHistory },
+  { page: { view: 'list' }, href: '/admin', label: ta.admin.navQuizzes },
+  { page: { view: 'games' }, href: '/admin/games', label: ta.admin.navGames },
+  { page: { view: 'history' }, href: '/admin/history', label: ta.admin.navHistory },
 ];
 
 /** « ← Mes quiz », with a small menu beside it to reach the other admin pages without leaving through the list. */
@@ -43,8 +43,8 @@ export function EditorNav({ go }: { go: (page: AdminPage) => void }) {
   );
   return (
     <div className={s.nav} ref={box}>
-      {link(PAGES[0]!, 'btn btn-ghost btn-sm', `← ${t.editor.back}`)}
-      <button ref={toggle} className="btn btn-ghost btn-sm btn-icon" type="button" aria-expanded={open} aria-controls="editor-nav" aria-label={t.editor.otherPages} title={t.editor.otherPages} onClick={() => setOpen(!open)}>
+      {link(PAGES[0]!, 'btn btn-ghost btn-sm', `← ${ta.editor.back}`)}
+      <button ref={toggle} className="btn btn-ghost btn-sm btn-icon" type="button" aria-expanded={open} aria-controls="editor-nav" aria-label={ta.editor.otherPages} title={ta.editor.otherPages} onClick={() => setOpen(!open)}>
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
       </button>
       {open && (

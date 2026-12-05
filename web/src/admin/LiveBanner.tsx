@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { t } from '../i18n/fr.ts';
+import { ta } from '../i18n/frAdmin.ts';
 import { api, type LiveGame } from '../net/api.ts';
 import s from './admin.module.css';
 
@@ -27,12 +27,12 @@ export function LiveBanner({ onMany }: { onMany: () => void }) {
     <div className={s.liveBanner} role="status">
       <span className={s.liveDot} aria-hidden="true" />
       <span className={s.liveText}>
-        {games.length === 1 ? t.live.one(one.quizTitle, t.games.players(one.players)) : t.live.many(games.length)}
+        {games.length === 1 ? ta.live.one(one.quizTitle, ta.games.players(one.players)) : ta.live.many(games.length)}
       </span>
       {games.length === 1 ? (
-        <a className="btn btn-primary btn-sm" href={one.remotePath}>{t.live.drive}</a>
+        <a className="btn btn-primary btn-sm" href={one.remotePath}>{ta.live.drive}</a>
       ) : (
-        <button className="btn btn-primary btn-sm" type="button" onClick={onMany}>{t.live.choose}</button>
+        <button className="btn btn-primary btn-sm" type="button" onClick={onMany}>{ta.live.choose}</button>
       )}
     </div>
   );

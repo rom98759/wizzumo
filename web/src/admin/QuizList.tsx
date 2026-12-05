@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { t } from '../i18n/fr.ts';
+import { ta } from '../i18n/frAdmin.ts';
 import { api, type QuizSummary } from '../net/api.ts';
 import type { AdminPage } from '../router.ts';
 import { SelectField, TextField } from './form.tsx';
@@ -43,28 +44,28 @@ export function QuizList({ go }: { go: (page: AdminPage) => void }) {
     e.target.value = '';
     if (!f) return;
     setNotice(null);
-    if (f.size > IMPORT_MAX_BYTES) return setNotice({ kind: 'error', text: t.admin.importFailed(f.name), lines: [t.admin.importTooBig] });
+    if (f.size > IMPORT_MAX_BYTES) return setNotice({ kind: 'error', text: ta.admin.importFailed(f.name), lines: [ta.admin.importTooBig] });
     let data: unknown;
     try {
       data = JSON.parse(await f.text());
     } catch {
-      return setNotice({ kind: 'error', text: t.admin.importNotJson(f.name) });
+      return setNotice({ kind: 'error', text: ta.admin.importNotJson(f.name) });
     }
     setBusy('import');
     const r = await api.importQuiz(data);
     setBusy(null);
     if (r.ok) {
-      setNotice({ kind: 'ok', text: t.admin.imported(r.data.title) });
+      setNotice({ kind: 'ok', text: ta.admin.imported(r.data.title) });
       return load();
     }
-    setNotice({ kind: 'error', text: t.admin.importFailed(f.name), lines: r.issues ? issueLines(r.issues) : [importError(r.status)] });
+    setNotice({ kind: 'error', text: ta.admin.importFailed(f.name), lines: r.issues ? issueLines(r.issues) : [importError(r.status)] });
   };
 
   const preview = async (id: string) => {
     setBusy(`preview-${id}`);
     const r = await api.quiz(id);
     setBusy(null);
-    if (!r.ok) return setNotice({ kind: 'error', text: t.admin.actionFailed });
+    if (!r.ok) return setNotice({ kind: 'error', text: ta.admin.actionFailed });
     setPreviewing(r.data);
   };
 
@@ -73,8 +74,8 @@ export function QuizList({ go }: { go: (page: AdminPage) => void }) {
     const r = await api.quiz(id);
     const copy = r.ok ? await api.createQuiz({ ...r.data, id: undefined, title: copyTitle(r.data.title) }) : r;
     setBusy(null);
-    if (!copy.ok) return setNotice({ kind: 'error', text: t.admin.actionFailed });
-    setNotice({ kind: 'ok', text: t.admin.duplicated(copy.data.title) });
+    if (!copy.ok) return setNotice({ kind: 'error', text: ta.admin.actionFailed });
+    setNotice({ kind: 'ok', text: ta.admin.duplicated(copy.data.title) });
     load();
   };
 
@@ -83,15 +84,15 @@ export function QuizList({ go }: { go: (page: AdminPage) => void }) {
     const r = await api.deleteQuiz(id);
     setBusy(null);
     setConfirmId(null);
-    if (!r.ok) return setNotice({ kind: 'error', text: t.admin.actionFailed });
+    if (!r.ok) return setNotice({ kind: 'error', text: ta.admin.actionFailed });
     load();
   };
 
   const actions = (
     <div className={s.actions}>
       <input ref={file} type="file" accept="application/json,.json" hidden onChange={(e) => void importFile(e)} />
-      <button className="btn btn-secondary" type="button" aria-busy={busy === 'import'} onClick={() => file.current?.click()}>{t.admin.import}</button>
-      <button className="btn btn-primary" type="button" onClick={() => go({ view: 'new' })}>{t.admin.newQuiz}</button>
+      <button className="btn btn-secondary" type="button" aria-busy={busy === 'import'} onClick={() => file.current?.click()}>{ta.admin.import}</button>
+      <button className="btn btn-primary" type="button" onClick={() => go({ view: 'new' })}>{ta.admin.newQuiz}</button>
     </div>
   );
 
@@ -100,7 +101,7 @@ export function QuizList({ go }: { go: (page: AdminPage) => void }) {
   return (
     <main className={s.page}>
       <div className={s.pageHead}>
-        <h1 className={s.h1} tabIndex={-1}>{t.admin.quizzesTitle}</h1>
+        <h1 className={s.h1} tabIndex={-1}>{ta.admin.quizzesTitle}</h1>
         {actions}
       </div>
 
@@ -122,20 +123,20 @@ export function QuizList({ go }: { go: (page: AdminPage) => void }) {
           <button className="btn btn-secondary" type="button" onClick={load}>{t.picker.retry}</button>
         </div>
       )}
-      {state.kind === 'ready' && state.quizzes.length === 0 && <p className={s.empty}>{t.admin.empty}</p>}
+      {state.kind === 'ready' && state.quizzes.length === 0 && <p className={s.empty}>{ta.admin.empty}</p>}
       {state.kind === 'ready' && state.quizzes.length > 0 && (
         <div className={s.listTools}>
-          <TextField label={t.admin.search} hideLabel placeholder={t.admin.searchPlaceholder} value={query} onChange={setQuery} name="search" />
+          <TextField label={ta.admin.search} hideLabel placeholder={ta.admin.searchPlaceholder} value={query} onChange={setQuery} name="search" />
           <SelectField
-            label={t.admin.sort}
+            label={ta.admin.sort}
             hideLabel
             value={sort}
-            options={[{ value: 'recent', label: t.admin.sortRecent }, { value: 'title', label: t.admin.sortTitle }]}
+            options={[{ value: 'recent', label: ta.admin.sortRecent }, { value: 'title', label: ta.admin.sortTitle }]}
             onChange={setSort}
           />
         </div>
       )}
-      {shown.length === 0 && query.trim() !== '' && <p className={s.muted} role="status">{t.admin.noMatch(query.trim())}</p>}
+      {shown.length === 0 && query.trim() !== '' && <p className={s.muted} role="status">{ta.admin.noMatch(query.trim())}</p>}
       {shown.length > 0 && (
         <ul className={s.quizRows}>
           {shown.map((q) => (
@@ -154,19 +155,19 @@ export function QuizList({ go }: { go: (page: AdminPage) => void }) {
                 <span className={`${s.muted} num`}>{t.picker.count(q.questionCount)} · {t.themes[q.theme]}</span>
               </div>
               {confirmId === q.id ? (
-                <div className={s.rowActions} role="group" aria-label={t.admin.deleteAsk(q.title)}>
-                  <span className={s.confirmText}>{t.admin.deleteAsk(q.title)}</span>
-                  <button className="btn btn-danger btn-sm" type="button" aria-busy={busy === q.id} onClick={() => void remove(q.id)}>{t.admin.delete}</button>
+                <div className={s.rowActions} role="group" aria-label={ta.admin.deleteAsk(q.title)}>
+                  <span className={s.confirmText}>{ta.admin.deleteAsk(q.title)}</span>
+                  <button className="btn btn-danger btn-sm" type="button" aria-busy={busy === q.id} onClick={() => void remove(q.id)}>{ta.admin.delete}</button>
                   <button className="btn btn-secondary btn-sm" type="button" data-cancel={q.id} onClick={() => setConfirmId(null)}>{t.lobby.cancel}</button>
                 </div>
               ) : (
                 <div className={s.rowActions}>
-                  <button className="btn btn-secondary btn-sm" type="button" aria-label={t.admin.named(t.admin.play, q.title)} onClick={() => setLaunching(q)}>{t.admin.play}</button>
-                  <button className="btn btn-ghost btn-sm" type="button" aria-label={t.admin.named(t.editor.previewAll, q.title)} aria-busy={busy === `preview-${q.id}`} onClick={() => void preview(q.id)}>{t.editor.previewAll}</button>
-                  <button className="btn btn-ghost btn-sm" type="button" aria-label={t.admin.named(t.admin.edit, q.title)} onClick={() => go({ view: 'edit', id: q.id })}>{t.admin.edit}</button>
-                  <button className="btn btn-ghost btn-sm" type="button" aria-label={t.admin.named(t.admin.duplicate, q.title)} aria-busy={busy === q.id} onClick={() => void duplicate(q.id)}>{t.admin.duplicate}</button>
-                  <a className="btn btn-ghost btn-sm" href={api.exportUrl(q.id)} aria-label={t.admin.named(t.admin.export, q.title)} download>{t.admin.export}</a>
-                  <button className="btn btn-ghost btn-sm" type="button" data-delete={q.id} aria-label={t.admin.named(t.admin.delete, q.title)} onClick={() => setConfirmId(q.id)}>{t.admin.delete}</button>
+                  <button className="btn btn-secondary btn-sm" type="button" aria-label={ta.admin.named(ta.admin.play, q.title)} onClick={() => setLaunching(q)}>{ta.admin.play}</button>
+                  <button className="btn btn-ghost btn-sm" type="button" aria-label={ta.admin.named(ta.editor.previewAll, q.title)} aria-busy={busy === `preview-${q.id}`} onClick={() => void preview(q.id)}>{ta.editor.previewAll}</button>
+                  <button className="btn btn-ghost btn-sm" type="button" aria-label={ta.admin.named(ta.admin.edit, q.title)} onClick={() => go({ view: 'edit', id: q.id })}>{ta.admin.edit}</button>
+                  <button className="btn btn-ghost btn-sm" type="button" aria-label={ta.admin.named(ta.admin.duplicate, q.title)} aria-busy={busy === q.id} onClick={() => void duplicate(q.id)}>{ta.admin.duplicate}</button>
+                  <a className="btn btn-ghost btn-sm" href={api.exportUrl(q.id)} aria-label={ta.admin.named(ta.admin.export, q.title)} download>{ta.admin.export}</a>
+                  <button className="btn btn-ghost btn-sm" type="button" data-delete={q.id} aria-label={ta.admin.named(ta.admin.delete, q.title)} onClick={() => setConfirmId(q.id)}>{ta.admin.delete}</button>
                 </div>
               )}
             </li>

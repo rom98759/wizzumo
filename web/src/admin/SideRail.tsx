@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { t } from '../i18n/fr.ts';
+import { ta } from '../i18n/frAdmin.ts';
 import type { Tool } from './sidePanel.ts';
 import s from './side.module.css';
 
@@ -47,7 +47,7 @@ const TOP: readonly Tool[] = ['props', 'themes', 'issues'];
 /** The strip of tools on the right edge: one panel open at a time, a second click on the open tool closes it. */
 export function SideRail({ tool, issues, onTool }: { tool: Tool | null; issues: number; onTool: (t: Tool) => void }) {
   const button = (id: Tool, className = '') => {
-    const name = t.editor.tools[id];
+    const name = ta.editor.tools[id];
     const count = id === 'issues' ? issues : 0;
     return (
       <button
@@ -55,7 +55,7 @@ export function SideRail({ tool, issues, onTool }: { tool: Tool | null; issues: 
         type="button"
         className={`${s.tool} ${className}`}
         aria-pressed={tool === id}
-        aria-label={count > 0 ? `${name} : ${t.editor.issues(count)}` : name}
+        aria-label={count > 0 ? `${name} : ${ta.editor.issues(count)}` : name}
         onClick={() => onTool(id)}
       >
         {count > 0 && <span className={`${s.badge} num`} aria-hidden="true">{count}</span>}
@@ -65,7 +65,7 @@ export function SideRail({ tool, issues, onTool }: { tool: Tool | null; issues: 
     );
   };
   return (
-    <nav className={s.rail} aria-label={t.editor.toolsLabel}>
+    <nav className={s.rail} aria-label={ta.editor.toolsLabel}>
       {TOP.map((id) => button(id))}
       {button('help', s.bottom)}
     </nav>
