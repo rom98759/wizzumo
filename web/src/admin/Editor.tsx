@@ -11,6 +11,7 @@ import { initHistory } from './history.ts';
 import { MediaField, MediaPicker, withPicked } from './MediaPicker.tsx';
 import { IMAGE_RADIUS } from '../../../shared/pin.ts';
 import { SettingsFooter, SettingsPanel } from './SettingsPanel.tsx';
+import { EditorNav } from './EditorNav.tsx';
 import { SideRail } from './SideRail.tsx';
 import { ThemePanel } from './ThemePanel.tsx';
 import { SidePanel } from './SidePanel.tsx';
@@ -137,18 +138,7 @@ export function Editor({ id, go }: { id: string | null; go: (page: AdminPage, re
   const q = draft.questions[selected];
   const patch = (changes: Record<string, unknown>) => dispatch({ type: 'patch', index: selected, changes });
 
-  const back = (
-    <a
-      className="btn btn-ghost btn-sm"
-      href="/admin"
-      onClick={(e) => {
-        e.preventDefault();
-        go({ view: 'list' });
-      }}
-    >
-      ← {t.editor.back}
-    </a>
-  );
+  const back = <EditorNav go={(page) => go(page)} />;
 
   if (load.kind !== 'ready') {
     return (

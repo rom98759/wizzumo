@@ -596,6 +596,7 @@ export const t = {
     previewClose: 'Fermer (Échap)',
     previewKinds: { question: 'question', reveal: 'correction', content: 'diapo' },
     back: 'Mes quiz',
+    otherPages: 'Parties en cours, historique',
     quizTitle: 'Titre du quiz',
     quizTitlePlaceholder: 'Culture générale entre amis',
     theme: 'Thème',
