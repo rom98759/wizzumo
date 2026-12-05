@@ -40,8 +40,9 @@ export function validate(raw: Raw, path: string) {
   const r = reader(raw, path, issues);
   const base = readBase(r);
   const board = readBoard(raw, r.fail);
+  const opinion = r.bool('opinion', false);
   const target = readTarget(raw.target, board);
-  if (!target) r.fail('target', 'Place la bonne réponse sur la carte ou l’image.');
+  if (!target && !opinion) r.fail('target', 'Place la bonne réponse sur la carte ou l’image.');
   const value: PinQuestion = {
     type: 'pin',
     ...base,
@@ -51,5 +52,6 @@ export function validate(raw: Raw, path: string) {
     label: r.text('label', { max: LIMITS.pinLabel, def: '' }),
   };
   if (value.radius <= 0) r.fail('radius', 'Le cercle doit avoir une taille.');
+  if (opinion) value.opinion = true;
   return { value, issues };
 }

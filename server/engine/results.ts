@@ -30,6 +30,7 @@ export function shownAnswer(q: AnswerableQuestion, a: Answer): AnswerShown {
   if ('ideas' in a) return { kind: 'text', text: a.ideas.join(', ') };
   if ('votes' in a) return { kind: 'text', text: '' };
   if ('x' in a) {
+    if (q.type === 'pin' && q.opinion) return { kind: 'text', text: '' };
     const d = q.type === 'pin' ? pinDistance(q.board, a, q.target) : { value: 0, unit: '' };
     return { kind: 'value', value: d.value, unit: d.unit };
   }
@@ -53,6 +54,7 @@ function opinionOf(entry: QuestionLog, who: Map<string, { name: string; avatar: 
     return { kind: 'poll', options: q.options.slice(), counts, voters };
   }
   if (q.type === 'scale') return { kind: 'scale', scale: q.scale, low: q.low, high: q.high, counts: tallyScale(q.scale, answers.flatMap((a) => ('value' in a.answer ? [a.answer.value] : []))), voters };
+  if (q.type === 'pin' && q.opinion) return { kind: 'pin', board: q.board, pins: answers.flatMap((a) => ('x' in a.answer ? [{ x: a.answer.x, y: a.answer.y }] : [])), voters };
   if (q.type === 'word_cloud') return { kind: 'cloud', words: groupWords(answers.map((a) => ('words' in a.answer ? a.answer.words : []))), voters };
   return null;
 }
@@ -70,7 +72,7 @@ function correctAnswer(q: AnswerableQuestion): AnswerShown | null {
     case 'order':
       return { kind: 'order', labels: q.items.slice() };
     case 'pin':
-      return { kind: 'text', text: q.label };
+      return q.opinion ? null : { kind: 'text', text: q.label };
     case 'poll':
     case 'word_cloud':
     case 'scale':

@@ -44,7 +44,8 @@ export type MapId = 'france' | 'europe' | 'monde';
 /** what the players pin on: a built-in map (distances in km) or a photo (`ratio` = width / height, distances in % of its width) */
 export type PinBoard = { kind: 'map'; map: MapId } | { kind: 'image'; url: string; ratio: number };
 /** place a pin: `target` in 0..1 of the board from its top left; full points within `radius` (km or %), `label` names the place */
-export type PinQuestion = Base & { type: 'pin'; board: PinBoard; target: { x: number; y: number }; radius: number; label: string };
+/** `opinion`: no right answer and no points, every pin is shown (`target`, `radius`, `label` then unused) */
+export type PinQuestion = Base & { type: 'pin'; board: PinBoard; target: { x: number; y: number }; radius: number; label: string; opinion?: boolean };
 export type Scale = '1-5' | '0-10';
 /** no right answer: every player gives a value on the scale; `low`/`high` = optional words at both ends ; 0-10 = NPS */
 export type ScaleQuestion = Base & { type: 'scale'; scale: Scale; low: string; high: string };
@@ -78,5 +79,7 @@ export type Answer = { choices: number[] } | { value: number } | { text: string 
 /** Questions that ask for an opinion: no right answer, no points, no leaderboard after them. */
 export const OPINION_TYPES = ['poll', 'word_cloud', 'scale', 'brainstorm'] as const;
 export const isOpinionType = (type: string): type is (typeof OPINION_TYPES)[number] => (OPINION_TYPES as readonly string[]).includes(type);
+/** An opinion question (no points, no ranking): an opinion type, or a pin asked as an opinion. Works on quiz data and on views. */
+export const isOpinion = (q: { type: string; opinion?: boolean | undefined }): boolean => isOpinionType(q.type) || (q.type === 'pin' && q.opinion === true);
 
 export const TRUE_FALSE_OPTIONS = ['Vrai', 'Faux'] as const;

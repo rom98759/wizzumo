@@ -1,12 +1,12 @@
 import type { MyResult, PublicQuestion, Reveal } from '../../../shared/protocol.ts';
-import { TRUE_FALSE_OPTIONS, isOpinionType } from '../../../shared/quiz.ts';
+import { TRUE_FALSE_OPTIONS, isOpinion } from '../../../shared/quiz.ts';
 import { formatValue as num } from './answer.ts';
 
 
 export type Tone = 'ok' | 'partial' | 'ko' | 'neutral';
 
 export function resultTone(r: MyResult, q: PublicQuestion): Tone {
-  if (isOpinionType(q.type)) return 'neutral';
+  if (isOpinion(q)) return 'neutral';
   if (!r.answered || r.accuracy <= 0) return 'ko';
   return r.accuracy < 1 ? 'partial' : 'ok';
 }

@@ -10,6 +10,8 @@ import { MediaThumb } from './Media.tsx';
 import { WordCloud } from './WordCloud.tsx';
 import { ScaleBars } from './ScaleBars.tsx';
 import { PostItWall } from './PostItWall.tsx';
+import { Board, BoardSvg } from './Board.tsx';
+import { boardRatio } from '../../../../shared/pin.ts';
 import { Shape, ansColorVars } from '../../ui/Shape.tsx';
 import s from './screens.module.css';
 
@@ -231,6 +233,18 @@ function Opinion({ opinion }: { opinion: OpinionShown }) {
   if (opinion.kind === 'brainstorm') {
     // ranked: the wall is laid out in rank order, the most voted note first
     return <PostItWall mode="result" still ratio={2} ideas={opinion.ideas.map((i, id) => ({ id, text: i.text, votes: i.votes, by: i.authors }))} />;
+  }
+  if (opinion.kind === 'pin') {
+    const w = boardRatio(opinion.board) * 100;
+    return (
+      <div className={s.resCloud}>
+        <Board board={opinion.board}>
+          <BoardSvg board={opinion.board}>
+            {opinion.pins.map((p, i) => <circle key={i} className={s.pinDot} cx={p.x * w} cy={p.y * 100} r={1.6} />)}
+          </BoardSvg>
+        </Board>
+      </div>
+    );
   }
   if (opinion.kind === 'cloud') {
     return <div className={s.resCloud}>{opinion.words.length > 0 ? <WordCloud words={opinion.words} /> : <p className={s.hintBig}>{t.results.noWords}</p>}</div>;

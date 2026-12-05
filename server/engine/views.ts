@@ -18,7 +18,7 @@ import type {
   TeamEntry,
 } from '../../shared/protocol.ts';
 import { LIMITS } from '../../shared/validation.ts';
-import { accuracy, answerKey, isOpinionType } from '../../shared/scoring.ts';
+import { accuracy, answerKey, isOpinion } from '../../shared/scoring.ts';
 import type { AnswerRecord, OpenQuestion, QuestionResult } from './game.ts';
 import { playerLine } from './lines.ts';
 import { groupWords } from '../../shared/cloud.ts';
@@ -92,7 +92,7 @@ export function publicQuestion(q: Exclude<Question, ContentSlide>, display: numb
     case 'scale':
       return { type: 'scale', ...base, scale: q.scale, low: q.low, high: q.high };
     case 'pin':
-      return { type: 'pin', ...base, board: q.board };
+      return { type: 'pin', ...base, board: q.board, opinion: q.opinion === true };
     case 'brainstorm':
       return {
         type: 'brainstorm',
@@ -179,8 +179,9 @@ export function computeReveal(s: Pick<ViewSource, 'open' | 'answers' | 'results'
     case 'pin': {
       const pins: { playerId: string; x: number; y: number; distance: number }[] = [];
       for (const [playerId, rec] of s.answers) {
-        if ('x' in rec.original) pins.push({ playerId, x: rec.original.x, y: rec.original.y, distance: pinDistance(q.board, rec.original, q.target).value });
+        if ('x' in rec.original) pins.push({ playerId, x: rec.original.x, y: rec.original.y, distance: q.opinion ? 0 : pinDistance(q.board, rec.original, q.target).value });
       }
+      if (q.opinion) return { kind: 'pin', target: null, radius: 0, unit: q.board.kind === 'map' ? 'km' : '%', label: '', pins };
       pins.sort((a, b) => b.distance - a.distance);
       return { kind: 'pin', target: q.target, radius: q.radius, unit: q.board.kind === 'map' ? 'km' : '%', label: q.label, pins };
     }
@@ -291,7 +292,7 @@ export function buildPlayerView(s: ViewSource, playerId: string): PlayerView | n
         streak: me.streak,
         score: me.score,
         rank: me.rank,
-        line: question && !isOpinionType(question.type) ? myLine(s, playerId) : null,
+        line: question && !isOpinion(question) ? myLine(s, playerId) : null,
       };
       const reveal = playerReveal(s.reveal(), playerId);
       return { ...common, phase: 'reveal', progress: progress(s), question: question!, result, reveal };
@@ -335,7 +336,7 @@ export function liveRoster(s: ViewSource): RosterEntry[] | null {
       if (p.connected) waiting.push({ ...base, status: 'waiting', elapsedMs: null, answer: null });
       continue;
     }
-    const acc = isOpinionType(q.type) || !rec ? null : accuracy(q, rec.original);
+    const acc = isOpinion(q) || !rec ? null : accuracy(q, rec.original);
     const status = acc === null ? 'voted' : acc >= 1 ? 'right' : acc > 0 ? 'partial' : 'wrong';
     answered.push({ ...base, status, elapsedMs: rec?.elapsedMs ?? null, answer: rec ? shownAnswer(q, rec.original) : null });
   }

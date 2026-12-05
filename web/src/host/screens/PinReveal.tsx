@@ -37,8 +37,27 @@ export function PinRevealView({ board, reveal, players }: { board: PinBoard; rev
   const who = (id: string) => players.find((p) => p.id === id);
   const unit = (d: number) => t.tv.pinDistance(d, reveal.unit);
   const w = boardRatio(board) * 100;
-  const tx = reveal.target.x * w;
-  const ty = reveal.target.y * 100;
+  const target = reveal.target;
+  if (!target) {
+    // an opinion: the pins drop in the order they came, nothing to compare them to
+    return (
+      <div className={s.pinReveal}>
+        <Board board={board}>
+          {shown.map((p, i) => (
+            <span key={p.playerId} className={s.pinAv} data-last={i === shown.length - 1} style={{ left: `${p.x * 100}%`, top: `${p.y * 100}%` } as CSSProperties}>
+              <Avatar emoji={who(p.playerId)?.avatar ?? '•'} size="sm" />
+            </span>
+          ))}
+        </Board>
+        <div className={`${s.pinSide} num`}>
+          <p className={s.pinBig}>{total}</p>
+          <span className={s.scaleLabel}>{total === 0 ? t.tv.noAnswers : t.tv.pinsIn(total)}</span>
+        </div>
+      </div>
+    );
+  }
+  const tx = target.x * w;
+  const ty = target.y * 100;
   return (
     <div className={s.pinReveal}>
       <Board board={board}>

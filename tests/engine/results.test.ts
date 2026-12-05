@@ -152,3 +152,12 @@ test('a brainstorm is an opinion page: ideas ranked by votes, authors named only
     ['Gérard', null],
   ]);
 });
+
+test('an opinion pin is a page of its own: every pin on the board, no right answer, no cell in the grid', () => {
+  const pin: AnswerableQuestion = { ...base, type: 'pin', question: 'D’où venez-vous ?', board: { kind: 'map', map: 'france' }, target: { x: 0.5, y: 0.5 }, radius: 50, label: '', opinion: true };
+  const r = buildResults([{ n: null, question: pin, answers: [ans('a', { x: 0.2, y: 0.3 }, 0, 1000), ans('b', { x: 0.6, y: 0.4 }, 0, 2000)] }], players, 0);
+  assert.equal(r.questions[0]!.correct, null);
+  assert.deepEqual(r.questions[0]!.opinion, { kind: 'pin', board: { kind: 'map', map: 'france' }, pins: [{ x: 0.2, y: 0.3 }, { x: 0.6, y: 0.4 }], voters: 2 });
+  assert.deepEqual(r.players.map((p) => p.cells), [['none'], ['none'], ['none']]);
+  assert.deepEqual(r.focus!.answers[0]!.answer, { kind: 'text', text: '' });
+});

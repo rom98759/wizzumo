@@ -9,7 +9,7 @@ import { scaleSample } from '../preview.ts';
 import { Board, BoardSvg } from '../../host/screens/Board.tsx';
 import { boardRatio, radiusOnBoard } from '../../../../shared/pin.ts';
 import { FIT, fitLevel, longest } from '../../ui/fit.ts';
-import { isOpinionType, type ContentSlide, type Question } from '../../../../shared/quiz.ts';
+import { isOpinion, type ContentSlide, type Question } from '../../../../shared/quiz.ts';
 import { listItems } from '../../../../shared/content.ts';
 import { ContentText } from '../../host/screens/ContentText.tsx';
 import { cardOf } from '../sidePanel.ts';
@@ -47,7 +47,7 @@ export function TvSlide(props: SlideProps) {
   const { q, index, total, readOnly } = props;
   const err = (field: string) => fieldError(props.issues, index, field);
   const name = (field: string) => `questions.${index}.${field}`;
-  const pointsNote = q.type === 'content' || isOpinionType(q.type) || q.points === 1 ? '' : ` · ${t.editor.pointsOptions[q.points]}`;
+  const pointsNote = q.type === 'content' || isOpinion(q) || q.points === 1 ? '' : ` · ${t.editor.pointsOptions[q.points]}`;
   const place = useMediaLayout(q.media, slideShape(q));
   // while the picture is dragged: the zone under the pointer (null = none yet)
   const [drag, setDrag] = useState<MediaPlace | null | false>(false);
@@ -310,7 +310,7 @@ function Answers(props: SlideProps) {
       const ty = q.target.y * 100;
       // a click on the board puts the right answer there
       const place = (e: PointerEvent<HTMLDivElement>) => {
-        if (readOnly) return;
+        if (readOnly || q.opinion) return;
         const r = e.currentTarget.getBoundingClientRect();
         const clamp = (v: number) => Math.min(1, Math.max(0, v));
         patch({ target: { x: clamp((e.clientX - r.left) / r.width), y: clamp((e.clientY - r.top) / r.height) } });
@@ -318,13 +318,22 @@ function Answers(props: SlideProps) {
       return (
         <div className={c.pinEdit}>
           <Board board={q.board} className={c.pinBoard}>
-            <div className={c.pinClick} onPointerDown={place} role={readOnly ? undefined : 'button'} aria-label={readOnly ? undefined : t.editor.pinPlace} />
-            <BoardSvg board={q.board}>
-              <circle className={sc.pinZone} cx={tx} cy={ty} r={radiusOnBoard(q.board, q.radius) * 100} />
-              <circle className={sc.pinTarget} cx={tx} cy={ty} r={1.4} />
-            </BoardSvg>
+            {q.opinion ? (
+              // an opinion: no right answer, only where the players will pin
+              <BoardSvg board={q.board}>
+                {cards.pinSample.map(([x, y], i) => <circle key={i} className={sc.pinDot} opacity="0.5" cx={x * boardRatio(q.board) * 100} cy={y * 100} r={1.6} />)}
+              </BoardSvg>
+            ) : (
+              <>
+                <div className={c.pinClick} onPointerDown={place} role={readOnly ? undefined : 'button'} aria-label={readOnly ? undefined : t.editor.pinPlace} />
+                <BoardSvg board={q.board}>
+                  <circle className={sc.pinZone} cx={tx} cy={ty} r={radiusOnBoard(q.board, q.radius) * 100} />
+                  <circle className={sc.pinTarget} cx={tx} cy={ty} r={1.4} />
+                </BoardSvg>
+              </>
+            )}
           </Board>
-          {!readOnly && <p className={c.caption}>{t.editor.pinHint}</p>}
+          {!readOnly && <p className={c.caption}>{q.opinion ? cards.pinOpinionHint : t.editor.pinHint}</p>}
           <ListError message={err('target') ?? err('board.url')} readOnly={readOnly} />
         </div>
       );

@@ -15,7 +15,7 @@ export type PublicQuestion =
   | { type: 'word_cloud'; question: string; media: Media; maxWords: number; maxLength: number }
   | { type: 'scale'; question: string; media: Media; scale: Scale; low: string; high: string }
   /** the board only: the target stays on the server until the reveal */
-  | { type: 'pin'; question: string; media: Media; board: PinBoard }
+  | { type: 'pin'; question: string; media: Media; board: PinBoard; opinion: boolean }
   /** `ideas` fills in as they arrive (TV, remote); a phone is offered the vote round's ideas minus its own */
   | { type: 'brainstorm'; question: string; media: Media; stage: 'ideas' | 'vote'; maxIdeas: number; maxLength: number; votes: number; ideas: { id: number; text: string }[] };
 
@@ -32,7 +32,8 @@ export type Reveal =
   /** every pin, farthest first (the TV drops them in that order); a phone gets only its own */
   /** the ideas ranked by votes; `authors` (player ids) stays empty until the remote chooses to show them */
   | { kind: 'brainstorm'; ideas: { id: number; text: string; votes: number; authors: string[] }[] }
-  | { kind: 'pin'; target: { x: number; y: number }; radius: number; unit: 'km' | '%'; label: string; pins: { playerId: string; x: number; y: number; distance: number }[] };
+  /** `target: null` = an opinion pin: every pin, in the order they came, `distance` 0 */
+  | { kind: 'pin'; target: { x: number; y: number } | null; radius: number; unit: 'km' | '%'; label: string; pins: { playerId: string; x: number; y: number; distance: number }[] };
 export type PollReveal = { kind: 'poll'; counts: number[]; pickedBy: string[][] };
 
 export type PlayerEntry = {
@@ -126,7 +127,8 @@ export type OpinionShown =
   | { kind: 'cloud'; words: { text: string; count: number }[]; voters: number }
   | { kind: 'scale'; scale: Scale; low: string; high: string; counts: number[]; voters: number }
   /** ranked by votes; `authors` is empty unless the remote chose to show them */
-  | { kind: 'brainstorm'; ideas: { text: string; votes: number; authors: { name: string; avatar: string }[] }[]; voters: number };
+  | { kind: 'brainstorm'; ideas: { text: string; votes: number; authors: { name: string; avatar: string }[] }[]; voters: number }
+  | { kind: 'pin'; board: PinBoard; pins: { x: number; y: number }[]; voters: number };
 /** `n` numbers the scored questions only; an opinion question has `n: null`, `correct: null` and its tally in `opinion`. */
 export type ResultsQuestion = { n: number | null; title: string; media: Media; right: number; total: number; correct: AnswerShown | null; opinion: OpinionShown | null };
 export type ResultsAnswer = { id: string; name: string; avatar: string; answer: AnswerShown | null; cell: ResultCell; elapsedMs: number | null; points: number };

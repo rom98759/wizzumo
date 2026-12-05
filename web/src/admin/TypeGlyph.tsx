@@ -79,6 +79,14 @@ const DRAWINGS: Record<CardId, ReactNode> = {
       <rect x="44" y="12" width="15" height="15" rx="2" fill={A[1]} transform="rotate(-3 51 19)" />
     </>
   ),
+  pin_opinion: (
+    <>
+      <rect x="6" y="9" width="54" height="32" rx="3" fill={A[1]} opacity="0.3" />
+      {[[16, 20], [30, 28], [44, 17], [24, 33], [50, 31]].map(([x, y]) => (
+        <circle key={x} cx={x} cy={y} r="3.2" fill={A[0]} />
+      ))}
+    </>
+  ),
   open_opinion: (
     <>
       <rect x="7" y="11" width="52" height="14" rx="3" fill={A[2]} />

@@ -167,7 +167,7 @@ function Tally({ q, tally, players }: { q: PublicQuestion; tally: Reveal | PollR
           {closest.map((p) => (
             <li key={p.playerId}>
               <span>{players.find((x) => x.id === p.playerId)?.name ?? ''}</span>
-              <span className="num">{t.tv.pinDistance(p.distance, tally.unit)}</span>
+              {tally.target && <span className="num">{t.tv.pinDistance(p.distance, tally.unit)}</span>}
             </li>
           ))}
         </ul>

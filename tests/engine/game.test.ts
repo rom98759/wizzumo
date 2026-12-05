@@ -828,3 +828,24 @@ test('brainstorm without votes (an open question): once the answers are in, stra
   assert.ok(r.phase === 'reveal' && r.reveal?.kind === 'brainstorm');
   assert.deepEqual(r.reveal.ideas.map((i) => i.text), ['Vélo', 'Dîner', 'Voyage']);
 });
+
+test('an opinion pin: no target, no points, no leaderboard; the TV gets every pin, a phone only its own', () => {
+  const { game, join } = setup(makeQuiz([Q.pin({ opinion: true, target: undefined, label: '' }), Q.quiz()]));
+  const a = join('Léa') as { playerId: string };
+  const b = join('Tom') as { playerId: string };
+  game.next();
+  const asked = game.playerView(a.playerId);
+  assert.ok(asked?.phase === 'answering' && asked.question.type === 'pin' && asked.question.opinion === true);
+  game.submitAnswer(a.playerId, 0, { x: 0.2, y: 0.3 }, 0);
+  game.submitAnswer(b.playerId, 0, { x: 0.7, y: 0.6 }, 0);
+  const v = game.hostView();
+  assert.ok(v.phase === 'reveal' && v.reveal.kind === 'pin');
+  assert.equal(v.reveal.target, null);
+  assert.deepEqual(v.reveal.pins.map((p) => [p.x, p.y]), [[0.2, 0.3], [0.7, 0.6]]);
+  assert.deepEqual(v.players.map((p) => p.score), [0, 0]);
+  const pv = game.playerView(b.playerId);
+  assert.ok(pv?.phase === 'reveal' && pv.reveal?.kind === 'pin');
+  assert.deepEqual(pv.reveal.pins.map((p) => p.playerId), [b.playerId]);
+  game.next();
+  assert.equal(game.phase, 'answering', 'no leaderboard after an opinion');
+});

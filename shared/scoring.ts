@@ -1,6 +1,6 @@
-import { isOpinionType, type Answer, type OPINION_TYPES, type Question, type ScoredQuestion } from './quiz.ts';
+import { isOpinion, isOpinionType, type Answer, type OPINION_TYPES, type Question, type ScoredQuestion } from './quiz.ts';
 
-export { isOpinionType } from './quiz.ts';
+export { isOpinion, isOpinionType } from './quiz.ts';
 import * as choice from './questionTypes/choice.ts';
 import * as slider from './questionTypes/slider.ts';
 import * as open from './questionTypes/open.ts';
@@ -14,7 +14,7 @@ export { answerKey, normalizeText } from './text.ts';
 const MAX_LATENCY_COMPENSATION_MS = 300;
 
 export function isScored(q: Question): q is Exclude<ScoredQuestion, { type: (typeof OPINION_TYPES)[number] }> {
-  return !isOpinionType(q.type) && q.type !== 'content';
+  return !isOpinion(q) && q.type !== 'content';
 }
 
 /** 0..1 ; indices and orders must already be in the question's original order. */

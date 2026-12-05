@@ -35,7 +35,7 @@ export const overlays = (screen: number): boolean => screen < OVERLAY_BELOW;
  * A card of the type grid: a slide type, sometimes with settings ready (an NPS card is a 0-10 scale).
  * Cards of one type each set the fields that tell them apart, so going from one to another is clean.
  */
-export type CardId = QuestionType | 'nps' | 'open_opinion' | 'title_slide' | 'list_slide' | 'quote_slide' | 'image_slide' | 'video_slide';
+export type CardId = QuestionType | 'nps' | 'open_opinion' | 'pin_opinion' | 'title_slide' | 'list_slide' | 'quote_slide' | 'image_slide' | 'video_slide';
 /** `is` tells a variant card from the plain card of its type. */
 export type TypeCard = { type: QuestionType; preset?: Record<string, unknown>; is?: (q: Question) => boolean };
 const layoutIs = (layout: string) => (q: Question) => q.type === 'content' && q.layout === layout;
@@ -45,7 +45,8 @@ export const CARDS: Record<CardId, TypeCard> = {
   true_false: { type: 'true_false' },
   open: { type: 'open' },
   slider: { type: 'slider' },
-  pin: { type: 'pin' },
+  pin: { type: 'pin', preset: { opinion: undefined } },
+  pin_opinion: { type: 'pin', preset: { opinion: true }, is: (q) => q.type === 'pin' && q.opinion === true },
   order: { type: 'order' },
   poll: { type: 'poll' },
   scale: { type: 'scale', preset: { scale: '1-5' } },
@@ -63,7 +64,7 @@ export const CARDS: Record<CardId, TypeCard> = {
 
 export const TYPE_GROUPS: readonly { id: 'knowledge' | 'opinion' | 'content'; cards: readonly CardId[] }[] = [
   { id: 'knowledge', cards: ['quiz', 'true_false', 'open', 'slider', 'pin', 'order'] },
-  { id: 'opinion', cards: ['poll', 'scale', 'nps', 'word_cloud', 'open_opinion', 'brainstorm'] },
+  { id: 'opinion', cards: ['poll', 'scale', 'nps', 'pin_opinion', 'word_cloud', 'open_opinion', 'brainstorm'] },
   { id: 'content', cards: ['content', 'title_slide', 'list_slide', 'quote_slide', 'image_slide', 'video_slide'] },
 ];
 /** The cards in grid order, for the arrow keys. */

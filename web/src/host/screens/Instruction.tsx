@@ -1,5 +1,5 @@
 import type { PublicQuestion } from '../../../../shared/protocol.ts';
-import { isOpinionType } from '../../../../shared/quiz.ts';
+import { isOpinion } from '../../../../shared/quiz.ts';
 import { t } from '../../i18n/fr.ts';
 import { TypeIcon } from '../../ui/TypeIcon.tsx';
 import s from './screens.module.css';
@@ -30,7 +30,7 @@ export function Instruction({ q, big }: { q: PublicQuestion; big: boolean }) {
       <span className={s.howIcon}><TypeIcon type={q.type} size={big ? 56 : 28} /></span>
       <span className={s.howMode}>{t.tv.modeOf(q)}</span>
       <span className={s.howText}>{howTo(q)} <span className={s.howPhone}>{t.tv.onPhone}</span></span>
-      {isOpinionType(q.type) && <span className={s.howChip}>{t.tv.noPoints}</span>}
+      {isOpinion(q) && <span className={s.howChip}>{t.tv.noPoints}</span>}
       <span className={s.howDevice} aria-hidden="true"><TypeIcon type="phone" size={big ? 56 : 28} /></span>
     </div>
   );

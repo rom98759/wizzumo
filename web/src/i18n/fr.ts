@@ -303,6 +303,7 @@ export const t = {
       brainstorm: (stage: 'ideas' | 'vote', maxIdeas: number, votes: number) =>
         votes === 0 ? 'Tape ta réponse' : stage === 'ideas' ? (maxIdeas > 1 ? `Tape jusqu’à ${maxIdeas} idées` : 'Tape ton idée') : votes > 1 ? `Colle tes ${votes} pastilles sur tes idées préférées` : 'Colle ta pastille sur ton idée préférée',
     },
+    pinsIn: (n: number) => (n <= 1 ? 'épingle posée' : 'épingles posées'),
     ideasIn: (n: number) => (n <= 1 ? `${n} idée` : `${n} idées`),
     voted: (n: number, total: number) => `${n} / ${total} ont voté`,
     wallEmpty: 'Les idées vont apparaître ici.',
@@ -382,7 +383,7 @@ export const t = {
     morePlayers: (n: number) => `+ ${n} autre${n > 1 ? 's' : ''} joueur${n > 1 ? 's' : ''} (tout le détail sur la télécommande)`,
     players: (n: number) => `${n} joueur${n > 1 ? 's' : ''}`,
     moreNames: (n: number) => `+ ${n}`,
-    opinion: { poll: 'Sondage', cloud: 'Nuage de mots', scale: 'Échelle', brainstorm: 'Remue-méninges' } as Record<string, string>,
+    opinion: { poll: 'Sondage', cloud: 'Nuage de mots', scale: 'Échelle', brainstorm: 'Remue-méninges', pin: 'Épingle d’avis' } as Record<string, string>,
     ideasCount: (n: number) => (n <= 1 ? `${n} idée` : `${n} idées`),
     seeWho: 'Qui a répondu quoi',
     seeTally: 'Voir le résultat',

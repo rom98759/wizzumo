@@ -134,3 +134,11 @@ test('a brainstorm may have no vote round (votes: 0)', () => {
   assert.ok(r.ok);
   assert.equal((r.quiz.questions[0] as { votes: number }).votes, 0);
 });
+
+test('an opinion pin needs no right answer', () => {
+  const r = validateQuiz({ title: 'T', theme: 'neutre', questions: [{ type: 'pin', question: 'D’où venez-vous ?', timeLimit: 30, board: { kind: 'map', map: 'france' }, opinion: true }] });
+  assert.ok(r.ok);
+  assert.equal((r.quiz.questions[0] as { opinion?: boolean }).opinion, true);
+  const scored = validateQuiz({ title: 'T', theme: 'neutre', questions: [{ type: 'pin', question: 'Où ?', timeLimit: 30, board: { kind: 'map', map: 'france' } }] });
+  assert.equal(scored.ok, false, 'a scored pin still needs its target');
+});

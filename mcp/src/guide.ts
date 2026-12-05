@@ -40,6 +40,7 @@ Slide types ("type" field):
   from the top left, the only form for a photo); "radius": full points within it (km on a map, default france 50 / europe 200 /
   monde 800; % of the width on a photo, default 5), then fewer up to 4× that distance; "label": the place's name (max ${LIMITS.pinLabel}
   chars), shown with the answer. Maps cover lon -5.6…10 lat 41.2…51.3 (france), lon -25…45 lat 34…72 (europe), the world (monde).
+  "opinion": true = an opinion pin ("where are you from?"): no target, radius or label, no points; the TV shows every pin.
 - "order": put items in order. "items": 3-6 strings listed in the CORRECT order (the game shuffles them).
 - "content": an information slide between questions, no answer. "title" (max ${LIMITS.contentTitle} chars), "body" (max ${LIMITS.body} chars),
   "media"; needs at least a title, a body or an image. No question/timeLimit/points. Optional "layout": "classic" (default),

@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { isOpinionType, type Question, type QuestionType } from '../../../shared/quiz.ts';
+import { isOpinion, type Question, type QuestionType } from '../../../shared/quiz.ts';
 import { LIMITS } from '../../../shared/validation.ts';
 import type { ValidationIssue } from '../../../shared/validation.ts';
 import { t } from '../i18n/fr.ts';
@@ -55,7 +55,7 @@ export function SettingsPanel({ q, index, issues, patch, setType, image, onBoard
             {!TIMES.includes(q.timeLimit) && (
               <NumberField name={`questions.${index}.timeLimit`} label={t.editor.timeLimitCustom} value={q.timeLimit} min={LIMITS.timeLimit[0]} max={LIMITS.timeLimit[1]} step={1} error={err('timeLimit')} onChange={(v) => patch({ timeLimit: v })} />
             )}
-            {isOpinionType(q.type) ? (
+            {isOpinion(q) ? (
               <p className={s.help}>{t.editor.noPoints}</p>
             ) : (
               <Pills label={t.editor.points} value={q.points} options={[0, 1, 2] as const} format={(v) => t.editor.pointsOptions[v]} onChange={(v) => patch({ points: v })} />
@@ -105,14 +105,18 @@ export function SettingsPanel({ q, index, issues, patch, setType, image, onBoard
               }}
             />
             {q.board.kind === 'image' && <button className="btn btn-secondary btn-sm" type="button" onClick={onBoardImage}>{t.editor.pinChangeImage}</button>}
-            <Pills
-              label={t.editor.pinRadius}
-              value={q.radius}
-              options={RADIUS_STEPS.map((k) => defaultRadius(q.board) * k)}
-              format={(v) => t.tv.pinDistance(v, q.board.kind === 'map' ? 'km' : '%')}
-              onChange={(v) => patch({ radius: v })}
-            />
-            <TextField name={`questions.${index}.label`} label={t.editor.pinLabel} help={t.editor.pinLabelHelp} value={q.label} maxLength={LIMITS.pinLabel} error={err('label')} onChange={(v) => patch({ label: v })} />
+            {!q.opinion && (
+              <>
+                <Pills
+                  label={t.editor.pinRadius}
+                  value={q.radius}
+                  options={RADIUS_STEPS.map((k) => defaultRadius(q.board) * k)}
+                  format={(v) => t.tv.pinDistance(v, q.board.kind === 'map' ? 'km' : '%')}
+                  onChange={(v) => patch({ radius: v })}
+                />
+                <TextField name={`questions.${index}.label`} label={t.editor.pinLabel} help={t.editor.pinLabelHelp} value={q.label} maxLength={LIMITS.pinLabel} error={err('label')} onChange={(v) => patch({ label: v })} />
+              </>
+            )}
           </>
         )}
         {q.type === 'poll' && <Check label={t.editor.allowMultiple} checked={q.allowMultiple} onChange={(v) => patch({ allowMultiple: v })} />}

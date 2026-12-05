@@ -89,3 +89,12 @@ test('the open question card is a brainstorm without votes; the brainstorm card 
   assert.ok(back.type === 'brainstorm' && back.votes > 0);
   assert.equal(cardOf(back), 'brainstorm');
 });
+
+test('the opinion pin card is a pin flagged opinion; the pin card is scored again', () => {
+  const op = withCard(newQuestion('quiz'), 'pin_opinion');
+  assert.ok(op.type === 'pin' && op.opinion === true);
+  assert.equal(cardOf(op), 'pin_opinion');
+  const back = withCard(op, 'pin');
+  assert.ok(back.type === 'pin' && !back.opinion);
+  assert.equal(cardOf(back), 'pin');
+});
