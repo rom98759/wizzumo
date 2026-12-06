@@ -178,7 +178,8 @@ export function attachSockets(io: IO, deps: SocketDeps): { closeAll(): void; end
     }));
     const joinUrl = `${join.base}/?code=${room.code}`;
     const remoteUrl = `${join.base}/host/remote#code=${room.code}&token=${room.hostToken}`;
-    const qr = await QRCode.toDataURL(joinUrl, { margin: 1, width: 512 });
+    const { modules } = QRCode.create(joinUrl, { errorCorrectionLevel: 'M' });
+    const qr = { size: modules.size, bits: Array.from(modules.data, (b) => (b ? '1' : '0')).join('') };
     return { joinUrl, joinUrlCertain: join.certain, qr, remoteUrl };
   }
 

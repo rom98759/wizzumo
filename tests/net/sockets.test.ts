@@ -87,7 +87,10 @@ test('host creates a room and players join with 6 digit code', async (t) => {
   t.after(b.close);
   const { host, player, created } = await hostWithPlayer(b);
   assert.match(created.code, /^\d{6}$/);
-  assert.match(created.qr, /^data:image\/png;base64,/);
+  // the TV draws the QR itself, in the theme's colours: it gets the grid of modules
+  assert.ok(created.qr.size >= 21);
+  assert.match(created.qr.bits, /^[01]+$/);
+  assert.equal(created.qr.bits.length, created.qr.size ** 2);
   assert.ok(created.joinUrl.endsWith(`/?code=${created.code}`));
   assert.ok(created.remoteUrl.includes(`/host/remote#code=${created.code}&token=`));
   assert.equal(typeof created.joinUrlCertain, 'boolean');

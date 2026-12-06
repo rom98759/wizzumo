@@ -180,7 +180,9 @@ export type ServerToClient = {
 export type AckResult<T> = ({ ok: true } & T) | { ok: false; error: string };
 export type Ack<T> = (r: AckResult<T>) => void;
 /** remoteUrl carries the host token: only controllers ever receive it. */
-export type JoinInfo = { joinUrl: string; joinUrlCertain: boolean; qr: string; remoteUrl: string };
+/** The join QR code as its grid of modules, row after row ('1' = dark): the TV draws it in its theme. */
+export type QrGrid = { size: number; bits: string };
+export type JoinInfo = { joinUrl: string; joinUrlCertain: boolean; qr: QrGrid; remoteUrl: string };
 export type Empty = Record<never, never>;
 
 export type ClientToServer = {

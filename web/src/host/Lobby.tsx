@@ -13,6 +13,8 @@ import { toggleFullscreen } from './fullscreen.ts';
 import { SoundIcon } from '../ui/SoundIcon.tsx';
 import { EndGame } from './EndGame.tsx';
 import { MusicControls } from './MusicControls.tsx';
+import { QrCode } from './QrCode.tsx';
+import { QR_SHAPES, QR_SHAPE_KEY, savedQrShape, type QrShape } from './qr.ts';
 
 type LobbyView = Extract<HostView, { phase: 'lobby' }>;
 
@@ -28,6 +30,11 @@ export function Lobby({ view, join, socket, onJoinInfo, onNext, audible }: {
   audible: boolean;
 }) {
   const [settings, setSettings] = useState(false);
+  const [shape, setShapeState] = useState<QrShape>(() => savedQrShape(localStorage.getItem(QR_SHAPE_KEY)));
+  const setShape = (v: QrShape) => {
+    setShapeState(v);
+    localStorage.setItem(QR_SHAPE_KEY, v);
+  };
   const { players } = view;
   // newest first: whoever just joined sees their name at the top
   const newestFirst = [...players].reverse();
@@ -36,7 +43,7 @@ export function Lobby({ view, join, socket, onJoinInfo, onNext, audible }: {
     <main className={s.lobby}>
       <h1 className={s.lobbyTitle}>{view.quizTitle}</h1>
       <div className={s.join}>
-        <img className={s.qr} src={join.qr} alt={t.lobby.qrAlt} />
+        <QrCode qr={join.qr} shape={shape} label={t.lobby.qrAlt} />
         <p className={s.joinUrl}>{t.lobby.goTo(displayUrl(join.joinUrl))}</p>
         <p className={`${s.joinCode} num`} aria-label={t.lobby.codeLabel(view.code)}>{spacedCode(view.code)}</p>
       </div>
@@ -70,6 +77,10 @@ export function Lobby({ view, join, socket, onJoinInfo, onNext, audible }: {
 
       <div className={s.lobbyBar}>
         <div className={s.tools}>
+          {/* teams can still be chosen once the game is open, as long as it has not started */}
+          <button className={`btn btn-secondary btn-sm ${s.teamsToggle}`} type="button" aria-pressed={view.mode === 'teams'} title={t.lobby.teamsHelp} onClick={() => socket.emit('host:settings', { mode: view.mode === 'teams' ? 'solo' : 'teams' })}>
+            {t.lobby.teamsOn}
+          </button>
           <button
             className={`btn btn-ghost btn-icon ${s.gear}`}
             type="button"
@@ -98,6 +109,14 @@ export function Lobby({ view, join, socket, onJoinInfo, onNext, audible }: {
             <div className={s.popover} role="dialog" aria-label={t.lobby.urlLabel} onKeyDown={(e) => e.key === 'Escape' && setSettings(false)}>
               {!join.joinUrlCertain && <p className={s.muted}>{t.lobby.urlUncertain}</p>}
               <JoinBaseForm socket={socket} initial={join.joinUrl.replace(/\/\?code=\d+$/, '')} onDone={(j) => { if (j) onJoinInfo(j); setSettings(false); }} />
+              <div role="group" aria-label={t.lobby.qrShape}>
+                <p className={s.muted}>{t.lobby.qrShape}</p>
+                <div className={s.qrShapes}>
+                  {QR_SHAPES.map((v) => (
+                    <button key={v} className="btn btn-secondary btn-sm" type="button" aria-pressed={shape === v} onClick={() => setShape(v)}>{t.lobby.qrShapes[v]}</button>
+                  ))}
+                </div>
+              </div>
             </div>
           )}
         </div>

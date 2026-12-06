@@ -96,7 +96,11 @@ export const t = {
     cancel: 'Annuler',
   },
   lobby: {
+    teamsOn: 'En équipes',
+    teamsHelp: 'Passer la partie en équipes (ou revenir en solo) avant de la lancer',
     qrAlt: 'QR code pour rejoindre la partie',
+    qrShape: 'Forme du QR code',
+    qrShapes: { square: 'Carrés', rounded: 'Arrondis', dots: 'Points' } as Record<string, string>,
     goTo: (url: string) => `Va sur ${url} avec le code`,
     codeLabel: (code: string) => `Code de la partie : ${code.split('').join(' ')}`,
     urlUncertain: 'Adresse détectée automatiquement, peut-être fausse.',

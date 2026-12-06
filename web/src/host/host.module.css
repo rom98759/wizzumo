@@ -28,7 +28,12 @@
 .lobbyTitle { grid-column: 1 / -1; font-family: var(--font-display); font-size: calc(var(--step-4) * var(--display-scale)); font-weight: 800; line-height: 1.1; text-wrap: balance; }
 .join { display: grid; gap: var(--space-3); align-content: start; min-height: 0; }
 /* QR and code shrink with the screen height, so nothing below them is ever pushed off */
-.qr { width: min(100%, 17.5rem, calc(var(--tv-h, 100dvh) * 0.36)); aspect-ratio: 1; padding: var(--space-3); background: oklch(1 0 0); border-radius: var(--radius-lg); image-rendering: pixelated; }
+.qr { display: block; width: min(100%, 17.5rem, calc(var(--tv-h, 100dvh) * 0.36)); aspect-ratio: 1; }
+/* the theme's colours, kept far apart so any phone reads it: a near-white card, the accent darkened under it */
+.qrCard { fill: oklch(0.99 0 0); fill: oklch(from var(--bg) max(l, 0.97) min(c, 0.03) h); }
+.qrInk { fill: oklch(0.2 0 0); fill: oklch(from var(--accent) min(l, 0.38) c h); }
+.qrShapes { display: flex; gap: var(--space-2); }
+.qrShapes .btn[aria-pressed='true'] { background: var(--text); color: var(--bg); border-color: var(--text); }
 .joinUrl { font-size: var(--step-2); font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
 .joinCode { font-family: var(--font-display); font-size: min(calc(var(--step-7) * 1.35), calc(var(--tv-h, 100dvh) * 0.14)); font-weight: 800; letter-spacing: 0.04em; line-height: 1; white-space: nowrap; }
 .right { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: var(--space-4); min-height: 0; }
@@ -63,6 +68,8 @@
 }
 /* settings, sound and full screen: small, side by side, out of the way */
 .tools { position: relative; display: flex; align-items: center; gap: var(--space-1); margin-right: auto; }
+/* pressed = the game is in teams: the same dark fill as a chosen pill */
+.teamsToggle[aria-pressed='true'] { background: var(--text); color: var(--bg); border-color: var(--text); }
 .gear { position: relative; }
 /* the track title, for a few seconds after it starts */
 .nowPlaying {
