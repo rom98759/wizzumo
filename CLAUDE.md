@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 ## But et statut
-Wizzumo (anciennement « Kahoot Local », renommé le 2026-12-06 : Kahoot est une marque déposée ; dossier local et VPS toujours `kahoot-local`) : jeu de quiz libre et gratuit façon Kahoot, auto-hébergeable (Docker local, puis VPS).
+Wizzumo (anciennement « Kahoot Local », renommé le 2026-12-06 : Kahoot est une marque déposée ; dossiers local et VPS : `wizzumo`) : jeu de quiz libre et gratuit façon Kahoot, auto-hébergeable (Docker local, puis VPS).
 Écran principal sur TV, joueurs sur téléphone/tablette/PC, solo ou en équipes ; animateur au
 clavier/souris ou via une télécommande téléphone (`/admin` → « Parties en cours » → `/host/remote`). UI en français uniquement.
 Statut : refonte plans 1 et 2 fusionnée dans `main` (2026-11-28), premier jalon jouable.
