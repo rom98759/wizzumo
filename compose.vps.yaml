@@ -1,15 +1,15 @@
 # VPS: behind Nginx Proxy Manager (+ Cloudflare), no port published on the host.
 #   docker compose -f compose.vps.yaml up -d --build
-# .env (chmod 600, never committed): ADMIN_PASSWORD, SESSION_SECRET, PUBLIC_URL, TRUST_PROXY=2, KAHOOT_UID, KAHOOT_GID
-# NPM proxy host -> http://kahoot-local:3000, Websockets Support ON (details in CLAUDE.local.md).
+# .env (chmod 600, never committed): ADMIN_PASSWORD, SESSION_SECRET, PUBLIC_URL, TRUST_PROXY=2, WIZZUMO_UID, WIZZUMO_GID
+# NPM proxy host -> http://wizzumo:3000, Websockets Support ON (details in CLAUDE.local.md).
 services:
-  kahoot:
+  wizzumo:
     build: .
-    image: kahoot-local:latest
-    container_name: kahoot-local
+    image: wizzumo:latest
+    container_name: wizzumo
     restart: unless-stopped
-    # runs as the VPS user that owns ./data (KAHOOT_UID / KAHOOT_GID in .env, `id -u` / `id -g`)
-    user: "${KAHOOT_UID:-1000}:${KAHOOT_GID:-1000}"
+    # runs as the VPS user that owns ./data (WIZZUMO_UID / WIZZUMO_GID in .env, `id -u` / `id -g`)
+    user: "${WIZZUMO_UID:-1000}:${WIZZUMO_GID:-1000}"
     env_file:
       - path: .env
         required: true
@@ -27,7 +27,9 @@ services:
     cpus: 1
     pids_limit: 128
     networks:
-      - nginx-proxy-network
+      nginx-proxy-network:
+        # the proxy host may still point at the container's former name
+        aliases: [kahoot-local]
 
 networks:
   nginx-proxy-network:

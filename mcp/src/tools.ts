@@ -1,4 +1,4 @@
-import type { ApiResult, KahootApi } from './api.ts';
+import type { ApiResult, WizzumoApi } from './api.ts';
 import { QUIZ_FORMAT } from './guide.ts';
 
 type Schema = { type: 'object'; properties: Record<string, unknown>; required?: string[]; additionalProperties: false };
@@ -11,7 +11,7 @@ const QUIZ = { type: 'object', description: 'The whole quiz, in the format descr
 export const TOOLS: ToolDef[] = [
   {
     name: 'list_quizzes',
-    description: 'List the quizzes saved on the Kahoot Local server: id, title, theme, question count and slide types.',
+    description: 'List the quizzes saved on the Wizzumo server: id, title, theme, question count and slide types.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
   },
   {
@@ -21,7 +21,7 @@ export const TOOLS: ToolDef[] = [
   },
   {
     name: 'create_quiz',
-    description: `Save a new quiz on the Kahoot Local server. The server validates it and, if something is wrong, returns every problem with its path (e.g. "questions.2.options.1") so you can fix and retry. On success it returns the new id and the links to play it on the TV and to edit it.\n\n${QUIZ_FORMAT}`,
+    description: `Save a new quiz on the Wizzumo server. The server validates it and, if something is wrong, returns every problem with its path (e.g. "questions.2.options.1") so you can fix and retry. On success it returns the new id and the links to play it on the TV and to edit it.\n\n${QUIZ_FORMAT}`,
     inputSchema: { type: 'object', properties: { quiz: QUIZ }, required: ['quiz'], additionalProperties: false },
   },
   {
@@ -39,15 +39,15 @@ export const TOOLS: ToolDef[] = [
 const ok = (data: unknown): ToolResult => ({ text: JSON.stringify(data, null, 2), isError: false });
 const fail = (text: string): ToolResult => ({ text, isError: true });
 
-function failure(api: KahootApi, r: Exclude<ApiResult<unknown>, { ok: true }>, id?: string): ToolResult {
+function failure(api: WizzumoApi, r: Exclude<ApiResult<unknown>, { ok: true }>, id?: string): ToolResult {
   switch (r.reason) {
     case 'unreachable':
-      return fail(`The Kahoot Local server at ${api.baseUrl} is not reachable. Is it running? (KAHOOT_URL sets the address.)`);
+      return fail(`The Wizzumo server at ${api.baseUrl} is not reachable. Is it running? (WIZZUMO_URL sets the address.)`);
     case 'auth':
       return fail(
         api.hasPassword
-          ? 'The server rejected the admin password: check KAHOOT_PASSWORD (it must match ADMIN_PASSWORD on the server).'
-          : 'The server requires the admin password: set KAHOOT_PASSWORD in this MCP server environment.',
+          ? 'The server rejected the admin password: check WIZZUMO_PASSWORD (it must match ADMIN_PASSWORD on the server).'
+          : 'The server requires the admin password: set WIZZUMO_PASSWORD in this MCP server environment.',
       );
     case 'not_found':
       return fail(`No quiz with id "${id}". Use list_quizzes to see the ids.`);
@@ -58,13 +58,13 @@ function failure(api: KahootApi, r: Exclude<ApiResult<unknown>, { ok: true }>, i
   }
 }
 
-const links = (api: KahootApi, id: string) => ({
+const links = (api: WizzumoApi, id: string) => ({
   id,
   playUrl: `${api.baseUrl}/host?quiz=${encodeURIComponent(id)}`,
   editUrl: `${api.baseUrl}/admin/quiz/${encodeURIComponent(id)}`,
 });
 
-export async function callTool(api: KahootApi, name: string, args: Record<string, unknown>): Promise<ToolResult> {
+export async function callTool(api: WizzumoApi, name: string, args: Record<string, unknown>): Promise<ToolResult> {
   const def = TOOLS.find((t) => t.name === name);
   if (!def) return fail(`Unknown tool "${name}".`);
   for (const key of def.inputSchema.required ?? []) {

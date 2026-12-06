@@ -3,8 +3,8 @@ export type ApiResult<T> =
   | { ok: true; data: T }
   | { ok: false; reason: 'unreachable' | 'auth' | 'not_found' | 'invalid' | 'http'; status: number; issues: ApiIssue[] };
 
-/** Thin client for the Kahoot Local HTTP API, logging in with the admin password when the server asks. */
-export function createKahootApi({ baseUrl, password, fetch: doFetch = fetch }: {
+/** Thin client for the Wizzumo HTTP API, logging in with the admin password when the server asks. */
+export function createApi({ baseUrl, password, fetch: doFetch = fetch }: {
   baseUrl: string;
   password: string | null;
   fetch?: typeof fetch;
@@ -54,4 +54,4 @@ export function createKahootApi({ baseUrl, password, fetch: doFetch = fetch }: {
   };
 }
 
-export type KahootApi = ReturnType<typeof createKahootApi>;
+export type WizzumoApi = ReturnType<typeof createApi>;

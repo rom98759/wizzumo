@@ -1,8 +1,8 @@
 {
-  "name": "kahoot-local-mcp",
+  "name": "wizzumo-mcp",
   "version": "1.0.0",
   "private": true,
-  "description": "MCP server to create and edit Kahoot Local quizzes from an AI assistant",
+  "description": "MCP server to create and edit Wizzumo quizzes from an AI assistant",
   "type": "module",
   "main": "src/index.ts",
   "scripts": {

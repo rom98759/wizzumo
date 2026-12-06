@@ -1,4 +1,4 @@
-# Kahoot Local
+# Wizzumo
 
 Jeu de quiz pour les soirées entre amis ou en famille, libre et auto-hébergé : la question s'affiche sur la
 TV, chacun répond depuis son téléphone. Pas de compte, pas de cloud, pas de pub : tout tourne sur ta machine.
@@ -102,10 +102,10 @@ reçoit les erreurs et se corrige.
 
 ```bash
 nvm use 24 && cd mcp && npm install
-claude mcp add kahoot -e KAHOOT_URL=http://localhost:3000 -- "$(nvm which 24)" "$PWD/src/index.ts"
+claude mcp add wizzumo -e WIZZUMO_URL=http://localhost:3000 -- "$(nvm which 24)" "$PWD/src/index.ts"
 ```
 
-Mot de passe admin : `KAHOOT_PASSWORD_FILE` (fichier en chmod 600) plutôt que `KAHOOT_PASSWORD` en clair.
+Mot de passe admin : `WIZZUMO_PASSWORD_FILE` (fichier en chmod 600) plutôt que `WIZZUMO_PASSWORD` en clair.
 Ensuite : « Crée un quiz de 10 questions sur les années 90, types variés, ton drôle ».
 
 ## Stack

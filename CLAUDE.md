@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 ## But et statut
-Kahoot Local : alternative libre et gratuite à Kahoot, auto-hébergeable (Docker local, puis VPS).
+Wizzumo (anciennement « Kahoot Local », renommé le 2026-12-06 : Kahoot est une marque déposée ; dossier local et VPS toujours `kahoot-local`) : jeu de quiz libre et gratuit façon Kahoot, auto-hébergeable (Docker local, puis VPS).
 Écran principal sur TV, joueurs sur téléphone/tablette/PC, solo ou en équipes ; animateur au
 clavier/souris ou via une télécommande téléphone (`/admin` → « Parties en cours » → `/host/remote`). UI en français uniquement.
 Statut : refonte plans 1 et 2 fusionnée dans `main` (2026-11-28), premier jalon jouable.
@@ -49,7 +49,7 @@ Aucune DB : parties en mémoire, quiz et historique en JSON dans `DATA_DIR` (dé
   arrêt propre SIGINT/SIGTERM).
 - `mcp/` : package séparé (SDK MCP officiel), serveur stdio qui appelle l'API HTTP (`api.ts`, login auto par
   cookie) ; `tools.ts` = 5 outils purs testés par `tests/mcp/` contre la vraie app ; `guide.ts` = format des
-  quiz construit depuis `LIMITS`/`THEME_IDS` ; env `KAHOOT_URL`, `KAHOOT_PASSWORD_FILE`/`KAHOOT_PASSWORD`.
+  quiz construit depuis `LIMITS`/`THEME_IDS` ; env `WIZZUMO_URL`, `WIZZUMO_PASSWORD_FILE`/`WIZZUMO_PASSWORD` (les noms `KAHOOT_*` restent lus).
 - Variables d'env : `PORT`, `DATA_DIR`, `WEB_DIR`, `ADMIN_PASSWORD`, `SESSION_SECRET`, `PUBLIC_URL`,
   `TRUST_PROXY` (nombre de proxys de confiance devant le serveur, défaut 0 ; 1 derrière Nginx Proxy Manager).
 

@@ -5,7 +5,7 @@
 #   sudo ufw allow from 192.168.1.0/24 to any port 3000 proto tcp
 # Not for a server behind a reverse proxy: keep the default compose.yaml there.
 services:
-  kahoot:
+  wizzumo:
     network_mode: host
     ports: !reset []
     environment:

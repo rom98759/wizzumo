@@ -9,7 +9,7 @@ import { createAuth } from '../../server/http/auth.ts';
 import { loadConfig, type Config } from '../../server/config.ts';
 import { createQuizStore } from '../../server/store/quizStore.ts';
 import { createHistoryStore } from '../../server/store/historyStore.ts';
-import { createKahootApi } from '../../mcp/src/api.ts';
+import { createApi } from '../../mcp/src/api.ts';
 import { TOOLS, callTool } from '../../mcp/src/tools.ts';
 import { QUIZ_FORMAT } from '../../mcp/src/guide.ts';
 import { readConfig } from '../../mcp/src/config.ts';
@@ -37,7 +37,7 @@ async function start(overrides: Partial<Config> = {}) {
 
 async function tools(overrides: Partial<Config> = {}, password: string | null = null) {
   const s = await start(overrides);
-  const api = createKahootApi({ baseUrl: s.baseUrl, password });
+  const api = createApi({ baseUrl: s.baseUrl, password });
   return { ...s, call: (name: string, args: Record<string, unknown> = {}) => callTool(api, name, args) };
 }
 
@@ -107,16 +107,16 @@ test('logs in with the admin password when the server asks for one', async (t) =
 test('explains a missing or wrong password instead of failing silently', async (t) => {
   const s = await start({ adminPassword: 'secret' });
   t.after(s.close);
-  const none = await callTool(createKahootApi({ baseUrl: s.baseUrl, password: null }), 'list_quizzes', {});
+  const none = await callTool(createApi({ baseUrl: s.baseUrl, password: null }), 'list_quizzes', {});
   assert.equal(none.isError, true);
-  assert.match(none.text, /KAHOOT_PASSWORD/);
-  const wrong = await callTool(createKahootApi({ baseUrl: s.baseUrl, password: 'nope' }), 'list_quizzes', {});
+  assert.match(none.text, /WIZZUMO_PASSWORD/);
+  const wrong = await callTool(createApi({ baseUrl: s.baseUrl, password: 'nope' }), 'list_quizzes', {});
   assert.equal(wrong.isError, true);
   assert.match(wrong.text, /rejected/);
 });
 
 test('says which address is unreachable when the server is down', async () => {
-  const api = createKahootApi({ baseUrl: 'http://127.0.0.1:9', password: null });
+  const api = createApi({ baseUrl: 'http://127.0.0.1:9', password: null });
   const r = await callTool(api, 'list_quizzes', {});
   assert.equal(r.isError, true);
   assert.match(r.text, /http:\/\/127\.0\.0\.1:9/);
@@ -136,10 +136,19 @@ test('rejects missing arguments and unknown tools', async (t) => {
 
 test('reads the server address and password from the environment or a password file', () => {
   assert.deepEqual(readConfig({}, () => ''), { baseUrl: 'http://localhost:3000', password: null });
-  assert.deepEqual(readConfig({ KAHOOT_URL: 'https://quiz.example.org', KAHOOT_PASSWORD: 'pw' }, () => ''), {
+  assert.deepEqual(readConfig({ WIZZUMO_URL: 'https://quiz.example.org', WIZZUMO_PASSWORD: 'pw' }, () => ''), {
     baseUrl: 'https://quiz.example.org',
     password: 'pw',
   });
   const files: Record<string, string> = { '/secret': 'from-file\n' };
-  assert.equal(readConfig({ KAHOOT_PASSWORD_FILE: '/secret' }, (p) => files[p]!).password, 'from-file');
+  assert.equal(readConfig({ WIZZUMO_PASSWORD_FILE: '/secret' }, (p) => files[p]!).password, 'from-file');
+});
+
+test('still reads the KAHOOT_* names, the new names first', () => {
+  const files: Record<string, string> = { '/old': 'old-file\n' };
+  assert.deepEqual(readConfig({ KAHOOT_URL: 'https://old.example.org', KAHOOT_PASSWORD_FILE: '/old' }, (p) => files[p]!), {
+    baseUrl: 'https://old.example.org',
+    password: 'old-file',
+  });
+  assert.equal(readConfig({ KAHOOT_URL: 'https://old.example.org', WIZZUMO_URL: 'https://new.example.org' }, () => '').baseUrl, 'https://new.example.org');
 });

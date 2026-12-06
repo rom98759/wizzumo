@@ -16,7 +16,7 @@ const lan = resolveJoinBase({
   inDocker: cfg.inDocker,
   interfaces: os.networkInterfaces(),
 });
-console.log(`Kahoot Local prêt
+console.log(`Wizzumo prêt
   Animateur : ${srv.url}/host
   Quiz      : ${srv.url}/admin${cfg.adminPassword ? ' (mot de passe requis)' : ''}
   Joueurs   : ${lan.base}${lan.certain ? '' : ' (adresse à vérifier : définir PUBLIC_URL)'}`);

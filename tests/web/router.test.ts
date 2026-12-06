@@ -31,11 +31,11 @@ test('admin routes', () => {
 });
 
 test('each page has its own tab title', () => {
-  assert.equal(pageTitle({ name: 'player', code: null }), 'Rejoindre · Kahoot Local');
-  assert.equal(pageTitle({ name: 'host', quiz: null, launch: null, join: null }), 'Écran TV · Kahoot Local');
-  assert.equal(pageTitle({ name: 'admin', page: { view: 'history' } }), 'Historique · Kahoot Local');
-  assert.equal(pageTitle({ name: 'admin', page: { view: 'edit', id: 'x' } }), 'Éditeur · Kahoot Local');
-  assert.equal(pageTitle({ name: 'notFound' }), 'Page introuvable · Kahoot Local');
+  assert.equal(pageTitle({ name: 'player', code: null }), 'Rejoindre · Wizzumo');
+  assert.equal(pageTitle({ name: 'host', quiz: null, launch: null, join: null }), 'Écran TV · Wizzumo');
+  assert.equal(pageTitle({ name: 'admin', page: { view: 'history' } }), 'Historique · Wizzumo');
+  assert.equal(pageTitle({ name: 'admin', page: { view: 'edit', id: 'x' } }), 'Éditeur · Wizzumo');
+  assert.equal(pageTitle({ name: 'notFound' }), 'Page introuvable · Wizzumo');
 });
 
 test('the launch link carries the game options chosen before playing', () => {

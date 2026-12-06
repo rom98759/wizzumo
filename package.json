@@ -1,7 +1,7 @@
 {
-  "name": "kahoot-local",
+  "name": "wizzumo",
   "version": "1.0.0",
-  "description": "Alternative libre à Kahoot : écran TV, joueurs sur téléphone, auto-hébergeable",
+  "description": "Jeu de quiz libre et auto-hébergé : la question sur la TV, les réponses sur les téléphones",
   "main": "server/index.ts",
   "scripts": {
     "start": "node server/index.ts",

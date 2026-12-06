@@ -1,4 +1,4 @@
-# DESIGN.md — Kahoot Local
+# DESIGN.md — Wizzumo
 
 Source de vérité visuelle du projet. Règles générales : `~/.claude/rules/design-ui.md`.
 Toute valeur ci-dessous existe en variable CSS ; aucun composant n'utilise de valeur en dur.

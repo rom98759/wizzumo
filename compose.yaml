@@ -1,7 +1,7 @@
 services:
-  kahoot:
+  wizzumo:
     build: .
-    image: kahoot-local
+    image: wizzumo
     restart: unless-stopped
     # Local party: 0.0.0.0 so phones on the Wi-Fi can reach it.
     # Behind Nginx Proxy Manager (VPS): set HOST_BIND=127.0.0.1 in .env — Docker bypasses ufw.

@@ -6,7 +6,7 @@ export const ta = {
     questionN: (n: number) => `Question ${n}`,
     titleLabel: 'Titre',
     copySuffix: '(copie)',
-    brand: 'Kahoot Local',
+    brand: 'Wizzumo',
     navLabel: 'Administration',
     navQuizzes: 'Mes quiz',
     navHistory: 'Historique',
