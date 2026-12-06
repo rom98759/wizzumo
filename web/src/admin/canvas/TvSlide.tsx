@@ -7,7 +7,7 @@ import { PostItWall } from '../../host/screens/PostItWall.tsx';
 import { ScaleBars } from '../../host/screens/ScaleBars.tsx';
 import { scaleSample } from '../preview.ts';
 import { Board, BoardSvg } from '../../host/screens/Board.tsx';
-import { boardRatio, radiusOnBoard } from '../../../../shared/pin.ts';
+import { boardRatio, onMap, radiusOnBoard } from '../../../../shared/pin.ts';
 import { FIT, fitLevel, longest, questionFit } from '../../ui/fit.ts';
 import { isOpinion, type ContentSlide, type Question } from '../../../../shared/quiz.ts';
 import { listItems } from '../../../../shared/content.ts';
@@ -197,7 +197,25 @@ function SlideMedia({ q, readOnly, onImage, patch, layout, slot, onRatio, onDrag
       )}
     </Act>
   );
-  return full ? button : slot(button);
+  // straight on the picture: taking it off should not need the settings column
+  const remove = !readOnly && (
+    <button className={`${c.mediaRemove} ${full ? c.mediaRemoveFull : ''}`} type="button" aria-label={ta.media.remove} title={ta.media.remove} onClick={() => patch({ media: null })}>
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+    </button>
+  );
+  return full ? (
+    <>
+      {button}
+      {remove}
+    </>
+  ) : (
+    slot(
+      <div className={c.mediaWrap}>
+        {button}
+        {remove}
+      </div>,
+    )
+  );
 }
 
 /** Where the picture can be dropped, drawn over the slide while it is dragged. */
@@ -334,6 +352,11 @@ function Answers(props: SlideProps) {
               </>
             )}
           </Board>
+          {!readOnly && q.board.kind === 'image' && (
+            <button className={c.mediaRemove} type="button" aria-label={ta.editor.pinRemoveImage} title={ta.editor.pinRemoveImage} onClick={() => patch(onMap('france'))}>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+            </button>
+          )}
           {!readOnly && <p className={c.caption}>{q.opinion ? cards.pinOpinionHint : ta.editor.pinHint}</p>}
           <ListError message={err('target') ?? err('board.url')} readOnly={readOnly} />
         </div>

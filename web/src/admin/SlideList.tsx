@@ -91,7 +91,7 @@ function Thumb({ id, theme, q, index, total, selected, problems, onSelect, onDup
         type="button"
         className={s.thumb}
         aria-current={selected ? 'true' : undefined}
-        aria-label={`${index + 1}. ${ta.editor.types[q.type]} : ${text || ta.editor.emptySlide}${problems ? ` (${ta.editor.issues(problems)})` : ''}`}
+        aria-label={`${index + 1}. ${ta.editor.types[q.type]} : ${text || ta.editor.emptySlide}${q.keepPlace ? ` (${ta.editor.keptPlace})` : ''}${problems ? ` (${ta.editor.issues(problems)})` : ''}`}
         data-bad={problems > 0}
         onClick={onSelect}
         {...attributes}
@@ -102,6 +102,7 @@ function Thumb({ id, theme, q, index, total, selected, problems, onSelect, onDup
             <TvSlide q={q} index={index} total={total} issues={[]} patch={noop} readOnly />
           </div>
         </Scaled>
+        {q.keepPlace && <span className={s.thumbLock} title={ta.editor.keptPlace}><LockIcon /></span>}
         {problems > 0 && <span className={s.thumbBad}>{ta.editor.issues(problems)}</span>}
       </button>
       <div className={s.thumbTools}>
@@ -122,6 +123,16 @@ export function FoldButton({ side, label, onClick, open = true }: { side: 'left'
         <path d={toLeft ? 'm15 18-6-6 6-6' : 'm9 18 6-6-6-6'} />
       </svg>
     </button>
+  );
+}
+
+/** A padlock: the slide keeps its number when the questions are shuffled. */
+export function LockIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="4" y="11" width="16" height="10" rx="2" />
+      <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+    </svg>
   );
 }
 

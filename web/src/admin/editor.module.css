@@ -88,6 +88,8 @@
 .slideBar .deleteBtn { margin-left: 0; }
 .slideBar.confirm { grid-template-columns: 1fr; padding-inline: var(--space-3); border-radius: var(--radius-md) var(--radius-md) 0 0; }
 .thumbBad { font-size: var(--step--1); color: var(--danger); font-weight: 700; }
+/* the slide never moves when the questions are shuffled */
+.thumbLock { position: absolute; left: var(--space-1); top: var(--space-1); display: grid; place-items: center; width: 24px; height: 24px; border-radius: var(--radius-sm); background: var(--text); color: var(--bg); }
 
 /* centre: the real slide */
 .stage { min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: var(--space-3); padding: var(--space-5) var(--space-6) var(--space-4); background: var(--surface-2); }
@@ -131,7 +133,8 @@
 .library { list-style: none; padding: 0; width: 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr)); gap: var(--space-2); }
 .libraryItem { width: 100%; aspect-ratio: 4 / 3; padding: 0; border: 2px solid var(--border); border-radius: var(--radius-md); background: var(--surface-2); cursor: pointer; overflow: hidden; }
 .libraryItem:hover { border-color: var(--accent); }
-.libraryCell { position: relative; }
+.libraryCell { position: relative; display: grid; gap: var(--space-1); }
+.libraryUse { font-size: var(--step--1); color: var(--text-2); }
 .libraryDelete {
   position: absolute; top: var(--space-1); right: var(--space-1); width: 32px; height: 32px; display: grid; place-items: center;
   border: 0; border-radius: var(--radius-pill); background: var(--bg); color: var(--text); box-shadow: var(--shadow-1); cursor: pointer;
@@ -140,6 +143,7 @@
 .libraryCell:hover .libraryDelete, .libraryDelete:focus-visible { opacity: 1; }
 .libraryDelete:hover { color: var(--danger); }
 @media (hover: none) { .libraryDelete { opacity: 1; } }
+.libraryCell .libraryDelete[aria-disabled='true'] { display: none; }
 .libraryItem img, .libraryItem video { width: 100%; height: 100%; object-fit: cover; display: block; }
 .soundThumb { width: 100%; height: 100%; display: grid; place-content: center; justify-items: center; gap: var(--space-1); color: var(--text-2); font-size: var(--step--1); font-weight: 600; }
 .audioPreview { width: 100%; }
@@ -189,3 +193,4 @@ textarea.input { resize: vertical; }
 .previewTv > * { height: 100%; }
 .previewBar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-3); }
 .previewWhere { min-width: 16ch; text-align: center; font-weight: 700; color: var(--text-2); }
+.previewLock { display: inline-flex; align-items: center; gap: var(--space-1); margin-left: var(--space-2); color: var(--text); vertical-align: -3px; }

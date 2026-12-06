@@ -16,6 +16,8 @@
   box-shadow: var(--shadow-1);
 }
 .screen { height: 100%; }
+/* beside a picture, the editor adds "+ Add an answer" to what the TV shows: the column scrolls rather than run over the timer */
+.screen [data-below='true'] [class*="textCol"] { overflow-y: auto; scrollbar-width: thin; }
 .readOnly { pointer-events: none; user-select: none; }
 .readOnly .addImage, .readOnly .remove, .readOnly .removeInline { display: none; }
 .readOnly .tick[aria-pressed='false'] { display: none; }
@@ -65,6 +67,15 @@
 .mediaBtnFull .media { width: 100%; height: 100%; max-height: none; border-radius: 0; object-fit: cover; }
 .mediaBtn svg { width: 48px; height: 48px; grid-row: span 2; }
 .mediaBtn { display: block; padding: 0; border: 0; background: none; cursor: pointer; border-radius: var(--radius-lg); color: inherit; }
+/* the picture's own remove button, in its top corner */
+.mediaWrap { position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; max-width: 100%; max-height: 100%; }
+.mediaRemove {
+  position: absolute; top: var(--space-2); right: var(--space-2); z-index: 2; display: grid; place-items: center; width: 40px; height: 40px;
+  padding: 0; border: 0; border-radius: var(--radius-pill); background: var(--text); color: var(--bg); cursor: pointer; box-shadow: var(--shadow-1);
+}
+.mediaRemove:hover { background: var(--danger); }
+.mediaRemove:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.mediaRemoveFull { top: var(--space-3); right: var(--space-3); }
 .mediaBroken { color: var(--danger); font-weight: 600; }
 .addImage {
   justify-self: start; height: 56px; padding: 0 var(--space-5); border-radius: var(--radius-lg); cursor: pointer;
@@ -149,7 +160,7 @@
 .cloudSample > :first-child { opacity: 0.45; }
 
 /* pin: the board fills the room the question leaves (data-fill); a click places the right answer */
-.pinEdit { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: var(--space-2); min-height: 0; }
+.pinEdit { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: var(--space-2); min-height: 0; }
 .pinBoard { height: 100%; }
 .pinClick { position: absolute; inset: 0; z-index: 1; cursor: crosshair; }
 .readOnly .pinClick { cursor: default; }

@@ -11,6 +11,9 @@ export const MAPS: Record<MapId, { west: number; east: number; south: number; no
   monde: { west: -180, east: 180, south: -58, north: 84, stretch: false, radius: 800 },
 };
 export const MAP_IDS = Object.keys(MAPS) as MapId[];
+
+/** A pin slide moved onto a built-in map: the answer and the circle start again in the middle, at the map's size. */
+export const onMap = (map: MapId) => ({ board: { kind: 'map' as const, map }, target: { x: 0.5, y: 0.5 }, radius: MAPS[map].radius });
 /** Pins drop farthest first over this fixed time, so a phone knows when the TV is done without counting them. */
 export const PIN_DROP_MS = 3000;
 /** a photo has no km: distances are in % of its width */

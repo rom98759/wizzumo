@@ -7,6 +7,7 @@ import { t } from '../i18n/fr.ts';
 import { ta } from '../i18n/frAdmin.ts';
 import { Scaled } from './canvas/Scaled.tsx';
 import { useThemeStyles } from '../ui/useTheme.ts';
+import { LockIcon } from './SlideList.tsx';
 import { previewSteps, stepAt, type PreviewStep } from './preview.ts';
 import c from './canvas/canvas.module.css';
 import s from './editor.module.css';
@@ -46,6 +47,7 @@ export function Preview({ quiz, start, onClose }: { quiz: Pick<Quiz, 'title' | '
         <button className="btn btn-secondary" type="button" disabled={at === 0} onClick={() => go(-1)}>← {ta.editor.previewPrev}</button>
         <p className={`${s.previewWhere} num`} aria-live="polite">
           {step ? `${t.progress(step.slide + 1, quiz.questions.length)} · ${kind}` : ''}
+          {step && quiz.questions[step.slide]?.keepPlace && <span className={s.previewLock}><LockIcon /> {ta.editor.keptPlace}</span>}
         </p>
         <button className="btn btn-primary" type="button" autoFocus disabled={at === steps.length - 1} onClick={() => go(1)}>{ta.editor.previewNext} →</button>
         <button className="btn btn-ghost" type="button" onClick={() => dialog.current?.close()}>{ta.editor.previewClose}</button>

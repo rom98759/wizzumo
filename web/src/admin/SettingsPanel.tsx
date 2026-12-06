@@ -7,7 +7,7 @@ import { ta } from '../i18n/frAdmin.ts';
 import { fieldError } from './editor.ts';
 import { Check, NumberField, TextField } from './form.tsx';
 import { SCALES } from '../../../shared/scale.ts';
-import { MAPS, MAP_IDS, defaultRadius } from '../../../shared/pin.ts';
+import { MAP_IDS, defaultRadius, onMap } from '../../../shared/pin.ts';
 
 /** circle sizes offered, as multiples of the board's default */
 const RADIUS_STEPS = [0.5, 1, 2] as const;
@@ -100,11 +100,15 @@ export function SettingsPanel({ q, index, issues, patch, setType, image, onBoard
               format={(v) => ta.editor.pinBoards[v] ?? v}
               onChange={(v) => {
                 if (v === 'image') return onBoardImage();
-                // a new map: the right answer and the circle start again in the middle, at the map's size
-                patch({ board: { kind: 'map', map: v }, target: { x: 0.5, y: 0.5 }, radius: MAPS[v].radius });
+                patch(onMap(v));
               }}
             />
-            {q.board.kind === 'image' && <button className="btn btn-secondary btn-sm" type="button" onClick={onBoardImage}>{ta.editor.pinChangeImage}</button>}
+            {q.board.kind === 'image' && (
+              <div className={s.inlineBtns}>
+                <button className="btn btn-secondary btn-sm" type="button" onClick={onBoardImage}>{ta.editor.pinChangeImage}</button>
+                <button className="btn btn-ghost btn-sm" type="button" onClick={() => patch(onMap('france'))}>{ta.editor.pinRemoveImage}</button>
+              </div>
+            )}
             {!q.opinion && (
               <>
                 <Pills

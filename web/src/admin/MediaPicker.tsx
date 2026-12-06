@@ -168,7 +168,13 @@ export function MediaPicker({ onPick, onClose }: { onPick: (m: Picked) => void; 
                 <button className={s.libraryItem} type="button" aria-label={ta.media.pick(ta.media.kinds[m.type]!)} onClick={() => onPick({ type: m.type, url: m.url })}>
                   <MediaThumb media={m} />
                 </button>
-                <button className={s.libraryDelete} type="button" aria-label={ta.media.deleteImage} title={ta.media.deleteImage} onClick={() => void remove(m)}>
+                {/* a file still used by a quiz cannot go: say so before the click, and by whom */}
+                {m.usedBy.length > 0 ? (
+                  <span className={s.libraryUse} title={ta.media.inUse(m.usedBy)}>{ta.media.usedIn(m.usedBy.length)}</span>
+                ) : (
+                  <span className={s.libraryUse}>{ta.media.unused}</span>
+                )}
+                <button className={s.libraryDelete} type="button" aria-label={ta.media.deleteImage} title={ta.media.deleteImage} aria-disabled={m.usedBy.length > 0} onClick={() => void remove(m)}>
                   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
                 </button>
               </li>
