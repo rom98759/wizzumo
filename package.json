@@ -53,5 +53,10 @@
   "type": "module",
   "engines": {
     "node": ">=24"
+  },
+  "overrides": {
+    "engine.io-client": {
+      "ws": "8.23.1"
+    }
   }
 }
