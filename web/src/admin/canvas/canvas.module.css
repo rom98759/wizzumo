@@ -116,6 +116,11 @@
   font-size: var(--step-2); font-weight: 700;
 }
 .orderItem { padding-right: var(--space-2) !important; }
+/* the items to type: lower rows, and from 4 items two columns read down, so the list leaves the question its
+   room above the bar the TV keeps at the bottom */
+.answersWrap > ol > .orderItem { padding-block: var(--space-1); font-size: var(--step-1); }
+.answersWrap > ol:has(> :nth-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, auto); grid-auto-flow: column; }
+.answersWrap > ol:has(> :nth-child(5)) { grid-template-rows: repeat(3, auto); }
 .rowTools { display: inline-flex; gap: var(--space-1); margin-left: auto; }
 .removeInline {
   flex: none; width: 40px; height: 40px; padding: 10px; display: grid; place-items: center; border-radius: var(--radius-pill);
@@ -140,11 +145,11 @@
 .phoneScreen > main { min-height: 100%; height: 100%; }
 
 /* word cloud slide in the editor: a faded sample of the cloud, the real one comes from the players */
-.cloudSample { display: grid; grid-template-rows: 240px auto; gap: var(--space-2); }
+.cloudSample { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: var(--space-2); min-height: 0; }
 .cloudSample > :first-child { opacity: 0.45; }
 
-/* pin: the board fills the slide's lower part; a click places the right answer */
-.pinEdit { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: var(--space-2); height: 360px; }
+/* pin: the board fills the room the question leaves (data-fill); a click places the right answer */
+.pinEdit { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: var(--space-2); min-height: 0; }
 .pinBoard { height: 100%; }
 .pinClick { position: absolute; inset: 0; z-index: 1; cursor: crosshair; }
 .readOnly .pinClick { cursor: default; }

@@ -48,6 +48,12 @@
 .placed:not([data-shrink='0']) > .text > .q { max-width: none; }
 .placed[data-shrink='2'] > .text { --q-scale: 0.85; }
 .placed[data-shrink='3'] > .text { --q-scale: 0.7; }
+/* a picture under the question (pin board, post-it wall, a sample in the editor) takes the room the question
+   leaves, never less than about a third of the screen: a fixed height would push the question under it */
+.placed:has(> .below [data-fill]) { grid-template-rows: minmax(0, max-content) minmax(calc(var(--tv-h, 720px) * var(--fill-min, 0.36)), 1fr); }
+.placed[data-layout='top']:has(> .below [data-fill]) { grid-template-rows: minmax(0, max-content) minmax(0, 1fr) minmax(calc(var(--tv-h, 720px) * var(--fill-min, 0.36)), 1fr); }
+.below:has([data-fill]) { display: grid; grid-template-rows: minmax(0, 1fr); min-height: 0; }
+.answerStack:has(> [data-fill]) { grid-template-rows: auto minmax(0, 1fr); }
 .slot { container-type: size; min-width: 0; min-height: 0; display: grid; place-items: center; }
 .slot[data-kind='audio'] { container-type: normal; place-items: start; }
 /* the media's own shape, as large as the slot allows */
@@ -455,7 +461,6 @@ button.resTitleBtn:focus-visible { outline: 2px solid var(--focus); outline-offs
 .boardImg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; object-fit: fill; user-select: none; }
 .boardSvg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .answerStack { display: grid; gap: var(--space-4); min-height: 0; min-width: 0; }
-.qBoard { height: calc(var(--tv-h, 720px) * 0.32); }
 .pinReveal { display: grid; grid-template-columns: minmax(0, 1fr) minmax(14rem, 20rem); gap: var(--space-6); min-height: 0; }
 .pinZone { fill: color-mix(in oklch, var(--success) 22%, transparent); stroke: var(--success); stroke-width: 0.4; stroke-dasharray: 1.2 0.8; animation: fade var(--dur-base) var(--ease-out); }
 .pinTie { stroke: var(--text); stroke-width: 0.35; stroke-dasharray: 0.9 0.7; opacity: 0.6; }
@@ -532,4 +537,3 @@ button.resTitleBtn:focus-visible { outline: 2px solid var(--focus); outline-offs
 @keyframes noteIn { from { opacity: 0; transform: rotate(calc(var(--tilt) + 9deg)) translateY(-35%) scale(1.2); } }
 @keyframes dotIn { from { opacity: 0; transform: scale(2.6); } }
 @keyframes noteWin { from { transform: rotate(var(--tilt)) scale(1); } to { transform: rotate(var(--tilt)) scale(1.18); } }
-.qWall { height: calc(var(--tv-h, 720px) * 0.38); }

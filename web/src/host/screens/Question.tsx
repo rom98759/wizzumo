@@ -41,9 +41,9 @@ export function Question({ view, timeLimitKey }: { view: Running; timeLimitKey: 
         </div>
       ) : q.type === 'pin' ? (
         // everybody looks at the same map while choosing on their phone
-        <Board board={q.board} className={s.qBoard} />
+        <Board board={q.board} fill />
       ) : q.type === 'brainstorm' ? (
-        <PostItWall ideas={q.ideas} mode={q.stage} ratio={3.4} className={s.qWall} />
+        <PostItWall ideas={q.ideas} mode={q.stage} ratio={3.4} fill />
       ) : null}
     </div>
   );

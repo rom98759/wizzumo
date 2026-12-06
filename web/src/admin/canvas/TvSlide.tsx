@@ -317,7 +317,7 @@ function Answers(props: SlideProps) {
         patch({ target: { x: clamp((e.clientX - r.left) / r.width), y: clamp((e.clientY - r.top) / r.height) } });
       };
       return (
-        <div className={c.pinEdit}>
+        <div className={c.pinEdit} data-fill>
           <Board board={q.board} className={c.pinBoard}>
             {q.opinion ? (
               // an opinion: no right answer, only where the players will pin
@@ -342,7 +342,7 @@ function Answers(props: SlideProps) {
     case 'scale':
       // what the TV will look like once the players have voted: made-up votes, faded, with a caption
       return (
-        <div className={c.cloudSample}>
+        <div className={c.cloudSample} data-fill>
           <ScaleBars scale={q.scale} low={q.low} high={q.high} counts={scaleSample(q.scale)} />
           <p className={c.caption}>{ta.editor.scaleHint}</p>
         </div>
@@ -350,7 +350,7 @@ function Answers(props: SlideProps) {
     case 'brainstorm':
       // what the TV will look like once the players have voted: made-up ideas and votes, faded, with a caption
       return (
-        <div className={c.cloudSample}>
+        <div className={c.cloudSample} data-fill>
           <PostItWall mode="result" still ideas={ta.editor.ideaSample.map(([text, votes], id) => ({ id, text, votes: q.votes === 0 ? 0 : votes }))} />
           <p className={c.caption}>{q.votes === 0 ? cards.openOpinionHint : ta.editor.brainstormHint}</p>
         </div>
@@ -358,7 +358,7 @@ function Answers(props: SlideProps) {
     case 'word_cloud':
       // what the TV will look like once the players have typed: a sample cloud, faded, with a caption
       return (
-        <div className={c.cloudSample}>
+        <div className={c.cloudSample} data-fill>
           <WordCloud words={ta.editor.cloudSample.map(([text, count]) => ({ text, count }))} />
           <p className={c.caption}>{ta.editor.cloudHint}</p>
         </div>

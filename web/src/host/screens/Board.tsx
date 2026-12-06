@@ -7,9 +7,9 @@ import s from './screens.module.css';
  * The map or photo of a pin question, as big as its slot allows while keeping its shape.
  * Children are laid over it in % of its size (pins, target, circle).
  */
-export function Board({ board, children, className }: { board: PinBoard; children?: ReactNode; className?: string }) {
+export function Board({ board, children, className, fill }: { board: PinBoard; children?: ReactNode; className?: string; fill?: boolean }) {
   return (
-    <div className={`${s.boardSlot} ${className ?? ''}`}>
+    <div className={`${s.boardSlot} ${className ?? ''}`} data-fill={fill || undefined}>
       <div className={s.board} style={{ '--ratio': boardRatio(board) } as CSSProperties}>
         <img className={s.boardImg} src={boardSrc(board)} alt="" draggable={false} />
         {children}

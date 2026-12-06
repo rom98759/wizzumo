@@ -19,7 +19,7 @@ const WIN_LEAD_MS = 350;
  * idea round, the vote and the result; in the result the votes are stuck on one by one, fewest first, then the
  * most voted note(s) pop forward. `still` draws the end state at once (end-of-game pages).
  */
-export function PostItWall({ ideas, mode, still = false, ratio = WALL_RATIO, className }: { ideas: WallIdea[]; mode: 'ideas' | 'vote' | 'result'; still?: boolean; ratio?: number; className?: string }) {
+export function PostItWall({ ideas, mode, still = false, ratio = WALL_RATIO, className, fill }: { ideas: WallIdea[]; mode: 'ideas' | 'vote' | 'result'; still?: boolean; ratio?: number; className?: string; fill?: boolean }) {
   const order = ideas.slice().sort((a, b) => a.id - b.id);
   const { size, notes } = layoutWall(order.length, ratio);
   const newest = order.length > 0 ? order[order.length - 1]!.id : -1;
@@ -37,7 +37,7 @@ export function PostItWall({ ideas, mode, still = false, ratio = WALL_RATIO, cla
   const winDelay = Math.round(total * step + WIN_LEAD_MS);
 
   return (
-    <div className={`${s.wallArea} ${className ?? ''}`} data-still={still}>
+    <div className={`${s.wallArea} ${className ?? ''}`} data-still={still} data-fill={fill || undefined}>
       {order.length === 0 ? (
         <p className={s.hintBig}>{mode === 'result' ? t.tv.noIdeas : t.tv.wallEmpty}</p>
       ) : (
