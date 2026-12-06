@@ -137,7 +137,7 @@ function RevealBody({ q, reveal, shown, players }: { q: PublicQuestion; reveal: 
       const sizes = cloudSizes(reveal.answers);
       return (
         <div className={s.openReveal}>
-          <div className={s.cloud}>
+          <div className={s.given}>
             {reveal.answers.length === 0 && <p className={s.hintBig}>{t.tv.noAnswers}</p>}
             {reveal.answers.map((a, i) => (
               <span key={a.text} className={`${s.word} ${shown && a.correct ? s.wordOk : ''}`} data-size={sizes[i]}>

@@ -46,8 +46,7 @@
 
 .panelHead { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
 .panelTitle { font-size: var(--step--1); font-weight: 700; color: var(--text-2); text-transform: uppercase; letter-spacing: 0.04em; }
-.slides { overflow-y: auto; padding: var(--space-3) var(--space-3) var(--space-5); display: grid; gap: var(--space-4); align-content: start; }
-.slides { border-right: 1px solid var(--border); background: var(--surface); }
+.slides { overflow-y: auto; padding: var(--space-3) var(--space-3) var(--space-5); display: grid; gap: var(--space-4); align-content: start; border-right: 1px solid var(--border); background: var(--surface); }
 .settingsBody { display: grid; gap: var(--space-6); align-content: start; }
 .rail { display: grid; justify-items: center; align-content: start; gap: var(--space-3); padding-top: var(--space-3); border-right: 1px solid var(--border); background: var(--surface); }
 .railText { font-size: var(--step--1); color: var(--text-3); writing-mode: vertical-rl; }
@@ -99,14 +98,13 @@
 
 /* settings */
 .pill {
-  min-height: 40px; padding: 0 var(--space-3); border: 0; border-radius: var(--radius-md); cursor: pointer;
+  min-height: 32px; padding: 0 var(--space-3); border: 0; border-radius: var(--radius-pill); cursor: pointer;
   background: transparent; color: var(--text); box-shadow: inset 0 0 0 1px var(--border);
-  font: 500 var(--step--1)/1.2 var(--font); text-align: left;
+  font: 500 var(--step--1)/1.2 var(--font); text-align: center; font-variant-numeric: tabular-nums;
   transition: background-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
 }
 .pill:hover { background: var(--surface); }
 .pills { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.pill { min-height: 32px; border-radius: var(--radius-pill); text-align: center; font-variant-numeric: tabular-nums; }
 .pill[aria-pressed='true'] { background: var(--text); color: var(--bg); box-shadow: none; }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); align-items: start; }
 /* settings */

@@ -10,7 +10,7 @@ import s from './screens.module.css';
 export function Board({ board, children, className, fill }: { board: PinBoard; children?: ReactNode; className?: string; fill?: boolean }) {
   return (
     <div className={`${s.boardSlot} ${className ?? ''}`} data-fill={fill || undefined}>
-      <div className={s.board} style={{ '--ratio': boardRatio(board) } as CSSProperties}>
+      <div className={s.boardFrame} style={{ '--ratio': boardRatio(board) } as CSSProperties}>
         <img className={s.boardImg} src={boardSrc(board)} alt="" draggable={false} />
         {children}
       </div>

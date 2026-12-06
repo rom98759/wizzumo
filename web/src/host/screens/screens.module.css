@@ -136,7 +136,7 @@
 .rulerAnswer { font-family: var(--font-display); font-size: var(--step-4); font-weight: 800; }
 
 .openReveal { align-self: center; display: grid; gap: var(--space-6); }
-.cloud { display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-6); align-items: baseline; }
+.given { display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-6); align-items: baseline; }
 .word { font-weight: 700; color: var(--text-2); line-height: 1.1; }
 .word[data-size='0'], .word[data-size='1'] { font-size: var(--step-1); }
 .word[data-size='2'] { font-size: var(--step-2); }
@@ -241,8 +241,7 @@
 .factsSmall { align-self: end; animation: rise var(--dur-base) var(--ease-out); }
 .factsSmall .fact { font-size: var(--step-2); max-width: none; }
 
-.lineGain { color: var(--success); font-weight: 800; animation: pop 400ms var(--ease-out) backwards; }
-.lineGain { font-size: var(--step-1); animation-delay: 300ms; }
+.lineGain { color: var(--success); font-weight: 800; font-size: var(--step-1); animation: pop 400ms var(--ease-out) 300ms backwards; }
 
 @keyframes grow { from { transform: scaleY(0); } }
 @keyframes pop { from { opacity: 0; transform: translateY(8px) scale(0.8); } }
@@ -315,10 +314,9 @@ button.resTitleBtn:focus-visible { outline: 2px solid var(--focus); outline-offs
 }
 
 .resFocus { grid-template-rows: auto minmax(0, 1fr) auto; gap: var(--space-5); }
-.resTop { display: flex; justify-content: space-between; align-items: center; color: var(--text-2); font-weight: 700; font-size: var(--step-1); }
-.resTop > span:first-child { flex: none; white-space: nowrap; }
 /* many pages: the dots get thinner instead of pushing the title onto two lines */
-.resTop { gap: var(--space-5); min-width: 0; }
+.resTop { display: flex; justify-content: space-between; align-items: center; gap: var(--space-5); min-width: 0; color: var(--text-2); font-weight: 700; font-size: var(--step-1); }
+.resTop > span:first-child { flex: none; white-space: nowrap; }
 .resDots { display: flex; gap: var(--space-1); flex: 1 1 auto; justify-content: flex-end; min-width: 0; }
 .resDot {
   flex: 0 1 28px; min-width: 6px; height: 24px; padding: 0; border: 0; background: transparent; cursor: pointer; position: relative;
@@ -328,21 +326,19 @@ button.resTitleBtn:focus-visible { outline: 2px solid var(--focus); outline-offs
 .resDot[aria-current='true']::after { background: var(--text); }
 .resDot:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--radius-sm); }
 .resCard { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--space-7); align-items: stretch; min-height: 0; }
-.resAsk { display: grid; gap: var(--space-4); justify-items: start; align-content: center; height: 100%; }
+.resAsk { display: grid; gap: var(--space-4); justify-items: start; align-content: center; height: 100%; min-height: 0; overflow: hidden; }
 .resKicker { color: var(--text-2); font-size: var(--step-1); font-weight: 700; }
-.resQuestion { font-family: var(--font-display); font-size: calc(var(--step-5) * var(--display-scale)); font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; text-wrap: balance; }
+.resQuestion { font-family: var(--font-display); font-size: calc(var(--step-5) * var(--display-scale)); font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; text-wrap: balance; overflow-wrap: anywhere; hyphens: auto; }
 .resRight {
   display: inline-flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-5); border-radius: var(--radius-lg);
   background: var(--success); color: var(--bg); font-size: var(--step-3); font-weight: 800; overflow-wrap: anywhere;
 }
-.resQuestion { overflow-wrap: anywhere; hyphens: auto; }
 .resQuestion[data-fit='1'] { font-size: calc(var(--step-4) * var(--display-scale)); }
 .resQuestion[data-fit='2'] { font-size: calc(var(--step-3) * var(--display-scale)); line-height: 1.15; }
 .resQuestion[data-fit='3'] { font-size: calc(var(--step-2) * var(--display-scale)); line-height: 1.2; letter-spacing: -0.01em; }
 .resRight[data-fit='1'] { font-size: var(--step-2); }
 .resRight[data-fit='2'] { font-size: var(--step-1); }
 .resRight[data-fit='3'] { font-size: var(--step-0); }
-.resAsk { min-height: 0; overflow: hidden; }
 .resTitleBtn strong.clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 .resStat { color: var(--text-2); font-size: var(--step-1); font-weight: 600; }
 .resStat strong { color: var(--text); font-size: var(--step-4); font-weight: 800; margin-right: var(--space-2); }
@@ -457,7 +453,7 @@ button.resTitleBtn:focus-visible { outline: 2px solid var(--focus); outline-offs
 
 /* pin question: the board keeps its shape inside its slot; pins and the circle are laid over it */
 .boardSlot { container-type: size; display: grid; place-items: center; min-height: 0; min-width: 0; height: 100%; }
-.board { position: relative; width: min(100cqw, 100cqh * var(--ratio)); aspect-ratio: var(--ratio); border-radius: var(--radius-lg); overflow: hidden; box-shadow: 0 0 0 2px var(--border); }
+.boardFrame { position: relative; width: min(100cqw, 100cqh * var(--ratio)); aspect-ratio: var(--ratio); border-radius: var(--radius-lg); overflow: hidden; box-shadow: 0 0 0 2px var(--border); }
 .boardImg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; object-fit: fill; user-select: none; }
 .boardSvg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .answerStack { display: grid; gap: var(--space-4); min-height: 0; min-width: 0; }
