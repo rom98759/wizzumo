@@ -27,9 +27,7 @@ services:
     cpus: 1
     pids_limit: 128
     networks:
-      nginx-proxy-network:
-        # the proxy host may still point at the container's former name
-        aliases: [kahoot-local]
+      - nginx-proxy-network
 
 networks:
   nginx-proxy-network:
