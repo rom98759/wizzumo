@@ -77,7 +77,8 @@ export async function callTool(api: WizzumoApi, name: string, args: Record<strin
   switch (name) {
     case 'list_quizzes': {
       const r = await api.list();
-      return r.ok ? ok(r.data) : failure(api, r);
+      // the first slide is only there for the list's thumbnails
+      return r.ok ? ok(r.data.map((q) => (q && typeof q === 'object' ? { ...q, first: undefined } : q))) : failure(api, r);
     }
     case 'get_quiz': {
       const r = await api.get(id);

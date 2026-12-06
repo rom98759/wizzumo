@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import type { QuestionType, Quiz } from '../../shared/quiz.ts';
+import type { Question, QuestionType, Quiz } from '../../shared/quiz.ts';
 import type { ThemeId } from '../../shared/themes.ts';
 import { validateQuiz, type ValidationIssue } from '../../shared/validation.ts';
 import { readJson, writeJsonAtomic } from './atomic.ts';
@@ -26,7 +26,8 @@ export function slugify(title: string): string {
 /** Changes whenever the stored quiz changes: lets an editor tell that someone else saved since it loaded. */
 export const quizVersion = (quiz: Quiz): string => `"${createHash('sha256').update(JSON.stringify(quiz)).digest('base64url').slice(0, 22)}"`;
 
-export type QuizSummary = { id: string; title: string; theme: ThemeId; questionCount: number; types: QuestionType[]; updatedAt: number };
+/** `first`: the first slide, drawn as the quiz's thumbnail in the list. */
+export type QuizSummary = { id: string; title: string; theme: ThemeId; questionCount: number; types: QuestionType[]; updatedAt: number; first: Question | null };
 type SaveResult = { ok: true; quiz: Quiz } | { ok: false; issues: ValidationIssue[] };
 
 export function createQuizStore(dataDir: string, warn: (message: string) => void = console.warn) {
@@ -66,6 +67,7 @@ export function createQuizStore(dataDir: string, warn: (message: string) => void
         questionCount: q.questions.length,
         types: [...new Set(q.questions.map((x) => x.type))],
         updatedAt: fs.statSync(fileOf(id)).mtimeMs,
+        first: q.questions[0] ?? null,
       });
     }
     return out;

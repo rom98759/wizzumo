@@ -36,6 +36,12 @@ export const ta = {
     sortTitle: 'Titre (A → Z)',
     noMatch: (q: string) => `Aucun quiz ne contient « ${q} ».`,
     actionFailed: 'L’action n’a pas abouti. Recharge la page puis réessaie.',
+    modifiedToday: (time: string) => `Modifié aujourd’hui à ${time}`,
+    modifiedYesterday: (time: string) => `Modifié hier à ${time}`,
+    modifiedOn: (date: string) => `Modifié le ${date}`,
+    more: 'Plus d’actions',
+    moreFor: (title: string) => `Plus d’actions pour « ${title} »`,
+    previewOf: (title: string) => `Aperçu de « ${title} »`,
   },
   live: {
     one: (quiz: string, players: string) => `Partie en cours : ${quiz} · ${players}`,

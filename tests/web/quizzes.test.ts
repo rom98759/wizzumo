@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { copyTitle, findQuizzes, IMPORT_MAX_BYTES, importError, issueLines } from '../../web/src/admin/quizzes.ts';
+import { copyTitle, findQuizzes, IMPORT_MAX_BYTES, importError, issueLines, modifiedLabel } from '../../web/src/admin/quizzes.ts';
 
 test('issue lines name the place of each problem in plain french', () => {
   assert.deepEqual(
@@ -66,4 +66,12 @@ test('quizzes are found without caring about accents or case, recent first or by
   assert.deepEqual(findQuizzes(list, '', 'title').map((q) => q.id), ['b', 'a', 'c']);
   assert.deepEqual(findQuizzes(list, 'geo', 'recent').map((q) => q.id), ['a']);
   assert.deepEqual(findQuizzes(list, '  CINEMA ', 'recent').map((q) => q.id), ['b']);
+});
+
+test('modifiedLabel: hour today and yesterday, day and month this year, the year before that', () => {
+  const now = new Date(2026, 11, 6, 19, 40).getTime();
+  assert.equal(modifiedLabel(new Date(2026, 11, 6, 9, 5).getTime(), now), 'Modifié aujourd’hui à 09:05');
+  assert.equal(modifiedLabel(new Date(2026, 11, 5, 23, 59).getTime(), now), 'Modifié hier à 23:59');
+  assert.equal(modifiedLabel(new Date(2026, 2, 14, 12, 0).getTime(), now), 'Modifié le 14 mars');
+  assert.equal(modifiedLabel(new Date(2025, 11, 31, 12, 0).getTime(), now), 'Modifié le 31 déc. 2025');
 });

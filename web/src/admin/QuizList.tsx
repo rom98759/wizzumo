@@ -1,15 +1,18 @@
-import { useEffect, useRef, useState, type ChangeEvent } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from 'react';
 import { t } from '../i18n/fr.ts';
 import { ta } from '../i18n/frAdmin.ts';
 import { api, type QuizSummary } from '../net/api.ts';
 import type { AdminPage } from '../router.ts';
 import { SelectField, TextField } from './form.tsx';
-import { copyTitle, findQuizzes, IMPORT_MAX_BYTES, importError, issueLines, type QuizSort } from './quizzes.ts';
+import { copyTitle, findQuizzes, IMPORT_MAX_BYTES, importError, issueLines, modifiedLabel, type QuizSort } from './quizzes.ts';
 import s from './admin.module.css';
 import { LaunchDialog } from '../ui/LaunchDialog.tsx';
 import { startGame } from '../ui/openGame.ts';
 import { Preview } from './Preview.tsx';
 import type { Quiz } from '../../../shared/quiz.ts';
+import { Scaled } from './canvas/Scaled.tsx';
+import { TvSlide } from './canvas/TvSlide.tsx';
+import { useThemeStyles } from '../ui/useTheme.ts';
 
 type State = { kind: 'loading' } | { kind: 'error' } | { kind: 'ready'; quizzes: QuizSummary[] };
 type Notice = { kind: 'ok'; text: string } | { kind: 'error'; text: string; lines?: string[] };
@@ -141,10 +144,12 @@ export function QuizList({ go }: { go: (page: AdminPage) => void }) {
         <ul className={s.quizRows}>
           {shown.map((q) => (
             <li key={q.id} className={s.quizRow}>
+              <QuizThumb quiz={q} busy={busy === `preview-${q.id}`} onOpen={() => void preview(q.id)} />
               <div className={s.quizInfo}>
                 <a
                   className={s.quizName}
                   href={`/admin/quiz/${encodeURIComponent(q.id)}`}
+                  title={q.title}
                   onClick={(e) => {
                     e.preventDefault();
                     go({ view: 'edit', id: q.id });
@@ -152,7 +157,7 @@ export function QuizList({ go }: { go: (page: AdminPage) => void }) {
                 >
                   {q.title}
                 </a>
-                <span className={`${s.muted} num`}>{t.picker.count(q.questionCount)} · {t.themes[q.theme]}</span>
+                <span className={`${s.muted} num`}>{t.picker.count(q.questionCount)} · {modifiedLabel(q.updatedAt)}</span>
               </div>
               {confirmId === q.id ? (
                 <div className={s.rowActions} role="group" aria-label={ta.admin.deleteAsk(q.title)}>
@@ -165,9 +170,15 @@ export function QuizList({ go }: { go: (page: AdminPage) => void }) {
                   <button className="btn btn-secondary btn-sm" type="button" aria-label={ta.admin.named(ta.admin.play, q.title)} onClick={() => setLaunching(q)}>{ta.admin.play}</button>
                   <button className="btn btn-ghost btn-sm" type="button" aria-label={ta.admin.named(ta.editor.previewAll, q.title)} aria-busy={busy === `preview-${q.id}`} onClick={() => void preview(q.id)}>{ta.editor.previewAll}</button>
                   <button className="btn btn-ghost btn-sm" type="button" aria-label={ta.admin.named(ta.admin.edit, q.title)} onClick={() => go({ view: 'edit', id: q.id })}>{ta.admin.edit}</button>
-                  <button className="btn btn-ghost btn-sm" type="button" aria-label={ta.admin.named(ta.admin.duplicate, q.title)} aria-busy={busy === q.id} onClick={() => void duplicate(q.id)}>{ta.admin.duplicate}</button>
-                  <a className="btn btn-ghost btn-sm" href={api.exportUrl(q.id)} aria-label={ta.admin.named(ta.admin.export, q.title)} download>{ta.admin.export}</a>
-                  <button className="btn btn-ghost btn-sm" type="button" data-delete={q.id} aria-label={ta.admin.named(ta.admin.delete, q.title)} onClick={() => setConfirmId(q.id)}>{ta.admin.delete}</button>
+                  <MoreMenu id={q.id} label={ta.admin.moreFor(q.title)}>
+                    {(close) => (
+                      <>
+                        <button className={s.menuItem} type="button" role="menuitem" aria-busy={busy === q.id} onClick={() => { close(); void duplicate(q.id); }}>{ta.admin.duplicate}</button>
+                        <a className={s.menuItem} role="menuitem" href={api.exportUrl(q.id)} download onClick={close}>{ta.admin.export}</a>
+                        <button className={s.menuItem} type="button" role="menuitem" data-danger onClick={() => { close(); setConfirmId(q.id); }}>{ta.admin.delete}</button>
+                      </>
+                    )}
+                  </MoreMenu>
                 </div>
               )}
             </li>
@@ -177,5 +188,55 @@ export function QuizList({ go }: { go: (page: AdminPage) => void }) {
       {previewing && <Preview quiz={previewing} start={0} onClose={() => setPreviewing(null)} />}
       {launching && <LaunchDialog quizTitle={launching.title} offerScreens onLaunch={async (o, join, screen) => { const error = await startGame(launching.id, o, join, screen); if (!error) setLaunching(null); return error; }} onClose={() => setLaunching(null)} />}
     </main>
+  );
+}
+
+const THUMB_W = 144;
+const noop = () => {};
+
+/** The quiz's first slide in its own theme; a click opens the preview. */
+function QuizThumb({ quiz, busy, onOpen }: { quiz: QuizSummary; busy: boolean; onOpen: () => void }) {
+  const ready = useThemeStyles(quiz.theme);
+  return (
+    <button className={s.quizThumb} type="button" aria-label={ta.admin.previewOf(quiz.title)} aria-busy={busy} onClick={onOpen}>
+      {quiz.first && ready && (
+        <Scaled w={1280} h={720} width={THUMB_W}>
+          <div aria-hidden="true" className={s.quizThumbFrame} data-theme={quiz.theme}>
+            <TvSlide q={quiz.first} index={0} total={quiz.questionCount} issues={[]} patch={noop} readOnly />
+          </div>
+        </Scaled>
+      )}
+    </button>
+  );
+}
+
+/** "…": the row's less used actions. Closes on a choice, a click outside or Escape. */
+function MoreMenu({ id, label, children }: { id: string; label: string; children: (close: () => void) => ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    box.current?.querySelector<HTMLElement>('[role=menuitem]')?.focus();
+    const outside = (e: PointerEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
+    const esc = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setOpen(false);
+      toggle.current?.focus();
+    };
+    document.addEventListener('pointerdown', outside);
+    document.addEventListener('keydown', esc);
+    return () => {
+      document.removeEventListener('pointerdown', outside);
+      document.removeEventListener('keydown', esc);
+    };
+  }, [open]);
+  return (
+    <div className={s.more} ref={box}>
+      <button ref={toggle} className="btn btn-ghost btn-sm btn-icon" type="button" data-delete={id} aria-label={label} title={ta.admin.more} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="19" cy="12" r="2" /></svg>
+      </button>
+      {open && <div className={s.menu} role="menu" aria-label={label}>{children(() => setOpen(false))}</div>}
+    </div>
   );
 }

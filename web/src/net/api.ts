@@ -1,8 +1,8 @@
-import type { QuestionType, Quiz } from '../../../shared/quiz.ts';
+import type { Question, QuestionType, Quiz } from '../../../shared/quiz.ts';
 import type { ThemeId } from '../../../shared/themes.ts';
 import type { ValidationIssue } from '../../../shared/validation.ts';
 
-export type QuizSummary = { id: string; title: string; theme: ThemeId; questionCount: number; types: QuestionType[]; updatedAt: number };
+export type QuizSummary = { id: string; title: string; theme: ThemeId; questionCount: number; types: QuestionType[]; updatedAt: number; first: Question | null };
 export type SessionInfo = { authRequired: boolean; authenticated: boolean };
 export type MediaItem = { url: string; type: 'image' | 'video' | 'audio'; uploadedAt: number; usedBy: string[] };
 export type LiveGame = { code: string; quizTitle: string; phase: string; players: number; remotePath: string };

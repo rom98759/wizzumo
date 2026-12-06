@@ -83,6 +83,7 @@ test('list, get, update and delete go through the API', async (t) => {
 
   const list = JSON.parse((await s.call('list_quizzes')).text) as { id: string; questionCount: number }[];
   assert.deepEqual(list.map((q) => [q.id, q.questionCount]), [['capitales', 1]]);
+  assert.equal('first' in list[0]!, false, 'the thumbnail slide stays out of the AI list');
 
   const got = json(await s.call('get_quiz', { id: 'capitales' }));
   assert.equal(got.title, 'Capitales');

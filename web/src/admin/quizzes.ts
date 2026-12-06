@@ -57,3 +57,16 @@ export function findQuizzes<Q extends { title: string; updatedAt: number }>(list
   const found = q ? list.filter((x) => fold(x.title).includes(q)) : [...list];
   return found.sort(sort === 'recent' ? (a, b) => b.updatedAt - a.updatedAt : (a, b) => a.title.localeCompare(b.title, 'fr', { sensitivity: 'base' }));
 }
+
+const TIME = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit' });
+const DAY = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long' });
+const DAY_YEAR = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
+
+/** When a quiz was last saved, as short as the distance allows: the hour for today and yesterday, the year only if it is not this one. */
+export function modifiedLabel(at: number, now: number = Date.now()): string {
+  const day = (ms: number) => new Date(ms).setHours(0, 0, 0, 0);
+  const days = Math.round((day(now) - day(at)) / 86_400_000);
+  if (days <= 0) return ta.admin.modifiedToday(TIME.format(at));
+  if (days === 1) return ta.admin.modifiedYesterday(TIME.format(at));
+  return ta.admin.modifiedOn((new Date(at).getFullYear() === new Date(now).getFullYear() ? DAY : DAY_YEAR).format(at));
+}
