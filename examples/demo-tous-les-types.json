@@ -4,16 +4,414 @@
   "questions": [
     {
       "type": "content",
-      "title": "Bienvenue !",
-      "body": "Téléphones en main, on va tester chaque type de question. Aucun animal n'a été maltraité pendant l'écriture de ce quiz (sauf un pingouin, mais il était d'accord)."
+      "title": "Démo : tous les types de questions",
+      "body": "Chaque type, chaque réglage, chaque mise en page : de quoi tout tester.",
+      "layout": "title",
+      "keepPlace": true
+    },
+    {
+      "type": "content",
+      "title": "Diapo d’info classique",
+      "body": "Un titre et un texte. Cette diapo et la première portent un cadenas : elles gardent leur place quand les questions sont mélangées au lancement.",
+      "keepPlace": true
+    },
+    {
+      "type": "content",
+      "title": "Ce que tu vas voir",
+      "body": "Les 5 mises en page des diapos d’info\nLes 11 types de questions\nImages, vidéo, son et YouTube à toutes les places\nTemps, points et lecture dans tous les réglages\nLes questions d’avis, sans points",
+      "layout": "list"
+    },
+    {
+      "type": "content",
+      "title": "Un panda très sérieux",
+      "body": "La meilleure façon de prédire l’avenir, c’est de le deviner sur son téléphone.",
+      "layout": "quote"
+    },
+    {
+      "type": "content",
+      "title": "Mise en page « média » : l’image en grand, le titre en légende",
+      "body": "",
+      "layout": "media",
+      "media": {
+        "type": "image",
+        "url": "/avatars/base-fox.svg",
+        "place": "auto",
+        "start": 0
+      }
+    },
+    {
+      "type": "content",
+      "title": "Image à droite du texte",
+      "body": "Le média se place à côté du texte quand il y a la place.",
+      "media": {
+        "type": "image",
+        "url": "/avatars/base-panda.svg",
+        "place": "right",
+        "start": 0
+      }
+    },
+    {
+      "type": "content",
+      "title": "Image en haut",
+      "body": "Une carte large au-dessus du texte.",
+      "media": {
+        "type": "image",
+        "url": "/maps/monde.svg",
+        "place": "top",
+        "start": 0
+      }
+    },
+    {
+      "type": "content",
+      "title": "Image en fond",
+      "body": "Le texte reste lisible sur sa carte.",
+      "media": {
+        "type": "image",
+        "url": "/maps/europe.svg",
+        "place": "full",
+        "start": 0
+      }
+    },
+    {
+      "type": "content",
+      "title": "Une vidéo (début à 2 s)",
+      "body": "La TV la lit pendant la diapo.",
+      "media": {
+        "type": "video",
+        "url": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+        "place": "auto",
+        "start": 2
+      }
+    },
+    {
+      "type": "content",
+      "title": "Un son",
+      "body": "La musique de fond se coupe pendant un extrait sonore.",
+      "media": {
+        "type": "audio",
+        "url": "/music/happy-loop.ogg",
+        "place": "auto",
+        "start": 0
+      }
+    },
+    {
+      "type": "content",
+      "title": "Quiz",
+      "body": "De 2 à 6 réponses, une ou plusieurs bonnes.",
+      "layout": "title"
     },
     {
       "type": "quiz",
-      "question": "Quel animal dort jusqu'à 22 heures par jour ?",
-      "options": ["Le koala", "Le chat de ta tante", "Le dauphin", "L'étudiant en partiel"],
-      "correct": [0],
-      "shuffleAnswers": true,
-      "timeLimit": 20
+      "question": "Quiz à 2 réponses : le ciel est…",
+      "options": [
+        "Bleu",
+        "À carreaux"
+      ],
+      "correct": [
+        0
+      ],
+      "timeLimit": 10,
+      "readTime": 0
+    },
+    {
+      "type": "quiz",
+      "question": "Quiz à 3 réponses, lecture de 5 s : combien de pattes a une araignée ?",
+      "options": [
+        "6",
+        "8",
+        "10"
+      ],
+      "correct": [
+        1
+      ],
+      "readTime": 5
+    },
+    {
+      "type": "quiz",
+      "question": "Quel animal dort jusqu’à 22 heures par jour ?",
+      "options": [
+        "Le chat",
+        "Le koala",
+        "Le dauphin",
+        "La girafe"
+      ],
+      "correct": [
+        1
+      ]
+    },
+    {
+      "type": "quiz",
+      "question": "Quiz à 5 réponses : quelle planète est la plus grosse ?",
+      "options": [
+        "Mars",
+        "Vénus",
+        "Jupiter",
+        "Saturne",
+        "Mercure"
+      ],
+      "correct": [
+        2
+      ]
+    },
+    {
+      "type": "quiz",
+      "question": "Quiz à 6 réponses : quel fruit n’est PAS un agrume ?",
+      "options": [
+        "Citron",
+        "Orange",
+        "Pamplemousse",
+        "Kiwi",
+        "Clémentine",
+        "Yuzu"
+      ],
+      "correct": [
+        3
+      ],
+      "timeLimit": 30
+    },
+    {
+      "type": "quiz",
+      "question": "Plusieurs bonnes réponses, points doubles : lesquels sont des fromages ?",
+      "options": [
+        "Comté",
+        "Brioche",
+        "Roquefort",
+        "Cantal"
+      ],
+      "correct": [
+        0,
+        2,
+        3
+      ],
+      "points": 2
+    },
+    {
+      "type": "quiz",
+      "question": "Sans points, réponses dans l’ordre : combien font 6 × 7 ?",
+      "options": [
+        "42",
+        "36",
+        "48",
+        "67"
+      ],
+      "correct": [
+        0
+      ],
+      "points": 0,
+      "shuffleAnswers": false
+    },
+    {
+      "type": "quiz",
+      "question": "Réponses très longues : laquelle de ces phrases est vraie ?",
+      "options": [
+        "Les flamants roses sont roses parce qu’ils mangent des crevettes",
+        "Les flamants roses sont roses parce qu’ils prennent beaucoup le soleil",
+        "Les flamants roses naissent déjà tout roses",
+        "Les flamants roses se teignent les plumes"
+      ],
+      "correct": [
+        0
+      ],
+      "timeLimit": 30
+    },
+    {
+      "type": "quiz",
+      "question": "Image carrée à gauche : quel animal ?",
+      "options": [
+        "Un panda",
+        "Un renard",
+        "Un pingouin",
+        "Un zèbre"
+      ],
+      "correct": [
+        0
+      ],
+      "media": {
+        "type": "image",
+        "url": "/avatars/base-panda.svg",
+        "place": "left",
+        "start": 0
+      }
+    },
+    {
+      "type": "quiz",
+      "question": "Image carrée à droite : quel animal ?",
+      "options": [
+        "Un loup",
+        "Un renard",
+        "Un écureuil",
+        "Un lynx"
+      ],
+      "correct": [
+        1
+      ],
+      "media": {
+        "type": "image",
+        "url": "/avatars/base-fox.svg",
+        "place": "right",
+        "start": 0
+      }
+    },
+    {
+      "type": "quiz",
+      "question": "Image large en haut : quel continent est au centre ?",
+      "options": [
+        "L’Afrique",
+        "L’Océanie",
+        "L’Antarctique"
+      ],
+      "correct": [
+        0
+      ],
+      "media": {
+        "type": "image",
+        "url": "/maps/monde.svg",
+        "place": "top",
+        "start": 0
+      }
+    },
+    {
+      "type": "quiz",
+      "question": "Placement automatique : de quel pays est-ce la carte ?",
+      "options": [
+        "La France",
+        "L’Italie",
+        "L’Espagne",
+        "La Belgique"
+      ],
+      "correct": [
+        0
+      ],
+      "media": {
+        "type": "image",
+        "url": "/maps/france.svg",
+        "place": "auto",
+        "start": 0
+      }
+    },
+    {
+      "type": "quiz",
+      "question": "Image en fond : tu lis encore la question ?",
+      "options": [
+        "Oui",
+        "Non",
+        "Un peu"
+      ],
+      "correct": [
+        0
+      ],
+      "media": {
+        "type": "image",
+        "url": "/maps/europe.svg",
+        "place": "full",
+        "start": 0
+      }
+    },
+    {
+      "type": "quiz",
+      "question": "Avec 6 réponses ET une image : quel chapeau ?",
+      "options": [
+        "Un cône",
+        "Une couronne",
+        "Un béret",
+        "Un chapeau de magicien",
+        "Une casquette",
+        "Un haut-de-forme"
+      ],
+      "correct": [
+        0
+      ],
+      "media": {
+        "type": "image",
+        "url": "/avatars/hat-cone.svg",
+        "place": "auto",
+        "start": 0
+      }
+    },
+    {
+      "type": "quiz",
+      "question": "Extrait sonore (début à 5 s) : c’est plutôt…",
+      "options": [
+        "Joyeux",
+        "Triste",
+        "Effrayant"
+      ],
+      "correct": [
+        0
+      ],
+      "timeLimit": 25,
+      "media": {
+        "type": "audio",
+        "url": "/music/apple-cider.ogg",
+        "place": "auto",
+        "start": 5
+      }
+    },
+    {
+      "type": "quiz",
+      "question": "Vidéo : que voit-on ?",
+      "options": [
+        "Une fleur",
+        "Un chat",
+        "La mer",
+        "Une voiture"
+      ],
+      "correct": [
+        0
+      ],
+      "timeLimit": 25,
+      "media": {
+        "type": "video",
+        "url": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+        "place": "auto",
+        "start": 0
+      }
+    },
+    {
+      "type": "quiz",
+      "question": "YouTube (début à 43 s) : quel est ce tube ?",
+      "options": [
+        "Never Gonna Give You Up",
+        "Gangnam Style",
+        "La Macarena"
+      ],
+      "correct": [
+        0
+      ],
+      "timeLimit": 30,
+      "media": {
+        "type": "youtube",
+        "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+        "place": "auto",
+        "start": 43
+      }
+    },
+    {
+      "type": "quiz",
+      "question": "Temps court (5 s) : vite, 2 + 2 ?",
+      "options": [
+        "4",
+        "22"
+      ],
+      "correct": [
+        0
+      ],
+      "timeLimit": 5,
+      "readTime": 0
+    },
+    {
+      "type": "quiz",
+      "question": "Temps long (60 s) : quelle est la capitale de l’Australie ?",
+      "options": [
+        "Sydney",
+        "Melbourne",
+        "Canberra",
+        "Perth"
+      ],
+      "correct": [
+        2
+      ],
+      "timeLimit": 60
     },
     {
       "type": "true_false",
@@ -22,41 +420,67 @@
       "timeLimit": 15
     },
     {
+      "type": "true_false",
+      "question": "Ce panda porte un chapeau.",
+      "correct": 1,
+      "timeLimit": 15,
+      "points": 2,
+      "media": {
+        "type": "image",
+        "url": "/avatars/base-panda.svg",
+        "place": "right",
+        "start": 0
+      }
+    },
+    {
       "type": "poll",
-      "question": "La raclette, c'est :",
-      "options": ["Un plat", "Un mode de vie", "Une religion", "Un sport d'hiver"],
-      "allowMultiple": false,
+      "question": "Sondage à 2 choix : la raclette, c’est…",
+      "options": [
+        "L’hiver",
+        "Toute l’année"
+      ],
       "timeLimit": 15
     },
     {
-      "type": "word_cloud",
-      "question": "Un mot pour décrire tes vacances idéales ?",
-      "maxWords": 3,
-      "timeLimit": 30
-    },
-    {
-      "type": "brainstorm",
-      "question": "Quelle activité pour le prochain week-end entre amis ?",
-      "maxIdeas": 2,
-      "votes": 3,
-      "voteTime": 30,
-      "timeLimit": 60
-    },
-    {
-      "type": "pin",
-      "question": "Où se trouve Angoulême, capitale de la BD ?",
-      "board": { "kind": "map", "map": "france" },
-      "target": { "lat": 45.6484, "lon": 0.1562 },
-      "label": "Angoulême",
-      "timeLimit": 30
-    },
-    {
-      "type": "scale",
-      "question": "Ce quiz te plaît jusqu’ici ?",
-      "scale": "1-5",
-      "low": "Pas du tout",
-      "high": "J’adore",
+      "type": "poll",
+      "question": "Sondage à 6 choix : ton super-pouvoir rêvé ?",
+      "options": [
+        "Voler",
+        "Lire dans les pensées",
+        "Être invisible",
+        "Arrêter le temps",
+        "Parler aux animaux",
+        "Ne jamais avoir sommeil"
+      ],
       "timeLimit": 20
+    },
+    {
+      "type": "poll",
+      "question": "Plusieurs choix possibles : tu aimes quoi au petit-déjeuner ?",
+      "options": [
+        "Croissant",
+        "Céréales",
+        "Tartines",
+        "Rien du tout"
+      ],
+      "allowMultiple": true,
+      "timeLimit": 20
+    },
+    {
+      "type": "poll",
+      "question": "Sondage avec image : quel chapeau pour ce renard ?",
+      "options": [
+        "Magicien",
+        "Cône",
+        "Aucun"
+      ],
+      "timeLimit": 15,
+      "media": {
+        "type": "image",
+        "url": "/avatars/base-fox.svg",
+        "place": "left",
+        "start": 0
+      }
     },
     {
       "type": "slider",
@@ -65,30 +489,8 @@
       "max": 1950,
       "step": 1,
       "correct": 1889,
-      "margin": 10,
-      "unit": "",
+      "margin": 5,
       "timeLimit": 25
-    },
-    {
-      "type": "open",
-      "question": "Quelle est la planète la plus proche du Soleil ?",
-      "accepted": ["Mercure"],
-      "timeLimit": 25
-    },
-    {
-      "type": "order",
-      "question": "Range du plus petit au plus grand :",
-      "items": ["Une fourmi", "Un hamster", "Un chat", "Un poney", "Une girafe"],
-      "timeLimit": 30
-    },
-    {
-      "type": "quiz",
-      "question": "Lesquels sont des fromages français ? (plusieurs réponses)",
-      "options": ["Roquefort", "Cheddar", "Comté", "Gouda"],
-      "correct": [0, 2],
-      "shuffleAnswers": true,
-      "timeLimit": 20,
-      "points": 2
     },
     {
       "type": "slider",
@@ -97,15 +499,290 @@
       "max": 20,
       "step": 1,
       "correct": 10,
-      "margin": 2,
-      "unit": "pattes",
+      "margin": 0,
+      "unit": "pattes"
+    },
+    {
+      "type": "slider",
+      "question": "Pas de 0,5 : combien de litres de sang a un adulte ?",
+      "min": 0,
+      "max": 10,
+      "step": 0.5,
+      "correct": 5,
+      "margin": 0.5,
+      "unit": "L"
+    },
+    {
+      "type": "slider",
+      "question": "Négatif : température d’ébullition de l’azote liquide ?",
+      "min": -250,
+      "max": 0,
+      "step": 1,
+      "correct": -196,
+      "margin": 10,
+      "unit": "°C",
+      "points": 2
+    },
+    {
+      "type": "slider",
+      "question": "Grand nombre : hauteur de l’Everest ?",
+      "min": 0,
+      "max": 10000,
+      "step": 10,
+      "correct": 8850,
+      "margin": 100,
+      "unit": "m",
+      "media": {
+        "type": "image",
+        "url": "/maps/monde.svg",
+        "place": "top",
+        "start": 0
+      }
+    },
+    {
+      "type": "open",
+      "question": "Quelle est la planète la plus proche du Soleil ?",
+      "accepted": [
+        "Mercure"
+      ],
+      "timeLimit": 25
+    },
+    {
+      "type": "open",
+      "question": "Plusieurs orthographes acceptées : un bébé kangourou ?",
+      "accepted": [
+        "Joey",
+        "Petit",
+        "Jeune"
+      ],
+      "timeLimit": 25
+    },
+    {
+      "type": "open",
+      "question": "Avec un chiffre (aucune faute tolérée) : combien de joueurs dans une équipe de foot ?",
+      "accepted": [
+        "11",
+        "Onze"
+      ],
       "timeLimit": 20
     },
     {
       "type": "open",
-      "question": "Comment appelle-t-on un bébé kangourou ?",
-      "accepted": ["Joey", "Jeune kangourou"],
-      "timeLimit": 25
+      "question": "Avec image, points doubles : cet animal en un mot ?",
+      "accepted": [
+        "Panda"
+      ],
+      "timeLimit": 25,
+      "points": 2,
+      "media": {
+        "type": "image",
+        "url": "/avatars/base-panda.svg",
+        "place": "right",
+        "start": 0
+      }
+    },
+    {
+      "type": "order",
+      "question": "3 éléments : du plus petit au plus grand",
+      "items": [
+        "Souris",
+        "Chat",
+        "Éléphant"
+      ],
+      "timeLimit": 20
+    },
+    {
+      "type": "order",
+      "question": "6 éléments : dans l’ordre chronologique",
+      "items": [
+        "Pyramides de Gizeh",
+        "Jules César",
+        "Charlemagne",
+        "Jeanne d’Arc",
+        "Révolution française",
+        "Premier pas sur la Lune"
+      ],
+      "timeLimit": 45,
+      "points": 2
+    },
+    {
+      "type": "order",
+      "question": "Avec image : du nord au sud",
+      "items": [
+        "Lille",
+        "Paris",
+        "Lyon",
+        "Marseille"
+      ],
+      "timeLimit": 30,
+      "media": {
+        "type": "image",
+        "url": "/maps/france.svg",
+        "place": "left",
+        "start": 0
+      }
+    },
+    {
+      "type": "content",
+      "title": "Questions d’avis",
+      "body": "Sans points ni classement : chacun donne son avis.",
+      "layout": "title"
+    },
+    {
+      "type": "word_cloud",
+      "question": "Nuage de mots (1 mot) : un mot pour ta journée ?",
+      "maxWords": 1,
+      "timeLimit": 30
+    },
+    {
+      "type": "word_cloud",
+      "question": "Nuage de mots (3 mots) : qu’est-ce qui te rend heureux ?",
+      "maxWords": 3,
+      "timeLimit": 40
+    },
+    {
+      "type": "word_cloud",
+      "question": "Nuage avec image : ce renard t’inspire quoi ?",
+      "maxWords": 2,
+      "timeLimit": 30,
+      "media": {
+        "type": "image",
+        "url": "/avatars/base-fox.svg",
+        "place": "right",
+        "start": 0
+      }
+    },
+    {
+      "type": "scale",
+      "question": "Échelle 1–5 avec des mots : tu as aimé cette démo ?",
+      "scale": "1-5",
+      "low": "Pas du tout",
+      "high": "Fan absolu",
+      "timeLimit": 15
+    },
+    {
+      "type": "scale",
+      "question": "Échelle 1–5 sans mots : ton niveau en cuisine ?",
+      "scale": "1-5",
+      "timeLimit": 15
+    },
+    {
+      "type": "scale",
+      "question": "Échelle NPS 0–10 : tu recommanderais ce jeu ?",
+      "scale": "0-10",
+      "low": "Jamais",
+      "high": "Carrément",
+      "timeLimit": 20
+    },
+    {
+      "type": "pin",
+      "question": "Épingle d’avis : d’où viens-tu ?",
+      "board": {
+        "kind": "map",
+        "map": "france"
+      },
+      "opinion": true,
+      "timeLimit": 30
+    },
+    {
+      "type": "pin",
+      "question": "Épingle d’avis sur le monde : où rêves-tu de partir ?",
+      "board": {
+        "kind": "map",
+        "map": "monde"
+      },
+      "opinion": true,
+      "timeLimit": 30
+    },
+    {
+      "type": "pin",
+      "question": "Place Angoulême, capitale de la BD",
+      "board": {
+        "kind": "map",
+        "map": "france"
+      },
+      "target": {
+        "lat": 45.65,
+        "lon": 0.16
+      },
+      "radius": 40,
+      "label": "Angoulême",
+      "timeLimit": 30
+    },
+    {
+      "type": "pin",
+      "question": "Place Rome sur la carte d’Europe (points doubles)",
+      "board": {
+        "kind": "map",
+        "map": "europe"
+      },
+      "target": {
+        "lat": 41.9,
+        "lon": 12.5
+      },
+      "label": "Rome",
+      "timeLimit": 30,
+      "points": 2
+    },
+    {
+      "type": "pin",
+      "question": "Place Tokyo sur le planisphère",
+      "board": {
+        "kind": "map",
+        "map": "monde"
+      },
+      "target": {
+        "lat": 35.68,
+        "lon": 139.69
+      },
+      "label": "Tokyo",
+      "timeLimit": 30
+    },
+    {
+      "type": "pin",
+      "question": "Épingle sur une image : touche le nez du panda",
+      "board": {
+        "kind": "image",
+        "url": "/avatars/base-panda.svg",
+        "ratio": 1
+      },
+      "target": {
+        "x": 0.5,
+        "y": 0.65
+      },
+      "radius": 6,
+      "label": "Le nez",
+      "timeLimit": 20
+    },
+    {
+      "type": "brainstorm",
+      "question": "Remue-méninges (3 idées, 3 votes) : que faire un dimanche pluvieux ?",
+      "maxIdeas": 3,
+      "votes": 3,
+      "timeLimit": 60,
+      "voteTime": 30
+    },
+    {
+      "type": "brainstorm",
+      "question": "Remue-méninges (1 idée, 1 vote, vote de 15 s) : le nom de notre équipe ?",
+      "maxIdeas": 1,
+      "votes": 1,
+      "timeLimit": 45,
+      "voteTime": 15
+    },
+    {
+      "type": "brainstorm",
+      "question": "Question ouverte (pas de vote) : un conseil pour bien dormir ?",
+      "maxIdeas": 1,
+      "votes": 0,
+      "timeLimit": 45
+    },
+    {
+      "type": "content",
+      "title": "Merci d’avoir joué !",
+      "body": "Cette dernière diapo est verrouillée : elle reste à la fin même quand les questions sont mélangées.",
+      "layout": "title",
+      "keepPlace": true
     }
   ]
 }

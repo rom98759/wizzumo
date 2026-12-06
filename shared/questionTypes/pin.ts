@@ -2,7 +2,8 @@ import type { MapId, PinBoard, PinQuestion } from '../quiz.ts';
 import { MAP_IDS, defaultRadius, fromLatLon, isPoint } from '../pin.ts';
 import { LIMITS, isRaw, readBase, reader, type Raw, type ValidationIssue } from './fields.ts';
 
-const SAFE_URL = /^(\/uploads\/|https?:\/\/)/;
+// an upload, a web image, or one of the game's own pictures (characters, maps), never another local path
+const SAFE_URL = /^(\/uploads\/|\/(avatars|maps)\/[\w-]+\.svg$|https?:\/\/)/;
 
 function readBoard(raw: Raw, fail: (key: string, message: string) => void): PinBoard {
   const b = raw.board;

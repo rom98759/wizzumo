@@ -59,6 +59,11 @@ test('a pin question needs a board, a target on it and a circle; it is scored', 
   assert.equal(bad({ target: undefined }), false);
   assert.equal(bad({ radius: 0 }), false);
   assert.equal(bad({ board: { kind: 'image', url: 'javascript:alert(1)', ratio: 1 } }), false);
+  // the game's own pictures can be a board too (the demo quiz uses one), any other local path cannot
+  assert.equal(bad({ board: { kind: 'image', url: '/avatars/base-panda.svg', ratio: 1 } }), true);
+  assert.equal(bad({ board: { kind: 'image', url: '/maps/monde.svg', ratio: 2.5 } }), true);
+  assert.equal(bad({ board: { kind: 'image', url: '/api/media', ratio: 1 } }), false);
+  assert.equal(bad({ board: { kind: 'image', url: '/avatars/../api/x', ratio: 1 } }), false);
 });
 
 test('the circle drawn on the board: its radius as a share of the board height', () => {

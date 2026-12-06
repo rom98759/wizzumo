@@ -120,7 +120,7 @@ Ensuite : « Crée un quiz de 10 questions sur les années 90, types variés, to
 
 ```bash
 nvm use 24 && npm install
-npm test && npm run check   # 465 tests (moteur, API, sockets, 100 bots) + types
+npm test && npm run check   # 470 tests (moteur, API, sockets, 100 bots) + types
 npm run dev:web             # front Vite, avec `npm start` à côté pour le serveur
 npm run e2e                 # vraie partie : Chrome headless TV + téléphone + bots, captures dans e2e-shots/
 npm run sim -- --players 300 [--teams]
