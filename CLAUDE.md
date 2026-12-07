@@ -61,6 +61,7 @@ npm test             # node --test : moteur, stores, API, sockets, simulation 10
 npm run check        # tsc --noEmit
 npm start            # serveur :3000 (affiche les URLs animateur/quiz/joueurs)
 npm run sim -- --players 200 [--teams] [--delay 0-1000]
+npm run sim -- --url http://localhost:3000 --quiz <id> --players 200 --delay 200-3000   # vrai quiz sur un serveur lancé (sans mot de passe admin), en temps réel ; la partie va dans l'historique
 npm run build        # front Vite → public/
 npm run size         # budget du bundle joueur (≤ 100 KB gzip), après build
 npm run dev:web      # Vite avec proxy vers le serveur :3000
