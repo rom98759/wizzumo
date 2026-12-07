@@ -25,7 +25,7 @@ Aucune DB : parties en mémoire, quiz et historique en JSON dans `DATA_DIR` (dé
   les réponses des autres (seule exception : `lines.ts`, sa petite phrase de résultat, peut nommer le joueur juste plus lent que lui). `teams.ts`, `facts.ts` (petites phrases drôles au reveal, trophées du
   podium), `names.ts` (assainissement pseudo/avatar/couleur).
 - `server/store/` : `quizStore` (un fichier par quiz, revalidé à chaque lecture, écriture atomique),
-  `historyStore` (100 dernières parties), `seed.ts` (copie `examples/*.json` au premier démarrage).
+  `historyStore` (100 dernières parties ; résultats complets de chaque partie dans `history/<id>.json` = `ArchivedResults` (`buildArchive` : grille + réponses de chaque question), `details: true` dans la liste, `GET /api/history/:id/results` (admin) ; les parties d'avant n'ont que le classement), `seed.ts` (copie `examples/*.json` au premier démarrage).
 - `server/http/` : `app.ts` (API REST quiz/import/export/médias/historique, login, SPA fallback),
   `auth.ts` (mot de passe admin optionnel, cookie HMAC), `rateLimit.ts`, `joinUrl.ts` (lien
   joueurs : `PUBLIC_URL` > origine non locale > IP LAN > localhost).

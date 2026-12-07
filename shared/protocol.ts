@@ -143,6 +143,8 @@ export type GameResults = {
   titles: ResultsTitle[];
   focus: { question: number; answers: ResultsAnswer[] } | null;
 };
+/** A finished game kept in the history: the grid, and every question's answers in the order of `questions`. */
+export type ArchivedResults = Omit<GameResults, 'focus'> & { answers: ResultsAnswer[][] };
 /** What the podium shows: the podium itself, the results grid, or one question (index into `questions`). */
 export type ResultsTarget = 'podium' | 'grid' | number;
 

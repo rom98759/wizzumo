@@ -146,7 +146,7 @@ export function attachSockets(io: IO, deps: SocketDeps): { closeAll(): void; end
         mode: v.mode,
         players: v.players.map((p) => ({ name: p.name, avatar: avatarText(p.avatar), score: p.score, rank: p.rank, team: p.teamId ? (teamName.get(p.teamId) ?? null) : null })),
         teams: v.teams.map((t) => ({ name: t.name, score: t.score, rank: t.rank })),
-      });
+      }, room.game.archive());
     } catch (err) {
       console.error('history write failed', err);
     }

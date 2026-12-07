@@ -1,4 +1,4 @@
-import type { AnswerShown, GameResults, OpinionShown, ResultCell, ResultsAnswer, ResultsTitle } from '../../shared/protocol.ts';
+import type { AnswerShown, ArchivedResults, GameResults, OpinionShown, ResultCell, ResultsAnswer, ResultsTitle } from '../../shared/protocol.ts';
 import { groupWords } from '../../shared/cloud.ts';
 import { tallyScale } from '../../shared/scale.ts';
 import { pinDistance } from '../../shared/pin.ts';
@@ -107,21 +107,30 @@ export function buildResults(log: QuestionLog[], players: Player[], focus: numbe
   }));
 
   const focused = focus !== null ? log[focus] : undefined;
-  let focusView: GameResults['focus'] = null;
-  if (focused) {
-    const answered: ResultsAnswer[] = [];
-    const missing: ResultsAnswer[] = [];
-    for (const p of byRank) {
-      const a = focused.answers.find((x) => x.playerId === p.id);
-      const who = { id: p.id, name: p.name, avatar: p.avatar };
-      if (a) answered.push({ ...who, answer: shownAnswer(focused.question, a.answer), cell: isOpinion(focused) ? 'none' : cellOf(a.accuracy), elapsedMs: a.elapsedMs, points: a.points });
-      else missing.push({ ...who, answer: null, cell: 'none', elapsedMs: null, points: 0 });
-    }
-    answered.sort((x, y) => (x.elapsedMs ?? 0) - (y.elapsedMs ?? 0));
-    focusView = { question: focus!, answers: [...answered, ...missing] };
-  }
+  const focusView: GameResults['focus'] = focused ? { question: focus!, answers: answersTo(focused, byRank) } : null;
 
   return { questions, players: rows.map(({ id, name, avatar, rank, score, cells }) => ({ id, name, avatar, rank, score, cells })), titles: titles(log, questions, rows), focus: focusView };
+}
+
+/** What every player answered to one question, in the quiz's own words: fastest first, then those who did not answer. */
+function answersTo(q: QuestionLog, byRank: Player[]): ResultsAnswer[] {
+  const answered: ResultsAnswer[] = [];
+  const missing: ResultsAnswer[] = [];
+  for (const p of byRank) {
+    const a = q.answers.find((x) => x.playerId === p.id);
+    const who = { id: p.id, name: p.name, avatar: p.avatar };
+    if (a) answered.push({ ...who, answer: shownAnswer(q.question, a.answer), cell: isOpinion(q) ? 'none' : cellOf(a.accuracy), elapsedMs: a.elapsedMs, points: a.points });
+    else missing.push({ ...who, answer: null, cell: 'none', elapsedMs: null, points: 0 });
+  }
+  answered.sort((x, y) => (x.elapsedMs ?? 0) - (y.elapsedMs ?? 0));
+  return [...answered, ...missing];
+}
+
+/** The whole game for the history: the grid and every question's answers, so it can be read again once the room is gone. */
+export function buildArchive(log: QuestionLog[], players: Player[], showAuthors = false): ArchivedResults {
+  const { focus: _, ...grid } = buildResults(log, players, null, showAuthors);
+  const byRank = [...players].sort((a, b) => a.rank - b.rank);
+  return { ...grid, answers: log.map((q) => answersTo(q, byRank)) };
 }
 
 function titles(log: QuestionLog[], questions: GameResults['questions'], rows: (Player & { cells: ResultCell[] })[]): ResultsTitle[] {

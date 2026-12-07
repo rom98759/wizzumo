@@ -236,6 +236,11 @@ export function createApp({ cfg, quizzes, history, auth, rooms, endRoom, screens
 
   // ---- history ----
   app.get('/api/history', admin, (_req, res) => void res.json(history.list()));
+  app.get('/api/history/:id/results', admin, (req, res) => {
+    const results = history.results(String(req.params.id));
+    if (!results) return void res.status(404).json({ error: 'not_found' });
+    res.json(results);
+  });
 
   // ---- running games ----
   // The phone that opened /admin drives a game from here: the TV never shows a remote QR code.

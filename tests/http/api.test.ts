@@ -49,6 +49,7 @@ test('without password everything is open', async (t) => {
   const list = (await (await s.call('GET', '/api/quizzes')).json()) as unknown[];
   assert.equal(list.length, 1);
   assert.equal((await s.call('GET', '/api/history')).status, 200);
+  assert.equal((await s.call('GET', '/api/history/00000000-0000-4000-8000-000000000000/results')).status, 404);
 });
 
 test('with password writes need the cookie', async (t) => {
@@ -57,6 +58,7 @@ test('with password writes need the cookie', async (t) => {
   assert.deepEqual(await (await s.call('GET', '/api/session')).json(), { authRequired: true, authenticated: false });
   assert.equal((await s.call('POST', '/api/quizzes', quiz)).status, 401);
   assert.equal((await s.call('GET', '/api/quizzes')).status, 401);
+  assert.equal((await s.call('GET', '/api/history/00000000-0000-4000-8000-000000000000/results')).status, 401);
   assert.equal((await s.call('POST', '/api/login', { password: 'faux' })).status, 401);
   const login = await s.call('POST', '/api/login', { password: 'sapin-2026' });
   assert.equal(login.status, 204);

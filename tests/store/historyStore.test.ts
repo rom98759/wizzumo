@@ -41,3 +41,30 @@ test('history survives a corrupt file', () => {
   assert.equal(fs.readFileSync(path.join(dir, kept[0]!), 'utf8'), 'pas du json');
   assert.match(warnings.join(), /history\.corrupt-/);
 });
+
+const archive = (title: string) => ({ questions: [], players: [], titles: [], answers: [[{ id: 'a', name: title, avatar: '🐱', answer: null, cell: 'none' as const, elapsedMs: null, points: 0 }]] });
+
+test('a game’s full results are kept beside the list, and only for the 100 games listed', () => {
+  const dir = tmp();
+  const store = createHistoryStore(dir);
+  store.add(entry(0));
+  for (let i = 1; i <= 101; i++) store.add(entry(i), archive(`r${i}`));
+  const list = store.list();
+  assert.equal(list[0]?.details, true);
+  assert.deepEqual(store.results(list[0]!.id), archive('r101'));
+  // the oldest kept game was saved without details
+  assert.equal(list.find((e) => e.quizTitle === 'Partie 2')?.details, true);
+  assert.equal(createHistoryStore(dir).results(list.at(-1)!.id)?.answers[0]?.[0]?.name, 'r2');
+  // results of games that fell out of the list are removed
+  assert.equal(fs.readdirSync(path.join(dir, 'history')).length, 100);
+});
+
+test('results of an unknown or malformed id are null', () => {
+  const dir = tmp();
+  const store = createHistoryStore(dir);
+  store.add(entry(1));
+  assert.equal(store.list()[0]?.details, undefined);
+  assert.equal(store.results(store.list()[0]!.id), null);
+  assert.equal(store.results('../history'), null);
+  assert.equal(store.results('00000000-0000-4000-8000-000000000000'), null);
+});

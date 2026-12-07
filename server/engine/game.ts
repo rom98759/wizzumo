@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { Answer, ContentSlide, Question, Quiz } from '../../shared/quiz.ts';
-import type { Award, Fact, GameMode, HostView, Phase, RemoteView, PlayerEntry, PlayerView, PollReveal, Reveal, ResultsTarget, TeamEntry, GameResults } from '../../shared/protocol.ts';
+import type { Award, Fact, GameMode, HostView, Phase, RemoteView, PlayerEntry, PlayerView, PollReveal, Reveal, ResultsTarget, TeamEntry, GameResults, ArchivedResults } from '../../shared/protocol.ts';
 import { LIMITS } from '../../shared/validation.ts';
 import { accuracy, answeredElapsedMs, isScored, points } from '../../shared/scoring.ts';
 import { isOnScale } from '../../shared/scale.ts';
@@ -12,7 +12,7 @@ import { sanitizeAvatar, sanitizeColor, sanitizeName, validAvatar } from './name
 import { encodeDressed, randomDressed } from '../../shared/dressed.ts';
 import { MAX_TEAMS, TEAM_PRESETS, teamScore, type Team } from './teams.ts';
 import { computeAwards, computeFacts } from './facts.ts';
-import { buildResults, type QuestionLog } from './results.ts';
+import { buildArchive, buildResults, type QuestionLog } from './results.ts';
 import { TRACKS } from '../../shared/music.ts';
 import { buildHostView, buildPlayerView, computeReveal,
   liveRoster, type ViewSource } from './views.ts';
@@ -280,6 +280,11 @@ export class Game {
     if (seconds === 0 && this.autoTimer) this.clearTimer();
     else if (seconds > 0 && this.timer === null && this.pausedRemaining === null) this.startAuto();
     this.notify('hosts');
+  }
+
+  /** Every question played and what each player answered, for the history. */
+  archive(): ArchivedResults {
+    return buildArchive(this.log, this.cache.entries ??= this.buildEntries(), this.showAuthorsOn);
   }
 
   get showAuthors(): boolean {

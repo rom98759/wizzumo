@@ -309,6 +309,10 @@ test('podium writes history', async (t) => {
   assert.equal(entry?.quizTitle, 'Réseau');
   assert.equal(entry?.players[0]?.name, 'Alice');
   assert.ok((entry?.players[0]?.score ?? 0) > 0);
+  // the whole game is kept too: every question with what each player answered
+  const results = (await (await fetch(`${b.srv.url}/api/history/${(entry as unknown as { id: string }).id}/results`)).json()) as { questions: unknown[]; answers: { name: string; cell: string }[][] };
+  assert.equal(results.questions.length, 2);
+  assert.deepEqual(results.answers.map((list) => list.map((a) => a.name)), [['Alice'], ['Alice']]);
 });
 
 test('kicked socket can no longer act in the room', async (t) => {

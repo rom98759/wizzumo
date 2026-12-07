@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildResults, type QuestionLog } from '../../server/engine/results.ts';
+import { buildArchive, buildResults, type QuestionLog } from '../../server/engine/results.ts';
 import type { AnswerableQuestion } from '../../server/engine/game.ts';
 
 const base = { media: null, timeLimit: 20, readTime: 0, points: 1 as const };
@@ -160,4 +160,13 @@ test('an opinion pin is a page of its own: every pin on the board, no right answ
   assert.deepEqual(r.questions[0]!.opinion, { kind: 'pin', board: { kind: 'map', map: 'france' }, pins: [{ x: 0.2, y: 0.3 }, { x: 0.6, y: 0.4 }], voters: 2 });
   assert.deepEqual(r.players.map((p) => p.cells), [['none'], ['none'], ['none']]);
   assert.deepEqual(r.focus!.answers[0]!.answer, { kind: 'text', text: '' });
+});
+
+test('the archive keeps the grid and every question’s answers, for the history', () => {
+  const a = buildArchive(log, players);
+  const { focus: _, ...grid } = buildResults(log, players, null);
+  assert.deepEqual({ questions: a.questions, players: a.players, titles: a.titles }, grid);
+  assert.equal(a.answers.length, log.length);
+  a.answers.forEach((list, i) => assert.deepEqual(list, buildResults(log, players, i).focus!.answers));
+  assert.ok(!('focus' in a));
 });
