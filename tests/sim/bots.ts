@@ -2,7 +2,8 @@ import { io, type Socket } from 'socket.io-client';
 import type { AckResult, HostView, Phase, PlayerView, PublicQuestion } from '../../shared/protocol.ts';
 import type { Answer } from '../../shared/quiz.ts';
 
-export type SimParams = { url: string; quizId: string; players: number; mode: 'solo' | 'teams'; answerDelayMs: [number, number] };
+/** `timeoutMs`: a real quiz plays in real time (reading and answer times), far longer than the built-in one. */
+export type SimParams = { url: string; quizId: string; players: number; mode: 'solo' | 'teams'; answerDelayMs: [number, number]; timeoutMs?: number };
 export type SimResult = {
   phasesSeen: Phase[];
   finalPhase: Phase;
@@ -86,7 +87,7 @@ export async function runSimulation(p: SimParams): Promise<SimResult> {
 
     let lastHost: HostView | null = null;
     const done = new Promise<void>((resolve, reject) => {
-      const timeout = setTimeout(() => reject(new Error(`game did not finish (last phase ${lastHost?.phase})`)), GAME_TIMEOUT_MS);
+      const timeout = setTimeout(() => reject(new Error(`game did not finish (last phase ${lastHost?.phase})`)), p.timeoutMs ?? GAME_TIMEOUT_MS);
       host.on('view', (v: HostView) => {
         lastHost = v;
         phasesSeen.add(v.phase);
