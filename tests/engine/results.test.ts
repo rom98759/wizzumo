@@ -26,6 +26,7 @@ test('the grid has one row per player in rank order and one cell per scored ques
     ['Tom', ['right', 'none', 'wrong']],
     ['Gérard', ['wrong', 'wrong', 'wrong']],
   ]);
+  assert.deepEqual(r.questions.map((q) => q.type), ['quiz', 'slider', 'quiz']);
   assert.deepEqual(r.questions[0]!.correct, { kind: 'choice', labels: ['Rome'] });
   assert.deepEqual(r.questions[1]!.correct, { kind: 'value', value: 1789, unit: 'an' });
   assert.equal(r.focus, null);

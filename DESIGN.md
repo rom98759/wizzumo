@@ -229,3 +229,19 @@ Source : `design/04-assemblage.html`. Les autres thèmes redéfinissent les mêm
   son nombre), jamais un bouton de plus en haut ; panneau 280–480 px et ≤ 35 % de l'écran, par-dessus la scène sous 1100 px.
   Vignettes de thèmes : la diapo sélectionnée elle-même, rendue dans chaque thème (s'adapte au type et au contenu). Validé par Romain : groupes
   Classiques / École / Fêtes / Soirée, « Problèmes » rangé dans le rail avec son nombre.
+- Historique · résultats d'une partie (2026-12-07, /directions) : ambiance et ingrédients sautés (Lexend, Papier & encre, tokens admin).
+  Mise en page `design/09-historique-mise-en-page.html` : **B · Compte rendu** retenu (« mais améliorer ») — document lu de haut en bas,
+  classement + titres drôles en tête, chaque question = bonne réponse + joueurs rangés Juste / Faux / Pas répondu, sommaire collé à gauche.
+  Pas retenus : A (tableau questions × joueurs à déplier), C (copie corrigée de chaque joueur).
+  Puis « B amélioré » (`design/10-historique-b-ameliore.html`) : les 6 ajouts gardés (barre de réussite dans le sommaire, suivre un joueur,
+  grille en un coup d'œil, joueurs rangés par réponse donnée, image de la question, avis en barres + qui a voté quoi), « mais mieux organiser ».
+  Rangement (`design/11-historique-b-range.html`) : **V1 · tableau des scores en tête** retenu = classement et grille fusionnés (rang, joueur,
+  cases, score ; clic sur un nom = suivre, pastille « X suivi ✕ » ; clic sur une case = aller à la question), une ligne de titres drôles,
+  colonne de gauche = sommaire des questions seulement. Refusé : V2 (joueurs à gauche, barre des questions collée en haut).
+  Assemblage validé (`design/12-historique-assemblage.html`) : route `/admin/history/<id>` ; tableau des scores = classement (1er plus gros,
+  cases aux couleurs de la grille TV + ✓ ½ ✗ lisibles sans couleur, case vide cerclée pour un avis, lien vers la question) ; titres drôles
+  sur une ligne ; joueur suivi = bouton pressé (inversé), autres lignes à 40 %, pastille collée en haut « Nom ✕ », ses réponses en gras +
+  anneau sur l'avatar ; sommaire 17 rem collé à gauche (texte sur 2 lignes + barre de réussite verte, pointillés pour un avis), caché sous 900 px ;
+  question = kicker (n° · type · justes), titre `--step-2`, bonne réponse en vert, image 11 rem à droite, réponses regroupées par réponse donnée
+  (bonne en premier sur `--success-soft`, à moitié sur `--surface`) ; avis = barres `--text-2` + qui a voté quoi ; états : squelette, erreur +
+  « Réessayer », partie sans détail (classement seul + phrase).

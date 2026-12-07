@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { parseRoute, type AdminPage } from '../router.ts';
 
 export const adminPath = (page: AdminPage): string =>
-  page.view === 'list' ? '/admin' : page.view === 'edit' ? `/admin/quiz/${encodeURIComponent(page.id)}` : `/admin/${page.view}`;
+  page.view === 'list' ? '/admin' : page.view === 'edit' ? `/admin/quiz/${encodeURIComponent(page.id)}` : page.view === 'played' ? `/admin/history/${page.id}` : `/admin/${page.view}`;
 
 /** In-app navigation for the admin: history entries without reloading the page. */
 export function useAdminNav(initial: AdminPage): [AdminPage, (page: AdminPage, replace?: boolean) => void] {

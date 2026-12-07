@@ -1,4 +1,4 @@
-import type { Answer, ContentSlide, Media, PinBoard, Scale } from './quiz.ts';
+import type { Answer, ContentSlide, Media, PinBoard, QuestionType, Scale } from './quiz.ts';
 import type { ThemeId } from './themes.ts';
 
 export type Phase = 'lobby' | 'reading' | 'answering' | 'reveal' | 'leaderboard' | 'content' | 'podium';
@@ -130,7 +130,7 @@ export type OpinionShown =
   | { kind: 'brainstorm'; ideas: { text: string; votes: number; authors: { name: string; avatar: string }[] }[]; voters: number }
   | { kind: 'pin'; board: PinBoard; pins: { x: number; y: number }[]; voters: number };
 /** `n` numbers the scored questions only; an opinion question has `n: null`, `correct: null` and its tally in `opinion`. */
-export type ResultsQuestion = { n: number | null; title: string; media: Media; right: number; total: number; correct: AnswerShown | null; opinion: OpinionShown | null };
+export type ResultsQuestion = { n: number | null; type: QuestionType; title: string; media: Media; right: number; total: number; correct: AnswerShown | null; opinion: OpinionShown | null };
 export type ResultsAnswer = { id: string; name: string; avatar: string; answer: AnswerShown | null; cell: ResultCell; elapsedMs: number | null; points: number };
 export type ResultsTitle =
   | { kind: 'hardest'; question: number; title: string; right: number; total: number }

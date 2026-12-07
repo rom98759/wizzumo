@@ -1,6 +1,7 @@
 import type { Question, QuestionType, Quiz } from '../../../shared/quiz.ts';
 import type { ThemeId } from '../../../shared/themes.ts';
 import type { ValidationIssue } from '../../../shared/validation.ts';
+import type { ArchivedResults } from '../../../shared/protocol.ts';
 
 export type QuizSummary = { id: string; title: string; theme: ThemeId; questionCount: number; types: QuestionType[]; updatedAt: number; first: Question | null };
 export type SessionInfo = { authRequired: boolean; authenticated: boolean };
@@ -14,6 +15,8 @@ export type HistoryEntry = {
   mode: 'solo' | 'teams';
   players: { name: string; avatar: string; score: number; rank: number; team: string | null }[];
   teams: { name: string; score: number; rank: number }[];
+  /** the full results were kept: questions and every player's answers */
+  details?: true;
 };
 /**
  * status 0 = network error; `issues` comes with a 400 from the quiz validator; `quiz` with a 409
@@ -68,6 +71,7 @@ export const api = {
   },
   deleteMedia: (url: string) => request<void>(`/api/media/${encodeURIComponent(url.split('/').pop() ?? '')}`, { method: 'DELETE' }),
   history: () => request<HistoryEntry[]>('/api/history'),
+  historyResults: (id: string) => request<ArchivedResults>(`/api/history/${encodeURIComponent(id)}/results`),
   rooms: () => request<LiveGame[]>('/api/rooms'),
   endRoom: (code: string) => request<void>(`/api/rooms/${encodeURIComponent(code)}`, { method: 'DELETE' }),
   screens: () => request<{ label: string }[]>('/api/screens'),

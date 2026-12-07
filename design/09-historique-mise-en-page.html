@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Historique · résultats d'une partie · mise en page</title>
+<style>
+  :root {
+    --g0: oklch(0.99 0 0); --g1: oklch(0.96 0 0); --g2: oklch(0.91 0 0); --g3: oklch(0.82 0 0);
+    --g4: oklch(0.62 0 0); --g5: oklch(0.42 0 0); --g6: oklch(0.22 0 0);
+    --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px;
+    --r: 8px;
+    --font: system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { font: 15px/1.45 var(--font); color: var(--g6); background: var(--g2); padding: var(--s7) var(--s6); }
+  h1.page { font-size: 26px; letter-spacing: -0.02em; margin-bottom: var(--s2); }
+  .intro { color: var(--g5); max-width: 70ch; margin-bottom: var(--s7); }
+  .sketch { max-width: 1200px; margin: 0 auto var(--s8); }
+  .label { display: flex; gap: var(--s3); align-items: baseline; margin-bottom: var(--s3); }
+  .label b { font-size: 20px; letter-spacing: -0.01em; }
+  .label span { color: var(--g5); }
+  .frame { background: var(--g0); border: 1px solid var(--g3); border-radius: var(--r); overflow: hidden; }
+  .top { display: flex; gap: var(--s5); align-items: center; padding: var(--s3) var(--s5); border-bottom: 1px solid var(--g2); color: var(--g5); font-size: 14px; }
+  .top .on { color: var(--g6); font-weight: 600; }
+  .top .brand { font-weight: 700; color: var(--g6); margin-right: var(--s4); }
+  .head { padding: var(--s5) var(--s5) var(--s4); display: flex; justify-content: space-between; align-items: end; gap: var(--s5); }
+  .back { color: var(--g5); font-size: 13px; margin-bottom: var(--s2); }
+  .head h2 { font-size: 24px; letter-spacing: -0.02em; line-height: 1.15; }
+  .meta { color: var(--g5); font-size: 14px; }
+  .num { font-variant-numeric: tabular-nums; }
+  .av { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--g3); font-size: 11px; font-weight: 700; color: var(--g6); flex: none; }
+  .ok { background: var(--g6); color: var(--g0); }
+  .half { background: var(--g4); color: var(--g0); }
+  .ko { background: var(--g0); color: var(--g6); box-shadow: inset 0 0 0 2px var(--g5); }
+  .none { background: var(--g1); color: var(--g4); }
+  .muted { color: var(--g5); }
+  .small { font-size: 13px; }
+  .note { margin-top: var(--s3); color: var(--g5); max-width: 80ch; }
+
+  /* A */
+  .a-body { padding: 0 var(--s5) var(--s5); }
+  .a-pod { display: flex; gap: var(--s4); margin-bottom: var(--s5); }
+  .a-pod div { display: flex; gap: var(--s2); align-items: center; padding: var(--s2) var(--s3); border-radius: var(--r); background: var(--g1); }
+  table.a { width: 100%; border-collapse: collapse; }
+  table.a th, table.a td { padding: var(--s2) var(--s2); border-bottom: 1px solid var(--g2); text-align: left; vertical-align: middle; }
+  table.a th.p { text-align: center; width: 76px; font-weight: 600; font-size: 13px; }
+  table.a th.p .av { display: grid; margin: 0 auto var(--s1); }
+  table.a td.c { text-align: center; }
+  table.a .cell { display: inline-grid; place-items: center; width: 32px; height: 28px; border-radius: 6px; font-weight: 700; font-size: 13px; }
+  table.a .q { max-width: 46ch; }
+  table.a .q small { display: block; color: var(--g5); }
+  table.a tr.open td { background: var(--g1); }
+  table.a tr.detail td { background: var(--g1); padding: 0 var(--s2) var(--s4) var(--s7); }
+  .a-ans { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2) var(--s5); }
+  .a-ans div { display: flex; gap: var(--s2); align-items: center; }
+  table.a tfoot td { font-weight: 700; border-bottom: 0; }
+
+  /* B */
+  .b { display: grid; grid-template-columns: 240px 1fr; min-height: 900px; }
+  .b-nav { border-right: 1px solid var(--g2); padding: var(--s5) var(--s4); position: relative; }
+  .b-nav h3, .b-main h3 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--g5); margin-bottom: var(--s3); }
+  .b-nav ol { list-style: none; padding: 0; display: grid; gap: var(--s1); margin-bottom: var(--s6); }
+  .b-nav li { display: flex; gap: var(--s2); padding: var(--s1) var(--s2); border-radius: 6px; font-size: 13px; }
+  .b-nav li.cur { background: var(--g1); font-weight: 600; }
+  .b-nav li .bar { margin-left: auto; color: var(--g5); }
+  .b-main { padding: var(--s5) var(--s6); max-width: 820px; }
+  .b-rank { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--s2); margin-bottom: var(--s4); }
+  .b-rank div { background: var(--g1); border-radius: var(--r); padding: var(--s3); }
+  .b-rank div:first-child { background: var(--g6); color: var(--g0); }
+  .b-rank b { display: block; font-size: 20px; }
+  .b-titles { display: flex; gap: var(--s4); flex-wrap: wrap; color: var(--g5); margin-bottom: var(--s7); font-size: 14px; }
+  .b-q { padding: var(--s5) 0; border-top: 1px solid var(--g2); }
+  .b-q h4 { font-size: 19px; letter-spacing: -0.01em; margin: var(--s1) 0 var(--s2); }
+  .b-q .good { font-weight: 600; margin-bottom: var(--s4); }
+  .b-groups { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s5); }
+  .b-groups h5 { font-size: 13px; margin-bottom: var(--s2); display: flex; gap: var(--s2); align-items: center; }
+  .b-groups ul { list-style: none; padding: 0; display: grid; gap: var(--s2); }
+  .b-groups li { display: flex; gap: var(--s2); align-items: center; font-size: 14px; }
+  .b-groups li .t { margin-left: auto; color: var(--g5); font-size: 12px; }
+  .dot { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+
+  /* C */
+  .cv { display: grid; grid-template-columns: 280px 1fr; min-height: 760px; }
+  .c-list { background: var(--g1); padding: var(--s4); display: grid; align-content: start; gap: var(--s1); }
+  .c-list button { all: unset; display: flex; gap: var(--s3); align-items: center; padding: var(--s2) var(--s3); border-radius: var(--r); font-size: 14px; }
+  .c-list button.cur { background: var(--g0); box-shadow: 0 1px 2px oklch(0 0 0 / 0.08); font-weight: 600; }
+  .c-list .rk { width: 20px; color: var(--g5); }
+  .c-list .sc { margin-left: auto; }
+  .c-list .strip { display: flex; gap: 2px; margin-top: var(--s1); }
+  .c-list .strip i { width: 8px; height: 8px; border-radius: 2px; }
+  .c-main { padding: var(--s6) var(--s7); }
+  .c-who { display: flex; gap: var(--s4); align-items: center; margin-bottom: var(--s6); }
+  .c-who .big { width: 64px; height: 64px; font-size: 22px; }
+  .c-who h3 { font-size: 30px; letter-spacing: -0.02em; line-height: 1.1; }
+  .c-who .score { margin-left: auto; text-align: right; }
+  .c-who .score b { font-size: 40px; line-height: 1; display: block; }
+  .c-row { display: grid; grid-template-columns: 40px 1fr 220px 80px; gap: var(--s4); align-items: start; padding: var(--s3) 0; border-bottom: 1px solid var(--g2); }
+  .c-row .mark { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; }
+  .c-row .his { font-weight: 600; }
+  .c-row .fix { color: var(--g5); font-size: 13px; }
+  .c-row .pts { text-align: right; }
+  .c-row .pts small { display: block; color: var(--g5); }
+</style>
+</head>
+<body>
+<h1 class="page">Résultats d'une partie dans l'Historique : 3 mises en page</h1>
+<p class="intro">Croquis en gris, sans style. Vrai quiz « Culture générale (avec mauvaise foi) », 5 joueurs de démo. Noir = juste, gris = à moitié, cerclé = faux, pâle = pas répondu. On choisit seulement la composition : où sont les questions, les joueurs, et comment on lit qui a répondu quoi.</p>
+
+<!-- ======================= A ======================= -->
+<section class="sketch">
+  <div class="label"><b>A · Tableau à déplier</b><span>tout d'un coup d'œil ; une question en ligne, un joueur en colonne ; clic sur une ligne = les réponses de chacun dessous</span></div>
+  <div class="frame">
+    <div class="top"><span class="brand">Wizzumo</span><span>Mes quiz</span><span>Parties en cours</span><span class="on">Historique</span></div>
+    <div class="head">
+      <div><div class="back">← Historique</div><h2>Culture générale (avec mauvaise foi)</h2><div class="meta">Samedi 6 décembre, 21 h 14 · solo · 5 joueurs · 12 questions</div></div>
+      <div class="a-pod small"><div><span class="av">L</span>1. Léa <b class="num">8 420</b></div><div><span class="av">K</span>2. Karim <b class="num">7 105</b></div><div><span class="av">M</span>3. Mamie Jo <b class="num">5 880</b></div></div>
+    </div>
+    <div class="a-body">
+      <table class="a">
+        <thead><tr><th>Question</th><th class="p"><span class="av">L</span>Léa</th><th class="p"><span class="av">K</span>Karim</th><th class="p"><span class="av">M</span>Mamie Jo</th><th class="p"><span class="av">T</span>Théo</th><th class="p"><span class="av">S</span>Sam</th><th class="small muted">Juste</th></tr></thead>
+        <tbody>
+          <tr><td class="q">1. Combien de cœurs a une pieuvre ?<small>Bonne réponse : 3</small></td><td class="c"><span class="cell ok">✓</span></td><td class="c"><span class="cell ok">✓</span></td><td class="c"><span class="cell ko">✗</span></td><td class="c"><span class="cell ko">✗</span></td><td class="c"><span class="cell ok">✓</span></td><td class="num">3/5</td></tr>
+          <tr class="open"><td class="q"><b>2. La Grande Muraille de Chine est visible à l'œil nu depuis la Lune.</b><small>Bonne réponse : Faux</small></td><td class="c"><span class="cell ok">✓</span></td><td class="c"><span class="cell ko">✗</span></td><td class="c"><span class="cell ko">✗</span></td><td class="c"><span class="cell ok">✓</span></td><td class="c"><span class="cell none">–</span></td><td class="num">2/5</td></tr>
+          <tr class="detail"><td colspan="7"><div class="a-ans small">
+            <div><span class="av ok">L</span>Léa · Faux · <span class="muted num">2,1 s · 912 pts</span></div>
+            <div><span class="av ok">T</span>Théo · Faux · <span class="muted num">6,8 s · 640 pts</span></div>
+            <div><span class="av ko">K</span>Karim · Vrai · <span class="muted num">1,4 s</span></div>
+            <div><span class="av ko">M</span>Mamie Jo · Vrai · <span class="muted num">9,0 s</span></div>
+            <div><span class="av none">S</span>Sam · pas répondu</div>
+          </div></td></tr>
+          <tr><td class="q">3. Quel pays a le plus de fuseaux horaires (territoires compris) ?<small>Bonne réponse : La France</small></td><td class="c"><span class="cell ok">✓</span></td><td class="c"><span class="cell ko">✗</span></td><td class="c"><span class="cell ko">✗</span></td><td class="c"><span class="cell ko">✗</span></td><td class="c"><span class="cell ko">✗</span></td><td class="num">1/5</td></tr>
+          <tr><td class="q">4. Combien d'os compte le corps humain adulte ?<small>Bonne réponse : 206</small></td><td class="c"><span class="cell half">½</span></td><td class="c"><span class="cell ok">✓</span></td><td class="c"><span class="cell half">½</span></td><td class="c"><span class="cell ko">✗</span></td><td class="c"><span class="cell half">½</span></td><td class="num">4/5</td></tr>
+          <tr><td class="q">5. Qui a peint « La Joconde » ?<small>Bonne réponse : Léonard de Vinci</small></td><td class="c"><span class="cell ok">✓</span></td><td class="c"><span class="cell ok">✓</span></td><td class="c"><span class="cell ok">✓</span></td><td class="c"><span class="cell ok">✓</span></td><td class="c"><span class="cell ok">✓</span></td><td class="num">5/5</td></tr>
+          <tr><td class="q">11. Pain au chocolat ou chocolatine ?<small>Avis · Pain au chocolat 3 · Chocolatine 1 · Je refuse de choisir 1</small></td><td class="c muted" colspan="5">sans bonne réponse</td><td></td></tr>
+        </tbody>
+        <tfoot><tr><td>Total</td><td class="c num">8 420</td><td class="c num">7 105</td><td class="c num">5 880</td><td class="c num">4 310</td><td class="c num">2 960</td><td></td></tr></tfoot>
+      </table>
+    </div>
+  </div>
+  <p class="note">Le contraire de la grille TV (joueurs en ligne) : ici les questions sont en ligne, donc leur texte se lit en entier. Limite : au-delà de ~8 joueurs, les colonnes défilent de côté.</p>
+</section>
+
+<!-- ======================= B ======================= -->
+<section class="sketch">
+  <div class="label"><b>B · Compte rendu</b><span>un document qu'on lit de haut en bas, comme un bulletin ; sommaire des questions collé à gauche</span></div>
+  <div class="frame">
+    <div class="top"><span class="brand">Wizzumo</span><span>Mes quiz</span><span>Parties en cours</span><span class="on">Historique</span></div>
+    <div class="b">
+      <aside class="b-nav">
+        <h3>Questions</h3>
+        <ol class="num">
+          <li>1. Cœurs de pieuvre <span class="bar">3/5</span></li>
+          <li class="cur">2. Grande Muraille <span class="bar">2/5</span></li>
+          <li>3. Fuseaux horaires <span class="bar">1/5</span></li>
+          <li>4. Os du corps <span class="bar">4/5</span></li>
+          <li>5. La Joconde <span class="bar">5/5</span></li>
+          <li>6. Bananes <span class="bar">4/5</span></li>
+          <li>7. Plus long fleuve <span class="bar">2/5</span></li>
+          <li>8. Inventions <span class="bar">1/5</span></li>
+          <li>9. Animal de l'Écosse <span class="bar">0/5</span></li>
+          <li>10. Eau qui bout <span class="bar">5/5</span></li>
+          <li>11. Chocolatine <span class="bar">avis</span></li>
+          <li>12. Lumière du Soleil <span class="bar">3/5</span></li>
+        </ol>
+      </aside>
+      <main class="b-main">
+        <div class="back">← Historique</div>
+        <h2 style="font-size:28px;letter-spacing:-0.02em;line-height:1.15;margin-bottom:var(--s1)">Culture générale (avec mauvaise foi)</h2>
+        <p class="meta" style="margin-bottom:var(--s5)">Samedi 6 décembre, 21 h 14 · solo · 5 joueurs · 12 questions</p>
+        <div class="b-rank num small">
+          <div>1. Léa<b>8 420</b></div><div>2. Karim<b>7 105</b></div><div>3. Mamie Jo<b>5 880</b></div><div>4. Théo<b>4 310</b></div><div>5. Sam<b>2 960</b></div>
+        </div>
+        <div class="b-titles"><span>Question la plus dure : l'animal de l'Écosse, 0/5</span><span>Plus rapide : Karim, 3,2 s en moyenne</span><span>Série noire : Sam, 4 fautes d'affilée</span></div>
+
+        <section class="b-q">
+          <span class="muted small">Question 2 · Vrai ou faux · 2 sur 5 justes</span>
+          <h4>La Grande Muraille de Chine est visible à l'œil nu depuis la Lune.</h4>
+          <p class="good">Bonne réponse : Faux</p>
+          <div class="b-groups">
+            <div><h5><span class="dot ok"></span>Juste</h5><ul><li><span class="av">L</span>Léa <span class="t num">2,1 s · 912</span></li><li><span class="av">T</span>Théo <span class="t num">6,8 s · 640</span></li></ul></div>
+            <div><h5><span class="dot ko"></span>Faux</h5><ul><li><span class="av">K</span>Karim · Vrai <span class="t num">1,4 s</span></li><li><span class="av">M</span>Mamie Jo · Vrai <span class="t num">9,0 s</span></li></ul></div>
+            <div><h5><span class="dot none"></span>Pas répondu</h5><ul><li><span class="av">S</span>Sam</li></ul></div>
+          </div>
+        </section>
+        <section class="b-q">
+          <span class="muted small">Question 3 · Quiz · 1 sur 5 juste</span>
+          <h4>Quel pays a le plus de fuseaux horaires (territoires compris) ?</h4>
+          <p class="good">Bonne réponse : La France</p>
+          <div class="b-groups">
+            <div><h5><span class="dot ok"></span>Juste</h5><ul><li><span class="av">L</span>Léa <span class="t num">7,5 s · 701</span></li></ul></div>
+            <div><h5><span class="dot ko"></span>Faux</h5><ul><li><span class="av">K</span>Karim · La Russie <span class="t num">2,0 s</span></li><li><span class="av">M</span>Mamie Jo · La Chine <span class="t num">11,2 s</span></li><li><span class="av">T</span>Théo · La Russie <span class="t num">4,4 s</span></li><li><span class="av">S</span>Sam · Les États-Unis <span class="t num">8,1 s</span></li></ul></div>
+            <div><h5><span class="dot none"></span>Pas répondu</h5><ul><li class="muted">personne</li></ul></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <p class="note">Rien n'est caché : toutes les réponses sont écrites, on fait défiler. Tient bien sur téléphone. Limite : pas de vue d'ensemble « qui a tout bon » en un regard.</p>
+</section>
+
+<!-- ======================= C ======================= -->
+<section class="sketch">
+  <div class="label"><b>C · La copie de chaque joueur</b> <span>audacieux : on ne regarde plus la partie, on regarde une personne ; sa copie corrigée, question par question</span></div>
+  <div class="frame">
+    <div class="top"><span class="brand">Wizzumo</span><span>Mes quiz</span><span>Parties en cours</span><span class="on">Historique</span></div>
+    <div class="cv">
+      <nav class="c-list">
+        <div class="back" style="padding:0 var(--s3) var(--s2)">← Historique · Culture générale, 6 déc.</div>
+        <button class="cur"><span class="rk num">1</span><span class="av">L</span><span>Léa<span class="strip"><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="half"></i><i class="ok"></i><i class="ok"></i><i class="ko"></i><i class="ok"></i><i class="ko"></i><i class="ok"></i><i class="none"></i><i class="ok"></i></span></span><b class="sc num">8 420</b></button>
+        <button><span class="rk num">2</span><span class="av">K</span><span>Karim<span class="strip"><i class="ok"></i><i class="ko"></i><i class="ko"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ko"></i><i class="ko"></i><i class="ok"></i><i class="none"></i><i class="ok"></i></span></span><b class="sc num">7 105</b></button>
+        <button><span class="rk num">3</span><span class="av">M</span><span>Mamie Jo<span class="strip"><i class="ko"></i><i class="ko"></i><i class="ko"></i><i class="half"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ko"></i><i class="ok"></i><i class="none"></i><i class="ko"></i></span></span><b class="sc num">5 880</b></button>
+        <button><span class="rk num">4</span><span class="av">T</span><span>Théo<span class="strip"><i class="ko"></i><i class="ok"></i><i class="ko"></i><i class="ko"></i><i class="ok"></i><i class="ok"></i><i class="ko"></i><i class="ko"></i><i class="ko"></i><i class="ok"></i><i class="none"></i><i class="ok"></i></span></span><b class="sc num">4 310</b></button>
+        <button><span class="rk num">5</span><span class="av">S</span><span>Sam<span class="strip"><i class="ok"></i><i class="none"></i><i class="ko"></i><i class="half"></i><i class="ok"></i><i class="ko"></i><i class="ko"></i><i class="ko"></i><i class="ko"></i><i class="ok"></i><i class="none"></i><i class="ko"></i></span></span><b class="sc num">2 960</b></button>
+        <div class="small muted" style="padding:var(--s4) var(--s3) 0">Vue par question →</div>
+      </nav>
+      <main class="c-main">
+        <div class="c-who"><span class="av big">L</span><div><h3>La copie de Léa</h3><p class="muted">1re sur 5 · 9 justes sur 11 · 4,1 s en moyenne</p></div><div class="score"><b class="num">8 420</b><span class="muted">points</span></div></div>
+        <div class="c-row"><span class="mark ok">✓</span><div>1. Combien de cœurs a une pieuvre ?</div><div class="his">3</div><div class="pts num">930<small>1,8 s</small></div></div>
+        <div class="c-row"><span class="mark ok">✓</span><div>2. La Grande Muraille de Chine est visible à l'œil nu depuis la Lune.</div><div class="his">Faux</div><div class="pts num">912<small>2,1 s</small></div></div>
+        <div class="c-row"><span class="mark ok">✓</span><div>3. Quel pays a le plus de fuseaux horaires (territoires compris) ?</div><div class="his">La France</div><div class="pts num">701<small>7,5 s</small></div></div>
+        <div class="c-row"><span class="mark half">½</span><div>4. Combien d'os compte le corps humain adulte ?</div><div><span class="his">210</span><div class="fix">attendu : 206</div></div><div class="pts num">455<small>5,0 s</small></div></div>
+        <div class="c-row"><span class="mark ko">✗</span><div>7. Quel est le plus long fleuve de France ?</div><div><span class="his">Le Rhône</span><div class="fix">attendu : La Loire</div></div><div class="pts num">0<small>6,3 s</small></div></div>
+        <div class="c-row"><span class="mark ko">✗</span><div>9. Quel est l'animal national de l'Écosse ?</div><div><span class="his">Le monstre du Loch Ness</span><div class="fix">attendu : La licorne</div></div><div class="pts num">0<small>3,9 s</small></div></div>
+      </main>
+    </div>
+  </div>
+  <p class="note">Parfait pour « qu'est-ce que j'ai raté ? » et pour comparer deux personnes (la petite bande de cases sous chaque nom résume sa partie). Limite : pour voir toute une question, il faut passer par « Vue par question ».</p>
+</section>
+</body>
+</html>

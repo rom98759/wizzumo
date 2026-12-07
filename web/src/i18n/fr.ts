@@ -16,6 +16,7 @@ export const t = {
     new: 'Nouveau quiz',
     edit: 'Éditeur',
     history: 'Historique',
+    played: 'Partie jouée',
     games: 'Parties en cours',
     notFound: 'Page introuvable',
   },

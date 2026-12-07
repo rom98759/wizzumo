@@ -3,13 +3,15 @@ import { formatPoints } from '../i18n/format.ts';
 import { t } from '../i18n/fr.ts';
 import { ta } from '../i18n/frAdmin.ts';
 import { api, type HistoryEntry } from '../net/api.ts';
+import type { AdminPage } from '../router.ts';
+import { adminPath } from './nav.ts';
 import { gameSummary } from './quizzes.ts';
 import s from './admin.module.css';
 
 type State = { kind: 'loading' } | { kind: 'error' } | { kind: 'ready'; games: HistoryEntry[] };
 const date = (iso: string) => new Date(iso).toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' });
 
-export function History() {
+export function History({ go }: { go: (page: AdminPage) => void }) {
   const [state, setState] = useState<State>({ kind: 'loading' });
   const load = () => {
     setState({ kind: 'loading' });
@@ -48,7 +50,11 @@ export function History() {
               return (
                 <tr key={g.id}>
                   <td className={s.nowrap}>{date(g.playedAt)}</td>
-                  <td>{g.quizTitle}</td>
+                  <td>
+                    <a className={s.rowLink} href={adminPath({ view: 'played', id: g.id })} aria-label={ta.history.open(g.quizTitle)} onClick={(e) => { e.preventDefault(); go({ view: 'played', id: g.id }); }}>
+                      {g.quizTitle}
+                    </a>
+                  </td>
                   <td>{g.mode === 'teams' ? ta.history.teams : ta.history.solo}</td>
                   <td className={s.right}>{sum.players}</td>
                   <td>{sum.winner ?? '—'}</td>

@@ -19,7 +19,7 @@ export function launchPath(quizId: string, o: LaunchOptions, join: string | null
   return join ? `${base}&join=${encodeURIComponent(join)}` : base;
 }
 
-export type AdminPage = { view: 'list' } | { view: 'new' } | { view: 'history' } | { view: 'games' } | { view: 'edit'; id: string };
+export type AdminPage = { view: 'list' } | { view: 'new' } | { view: 'history' } | { view: 'games' } | { view: 'edit'; id: string } | { view: 'played'; id: string };
 
 export function parseRoute(pathname: string, search: string, hash: string): Route {
   const path = pathname.replace(/\/+$/, '') || '/';
@@ -51,6 +51,8 @@ function adminPage(rest: string): AdminPage | null {
   if (rest === '/new') return { view: 'new' };
   if (rest === '/history') return { view: 'history' };
   if (rest === '/games') return { view: 'games' };
+  const played = /^\/history\/([0-9a-f-]+)$/.exec(rest);
+  if (played) return { view: 'played', id: played[1]! };
   const m = /^\/quiz\/([^/]+)$/.exec(rest);
   if (!m) return null;
   try {

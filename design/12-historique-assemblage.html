@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="fr" data-mode="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Historique · résultats d'une partie · assemblage</title>
+<link rel="stylesheet" href="../node_modules/@fontsource-variable/lexend/index.css">
+<link rel="stylesheet" href="../web/src/ui/tokens.css">
+<script>if (location.hash === '#dark') document.documentElement.dataset.mode = 'dark';</script>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { font: 400 var(--step-0)/1.5 var(--font); color: var(--text); background: var(--bg); }
+  .num { font-variant-numeric: tabular-nums; }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+  .header { display: flex; align-items: center; gap: var(--space-6); padding: var(--space-3) var(--space-6); border-bottom: 2px solid var(--border); }
+  .brand { font-weight: 800; font-size: var(--step-1); }
+  .nav { display: flex; gap: var(--space-2); }
+  .navLink { padding: var(--space-2) var(--space-3); color: var(--text-2); font-weight: 600; text-decoration: none; border-radius: var(--radius-md); }
+  .navLink[aria-current='page'] { color: var(--text); box-shadow: inset 0 -3px 0 var(--accent); border-radius: 0; }
+
+  .layout { display: grid; grid-template-columns: 17rem minmax(0, 1fr); max-width: 80rem; margin: 0 auto; }
+  .toc { position: sticky; top: 0; align-self: start; max-height: 100dvh; overflow-y: auto; padding: var(--space-7) var(--space-4) var(--space-6) var(--space-6); }
+  .tocTitle { font-size: var(--step--1); font-weight: 700; color: var(--text-2); margin-bottom: var(--space-3); }
+  .toc ol { list-style: none; padding: 0; display: grid; gap: 2px; }
+  .toc a { display: grid; grid-template-columns: minmax(0, 1fr) 2.5rem; gap: var(--space-3); align-items: center; padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm); font-size: var(--step--1); text-decoration: none; color: var(--text-2); }
+  .toc a span:first-child { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.3; }
+  .toc a:hover { background: var(--surface); color: var(--text); }
+  .toc a[aria-current='true'] { background: var(--surface); color: var(--text); font-weight: 700; }
+  .meter { height: 6px; border-radius: var(--radius-pill); background: var(--surface-2); overflow: hidden; }
+  .meter i { display: block; height: 100%; background: var(--success); border-radius: inherit; }
+  .meter.opinion { background: repeating-linear-gradient(90deg, var(--border) 0 4px, transparent 4px 8px); }
+
+  .main { padding: var(--space-7) var(--space-6) var(--space-8); min-width: 0; }
+  .back { display: inline-block; color: var(--text-2); font-size: var(--step--1); font-weight: 600; text-decoration: none; margin-bottom: var(--space-2); }
+  .back:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+  h1 { font-size: var(--step-3); font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; text-wrap: balance; }
+  .meta { color: var(--text-2); margin-top: var(--space-1); }
+
+  .board { margin-top: var(--space-6); background: var(--surface); border-radius: var(--radius-lg); padding: var(--space-4) var(--space-5) var(--space-3); }
+  .boardScroll { overflow-x: auto; }
+  .board table { border-collapse: separate; border-spacing: 4px 3px; }
+  .board th { font-size: var(--step--1); font-weight: 600; color: var(--text-2); text-align: center; padding-bottom: var(--space-1); }
+  .board td { padding: 0; }
+  .rk { width: 1.75rem; color: var(--text-2); font-size: var(--step--1); text-align: right; padding-right: var(--space-2) !important; }
+  .who { all: unset; display: flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-3) var(--space-1) var(--space-1); border-radius: var(--radius-pill); cursor: pointer; white-space: nowrap; min-width: 9rem; }
+  .who:hover { background: var(--surface-2); }
+  .who:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .who[aria-pressed='true'] { background: var(--text); color: var(--bg); font-weight: 700; }
+  .av { display: inline-grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; font-size: var(--step--1); font-weight: 700; flex: none; background: var(--c); color: var(--on-c); }
+  .lead .who { font-weight: 800; font-size: var(--step-1); }
+  .cell { display: grid; place-items: center; width: 2rem; height: 1.75rem; border-radius: var(--radius-sm); font-size: var(--step--1); font-weight: 700; text-decoration: none; }
+  .cell[data-cell='right'] { background: var(--success); color: var(--bg); }
+  .cell[data-cell='partial'] { background: var(--ans-3); color: var(--on-ans-3); }
+  .cell[data-cell='wrong'] { background: var(--danger-soft); color: var(--danger); }
+  .cell[data-cell='none'] { background: var(--surface-2); color: var(--text-3); }
+  .cell[data-cell='opinion'] { background: transparent; box-shadow: inset 0 0 0 1px var(--border); }
+  .cell:hover { box-shadow: 0 0 0 2px var(--text); }
+  tr.dim .cell { opacity: 0.4; }
+  .sc { padding-left: var(--space-4) !important; text-align: right; font-weight: 700; white-space: nowrap; }
+  .lead .sc { font-size: var(--step-1); font-weight: 800; }
+  .boardHint { font-size: var(--step--1); color: var(--text-2); margin-top: var(--space-2); padding-left: var(--space-1); }
+
+  .titles { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin-top: var(--space-4); color: var(--text-2); }
+  .titles b { color: var(--text); font-weight: 600; }
+
+  .following { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) 0; margin-top: var(--space-6); background: var(--bg); border-bottom: 1px solid var(--border); }
+  .chip { display: inline-flex; align-items: center; gap: var(--space-2); padding: 2px var(--space-2) 2px 2px; border-radius: var(--radius-pill); background: var(--text); color: var(--bg); font-weight: 700; font-size: var(--step--1); }
+  .chip button { all: unset; display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; cursor: pointer; }
+  .chip button:hover { background: var(--text-2); }
+  .chip button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .followNote { color: var(--text-2); font-size: var(--step--1); }
+
+  .q { display: grid; grid-template-columns: minmax(0, 1fr) 11rem; gap: var(--space-2) var(--space-6); padding: var(--space-7) 0 var(--space-6); border-bottom: 1px solid var(--border); scroll-margin-top: var(--space-8); }
+  .q.noPic { grid-template-columns: minmax(0, 1fr); }
+  .qKicker { font-size: var(--step--1); color: var(--text-2); font-weight: 600; }
+  .q h2 { font-size: var(--step-2); font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; margin: var(--space-1) 0 var(--space-2); text-wrap: balance; max-width: 40ch; }
+  .good { font-weight: 600; }
+  .good b { color: var(--success); font-weight: 800; }
+  .pic { grid-row: 1; grid-column: 2; aspect-ratio: 4 / 3; border-radius: var(--radius-md); overflow: hidden; background: var(--surface-2); }
+  .pic svg { width: 100%; height: 100%; display: block; }
+  .qBody { grid-column: 1 / -1; margin-top: var(--space-3); }
+
+  .answers { list-style: none; padding: 0; display: grid; gap: var(--space-1); }
+  .ans { display: grid; grid-template-columns: 14rem minmax(0, 1fr); gap: var(--space-4); align-items: center; padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); }
+  .ans[data-cell='right'] { background: var(--success-soft); }
+  .ans[data-cell='partial'] { background: var(--surface); }
+  .given { display: flex; align-items: center; gap: var(--space-2); font-weight: 700; }
+  .mark { display: inline-grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; font-size: var(--step--1); font-weight: 800; flex: none; }
+  [data-cell='right'] > .given .mark { background: var(--success); color: var(--bg); }
+  [data-cell='partial'] > .given .mark { background: var(--ans-3); color: var(--on-ans-3); }
+  [data-cell='wrong'] > .given .mark { background: var(--danger-soft); color: var(--danger); }
+  [data-cell='none'] > .given { color: var(--text-2); font-weight: 600; }
+  .count { color: var(--text-2); font-weight: 500; font-size: var(--step--1); }
+  .people { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); }
+  .person { display: inline-flex; align-items: center; gap: var(--space-2); }
+  .person small { color: var(--text-2); font-size: var(--step--1); }
+  .person.me { font-weight: 800; }
+  .person.me .av { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--text); }
+
+  .bars { display: grid; gap: var(--space-2); max-width: 36rem; }
+  .bar { display: grid; grid-template-columns: 11rem minmax(0, 1fr) 1.5rem; gap: var(--space-3); align-items: center; }
+  .bar .meter { height: 12px; }
+  .bar .meter i { background: var(--text-2); }
+  .bar b { text-align: right; }
+  .voters { margin-top: var(--space-4); display: grid; gap: var(--space-2); }
+  .voters div { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); align-items: center; }
+  .voters span.lbl { color: var(--text-2); font-size: var(--step--1); min-width: 11rem; }
+
+  /* states, shown under the page for review only */
+  .states { max-width: 80rem; margin: 0 auto; padding: var(--space-7) var(--space-6); border-top: 2px dashed var(--border); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5); }
+  .states h3 { font-size: var(--step--1); color: var(--text-2); margin-bottom: var(--space-2); }
+  .state { background: var(--surface); border-radius: var(--radius-lg); padding: var(--space-5); display: grid; gap: var(--space-3); align-content: start; }
+  .skel { height: 1rem; border-radius: var(--radius-sm); background: var(--surface-2); }
+  .alert { color: var(--danger); background: var(--danger-soft); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); }
+  .btn { justify-self: start; padding: var(--space-2) var(--space-4); border-radius: var(--radius-md); border: 0; background: var(--accent); color: var(--accent-fg); font: 600 var(--step-0)/1.5 var(--font); }
+
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+    .toc { display: none; }
+    .main { padding: var(--space-5) var(--space-4) var(--space-7); }
+    .q { grid-template-columns: minmax(0, 1fr); }
+    .pic { grid-row: auto; grid-column: 1; max-width: 16rem; }
+    .ans { grid-template-columns: minmax(0, 1fr); gap: var(--space-1); }
+    .states { grid-template-columns: minmax(0, 1fr); }
+    .header { gap: var(--space-3); padding: var(--space-3) var(--space-4); }
+    .bar { grid-template-columns: 8rem minmax(0, 1fr) 1.5rem; }
+  }
+</style>
+</head>
+<body>
+<header class="header">
+  <span class="brand">Wizzumo</span>
+  <nav class="nav"><a class="navLink" href="#">Mes quiz</a><a class="navLink" href="#">Parties en cours</a><a class="navLink" href="#" aria-current="page">Historique</a></nav>
+</header>
+
+<div class="layout">
+  <aside class="toc" aria-label="Questions">
+    <p class="tocTitle">12 questions</p>
+    <ol class="num">
+      <li><a href="#q1"><span>1. Combien de cœurs a une pieuvre ?</span><span class="meter"><i style="width:60%"></i></span></a></li>
+      <li><a href="#q2"><span>2. La Grande Muraille de Chine est visible depuis la Lune</span><span class="meter"><i style="width:40%"></i></span></a></li>
+      <li><a href="#q3" aria-current="true"><span>3. Quel pays a le plus de fuseaux horaires ?</span><span class="meter"><i style="width:20%"></i></span></a></li>
+      <li><a href="#q4"><span>4. Combien d'os compte le corps humain adulte ?</span><span class="meter"><i style="width:80%"></i></span></a></li>
+      <li><a href="#"><span>5. Qui a peint « La Joconde » ?</span><span class="meter"><i style="width:100%"></i></span></a></li>
+      <li><a href="#"><span>6. Les bananes sont des baies, pas les fraises</span><span class="meter"><i style="width:60%"></i></span></a></li>
+      <li><a href="#"><span>7. Quel est le plus long fleuve de France ?</span><span class="meter"><i style="width:60%"></i></span></a></li>
+      <li><a href="#"><span>8. Remets ces inventions dans l'ordre chronologique</span><span class="meter"><i style="width:20%"></i></span></a></li>
+      <li><a href="#"><span>9. Quel est l'animal national de l'Écosse ?</span><span class="meter"><i style="width:0%"></i></span></a></li>
+      <li><a href="#"><span>10. À quelle température l'eau bout-elle ?</span><span class="meter"><i style="width:100%"></i></span></a></li>
+      <li><a href="#q11"><span>11. Pain au chocolat ou chocolatine ?</span><span class="meter opinion"></span></a></li>
+      <li><a href="#"><span>12. Combien de temps met la lumière du Soleil ?</span><span class="meter"><i style="width:60%"></i></span></a></li>
+    </ol>
+  </aside>
+
+  <main class="main">
+    <a class="back" href="#">← Historique</a>
+    <h1>Culture générale (avec mauvaise foi)</h1>
+    <p class="meta">Samedi 6 décembre à 21 h 14 · solo · 5 joueurs</p>
+
+    <section class="board" aria-label="Classement et réponses de chaque joueur">
+      <div class="boardScroll">
+        <table class="num">
+          <thead><tr><th></th><th></th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>11</th><th>12</th><th></th></tr></thead>
+          <tbody>
+            <tr class="lead dim"><td class="rk">1</td><td><button class="who" aria-pressed="false"><span class="av" style="--c:var(--ans-1);--on-c:var(--on-ans-1)">L</span>Léa</button></td>
+              <td><a class="cell" href="#q1" data-cell="right">✓</a></td><td><a class="cell" href="#q2" data-cell="right">✓</a></td><td><a class="cell" href="#q3" data-cell="right">✓</a></td><td><a class="cell" href="#q4" data-cell="partial">½</a></td><td><a class="cell" href="#" data-cell="right">✓</a></td><td><a class="cell" href="#" data-cell="right">✓</a></td><td><a class="cell" href="#" data-cell="wrong">✗</a></td><td><a class="cell" href="#" data-cell="right">✓</a></td><td><a class="cell" href="#" data-cell="wrong">✗</a></td><td><a class="cell" href="#" data-cell="right">✓</a></td><td><a class="cell" href="#q11" data-cell="opinion" aria-label="avis"></a></td><td><a class="cell" href="#" data-cell="right">✓</a></td><td class="sc">8 420</td></tr>
+            <tr><td class="rk">2</td><td><button class="who" aria-pressed="true"><span class="av" style="--c:var(--ans-2);--on-c:var(--on-ans-2)">K</span>Karim</button></td>
+              <td><a class="cell" href="#q1" data-cell="right">✓</a></td><td><a class="cell" href="#q2" data-cell="wrong">✗</a></td><td><a class="cell" href="#q3" data-cell="wrong">✗</a></td><td><a class="cell" href="#q4" data-cell="right">✓</a></td><td><a class="cell" href="#" data-cell="right">✓</a></td><td><a class="cell" href="#" data-cell="right">✓</a></td><td><a class="cell" href="#" data-cell="right">✓</a></td><td><a class="cell" href="#" data-cell="wrong">✗</a></td><td><a class="cell" href="#" data-cell="wrong">✗</a></td><td><a class="cell" href="#" data-cell="right">✓</a></td><td><a class="cell" href="#q11" data-cell="opinion" aria-label="avis"></a></td><td><a class="cell" href="#" data-cell="right">✓</a></td><td class="sc">7 105</td></tr>
+            <tr class="dim"><td class="rk">3</td><td><button class="who" aria-pressed="false"><span class="av" style="--c:var(--ans-3);--on-c:var(--on-ans-3)">M</span>Mamie Jo</button></td>
+              <td><a class="cell" href="#q1" data-cell="wrong">✗</a></td><td><a class="cell" href="#q2" data-cell="wrong">✗</a></td><td><a class="cell" href="#q3" data-cell="wrong">✗</a></td><td><a class="cell" href="#q4" data-cell="partial">½</a></td><td><a class="cell" href="#" data-cell="right">✓</a></td><td><a class="cell" href="#" data-cell="right">✓</a></td><td><a class="cell" href="#" data-cell="right">✓</a></td><td><a class="cell" href="#" data-cell="right">✓</a></td><td><a class="cell" href="#" data-cell="wrong">✗</a></td><td><a class="cell" href="#" data-cell="right">✓</a></td><td><a class="cell" href="#q11" data-cell="opinion" aria-label="avis"></a></td><td><a class="cell" href="#" data-cell="wrong">✗</a></td><td class="sc">5 880</td></tr>
+            <tr class="dim"><td class="rk">4</td><td><button class="who" aria-pressed="false"><span class="av" style="--c:var(--ans-4);--on-c:var(--on-ans-4)">T</span>Théo</button></td>
+              <td><a class="cell" href="#q1" data-cell="wrong">✗</a></td><td><a class="cell" href="#q2" data-cell="right">✓</a></td><td><a class="cell" href="#q3" data-cell="wrong">✗</a></td><td><a class="cell" href="#q4" data-cell="wrong">✗</a></td><td><a class="cell" href="#" data-cell="right">✓</a></td><td><a class="cell" href="#" data-cell="wrong">✗</a></td><td><a class="cell" href="#" data-cell="wrong">✗</a></td><td><a class="cell" href="#" data-cell="wrong">✗</a></td><td><a class="cell" href="#" data-cell="wrong">✗</a></td><td><a class="cell" href="#" data-cell="right">✓</a></td><td><a class="cell" href="#q11" data-cell="opinion" aria-label="avis"></a></td><td><a class="cell" href="#" data-cell="right">✓</a></td><td class="sc">4 310</td></tr>
+            <tr class="dim"><td class="rk">5</td><td><button class="who" aria-pressed="false"><span class="av" style="--c:var(--success);--on-c:var(--bg)">S</span>Sam</button></td>
+              <td><a class="cell" href="#q1" data-cell="right">✓</a></td><td><a class="cell" href="#q2" data-cell="none">–</a></td><td><a class="cell" href="#q3" data-cell="wrong">✗</a></td><td><a class="cell" href="#q4" data-cell="partial">½</a></td><td><a class="cell" href="#" data-cell="right">✓</a></td><td><a class="cell" href="#" data-cell="wrong">✗</a></td><td><a class="cell" href="#" data-cell="wrong">✗</a></td><td><a class="cell" href="#" data-cell="wrong">✗</a></td><td><a class="cell" href="#" data-cell="wrong">✗</a></td><td><a class="cell" href="#" data-cell="right">✓</a></td><td><a class="cell" href="#q11" data-cell="opinion" aria-label="avis"></a></td><td><a class="cell" href="#" data-cell="wrong">✗</a></td><td class="sc">2 960</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="boardHint">Un nom : suivre ce joueur dans toute la page. Une case : aller à la question.</p>
+    </section>
+
+    <p class="titles"><span>Question la plus dure : <b>l'animal national de l'Écosse</b>, personne</span><span>Plus rapide : <b>Karim</b>, 3,2 s en moyenne</span><span>Série noire : <b>Sam</b>, 4 fautes d'affilée</span></p>
+
+    <div class="following"><span class="chip"><span class="av" style="--c:var(--ans-2);--on-c:var(--on-ans-2)">K</span>Karim<button aria-label="Ne plus suivre Karim">✕</button></span><span class="followNote">ses réponses sont en gras, ses cases restent vives dans le tableau</span></div>
+
+    <section class="q" id="q3">
+      <div>
+        <p class="qKicker">Question 3 · Choix multiple · 1 sur 5</p>
+        <h2>Quel pays a le plus de fuseaux horaires (territoires compris) ?</h2>
+        <p class="good">Bonne réponse : <b>La France</b></p>
+      </div>
+      <div class="pic" aria-hidden="true"><svg viewBox="0 0 160 120"><rect width="160" height="120" fill="oklch(0.86 0.04 230)"/><g fill="oklch(0.7 0.06 140)"><path d="M18 30h34l6 18-10 22H26l-12-16z"/><path d="M70 24h52l18 20-8 30-30 10-26-8-10-26z"/><path d="M40 86h20l4 12-14 8-12-8z"/></g><g stroke="oklch(0.45 0.03 230)" stroke-width="0.8" stroke-dasharray="3 3"><path d="M26 0v120M46 0v120M66 0v120M86 0v120M106 0v120M126 0v120M146 0v120"/></g></svg></div>
+      <div class="qBody">
+        <ul class="answers">
+          <li class="ans" data-cell="right"><span class="given"><span class="mark">✓</span>La France <span class="count">1</span></span><span class="people"><span class="person"><span class="av" style="--c:var(--ans-1);--on-c:var(--on-ans-1)">L</span>Léa <small class="num">7,5 s · 701 pts</small></span></span></li>
+          <li class="ans" data-cell="wrong"><span class="given"><span class="mark">✗</span>La Russie <span class="count">2</span></span><span class="people"><span class="person me"><span class="av" style="--c:var(--ans-2);--on-c:var(--on-ans-2)">K</span>Karim <small class="num">2,0 s</small></span><span class="person"><span class="av" style="--c:var(--ans-4);--on-c:var(--on-ans-4)">T</span>Théo <small class="num">4,4 s</small></span></span></li>
+          <li class="ans" data-cell="wrong"><span class="given"><span class="mark">✗</span>Les États-Unis <span class="count">1</span></span><span class="people"><span class="person"><span class="av" style="--c:var(--success);--on-c:var(--bg)">S</span>Sam <small class="num">8,1 s</small></span></span></li>
+          <li class="ans" data-cell="wrong"><span class="given"><span class="mark">✗</span>La Chine <span class="count">1</span></span><span class="people"><span class="person"><span class="av" style="--c:var(--ans-3);--on-c:var(--on-ans-3)">M</span>Mamie Jo <small class="num">11,2 s</small></span></span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="q noPic" id="q4">
+      <div>
+        <p class="qKicker">Question 4 · Curseur · 4 sur 5</p>
+        <h2>Combien d'os compte le corps humain adulte ?</h2>
+        <p class="good">Bonne réponse : <b>206</b></p>
+      </div>
+      <div class="qBody">
+        <ul class="answers">
+          <li class="ans" data-cell="right"><span class="given"><span class="mark">✓</span>206 <span class="count">1</span></span><span class="people"><span class="person me"><span class="av" style="--c:var(--ans-2);--on-c:var(--on-ans-2)">K</span>Karim <small class="num">3,0 s · 880 pts</small></span></span></li>
+          <li class="ans" data-cell="partial"><span class="given"><span class="mark">½</span>Presque <span class="count">3</span></span><span class="people"><span class="person"><span class="av" style="--c:var(--ans-1);--on-c:var(--on-ans-1)">L</span>Léa · 210 <small class="num">5,0 s · 455 pts</small></span><span class="person"><span class="av" style="--c:var(--success);--on-c:var(--bg)">S</span>Sam · 212 <small class="num">9,8 s · 260 pts</small></span><span class="person"><span class="av" style="--c:var(--ans-3);--on-c:var(--on-ans-3)">M</span>Mamie Jo · 200 <small class="num">12,4 s · 230 pts</small></span></span></li>
+          <li class="ans" data-cell="wrong"><span class="given"><span class="mark">✗</span>Trop loin <span class="count">1</span></span><span class="people"><span class="person"><span class="av" style="--c:var(--ans-4);--on-c:var(--on-ans-4)">T</span>Théo · 300 <small class="num">4,1 s</small></span></span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="q noPic" id="q11">
+      <div>
+        <p class="qKicker">Question 11 · Sondage · sans points</p>
+        <h2>Pain au chocolat ou chocolatine ?</h2>
+      </div>
+      <div class="qBody">
+        <div class="bars num">
+          <div class="bar"><span>Pain au chocolat</span><span class="meter"><i style="width:60%"></i></span><b>3</b></div>
+          <div class="bar"><span>Chocolatine</span><span class="meter"><i style="width:20%"></i></span><b>1</b></div>
+          <div class="bar"><span>Je refuse de choisir</span><span class="meter"><i style="width:20%"></i></span><b>1</b></div>
+        </div>
+        <div class="voters">
+          <div><span class="lbl">Pain au chocolat</span><span class="person"><span class="av" style="--c:var(--ans-1);--on-c:var(--on-ans-1)">L</span>Léa</span><span class="person"><span class="av" style="--c:var(--ans-3);--on-c:var(--on-ans-3)">M</span>Mamie Jo</span><span class="person"><span class="av" style="--c:var(--ans-4);--on-c:var(--on-ans-4)">T</span>Théo</span></div>
+          <div><span class="lbl">Chocolatine</span><span class="person me"><span class="av" style="--c:var(--ans-2);--on-c:var(--on-ans-2)">K</span>Karim</span></div>
+          <div><span class="lbl">Je refuse de choisir</span><span class="person"><span class="av" style="--c:var(--success);--on-c:var(--bg)">S</span>Sam</span></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<section class="states" aria-label="Autres états de la page (pour la relecture)">
+  <div><h3>Chargement (après 300 ms)</h3><div class="state"><div class="skel" style="width:60%;height:2rem"></div><div class="skel" style="width:35%"></div><div class="skel" style="height:8rem"></div></div></div>
+  <div><h3>Partie jouée avant le détail</h3><div class="state"><p><b>Le détail de cette partie n'a pas été gardé.</b></p><p style="color:var(--text-2)">Les parties jouées avant le 7 décembre n'ont que le classement final : Toto, 1<sup>er</sup>, 983 points. Les prochaines parties garderont chaque réponse.</p></div></div>
+  <div><h3>Erreur</h3><div class="state"><p class="alert">Impossible de charger cette partie. Vérifie que le serveur tourne, puis réessaie.</p><button class="btn">Réessayer</button></div></div>
+</section>
+</body>
+</html>

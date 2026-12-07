@@ -25,6 +25,8 @@ test('admin routes', () => {
   assert.deepEqual(parseRoute('/admin/new', '', ''), { name: 'admin', page: { view: 'new' } });
   assert.deepEqual(parseRoute('/admin/history', '', ''), { name: 'admin', page: { view: 'history' } });
   assert.deepEqual(parseRoute('/admin/games', '', ''), { name: 'admin', page: { view: 'games' } });
+  assert.deepEqual(parseRoute('/admin/history/0b5e7c1a-2f4d-4c3b-9a8e-1d2c3b4a5f6e', '', ''), { name: 'admin', page: { view: 'played', id: '0b5e7c1a-2f4d-4c3b-9a8e-1d2c3b4a5f6e' } });
+  assert.deepEqual(parseRoute('/admin/history/a/b', '', ''), { name: 'notFound' });
   assert.deepEqual(parseRoute('/admin/quiz/culture-generale', '', ''), { name: 'admin', page: { view: 'edit', id: 'culture-generale' } });
   assert.deepEqual(parseRoute('/admin/quiz/a%20b', '', ''), { name: 'admin', page: { view: 'edit', id: 'a b' } });
   assert.deepEqual(parseRoute('/admin/nope', '', ''), { name: 'notFound' });
@@ -35,6 +37,7 @@ test('each page has its own tab title', () => {
   assert.equal(pageTitle({ name: 'host', quiz: null, launch: null, join: null }), 'Écran TV · Wizzumo');
   assert.equal(pageTitle({ name: 'admin', page: { view: 'history' } }), 'Historique · Wizzumo');
   assert.equal(pageTitle({ name: 'admin', page: { view: 'edit', id: 'x' } }), 'Éditeur · Wizzumo');
+  assert.equal(pageTitle({ name: 'admin', page: { view: 'played', id: 'x' } }), 'Partie jouée · Wizzumo');
   assert.equal(pageTitle({ name: 'notFound' }), 'Page introuvable · Wizzumo');
 });
 

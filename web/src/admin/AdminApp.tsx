@@ -8,6 +8,7 @@ import { pageTitle, type AdminPage } from '../router.ts';
 import { Editor } from './Editor.tsx';
 import { LiveBanner } from './LiveBanner.tsx';
 import { History } from './History.tsx';
+import { PlayedGame } from './PlayedGame.tsx';
 import { LiveGames } from './LiveGames.tsx';
 import { adminPath, useAdminNav } from './nav.ts';
 import { QuizList } from './QuizList.tsx';
@@ -41,7 +42,7 @@ export default function AdminApp({ initial }: { initial: AdminPage }) {
     <a
       href={adminPath(target)}
       className={s.navLink}
-      aria-current={page.view === target.view ? 'page' : undefined}
+      aria-current={page.view === target.view || (target.view === 'history' && page.view === 'played') ? 'page' : undefined}
       onClick={(e) => {
         e.preventDefault();
         go(target);
@@ -63,7 +64,7 @@ export default function AdminApp({ initial }: { initial: AdminPage }) {
         <a className="btn btn-secondary btn-sm" href="/host">{ta.admin.toHost}</a>
       </header>
       <LiveBanner onMany={() => go({ view: 'games' })} />
-      {page.view === 'list' ? <QuizList go={go} /> : page.view === 'games' ? <LiveGames /> : <History />}
+      {page.view === 'list' ? <QuizList go={go} /> : page.view === 'games' ? <LiveGames /> : page.view === 'played' ? <PlayedGame key={page.id} id={page.id} go={go} /> : <History go={go} />}
     </div>
   );
 }

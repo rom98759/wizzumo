@@ -57,6 +57,8 @@
 .table td { padding: var(--space-3); border-bottom: 1px solid var(--border); }
 .table tbody tr:hover { background: var(--surface); }
 .right { text-align: right !important; }
+.rowLink { color: var(--text); font-weight: 600; text-underline-offset: 3px; }
+.rowLink:hover { color: var(--accent-press); }
 .nowrap { white-space: nowrap; }
 
 .games { list-style: none; padding: 0; display: grid; gap: var(--space-3); }

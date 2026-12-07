@@ -98,6 +98,7 @@ export function buildResults(log: QuestionLog[], players: Player[], focus: numbe
   }));
   const questions = log.map((q) => ({
     n: q.n,
+    type: q.question.type,
     title: q.question.question,
     media: q.question.media,
     right: q.answers.filter((a) => a.accuracy > 0).length,
