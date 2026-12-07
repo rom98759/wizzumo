@@ -8,8 +8,8 @@ services:
     image: wizzumo:latest
     container_name: wizzumo
     restart: unless-stopped
-    # runs as the VPS user that owns ./data (WIZZUMO_UID / WIZZUMO_GID in .env, `id -u` / `id -g`; the KAHOOT_* names are read too)
-    user: "${WIZZUMO_UID:-${KAHOOT_UID:-1000}}:${WIZZUMO_GID:-${KAHOOT_GID:-1000}}"
+    # runs as the VPS user that owns ./data (WIZZUMO_UID / WIZZUMO_GID in .env, `id -u` / `id -g`)
+    user: "${WIZZUMO_UID:-1000}:${WIZZUMO_GID:-1000}"
     env_file:
       - path: .env
         required: true

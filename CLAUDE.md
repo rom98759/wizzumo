@@ -49,7 +49,7 @@ Aucune DB : parties en mémoire, quiz et historique en JSON dans `DATA_DIR` (dé
   arrêt propre SIGINT/SIGTERM).
 - `mcp/` : package séparé (SDK MCP officiel), serveur stdio qui appelle l'API HTTP (`api.ts`, login auto par
   cookie) ; `tools.ts` = 5 outils purs testés par `tests/mcp/` contre la vraie app ; `guide.ts` = format des
-  quiz construit depuis `LIMITS`/`THEME_IDS` ; env `WIZZUMO_URL`, `WIZZUMO_PASSWORD_FILE`/`WIZZUMO_PASSWORD` (les noms `KAHOOT_*` restent lus).
+  quiz construit depuis `LIMITS`/`THEME_IDS` ; env `WIZZUMO_URL`, `WIZZUMO_PASSWORD_FILE`/`WIZZUMO_PASSWORD`.
 - Variables d'env : `PORT`, `DATA_DIR`, `WEB_DIR`, `ADMIN_PASSWORD`, `SESSION_SECRET`, `PUBLIC_URL`,
   `TRUST_PROXY` (nombre de proxys de confiance devant le serveur, défaut 0 ; 1 derrière Nginx Proxy Manager).
 

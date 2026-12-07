@@ -145,11 +145,3 @@ test('reads the server address and password from the environment or a password f
   assert.equal(readConfig({ WIZZUMO_PASSWORD_FILE: '/secret' }, (p) => files[p]!).password, 'from-file');
 });
 
-test('still reads the KAHOOT_* names, the new names first', () => {
-  const files: Record<string, string> = { '/old': 'old-file\n' };
-  assert.deepEqual(readConfig({ KAHOOT_URL: 'https://old.example.org', KAHOOT_PASSWORD_FILE: '/old' }, (p) => files[p]!), {
-    baseUrl: 'https://old.example.org',
-    password: 'old-file',
-  });
-  assert.equal(readConfig({ KAHOOT_URL: 'https://old.example.org', WIZZUMO_URL: 'https://new.example.org' }, () => '').baseUrl, 'https://new.example.org');
-});
