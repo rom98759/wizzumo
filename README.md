@@ -13,6 +13,8 @@ TV, chacun répond depuis son téléphone. Pas de compte, pas de cloud, pas de p
 
 ![Éditeur de quiz façon diaporama](docs/screenshots/editor.png)
 
+![Historique : une partie de 200 joueurs revue question par question](docs/screenshots/history.png)
+
 **Statut** : jouable de bout en bout (simulé jusqu'à 300 joueurs), en service sur un VPS ; interface en
 français uniquement.
 
@@ -27,7 +29,9 @@ français uniquement.
   (réponses en direct, pause, défilement automatique).
 - **Joueurs** : un personnage déguisé (25 animaux et monstres, chapeaux, accessoires) ou un dessin au doigt.
 - **Éditeur** façon Google Slides (`/admin`) : tu écris sur la vraie diapo, aperçu TV ou téléphone, images,
-  vidéos, sons et YouTube, import/export JSON, historique des parties.
+  vidéos, sons et YouTube, import/export JSON.
+- **Historique** : chaque partie jouée se revoit dans `/admin` (qui a eu juste ou faux à chaque question,
+  réponses regroupées, suivre un joueur).
 - **14 thèmes** (Plateau télé, Copie corrigée, Noël, Halloween, Arcade…) avec leurs couleurs, police et décor ;
   musique de fond CC0.
 - **Quiz écrits par une IA** (Claude Code, Claude Desktop…) grâce au serveur MCP de `mcp/`.
@@ -120,7 +124,7 @@ Ensuite : « Crée un quiz de 10 questions sur les années 90, types variés, to
 
 ```bash
 nvm use 24 && npm install
-npm test && npm run check   # 470 tests (moteur, API, sockets, 100 bots) + types
+npm test && npm run check   # 477 tests (moteur, API, sockets, 100 bots) + types
 npm run dev:web             # front Vite, avec `npm start` à côté pour le serveur
 npm run e2e                 # vraie partie : Chrome headless TV + téléphone + bots, captures dans e2e-shots/
 npm run sim -- --players 300 [--teams]
