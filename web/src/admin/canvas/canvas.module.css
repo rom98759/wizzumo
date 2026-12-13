@@ -22,7 +22,9 @@
 
 /* typed-in-place text */
 .grow { display: inline-grid; vertical-align: top; width: 100%; }
-.grow::after { content: attr(data-value); white-space: pre-wrap; visibility: hidden; }
+/* the hidden copy only gives the height: clipped, a display font's tall glyphs do not count as overflow when the slide
+   checks whether the question fits (it would step the question down for nothing) */
+.grow::after { content: attr(data-value); white-space: pre-wrap; visibility: hidden; overflow: hidden; }
 .grow::after, .grow > textarea { grid-area: 1 / 1; overflow-wrap: anywhere; padding: 0 var(--space-1); margin: 0 calc(-1 * var(--space-1)); }
 .grow > textarea {
   resize: none; overflow: hidden; border: 0; background: transparent; color: inherit;

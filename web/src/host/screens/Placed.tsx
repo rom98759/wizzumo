@@ -7,6 +7,8 @@ import s from './screens.module.css';
 const YOUTUBE_RATIO = 16 / 9;
 /** steps down the type scale a question may take to fit above its answers (screens.module.css) */
 const MAX_SHRINK = 3;
+/** steps down the text column beside a media may take (screens.module.css) */
+const MAX_TIGHT = 2;
 
 /** The layout a slide's media gets, once its shape is known (auto picks top or beside from it). */
 export type Placement = { layout: MediaLayout | 'none'; ratio: number | null; onRatio: (r: number) => void };
@@ -35,12 +37,26 @@ export function Placed({ media, place, text, below, paused, muted, editing }: {
 }) {
   const { layout, ratio, onRatio } = place;
   const box = useRef<HTMLDivElement>(null);
-  // beside a media the text has half the width: if it still overflows, everything in it gets smaller
-  const [tight, setTight] = useState(false);
+  // Beside a media the text has half the width: while the column overflows, everything in it steps down (up to
+  // MAX_TIGHT). Worked out again from the full size whenever the column or its content changes size, so a passing
+  // squeeze (fonts loading, an answer being typed) never leaves it small.
+  const [tight, setTight] = useState(0);
   useLayoutEffect(() => {
-    const col = box.current?.querySelector<HTMLElement>(`.${s.textCol}`);
-    if (col && !tight && col.scrollHeight > col.clientHeight + 1) setTight(true);
-  });
+    const placed = box.current;
+    const col = placed?.querySelector<HTMLElement>(`:scope > .${s.textCol}`);
+    if (!placed || !col) return;
+    const fit = () => {
+      let n = 0;
+      placed.dataset.tight = '0';
+      while (n < MAX_TIGHT && col.scrollHeight > col.clientHeight + 1) placed.dataset.tight = String(++n);
+      setTight(n);
+    };
+    fit();
+    const watch = new ResizeObserver(fit);
+    watch.observe(col);
+    for (const child of col.children) watch.observe(child);
+    return () => watch.disconnect();
+  }, [layout, text, below]);
   // Above the answers the text only gets the room they leave: a question too tall for it steps down the type
   // scale. Worked out again from its own size whenever the room or the text changes size (fonts loading,
   // answers opening, typing in the editor), so a passing squeeze never leaves it small.
