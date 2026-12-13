@@ -40,10 +40,14 @@
 .textCol .answers { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
 .textCol .ans { min-height: 56px; padding-block: var(--space-2); }
 .textCol .answers[data-fit='0'] .ans { font-size: var(--step-2); }
-/* still too long for the column (measured): one more step down */
-[data-tight='true'] .textCol .q { font-size: calc(var(--step-3) * var(--display-scale)); }
-[data-tight='true'] .textCol .ans { min-height: 48px; font-size: var(--step-1); }
-[data-tight='true'] .textCol { gap: var(--space-3); }
+/* still too long for the column (measured in Placed.tsx): one step down, then a second one */
+.placed:not([data-tight='0']) > .textCol { gap: var(--space-3); }
+.placed:not([data-tight='0']) > .textCol .q { font-size: calc(var(--step-3) * var(--display-scale)); }
+.placed:not([data-tight='0']) > .textCol .ans { min-height: 48px; font-size: var(--step-1); }
+.placed[data-tight='2'] > .textCol { gap: var(--space-2); }
+.placed[data-tight='2'] > .textCol .q { font-size: calc(var(--step-2) * var(--display-scale)); }
+.placed[data-tight='2'] > .textCol .answers { gap: var(--space-2); }
+.placed[data-tight='2'] > .textCol .ans { min-height: 40px; padding-block: var(--space-1); font-size: var(--step-0); }
 .below { min-width: 0; }
 /* a question still too tall for its room (themes with a tall handwriting font): first the whole width, then
    smaller type (Placed.tsx) */
