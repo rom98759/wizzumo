@@ -112,7 +112,20 @@
 /* a full-screen media runs behind the control bar too: its controls get solid backgrounds */
 .stage:has([data-layout='full']) .stageBar :global(.btn-ghost), .stage:has([data-layout='full']) .keysHint { background: var(--surface); }
 .stage:has([data-layout='full']) .keysHint { padding: var(--space-1) var(--space-3); border-radius: var(--radius-md); }
-.stageBar { position: relative; z-index: 1; height: var(--tv-bar-h); box-sizing: border-box; display: flex; align-items: center; gap: var(--space-4); padding: 0 var(--space-8) var(--space-7); }
+.stageBar { position: relative; z-index: 1; height: var(--tv-bar-h); box-sizing: border-box; display: flex; align-items: center; gap: var(--space-4); padding: 0 var(--space-8) var(--space-5); }
+.barTools { display: flex; align-items: center; gap: var(--space-4); }
+/* during a question the countdown runs the whole width of the bar, up to « Suivant »; sound, full screen, music and
+   pause float over its left end on a solid background, only while the mouse moves (or the game is paused) */
+.timerSlot { flex: 1; min-width: 0; height: 64px; }
+.timerSlot[data-paused='true'] { visibility: hidden; }
+.stage[data-timer='true'] .fading { flex: none; }
+.stage[data-timer='true'] .barTools {
+  position: absolute; z-index: 1; left: var(--space-7); bottom: var(--space-5); height: 64px; padding: 0 var(--space-4);
+  background: var(--surface); border-radius: var(--radius-lg); box-shadow: var(--shadow-1);
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+.stage[data-timer='true'] .barTools[data-hidden='true']:not(:focus-within) { opacity: 0; pointer-events: none; }
+.stage:has([data-layout='full']) .timerSlot > * { background: var(--surface); padding: var(--space-2) var(--space-4); border-radius: var(--radius-lg); }
 .fading { flex: 1; display: flex; justify-content: flex-end; align-items: center; gap: var(--space-4); transition: opacity var(--dur-base) var(--ease-out); }
 /* hidden while the mouse rests, but back as soon as a control gets the keyboard focus */
 .fading > * { transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out); }
@@ -120,7 +133,7 @@
 .fading[data-hidden='true']:not(:focus-within) > :not(.keep) { opacity: 0; pointer-events: none; }
 .fading[data-hidden='true']:not(:focus-within) > .keep { opacity: 0.6; transform: scale(0.8); transform-origin: right center; }
 .stage[data-idle='true'] { cursor: none; }
-@media (prefers-reduced-motion: reduce) { .fading, .fading > * { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .fading, .fading > *, .barTools { transition: none; } }
 .keysHint { margin-right: auto; display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); color: var(--text-2); font-size: var(--step--1); }
 .keysHint kbd {
   display: inline-block; min-width: 1.8em; padding: 0 var(--space-2); border-radius: var(--radius-sm); text-align: center;

@@ -16,8 +16,6 @@
   box-shadow: var(--shadow-1);
 }
 .screen { height: 100%; }
-/* beside a picture, the editor adds "+ Add an answer" to what the TV shows: the column scrolls rather than run over the timer */
-.screen [data-below='true'] [class*="textCol"] { overflow-y: auto; scrollbar-width: thin; }
 .readOnly { pointer-events: none; user-select: none; }
 .readOnly .addImage, .readOnly .remove, .readOnly .removeInline { display: none; }
 .readOnly .tick[aria-pressed='false'] { display: none; }
