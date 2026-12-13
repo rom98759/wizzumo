@@ -1,3 +1,5 @@
+import { useContext, type ReactElement } from 'react';
+import { createPortal } from 'react-dom';
 import type { HostView, PublicQuestion } from '../../../../shared/protocol.ts';
 import { FIT, fitLevel, longest, questionFit } from '../../ui/fit.ts';
 import { TRUE_FALSE_OPTIONS } from '../../../../shared/quiz.ts';
@@ -10,6 +12,7 @@ import s from './screens.module.css';
 import { Board } from './Board.tsx';
 import { Instruction } from './Instruction.tsx';
 import { PostItWall } from './PostItWall.tsx';
+import { TimerSlot } from '../timerSlot.ts';
 
 type Running = Extract<HostView, { phase: 'reading' | 'answering' }>;
 
@@ -23,6 +26,7 @@ export function Question({ view, timeLimitKey }: { view: Running; timeLimitKey: 
   const ratio = view.totalMs > 0 ? Math.min(1, left / view.totalMs) : 0;
   const options = choiceOptions(q);
   const place = useMediaLayout(q.media, slideShape(q));
+  const slot = useContext(TimerSlot);
   const reading = view.phase !== 'answering';
   // while they read: what kind of question this is, big, with the phone; once open: a thin line above the answers
   const answers = reading ? (
@@ -62,12 +66,17 @@ export function Question({ view, timeLimitKey }: { view: Running; timeLimitKey: 
         text={<h1 className={s.q} data-fit={q.type === 'brainstorm' && !reading ? Math.max(2, fitLevel(q.question, FIT.tvQuestion)) : questionFit(q.question, 'options' in q ? q.options.length : 0)}>{q.question}</h1>}
         below={answers || null}
       />
-      <div className={s.timer} aria-hidden={view.phase === 'reading'}>
-        <div className={s.timerTrack}>
-          <div className={view.phase === 'reading' ? s.timerFillReading : s.timerFill} style={{ transform: `scaleX(${ratio})` }} />
-        </div>
-        <span className={`${s.timerS} num`}>{Math.ceil(left / 1000)}</span>
-      </div>
+      {timerBox(
+        slot,
+        <div className={s.timer} aria-hidden={view.phase === 'reading'}>
+          <div className={s.timerTrack}>
+            <div className={view.phase === 'reading' ? s.timerFillReading : s.timerFill} style={{ transform: `scaleX(${ratio})` }} />
+          </div>
+          <span className={`${s.timerS} num`}>{Math.ceil(left / 1000)}</span>
+        </div>,
+      )}
     </main>
   );
 }
+
+const timerBox = (slot: HTMLElement | null, timer: ReactElement) => (slot ? createPortal(timer, slot) : timer);

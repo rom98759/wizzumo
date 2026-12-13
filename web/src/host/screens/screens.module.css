@@ -1,5 +1,7 @@
 .tv { padding: var(--space-7) var(--space-8) var(--space-5); display: grid; gap: var(--space-6); min-height: 0; }
-.qGrid { grid-template-rows: auto minmax(0, 1fr) auto; }
+.qGrid { grid-template-rows: auto minmax(0, 1fr); position: relative; }
+/* no control bar to sit in (editor, preview): the countdown is drawn in the band the TV keeps for it under the slide */
+.qGrid > .timer { position: absolute; top: 100%; left: var(--space-8); right: var(--space-8); height: 64px; }
 .revealGrid { grid-template-rows: auto minmax(0, 1fr) auto; }
 .boardGrid { grid-template-rows: auto minmax(0, 1fr) auto; }
 .podiumGrid { grid-template-rows: minmax(0, 1fr) auto auto; }
@@ -116,7 +118,7 @@
 .ansDim .shape { fill: var(--ans); opacity: 0.55; }
 .ansOk { z-index: 1; transform: scale(1.04); box-shadow: 0 0 0 6px var(--bg), 0 0 0 14px var(--success), var(--shadow-1); }
 
-.timer { display: flex; align-items: center; gap: var(--space-5); }
+.timer { display: flex; align-items: center; gap: var(--space-5); height: 100%; }
 .timerTrack { flex: 1; height: 16px; background: var(--surface-2); border-radius: var(--radius-pill); overflow: hidden; }
 .timerFill, .timerFillReading { height: 100%; border-radius: inherit; transform-origin: left; transition: transform 250ms linear; }
 .timerFill { background: var(--accent); }
