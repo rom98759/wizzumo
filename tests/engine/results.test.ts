@@ -5,7 +5,7 @@ import type { AnswerableQuestion } from '../../server/engine/game.ts';
 
 const base = { media: null, timeLimit: 20, readTime: 0, points: 1 as const };
 const quiz = (question: string, correct: number): AnswerableQuestion => ({ ...base, type: 'quiz', question, options: ['Rome', 'Milan', 'Nice'], correct: [correct], shuffleAnswers: false });
-const slider: AnswerableQuestion = { ...base, type: 'slider', question: 'Année ?', min: 1700, max: 1900, step: 1, correct: 1789, margin: 5, unit: 'an' };
+const slider: AnswerableQuestion = { ...base, type: 'slider', question: 'Année ?', min: 1700, max: 1900, step: 1, correct: 1789, margin: 5, unit: 'an', strict: false };
 const players = [
   { id: 'a', name: 'Léa', avatar: '🐱', rank: 1, score: 2000 },
   { id: 'b', name: 'Tom', avatar: '🐶', rank: 2, score: 900 },

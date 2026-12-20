@@ -53,25 +53,51 @@ test('an answer made only of emoji or symbols can be right', () => {
   assert.equal(accuracy(q, { text: '' }), 0);
 });
 
-test('slider precision', () => {
-  const q: Question = { ...base, type: 'slider', min: 0, max: 100, step: 1, correct: 50, margin: 10, unit: '' };
+test('slider: full points within the margin, then fewer down to nothing at twice the margin', () => {
+  const q: Question = { ...base, type: 'slider', min: 0, max: 100, step: 1, correct: 50, margin: 10, unit: '', strict: false };
   assert.equal(accuracy(q, { value: 50 }), 1);
-  assert.equal(accuracy(q, { value: 55 }), 0.5);
-  assert.equal(accuracy(q, { value: 45 }), 0.5);
-  assert.equal(accuracy(q, { value: 60 }), 0);
+  assert.equal(accuracy(q, { value: 55 }), 1);
+  assert.equal(accuracy(q, { value: 40 }), 1);
+  assert.equal(accuracy(q, { value: 65 }), 0.5);
+  assert.equal(accuracy(q, { value: 35 }), 0.5);
   assert.equal(accuracy(q, { value: 70 }), 0);
+  assert.equal(accuracy(q, { value: 90 }), 0);
+});
+
+test('slider: the edge of the margin counts despite decimal steps', () => {
+  const q: Question = { ...base, type: 'slider', min: 0, max: 2, step: 0.01, correct: 0.58, margin: 0.04, unit: '€', strict: false };
+  assert.equal(accuracy(q, { value: 0.62 }), 1);
+  assert.equal(accuracy(q, { value: 0.54 }), 1);
+  const vettel: Question = { ...base, type: 'slider', min: 15, max: 40, step: 1, correct: 23, margin: 1, unit: 'ans', strict: false };
+  assert.equal(accuracy(vettel, { value: 22 }), 1);
+  assert.equal(accuracy(vettel, { value: 21 }), 0);
+});
+
+test('strict slider: all or nothing around the margin', () => {
+  const q: Question = { ...base, type: 'slider', min: 0, max: 100, step: 1, correct: 50, margin: 10, unit: '', strict: true };
+  assert.equal(accuracy(q, { value: 60 }), 1);
+  assert.equal(accuracy(q, { value: 61 }), 0);
 });
 
 test('slider with zero margin needs the exact value', () => {
-  const q: Question = { ...base, type: 'slider', min: 0, max: 10, step: 1, correct: 5, margin: 0, unit: '' };
+  const q: Question = { ...base, type: 'slider', min: 0, max: 10, step: 1, correct: 5, margin: 0, unit: '', strict: false };
   assert.equal(accuracy(q, { value: 5 }), 1);
   assert.equal(accuracy(q, { value: 6 }), 0);
 });
 
-test('order exact only', () => {
-  const q: Question = { ...base, type: 'order', items: ['a', 'b', 'c'] };
+test('order: all or nothing by default', () => {
+  const q: Question = { ...base, type: 'order', items: ['a', 'b', 'c'], partial: false };
   assert.equal(accuracy(q, { order: [0, 1, 2] }), 1);
   assert.equal(accuracy(q, { order: [1, 0, 2] }), 0);
+  assert.equal(accuracy(q, { order: [0, 1] }), 0);
+});
+
+test('order with partial points: a share for each item in its place', () => {
+  const q: Question = { ...base, type: 'order', items: ['a', 'b', 'c', 'd', 'e'], partial: true };
+  assert.equal(accuracy(q, { order: [0, 1, 2, 3, 4] }), 1);
+  assert.equal(accuracy(q, { order: [1, 0, 2, 3, 4] }), 0.6);
+  assert.equal(accuracy(q, { order: [4, 3, 2, 1, 0] }), 0.2);
+  assert.equal(accuracy(q, { order: [1, 2, 3, 4, 0] }), 0);
   assert.equal(accuracy(q, { order: [0, 1] }), 0);
 });
 
@@ -100,5 +126,5 @@ test('wrong answer shape scores 0', () => {
 test('poll and content are not scored', () => {
   assert.equal(isScored({ ...base, type: 'poll', options: ['a', 'b'], allowMultiple: false }), false);
   assert.equal(isScored({ type: 'content', title: 't', body: '', media: null }), false);
-  assert.equal(isScored({ ...base, type: 'order', items: ['a', 'b', 'c'] }), true);
+  assert.equal(isScored({ ...base, type: 'order', items: ['a', 'b', 'c'], partial: false }), true);
 });

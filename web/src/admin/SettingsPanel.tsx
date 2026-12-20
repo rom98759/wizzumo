@@ -73,6 +73,18 @@ export function SettingsPanel({ q, index, issues, patch, setType, image, onBoard
             <NumberField name={`questions.${index}.margin`} label={ta.editor.margin} help={ta.editor.marginHelp} value={q.margin} error={err('margin')} min={0} onChange={(v) => patch({ margin: v })} />
           </div>
         )}
+        {q.type === 'slider' && (
+          <>
+            <Pills label={ta.editor.sliderOutside} value={q.strict ? 'zero' : 'fade'} options={['fade', 'zero'] as const} format={(v) => ta.editor.sliderOutsideOptions[v]} onChange={(v) => patch({ strict: v === 'zero' })} />
+            <p className={s.help}>{ta.editor.sliderOutsideHelp[q.strict ? 'zero' : 'fade']}</p>
+          </>
+        )}
+        {q.type === 'order' && (
+          <>
+            <Pills label={ta.editor.orderScoring} value={q.partial ? 'partial' : 'all'} options={['all', 'partial'] as const} format={(v) => ta.editor.orderScoringOptions[v]} onChange={(v) => patch({ partial: v === 'partial' })} />
+            <p className={s.help}>{ta.editor.orderScoringHelp[q.partial ? 'partial' : 'all']}</p>
+          </>
+        )}
         {q.type === 'quiz' && <Check label={ta.editor.shuffleAnswers} help={ta.editor.shuffleAnswersHelp} checked={q.shuffleAnswers} onChange={(v) => patch({ shuffleAnswers: v })} />}
         {q.type === 'word_cloud' && (
           <Pills label={ta.editor.maxWords} value={q.maxWords} options={[1, 2, 3] as const} format={String} onChange={(v) => patch({ maxWords: v })} />

@@ -31,6 +31,8 @@ export type SliderQuestion = Base & {
   correct: number;
   margin: number;
   unit: string;
+  /** all or nothing within the margin; otherwise full points within it, then fewer down to 0 at twice the margin */
+  strict: boolean;
 };
 export type OpenQuestion = Base & { type: 'open'; accepted: string[] };
 /** no right answer: every player sends up to `maxWords` words, the TV draws them as a cloud */
@@ -50,7 +52,8 @@ export type Scale = '1-5' | '0-10';
 /** no right answer: every player gives a value on the scale; `low`/`high` = optional words at both ends ; 0-10 = NPS */
 export type ScaleQuestion = Base & { type: 'scale'; scale: Scale; low: string; high: string };
 /** items are stored in the correct order */
-export type OrderQuestion = Base & { type: 'order'; items: string[] };
+/** `partial`: a share of the points for each item in its place; otherwise all or nothing */
+export type OrderQuestion = Base & { type: 'order'; items: string[]; partial: boolean };
 
 export type Question =
   | ChoiceQuestion

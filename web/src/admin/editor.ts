@@ -20,11 +20,11 @@ export function newQuestion(type: QuestionType, from: Common = COMMON): Question
     case 'poll':
       return { type, ...from, options: ['', ''], allowMultiple: false };
     case 'slider':
-      return { type, ...from, min: 0, max: 100, step: 1, correct: 50, margin: 5, unit: '' };
+      return { type, ...from, min: 0, max: 100, step: 1, correct: 50, margin: 5, unit: '', strict: false };
     case 'open':
       return { type, ...from, accepted: [''] };
     case 'order':
-      return { type, ...from, items: ['', '', ''] };
+      return { type, ...from, items: ['', '', ''], partial: false };
     case 'word_cloud':
       return { type, ...from, points: 0, maxWords: 3 };
     case 'pin':
