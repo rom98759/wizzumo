@@ -25,3 +25,10 @@ test('with 5 or 6 answer tiles (three rows) the TV question is one step smaller,
   assert.equal(questionFit(q, 6), fitLevel(q, FIT.tvQuestion) + 1);
   assert.equal(questionFit('x'.repeat(200), 6), FIT.tvQuestion.length);
 });
+
+test('a long name on the podium gets smaller instead of taking a second line', () => {
+  assert.equal(fitLevel('Ninon', FIT.podiumName), 0);
+  assert.equal(fitLevel('Mounette 2010', FIT.podiumName), 1);
+  assert.equal(fitLevel('Petit lutin rouge', FIT.podiumName), 2);
+  assert.equal(fitLevel('princesse groingroin', FIT.podiumName), 3);
+});

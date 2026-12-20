@@ -61,12 +61,12 @@ export function Lobby({ view, socket, compact, onToggleCompact }: { view: LobbyV
       <fieldset className={s.pref}>
         <legend>{t.lobby.displayTitle}</legend>
         <label>
-          <input type="radio" name="display" checked={!compact} onChange={() => compact && onToggleCompact()} />
-          <span>{t.lobby.displayFull}<small>{t.lobby.displayFullHelp}</small></span>
-        </label>
-        <label>
           <input type="radio" name="display" checked={compact} onChange={() => !compact && onToggleCompact()} />
           <span>{t.lobby.displayShapes}<small>{t.lobby.displayShapesHelp}</small></span>
+        </label>
+        <label>
+          <input type="radio" name="display" checked={!compact} onChange={() => compact && onToggleCompact()} />
+          <span>{t.lobby.displayFull}<small>{t.lobby.displayFullHelp}</small></span>
         </label>
       </fieldset>
       <DisplayPreview compact={compact} />

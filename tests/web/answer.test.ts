@@ -41,14 +41,14 @@ test('buildAnswer gives the server shape for every scored type', () => {
   assert.deepEqual(buildAnswer(order, { order: [2, 0, 1] }), { order: [2, 0, 1] });
 });
 
-test('prefs default to text shown and survive corrupted storage', () => {
+test('prefs default to the question on the TV only and survive corrupted storage', () => {
   const m = new Map<string, string>();
   const st = { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v) };
-  assert.deepEqual(loadPrefs(st), { compact: false });
-  savePrefs(st, { compact: true });
   assert.deepEqual(loadPrefs(st), { compact: true });
-  m.set('kl:pref:compact', '{nope');
+  savePrefs(st, { compact: false });
   assert.deepEqual(loadPrefs(st), { compact: false });
+  m.set('kl:pref:compact', '{nope');
+  assert.deepEqual(loadPrefs(st), { compact: true });
 });
 
 test('the sent answer is recalled in words', () => {

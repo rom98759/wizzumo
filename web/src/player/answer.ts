@@ -62,10 +62,11 @@ const PREF_KEY = 'kl:pref:compact';
 
 export function loadPrefs(storage: Pick<Storage, 'getItem'>): Prefs {
   try {
-    const v: unknown = JSON.parse(storage.getItem(PREF_KEY) ?? 'false');
-    return { compact: v === true };
+    // the question is already on the TV: by default the phone shows only the answer buttons
+    const v: unknown = JSON.parse(storage.getItem(PREF_KEY) ?? 'true');
+    return { compact: v !== false };
   } catch {
-    return { compact: false };
+    return { compact: true };
   }
 }
 
