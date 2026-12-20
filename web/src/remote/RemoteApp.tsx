@@ -6,6 +6,7 @@ import { currentTrack } from '../audio/music.ts';
 import type { HostView, RemoteView, ResultsTarget } from '../../../shared/protocol.ts';
 import { resultsShown, stepResults } from '../host/results.ts';
 import { RemoteResults } from './RemoteResults.tsx';
+import { Requests } from './Requests.tsx';
 import { LivePanel } from './LivePanel.tsx';
 import { hostAction, isIdeaRound, nextLabel } from '../host/keys.ts';
 import { t } from '../i18n/fr.ts';
@@ -76,6 +77,7 @@ function Controls({ view, connected, socket }: { view: HostView; connected: bool
 
   const live = (view as Partial<RemoteView>).live ?? null;
   const roster = (view as Partial<RemoteView>).roster ?? null;
+  const admission = (view as Partial<RemoteView>).admission ?? null;
   const shownNow = view.phase === 'podium' ? resultsShown(view.results) : 'podium';
   const show = (target: ResultsTarget) => socket.emit('host:results', { show: target });
   const track = currentTrack(view);
@@ -106,6 +108,7 @@ function Controls({ view, connected, socket }: { view: HostView; connected: bool
       <section className={s.info} aria-live="polite">
         <p className={s.phase}>{t.remote.phase[view.phase]}{view.paused ? ` · ${t.status.paused}` : ''}</p>
         {current && <p className={s.question}>{current}</p>}
+        {admission && admission.requests.length > 0 && <Requests requests={admission.requests} socket={socket} />}
         <LivePanel view={view} live={live} roster={roster} onAuthors={(on) => socket.emit('host:settings', { authors: on })} />
         {view.phase === 'podium' && view.results && <RemoteResults results={view.results} onShow={show} />}
         {view.phase === 'lobby' && view.players.length === 0 && <p className={s.muted}>{t.remote.noPlayers}</p>}
@@ -145,6 +148,24 @@ function Controls({ view, connected, socket }: { view: HostView; connected: bool
               ))}
             </div>
           </div>
+          {admission && (
+            <>
+              <label className={s.switch}>
+                <input type="checkbox" checked={admission.auto} onChange={(e) => socket.emit('host:settings', { autoAdmit: e.target.checked })} />
+                {t.remote.autoAdmit}
+              </label>
+              <div className={s.autoRow} role="group" aria-label={t.remote.lateScore}>
+                <span className={s.autoLabel}>{t.remote.lateScore}</span>
+                <div className={s.autoPills}>
+                  {(['last', 'zero'] as const).map((k) => (
+                    <button key={k} type="button" className="btn btn-secondary btn-sm" aria-pressed={admission.lateScore === k} onClick={() => socket.emit('host:settings', { lateScore: k })}>
+                      {t.remote.lateScores[k]}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </>
+          )}
           <label className={s.switch}>
             <input type="checkbox" checked={view.showLeaderboard} onChange={(e) => socket.emit('host:settings', { leaderboard: e.target.checked })} />
             {t.lobby.leaderboard}

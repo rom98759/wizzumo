@@ -225,10 +225,108 @@ test('an empty lobby cannot start', () => {
   assert.equal(game.next(), true);
 });
 
-test('join after start is refused', () => {
+test('join after start becomes a request the remote sees, not a player yet', () => {
   const { game, join } = setup();
   join('Alice');
   game.next();
+  const r = game.addPlayer({ name: 'Late', avatar: '🐶', color: '#00ff00' });
+  assert.ok(r.ok && r.pending);
+  assert.equal(game.isPending(r.playerId), true);
+  assert.equal(game.getPlayer(r.playerId), null);
+  assert.equal(game.playerView(r.playerId), null);
+  assert.deepEqual(game.remoteView().admission.requests.map((q) => q.name), ['Late']);
+  assert.equal(game.hostView().players.length, 1);
+  assert.equal('admission' in game.hostView(), false);
+});
+
+test('a player accepted during a question enters after it, with the last player\'s score', () => {
+  const { game, join } = setup(makeQuiz([Q.quiz(), Q.quiz(), Q.quiz()]));
+  const a = join('Alice');
+  const b = join('Bob');
+  game.next();
+  game.submitAnswer(a.playerId, 0, { choices: [0] }, 0);
+  const late = game.addPlayer({ name: 'Late', avatar: '🐶', color: '#00ff00' });
+  assert.ok(late.ok && late.pending);
+  assert.equal(game.admit(late.playerId, true), true);
+  assert.equal(game.remoteView().admission.requests.length, 0);
+  assert.equal(game.getPlayer(late.playerId), null);
+  game.submitAnswer(b.playerId, 0, { choices: [1] }, 0);
+  assert.equal(game.phase, 'reveal');
+  assert.equal(game.getPlayer(late.playerId), null);
+  game.next();
+  assert.equal(game.phase, 'leaderboard');
+  const p = game.getPlayer(late.playerId);
+  assert.ok(p);
+  assert.equal(p.score, game.getPlayer(b.playerId)!.score);
+  assert.equal(game.isPending(late.playerId), false);
+  game.next();
+  assert.equal(game.playerView(late.playerId)?.phase, 'answering');
+});
+
+test('late players can start at 0 instead', () => {
+  const { game, join } = setup(makeQuiz([Q.quiz(), Q.quiz()]));
+  const a = join('Alice');
+  game.next();
+  game.submitAnswer(a.playerId, 0, { choices: [0] }, 0);
+  assert.equal(game.phase, 'reveal');
+  game.next();
+  assert.equal(game.phase, 'leaderboard');
+  game.setLateScore('zero');
+  const late = game.addPlayer({ name: 'Late', avatar: '🐶', color: '#00ff00' });
+  assert.ok(late.ok);
+  game.admit(late.playerId, true);
+  // between questions the player is in at once
+  assert.equal(game.getPlayer(late.playerId)?.score, 0);
+  assert.equal(game.getPlayer(late.playerId)?.rank, 2);
+});
+
+test('a refused request is gone', () => {
+  const { game, join } = setup();
+  join('Alice');
+  game.next();
+  const late = game.addPlayer({ name: 'Late', avatar: '🐶', color: '#00ff00' });
+  assert.ok(late.ok);
+  assert.equal(game.admit(late.playerId, false), true);
+  assert.equal(game.isPending(late.playerId), false);
+  assert.equal(game.admit(late.playerId, true), false);
+  assert.deepEqual(game.remoteView().admission.requests, []);
+});
+
+test('auto-admit accepts requests as they come, and the ones already waiting', () => {
+  const { game, join } = setup(makeQuiz([Q.quiz(), Q.quiz()]));
+  join('Alice');
+  game.next();
+  const first = game.addPlayer({ name: 'First', avatar: '🐶', color: '#00ff00' });
+  assert.ok(first.ok);
+  game.setAutoAdmit(true);
+  const second = game.addPlayer({ name: 'Second', avatar: '🐶', color: '#00ff00' });
+  assert.ok(second.ok);
+  assert.equal(game.remoteView().admission.auto, true);
+  assert.deepEqual(game.remoteView().admission.requests, []);
+  while (game.phase !== 'answering' || game.questionIndex !== 1) game.next();
+  assert.ok(game.getPlayer(first.playerId));
+  assert.ok(game.getPlayer(second.playerId));
+});
+
+test('a waiting phone that drops keeps its request through the grace period only', () => {
+  const { game, join, clock } = setup();
+  join('Alice');
+  game.next();
+  const late = game.addPlayer({ name: 'Late', avatar: '🐶', color: '#00ff00' });
+  assert.ok(late.ok);
+  game.disconnectPlayer(late.playerId);
+  assert.equal(game.reconnectPlayer(late.playerId, late.token), true);
+  game.disconnectPlayer(late.playerId);
+  clock.advance(60_000);
+  assert.equal(game.isPending(late.playerId), false);
+});
+
+test('nobody can ask to join once the podium is up', () => {
+  const { game, join } = setup(makeQuiz([Q.content()]));
+  join('Alice');
+  game.next();
+  game.next();
+  assert.equal(game.phase, 'podium');
   assert.deepEqual(game.addPlayer({ name: 'Late', avatar: '🐶', color: '#00ff00' }), { ok: false, error: 'started' });
 });
 
@@ -254,9 +352,12 @@ test('after start, a disconnected player takes their seat back with the same nam
 
 test('a connected player\'s name cannot be used to take their seat', () => {
   const { game, join } = setup();
-  join('Alice');
+  const a = join('Alice');
   game.next();
-  assert.deepEqual(game.addPlayer({ name: 'Alice', avatar: '🐶', color: '#00ff00' }), { ok: false, error: 'started' });
+  const r = game.addPlayer({ name: 'Alice', avatar: '🐶', color: '#00ff00' });
+  assert.ok(r.ok && r.pending);
+  assert.notEqual(r.playerId, a.playerId);
+  assert.deepEqual(game.remoteView().admission.requests.map((q) => q.name), ['Alice 2']);
 });
 
 test('in the lobby, rejoining with the name of a player still in grace takes their seat', () => {

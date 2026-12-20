@@ -31,6 +31,8 @@ export default function PlayerApp({ initialCode }: { initialCode: string | null 
   const [lastCode] = useState(() => initialCode ?? recentGame(localStorage, Date.now()));
   const [code, setCode] = useState<string | null>(() => (lastCode && session.loadPlayer(lastCode) ? lastCode : null));
   const [notice, setNotice] = useState<string | null>(null);
+  // asked to join a game already running: waits for the remote to let this phone in
+  const [pending, setPending] = useState(false);
 
   // Runs on every (re)connection: the server forgets a dropped socket, so the saved session re-attaches.
   const attach = useCallback(() => {
@@ -38,7 +40,8 @@ export default function PlayerApp({ initialCode }: { initialCode: string | null 
     const saved = session.loadPlayer(code);
     if (!saved) return setCode(null);
     void emitAck(socket, 'player:attach', { code, playerId: saved.playerId, token: saved.token }).then((r) => {
-      if (r.ok || r.error === 'timeout') return;
+      if (r.ok) return setPending(r.pending === true);
+      if (r.error === 'timeout') return;
       session.clearPlayer(code);
       setNotice(t.join.resumeFailed);
       setCode(null);
@@ -56,12 +59,20 @@ export default function PlayerApp({ initialCode }: { initialCode: string | null 
     if (forget) forgetGame(localStorage);
     room.reset();
     setNotice(null);
+    setPending(false);
     setCode(null);
   };
 
   if (room.closed) return <Closed reason={room.closed} onAgain={() => leave(true)} />;
 
   if (!code || !room.view) {
+    if (code && pending) {
+      return (
+        <Status title={t.join.pendingTitle} hint={t.join.pendingHint}>
+          <button className="btn btn-ghost" type="button" onClick={() => { void emitAck(socket, 'player:leave', {}); leave(); }}>{t.join.pendingCancel}</button>
+        </Status>
+      );
+    }
     if (code) return <Status title={t.loading} />;
     return (
       <>
@@ -70,8 +81,9 @@ export default function PlayerApp({ initialCode }: { initialCode: string | null 
         socket={socket}
         initialCode={lastCode}
         notice={notice}
-        onJoined={(c, playerId, token) => {
+        onJoined={(c, playerId, token, waiting) => {
           session.savePlayer(c, { playerId, token });
+          setPending(waiting);
           rememberGame(localStorage, c, Date.now());
           history.replaceState(null, '', `/?code=${c}`);
           setCode(c);

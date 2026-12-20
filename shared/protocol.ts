@@ -152,7 +152,11 @@ export type ResultsTarget = 'podium' | 'grid' | number;
 /** What the remote gets: the screen's view plus the answers as they arrive (votes, values, texts). */
 /** One player's answer as the remote sees it, before the reveal too; never sent to the TV or the phones. */
 export type RosterEntry = { id: string; name: string; avatar: string; status: 'waiting' | 'right' | 'partial' | 'wrong' | 'voted'; elapsedMs: number | null; answer: AnswerShown | null };
-export type RemoteView = HostView & { live: Reveal | PollReveal | null; roster: RosterEntry[] | null };
+/** Points a player let in after the start begins with: none, or the same as the last of the standings. */
+export type LateScore = 'zero' | 'last';
+/** Players asking to come in once the game has started; the remote lets them in or not. */
+export type Admission = { auto: boolean; lateScore: LateScore; requests: { id: string; name: string; avatar: string; color: string }[] };
+export type RemoteView = HostView & { live: Reveal | PollReveal | null; roster: RosterEntry[] | null; admission: Admission };
 
 type PlayerCommon = { code: string; quizTitle: string; theme: ThemeId; dark: boolean; mode: GameMode; me: PlayerEntry; paused: boolean; reactions: boolean };
 
@@ -167,7 +171,7 @@ export type PlayerView = PlayerCommon &
     | { phase: 'podium'; top: PlayerEntry[]; myAwards: Award[]; teams: TeamEntry[] }
   );
 
-export type CloseReason = 'hostLeft' | 'kicked' | 'expired';
+export type CloseReason = 'hostLeft' | 'kicked' | 'expired' | 'refused';
 
 export type ServerToClient = {
   view: (v: HostView | PlayerView) => void;
@@ -195,7 +199,9 @@ export type ClientToServer = {
   'host:setJoinBase': (p: { base: string }, ack: Ack<JoinInfo>) => void;
   /** a TV page with no game offers itself to the phones; `label` is shown on it */
   'screen:wait': (p: { origin: string }, ack: Ack<{ label: string }>) => void;
-  'host:settings': (p: { mode?: GameMode; shuffleQuestions?: boolean; muted?: boolean; music?: boolean; reactions?: boolean; leaderboard?: boolean; autoAdvance?: number; authors?: boolean }) => void;
+  'host:settings': (p: { mode?: GameMode; shuffleQuestions?: boolean; muted?: boolean; music?: boolean; reactions?: boolean; leaderboard?: boolean; autoAdvance?: number; authors?: boolean; autoAdmit?: boolean; lateScore?: LateScore }) => void;
+  /** let a player who asked during the game in, or not */
+  'host:admit': (p: { requestId: string; accept: boolean }, ack: Ack<Empty>) => void;
   /** next track, if `from` is still the one playing (the TV sends it when a track ends) */
   'host:music:skip': (p: { from: number }) => void;
   'host:team:create': (p: { name?: string; color?: string }) => void;
@@ -208,8 +214,9 @@ export type ClientToServer = {
   'host:pause': () => void;
   'host:resume': () => void;
   'host:end': () => void;
-  'player:join': (p: { code: string; name: string; avatar: string; color: string }, ack: Ack<{ playerId: string; token: string }>) => void;
-  'player:attach': (p: { code: string; playerId: string; token: string }, ack: Ack<Empty>) => void;
+  /** `pending`: the game has started, the phone waits for the remote to let it in */
+  'player:join': (p: { code: string; name: string; avatar: string; color: string }, ack: Ack<{ playerId: string; token: string; pending?: true }>) => void;
+  'player:attach': (p: { code: string; playerId: string; token: string }, ack: Ack<{ pending?: true }>) => void;
   /** In the lobby the seat is freed; once the game has started the player keeps their score, shown as gone. */
   'player:leave': (p: Empty, ack: Ack<Empty>) => void;
   'player:team:create': (p: { name: string }, ack: Ack<{ teamId: string }>) => void;
