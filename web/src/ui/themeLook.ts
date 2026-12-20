@@ -11,6 +11,9 @@ const THEME_KITS: Partial<Record<ThemeId, readonly [Kit, Kit]>> = {
   stade: ['bloc', 'bloc'],
   riso: ['encre', 'encre'],
   sobre: ['plein', 'plein'],
+  copie: ['cadre', 'cadre'],
+  tableau: ['cadre', 'cadre'],
+  trousse: ['encre', 'encre'],
 };
 
 export const kitOf = (theme: ThemeId, dark: boolean): Kit | undefined => THEME_KITS[theme]?.[dark ? 1 : 0];

@@ -1,31 +1,48 @@
-/* Tableau — the classroom blackboard: green slate, coloured chalk, wooden frame, gold stars. */
+/* Tableau — the classroom board: a whiteboard with markers in light, the green blackboard with chalk in dark. */
 @import '@fontsource/gochi-hand/latin-400.css';
 
 [data-theme="tableau"] {
-  color-scheme: dark;
-  --bg: oklch(0.33 0.05 160); --surface: oklch(0.38 0.05 160); --surface-2: oklch(0.43 0.05 160); --border: oklch(0.6 0.04 160);
-  --text: oklch(0.97 0.01 100); --text-2: oklch(0.87 0.02 110); --text-3: oklch(0.82 0.02 110);
-  --accent: oklch(0.88 0.13 95); --accent-hover: oklch(0.91 0.12 95); --accent-press: oklch(0.84 0.13 95); --accent-fg: oklch(0.28 0.05 160);
-  --success: oklch(0.82 0.15 150); --success-soft: oklch(0.38 0.07 155);
-  --danger: oklch(0.86 0.1 25); --danger-soft: oklch(0.4 0.08 20);
-  --ans-1: oklch(0.86 0.1 20); --on-ans-1: oklch(0.26 0.05 160);
-  --ans-2: oklch(0.87 0.1 215); --on-ans-2: oklch(0.26 0.05 160);
-  --ans-3: oklch(0.91 0.12 95); --on-ans-3: oklch(0.26 0.05 160);
-  --ans-4: oklch(0.86 0.11 150); --on-ans-4: oklch(0.26 0.05 160);
-  --focus: oklch(0.9 0.12 95);
+  color-scheme: light;
+  --bg: oklch(0.975 0.004 240); --surface: oklch(0.945 0.006 240); --surface-2: oklch(0.91 0.008 240); --border: oklch(0.8 0.01 250);
+  --text: oklch(0.28 0.03 250); --text-2: oklch(0.4 0.03 250); --text-3: oklch(0.45 0.025 250);
+  --accent: oklch(0.55 0.2 25); --accent-hover: oklch(0.5 0.2 25); --accent-press: oklch(0.46 0.19 25); --accent-fg: oklch(0.99 0.004 240);
+  --success: oklch(0.5 0.14 150); --success-soft: oklch(0.93 0.05 150);
+  --danger: oklch(0.52 0.2 25); --danger-soft: oklch(0.95 0.03 25);
+  --ans-1: oklch(0.55 0.2 25);   --on-ans-1: oklch(0.98 0.004 240);
+  --ans-2: oklch(0.5 0.15 255);  --on-ans-2: oklch(0.98 0.004 240);
+  --ans-3: oklch(0.68 0.15 65);  --on-ans-3: oklch(0.24 0.03 250);
+  --ans-4: oklch(0.52 0.14 150); --on-ans-4: oklch(0.98 0.004 240);
+  --focus: oklch(0.45 0.15 255);
+  /* the frame: aluminium around a whiteboard, wood around a blackboard; then the chalk dust */
+  --wood: oklch(0.8 0.01 250); --dust: oklch(1 0 0 / 0);
+  --frame-w: 2.5px;
   --font-display: "Gochi Hand", var(--font);
+  --font-tile: var(--font-display);
   --display-scale: 1.05;
-  --radius-lg: 6px;
-  --tile-border: 2.5px dashed oklch(0.97 0.01 100 / 0.75);
-  --page-image: url('./decor/e-star.svg'), url('./decor/e-pencil.svg'), url('./decor/e-ruler.svg'), linear-gradient(oklch(0.48 0.09 62), oklch(0.48 0.09 62)), linear-gradient(oklch(0.48 0.09 62), oklch(0.48 0.09 62)), linear-gradient(oklch(0.48 0.09 62), oklch(0.48 0.09 62)), linear-gradient(oklch(0.48 0.09 62), oklch(0.48 0.09 62)), radial-gradient(ellipse at 30% 20%, oklch(1 0 0 / 0.08), transparent 60%), radial-gradient(ellipse at 80% 90%, oklch(1 0 0 / 0.06), transparent 50%);
+  --tile-scale: 1.2;
+  --page-image: url('./decor/e-star.svg'), url('./decor/e-pencil.svg'), url('./decor/e-ruler.svg'), linear-gradient(var(--wood), var(--wood)), linear-gradient(var(--wood), var(--wood)), linear-gradient(var(--wood), var(--wood)), linear-gradient(var(--wood), var(--wood)), radial-gradient(ellipse at 30% 20%, var(--dust), transparent 60%), radial-gradient(ellipse at 80% 90%, var(--dust), transparent 50%);
   --page-size: calc(44px * var(--decor-zoom, 1)) auto, calc(44px * var(--decor-zoom, 1)) auto, calc(44px * var(--decor-zoom, 1)) auto, 100% 14px, 100% 14px, 14px 100%, 14px 100%, 100% 100%, 100% 100%;
   --page-position: right calc(6px * var(--decor-zoom, 1)) top calc(4px * var(--decor-zoom, 1)), right calc(6px * var(--decor-zoom, 1)) bottom calc(120px * var(--decor-zoom, 1)), left calc(6px * var(--decor-zoom, 1)) bottom calc(120px * var(--decor-zoom, 1)), 0 0, 0 100%, 0 0, 100% 0, 0 0, 0 0;
   --page-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
 }
+[data-theme="tableau"][data-dark] {
+  color-scheme: dark;
+  --bg: oklch(0.33 0.045 165); --surface: oklch(0.38 0.045 165); --surface-2: oklch(0.43 0.045 165); --border: oklch(0.6 0.04 165);
+  --text: oklch(0.96 0.01 100); --text-2: oklch(0.87 0.02 110); --text-3: oklch(0.82 0.02 110);
+  --accent: oklch(0.9 0.11 95); --accent-hover: oklch(0.93 0.1 95); --accent-press: oklch(0.86 0.11 95); --accent-fg: oklch(0.26 0.05 165);
+  --success: oklch(0.84 0.14 150); --success-soft: oklch(0.38 0.07 155);
+  --danger: oklch(0.86 0.1 25); --danger-soft: oklch(0.4 0.08 20);
+  --ans-1: oklch(0.85 0.09 20);  --on-ans-1: oklch(0.26 0.05 165);
+  --ans-2: oklch(0.85 0.08 215); --on-ans-2: oklch(0.26 0.05 165);
+  --ans-3: oklch(0.9 0.11 95);   --on-ans-3: oklch(0.26 0.05 165);
+  --ans-4: oklch(0.85 0.1 150);  --on-ans-4: oklch(0.26 0.05 165);
+  --focus: oklch(0.9 0.11 95);
+  --wood: oklch(0.48 0.07 60); --dust: oklch(1 0 0 / 0.07);
+}
 /* phones keep the decor to a quiet band: the footer and the forms sit on the page itself */
 @media (max-width: 700px) {
   [data-theme="tableau"] {
-    --page-image: linear-gradient(oklch(0.48 0.09 62), oklch(0.48 0.09 62)), linear-gradient(oklch(0.48 0.09 62), oklch(0.48 0.09 62)), linear-gradient(oklch(0.48 0.09 62), oklch(0.48 0.09 62)), linear-gradient(oklch(0.48 0.09 62), oklch(0.48 0.09 62)), radial-gradient(ellipse at 30% 20%, oklch(1 0 0 / 0.08), transparent 60%), radial-gradient(ellipse at 80% 90%, oklch(1 0 0 / 0.06), transparent 50%);
+    --page-image: linear-gradient(var(--wood), var(--wood)), linear-gradient(var(--wood), var(--wood)), linear-gradient(var(--wood), var(--wood)), linear-gradient(var(--wood), var(--wood)), radial-gradient(ellipse at 30% 20%, var(--dust), transparent 60%), radial-gradient(ellipse at 80% 90%, var(--dust), transparent 50%);
     --page-size: 100% 14px, 100% 14px, 14px 100%, 14px 100%, 100% 100%, 100% 100%;
     --page-position: 0 0, 0 100%, 0 0, 100% 0, 0 0, 0 0;
     --page-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
