@@ -62,5 +62,5 @@ test('every kit treatment is drawn and no theme file is left over', () => {
 
 test('a theme dresses an element with its kit and its light or dark palette', () => {
   assert.deepEqual(themeAttrs('stade', true), { 'data-theme': 'stade', 'data-dark': '', 'data-kit': 'bloc' });
-  assert.deepEqual(themeAttrs('copie', false), { 'data-theme': 'copie', 'data-dark': undefined, 'data-kit': undefined });
+  assert.deepEqual(themeAttrs('noel', false), { 'data-theme': 'noel', 'data-dark': undefined, 'data-kit': undefined });
 });

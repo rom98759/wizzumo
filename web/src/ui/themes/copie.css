@@ -1,24 +1,41 @@
-/* Copie corrigée — the teacher handing back papers: Seyès grid, blue ink, red pen, highlighter. */
+/* Copie corrigée — the teacher handing back papers: Seyès ruling, blue ink, red pen, highlighter. */
 @import '@fontsource-variable/caveat/index.css';
 
 [data-theme="copie"] {
   color-scheme: light;
   --bg: oklch(0.99 0.005 95); --surface: oklch(0.96 0.01 95); --surface-2: oklch(0.92 0.015 95); --border: oklch(0.85 0.05 240);
-  --text: oklch(0.35 0.12 265); --text-2: oklch(0.45 0.08 265); --text-3: oklch(0.5 0.06 265);
+  --text: oklch(0.35 0.12 265); --text-2: oklch(0.43 0.09 265); --text-3: oklch(0.47 0.07 265);
   --accent: oklch(0.55 0.21 28); --accent-hover: oklch(0.5 0.21 28); --accent-press: oklch(0.46 0.2 28); --accent-fg: oklch(0.99 0.005 95);
   --success: oklch(0.5 0.13 150); --success-soft: oklch(0.94 0.05 150);
   --danger: oklch(0.52 0.21 28); --danger-soft: oklch(0.95 0.03 28);
   --ans-1: oklch(0.55 0.21 28);  --on-ans-1: oklch(0.99 0.005 95);
   --ans-2: oklch(0.42 0.14 265); --on-ans-2: oklch(0.99 0.005 95);
-  --ans-3: oklch(0.91 0.17 115); --on-ans-3: oklch(0.35 0.12 265);
+  --ans-3: oklch(0.72 0.15 115); --on-ans-3: oklch(0.3 0.1 265);
   --ans-4: oklch(0.48 0.12 160); --on-ans-4: oklch(0.99 0.005 95);
   --focus: oklch(0.45 0.15 250);
+  --rule: oklch(0.75 0.08 240 / 0.35); --margin: oklch(0.6 0.2 20 / 0.5);
   --font-display: "Caveat Variable", var(--font);
+  --font-tile: var(--font-display);
   --display-scale: 1.3;
-  /* Seyès ruling: fine lines every 8px, a stronger one every 32px */
-  --page-image:
-    linear-gradient(oklch(0.82 0.06 240 / 0.55) 1px, transparent 1px),
-    linear-gradient(90deg, oklch(0.82 0.06 240 / 0.35) 1px, transparent 1px),
-    linear-gradient(oklch(0.88 0.04 240 / 0.35) 1px, transparent 1px);
-  --page-size: 32px 32px, 32px 32px, 8px 8px;
+  /* handwriting is small for its size */
+  --tile-scale: 1.4;
+  /* Seyès ruling and the red margin line */
+  --page-image: linear-gradient(90deg, transparent calc(56px * var(--decor-zoom, 1)), var(--margin) 0 calc(56px * var(--decor-zoom, 1) + 1px), transparent 0), linear-gradient(var(--rule) 1px, transparent 1px);
+  --page-size: 100% 100%, 100% calc(18px * var(--decor-zoom, 1));
+  --page-position: 0 0, 0 0;
+  --page-repeat: no-repeat, repeat;
+}
+[data-theme="copie"][data-dark] {
+  color-scheme: dark;
+  --bg: oklch(0.25 0.045 265); --surface: oklch(0.29 0.045 265); --surface-2: oklch(0.33 0.045 265); --border: oklch(0.43 0.045 265);
+  --text: oklch(0.94 0.03 95); --text-2: oklch(0.84 0.03 95); --text-3: oklch(0.78 0.03 95);
+  --accent: oklch(0.7 0.17 28); --accent-hover: oklch(0.74 0.16 28); --accent-press: oklch(0.66 0.17 28); --accent-fg: oklch(0.2 0.04 265);
+  --success: oklch(0.78 0.14 150); --success-soft: oklch(0.34 0.06 155);
+  --danger: oklch(0.74 0.15 28); --danger-soft: oklch(0.34 0.07 25);
+  --ans-1: oklch(0.7 0.17 28);   --on-ans-1: oklch(0.2 0.04 265);
+  --ans-2: oklch(0.76 0.1 255);  --on-ans-2: oklch(0.2 0.04 265);
+  --ans-3: oklch(0.88 0.16 115); --on-ans-3: oklch(0.2 0.04 265);
+  --ans-4: oklch(0.74 0.12 160); --on-ans-4: oklch(0.2 0.04 265);
+  --focus: oklch(0.82 0.1 250);
+  --rule: oklch(0.7 0.06 240 / 0.18); --margin: oklch(0.65 0.17 20 / 0.45);
 }
