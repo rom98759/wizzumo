@@ -79,8 +79,8 @@ npm run e2e          # vraie partie : serveur + Chrome headless TV/téléphone +
   (payload non-objet, champs manquants → ack `{ok:false,error}`).
 - Thèmes : presets de `shared/themes.ts` uniquement ; un thème = `web/src/ui/themes/<id>.css` qui redéfinit
   tous les tokens couleur + `--font-display` ; `tests/web/themes.test.ts` vérifie les contrastes.
-  15 thèmes ; défaut `classique` (anciens ids redirigés par `LEGACY` dans `shared/themes.ts`). Kit de tuiles : `ui/themes/kit.css` (plein, galet, bloc, encre,
-  cadre, étiquette), choisi par thème et par palette dans `ui/themeLook.ts` (`themeAttrs` → `data-theme`, `data-dark`, `data-kit` sur `<body>` ou l'aperçu) ;
+  16 thèmes ; défaut `classique` (anciens ids redirigés par `LEGACY` dans `shared/themes.ts`). Kit de tuiles : `ui/themes/kit.css` (plein, galet, bloc, encre,
+  cadre, étiquette, ruban, goutte, pixel ; la bonne réponse perd sa découpe pour garder son anneau vert), choisi par thème et par palette (tous les thèmes, obligatoire) dans `ui/themeLook.ts` (`themeAttrs` → `data-theme`, `data-dark`, `data-kit` sur `<body>` ou l'aperçu) ;
   les tuiles portent `data-tile` (`tv` / `pad`) + `tileVars(i)` (variables seulement) et lisent `--tile-fill/-ink/-mark/-depth/-clip`, `--shape-ink`.
   Clair/sombre en jeu = `dark` du quiz (éditeur : panneau Thèmes), bloc `[data-theme="x"][data-dark]` ; un thème du kit doit avoir les deux palettes.
   Police du thème aussi dans les tuiles (`--font-tile`, `--tile-scale` pour une police étroite, `--display-case`, `--display-stretch`).

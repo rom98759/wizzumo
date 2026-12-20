@@ -1,0 +1,41 @@
+/* Pixel — an 8-bit screen: a fine grid, answers framed like sprites with stepped corners. */
+@import '@fontsource/silkscreen/latin-400.css';
+@import '@fontsource/silkscreen/latin-700.css';
+
+[data-theme="pixel"] {
+  color-scheme: light;
+  --bg: oklch(0.96 0.01 280); --surface: oklch(0.93 0.012 280); --surface-2: oklch(0.89 0.015 280); --border: oklch(0.8 0.02 280);
+  --text: oklch(0.2 0.04 280); --text-2: oklch(0.36 0.04 280); --text-3: oklch(0.41 0.035 280);
+  --accent: oklch(0.54 0.24 340); --accent-hover: oklch(0.5 0.24 340); --accent-press: oklch(0.46 0.23 340); --accent-fg: oklch(0.97 0.01 280);
+  --success: oklch(0.46 0.13 150); --success-soft: oklch(0.92 0.05 150);
+  --danger: oklch(0.5 0.2 25); --danger-soft: oklch(0.95 0.04 25);
+  --ans-1: oklch(0.54 0.24 340); --on-ans-1: oklch(0.97 0.01 280);
+  --ans-2: oklch(0.52 0.13 230); --on-ans-2: oklch(0.97 0.01 280);
+  --ans-3: oklch(0.66 0.15 80);  --on-ans-3: oklch(0.2 0.04 280);
+  --ans-4: oklch(0.5 0.15 150);  --on-ans-4: oklch(0.97 0.01 280);
+  --focus: oklch(0.45 0.15 280);
+  --grid: oklch(0.88 0.02 280 / 0.7);
+  --font-display: "Silkscreen", var(--font);
+  --font-tile: var(--font-display);
+  /* a wide face */
+  --display-scale: 0.85;
+  --radius-lg: 0;
+  --page-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  --page-size: calc(32px * var(--decor-zoom, 1)) calc(32px * var(--decor-zoom, 1)), calc(32px * var(--decor-zoom, 1)) calc(32px * var(--decor-zoom, 1));
+  --page-position: 0 0, 0 0;
+  --page-repeat: repeat, repeat;
+}
+[data-theme="pixel"][data-dark] {
+  color-scheme: dark;
+  --bg: oklch(0.15 0.04 280); --surface: oklch(0.19 0.04 280); --surface-2: oklch(0.23 0.04 280); --border: oklch(0.33 0.05 280);
+  --text: oklch(0.95 0.02 280); --text-2: oklch(0.85 0.02 280); --text-3: oklch(0.79 0.02 280);
+  --accent: oklch(0.7 0.26 340); --accent-hover: oklch(0.74 0.24 340); --accent-press: oklch(0.65 0.26 340); --accent-fg: oklch(0.15 0.04 280);
+  --success: oklch(0.85 0.18 145); --success-soft: oklch(0.3 0.06 145);
+  --danger: oklch(0.75 0.17 25); --danger-soft: oklch(0.3 0.07 20);
+  --ans-1: oklch(0.7 0.26 340);  --on-ans-1: oklch(0.15 0.04 280);
+  --ans-2: oklch(0.85 0.14 205); --on-ans-2: oklch(0.15 0.04 280);
+  --ans-3: oklch(0.9 0.19 105);  --on-ans-3: oklch(0.15 0.04 280);
+  --ans-4: oklch(0.75 0.18 145); --on-ans-4: oklch(0.15 0.04 280);
+  --focus: oklch(0.85 0.14 205);
+  --grid: oklch(0.85 0.14 205 / 0.08);
+}

@@ -17,8 +17,9 @@ const LOADERS: Record<ThemeId, () => Promise<unknown>> = {
   surprise: () => import('./themes/surprise.css'),
   nouvelan: () => import('./themes/nouvelan.css'),
   halloween: () => import('./themes/halloween.css'),
-  boite: () => import('./themes/boite.css'),
+  disco: () => import('./themes/disco.css'),
   arcade: () => import('./themes/arcade.css'),
+  pixel: () => import('./themes/pixel.css'),
 };
 
 /**

@@ -44,12 +44,11 @@ for (const id of THEME_IDS) {
     check(`${id} clair (sur clair)`, { ...light, ...own });
     check(`${id} clair (sur sombre)`, { ...dark, ...own });
     const darkRule = new RegExp(`\\[data-theme="${id}"\\]\\[data-dark\\]\\s*\\{`);
-    if (kitOf(id, false)) assert.match(css, darkRule, `${id} is on the tile kit: it needs its dark palette`);
-    if (darkRule.test(css)) {
-      const own2 = { ...own, ...tokens(css, darkRule) };
-      check(`${id} sombre (sur clair)`, { ...light, ...own2 });
-      check(`${id} sombre (sur sombre)`, { ...dark, ...own2 });
-    }
+    assert.ok(kitOf(id, false) && kitOf(id, true), `${id} picks a tile treatment for light and dark`);
+    assert.match(css, darkRule, `${id} needs its dark palette`);
+    const own2 = { ...own, ...tokens(css, darkRule) };
+    check(`${id} sombre (sur clair)`, { ...light, ...own2 });
+    check(`${id} sombre (sur sombre)`, { ...dark, ...own2 });
   });
 }
 
@@ -63,5 +62,4 @@ test('every kit treatment is drawn and no theme file is left over', () => {
 test('a theme dresses an element with its kit and its light or dark palette', () => {
   assert.deepEqual(themeAttrs('stade', true), { 'data-theme': 'stade', 'data-dark': '', 'data-kit': 'bloc' });
   assert.deepEqual(themeAttrs('noel', false), { 'data-theme': 'noel', 'data-dark': undefined, 'data-kit': 'etiquette' });
-  assert.deepEqual(themeAttrs('arcade', false), { 'data-theme': 'arcade', 'data-dark': undefined, 'data-kit': undefined });
 });
