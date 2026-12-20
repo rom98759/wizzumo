@@ -173,7 +173,6 @@ test('« Jouer » leads to the problems while the quiz is incomplete, waits for 
   assert.equal(playState('q1', 'saved', false), 'fix');
   assert.equal(playState(null, 'pending', true), 'wait');
   assert.equal(playState('q1', 'saving', true), 'wait');
-  assert.equal(playState('q1', 'conflict', true), 'wait');
   assert.equal(playState('q1', 'saved', true), 'play');
   assert.equal(playState('q1', 'offline', true), 'play');
 });

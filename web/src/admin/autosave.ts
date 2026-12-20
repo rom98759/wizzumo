@@ -3,7 +3,7 @@ import type { Draft } from './editor.ts';
 
 type Clock = { setTimeout(fn: () => void, ms: number): unknown; clearTimeout(handle: unknown): void };
 
-export type SaveResult = 'saved' | 'error' | 'offline' | 'conflict';
+export type SaveResult = 'saved' | 'error' | 'offline';
 export type SaveStatus = 'pending' | 'saving' | SaveResult;
 
 /**
@@ -54,6 +54,10 @@ export function createSaver<T>({ send, clock, delayMs, onStatus }: {
       if (!latest && lastSent) latest = lastSent;
       if (timer !== null) clock.clearTimeout(timer);
       run();
+    },
+    /** True while an edit waits or a save runs: a copy saved elsewhere must not replace it. */
+    busy() {
+      return inFlight || latest !== null || timer !== null;
     },
     dispose() {
       disposed = true;

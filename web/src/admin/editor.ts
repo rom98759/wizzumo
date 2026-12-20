@@ -225,7 +225,7 @@ export type HistoryAction =
   | { type: 'do'; action: EditorAction; at: number }
   | { type: 'undo' }
   | { type: 'redo' }
-  | { type: 'reset'; draft: Draft };
+  | { type: 'reset'; draft: Draft; selected?: number };
 
 /** The editor state with undo: a load from the server starts a fresh history. */
 export function editorHistoryReducer(h: History<EditorState>, a: HistoryAction): History<EditorState> {
@@ -237,7 +237,7 @@ export function editorHistoryReducer(h: History<EditorState>, a: HistoryAction):
     case 'redo':
       return redo(h);
     case 'reset':
-      return initHistory({ draft: a.draft, selected: 0 });
+      return initHistory({ draft: a.draft, selected: clamp(a.selected ?? 0, a.draft.questions.length) });
   }
 }
 
@@ -248,6 +248,6 @@ export type PlayState = 'play' | 'fix' | 'wait';
 /** What « Jouer » does: open the problems while the quiz cannot be saved, wait for a pending save, else launch. */
 export function playState(savedId: string | null, status: string, savable: boolean): PlayState {
   if (!savable) return 'fix';
-  if (savedId === null || status === 'pending' || status === 'saving' || status === 'conflict') return 'wait';
+  if (savedId === null || status === 'pending' || status === 'saving') return 'wait';
   return 'play';
 }
