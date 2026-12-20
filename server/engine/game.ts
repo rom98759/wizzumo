@@ -8,6 +8,10 @@ import { AUTO_ADVANCE_S } from '../../shared/auto.ts';
 import { PIN_DROP_MS, isPoint } from '../../shared/pin.ts';
 import { MAX_IDEAS, MIN_IDEAS_TO_VOTE, addIdeas, cleanVotes, rankIdeas, votableIdeas, type Idea } from '../../shared/brainstorm.ts';
 import type { Clock } from './clock.ts';
+import { normalizeText } from '../../shared/text.ts';
+
+// "Léa", "lea" and "LÉA " are the same player; a name of emoji only is compared as typed
+const nameKey = (name: string): string => normalizeText(name) || name.toLocaleLowerCase();
 import { sanitizeAvatar, sanitizeColor, sanitizeName, validAvatar } from './names.ts';
 import { encodeDressed, randomDressed } from '../../shared/dressed.ts';
 import { MAX_TEAMS, TEAM_PRESETS, teamScore, type Team } from './teams.ts';
@@ -19,7 +23,7 @@ import { buildHostView, buildPlayerView, computeReveal,
 
 export type { GameMode, Phase };
 export type ChangeScope = 'all' | 'hosts' | { players: string[] };
-export type JoinError = 'started' | 'full' | 'name';
+export type JoinError = 'started' | 'full' | 'name' | 'refused';
 export type AnswerError = 'phase' | 'stale' | 'duplicate' | 'shape' | 'unknown';
 export type TeamError = 'phase' | 'name' | 'limit';
 
@@ -38,7 +42,7 @@ export type GameOptions = {
 export type AnswerableQuestion = Exclude<Question, ContentSlide>;
 
 /** Someone who asked to join after the start; `accepted` ones wait for the current question to end. */
-type JoinRequest = { id: string; token: string; name: string; avatar: string; color: string; accepted: boolean; connected: boolean; graceTimer: unknown };
+type JoinRequest = { id: string; token: string; name: string; avatar: string; color: string; device: string | null; accepted: boolean; connected: boolean; graceTimer: unknown };
 
 export type PlayerState = {
   id: string;
@@ -129,6 +133,9 @@ export class Game {
   protected readonly requests = new Map<string, JoinRequest>();
   protected autoAdmitOn = false;
   protected lateScore: LateScore = 'last';
+  /** phones the animator turned away: they may not ask again in this game */
+  protected readonly refusedDevices = new Set<string>();
+  protected remoteConnected = false;
   protected open: OpenQuestion | null = null;
   protected readonly answers = new Map<string, AnswerRecord>();
   protected results = new Map<string, QuestionResult>();
@@ -313,16 +320,18 @@ export class Game {
 
   // ---- players ----
 
-  addPlayer(input: { name: string; avatar: string; color: string }):
+  addPlayer(input: { name: string; avatar: string; color: string; device?: string | undefined }):
     | { ok: true; playerId: string; token: string; resumed?: true; pending?: true }
     | { ok: false; error: JoinError } {
+    const device = typeof input.device === 'string' && input.device ? input.device.slice(0, 64) : null;
+    if (this._phase !== 'lobby' && device && this.refusedDevices.has(device)) return { ok: false, error: 'refused' };
     const back = this.disconnectedNamed(input.name);
     if (back) return this.reclaim(back);
     if (this._phase === 'podium') return { ok: false, error: 'started' };
     if (this.players.size + this.requests.size >= this.maxPlayers) return { ok: false, error: 'full' };
     const name = sanitizeName(input.name, [...this.players.values(), ...this.requests.values()].map((p) => p.name));
     if (!name) return { ok: false, error: 'name' };
-    if (this._phase !== 'lobby') return this.request({ name, avatar: sanitizeAvatar(input.avatar), color: sanitizeColor(input.color) });
+    if (this._phase !== 'lobby') return this.request({ name, avatar: sanitizeAvatar(input.avatar), color: sanitizeColor(input.color), device });
 
     const player: PlayerState = {
       id: randomUUID(),
@@ -375,7 +384,7 @@ export class Game {
 
   // ---- joining after the start ----
 
-  private request(who: { name: string; avatar: string; color: string }): { ok: true; playerId: string; token: string; pending: true } {
+  private request(who: { name: string; avatar: string; color: string; device: string | null }): { ok: true; playerId: string; token: string; pending: true } {
     const r: JoinRequest = { id: randomUUID(), token: randomUUID(), ...who, accepted: this.autoAdmitOn, connected: true, graceTimer: null };
     this.requests.set(r.id, r);
     if (r.accepted) this.admitAccepted();
@@ -399,6 +408,7 @@ export class Game {
       r.accepted = true;
       this.admitAccepted();
     } else {
+      if (r.device) this.refusedDevices.add(r.device);
       this.dropRequest(r);
     }
     this.notify('hosts');
@@ -413,6 +423,17 @@ export class Game {
       this.admitAccepted();
     }
     this.notify('hosts');
+  }
+
+  /** Without a remote, the TV shows the requests itself so someone can let the players in. */
+  setRemoteConnected(on: boolean): void {
+    if (this.remoteConnected === on) return;
+    this.remoteConnected = on;
+    this.notify('hosts');
+  }
+
+  private waitingRequests(): Admission['requests'] {
+    return [...this.requests.values()].filter((r) => !r.accepted).map(({ id, name, avatar, color }) => ({ id, name, avatar, color }));
   }
 
   setLateScore(score: LateScore): void {
@@ -451,9 +472,10 @@ export class Game {
 
   /** A phone that lost its session (back button, closed tab, other device) gets in again by typing the same name. */
   private disconnectedNamed(raw: string): PlayerState | null {
-    const name = sanitizeName(raw, [])?.toLocaleLowerCase();
-    if (!name) return null;
-    for (const p of this.players.values()) if (!p.connected && p.name.toLocaleLowerCase() === name) return p;
+    const clean = sanitizeName(raw, []);
+    if (!clean) return null;
+    const name = nameKey(clean);
+    for (const p of this.players.values()) if (!p.connected && nameKey(p.name) === name) return p;
     return null;
   }
 
@@ -568,7 +590,7 @@ export class Game {
     const admission: Admission = {
       auto: this.autoAdmitOn,
       lateScore: this.lateScore,
-      requests: [...this.requests.values()].filter((r) => !r.accepted).map(({ id, name, avatar, color }) => ({ id, name, avatar, color })),
+      requests: this.waitingRequests(),
     };
     return { ...this.hostView(), live, roster: running || this._phase === 'reveal' ? liveRoster(source) : null, admission };
   }
@@ -603,6 +625,7 @@ export class Game {
       totalMs: this.timerTotal,
       autoAdvance: this.autoAdvanceS,
       autoNext: this.autoNext(),
+      requests: this.remoteConnected ? [] : this.waitingRequests(),
       connectedCount: [...this.players.values()].filter((p) => p.connected).length,
       entries: () => (this.cache.entries ??= this.buildEntries()),
       entry: (id) => {

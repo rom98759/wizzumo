@@ -256,11 +256,17 @@ async function main() {
     await phone.shot('phone-lobby');
 
     const seen = new Set<string>();
-    const deadline = Date.now() + 180_000;
+    // each slide waits for its captures (~8 s): once the length of the quiz is known, the budget follows it
+    let deadline = Date.now() + 180_000;
+    let sized = false;
     while (Date.now() < deadline) {
       await sleep(250);
       const v = view as HostView | null;
       if (!v) continue;
+      if (!sized && 'progress' in v) {
+        sized = true;
+        deadline = Date.now() + v.progress.total * 12_000;
+      }
       const key = `${'progress' in v ? v.progress.index : 'x'}-${v.phase}${v.phase === 'answering' && v.question.type === 'brainstorm' ? v.question.stage : ''}`;
       if (v.phase === 'lobby') {
         if (v.players.length >= 4) remote.emit('host:next', { expected: 'lobby' });

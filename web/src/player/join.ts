@@ -35,6 +35,8 @@ export function joinErrorField(error: string): { field: 'code' | 'name' | 'form'
       return { field: 'form', message: e.started };
     case 'full':
       return { field: 'form', message: e.full };
+    case 'refused':
+      return { field: 'form', message: e.refused };
     case 'timeout':
       return { field: 'form', message: e.timeout };
     default:
@@ -60,6 +62,15 @@ export function recentGame(store: Store, now: number): string | null {
   } catch {
     return null;
   }
+}
+
+/** A random id kept by this browser, so a phone the animator turned away cannot ask again under another name. */
+export function deviceId(store: Store, make: () => string): string {
+  const saved = store.getItem('kl:device');
+  if (saved && /^[\w-]{8,64}$/.test(saved)) return saved;
+  const id = make();
+  store.setItem('kl:device', id);
+  return id;
 }
 
 export const randomOf = <T,>(list: readonly T[]): T => list[Math.floor(Math.random() * list.length)]!;

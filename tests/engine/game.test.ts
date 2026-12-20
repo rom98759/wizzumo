@@ -371,6 +371,56 @@ test('in the lobby, rejoining with the name of a player still in grace takes the
   assert.ok(game.getPlayer(a.playerId));
 });
 
+test('taking a seat back ignores accents and case in the name', () => {
+  const { game, join } = setup();
+  const a = join('Léa');
+  game.next();
+  game.disconnectPlayer(a.playerId);
+  const r = game.addPlayer({ name: 'LEA', avatar: '🐶', color: '#00ff00' });
+  assert.ok(r.ok && r.resumed);
+  assert.equal(r.playerId, a.playerId);
+});
+
+test('a phone turned away cannot ask again in the same game', () => {
+  const { game, join } = setup();
+  join('Alice');
+  game.next();
+  const troll = game.addPlayer({ name: 'Troll', avatar: '🐸', color: '#00ff00', device: 'phone-1' });
+  assert.ok(troll.ok);
+  game.admit(troll.playerId, false);
+  assert.deepEqual(game.addPlayer({ name: 'Gentil', avatar: '🐸', color: '#00ff00', device: 'phone-1' }), { ok: false, error: 'refused' });
+  assert.ok(game.addPlayer({ name: 'Autre', avatar: '🐸', color: '#00ff00', device: 'phone-2' }).ok);
+});
+
+test('the TV lists the requests only while no remote is connected', () => {
+  const { game, join } = setup();
+  join('Alice');
+  game.next();
+  const late = game.addPlayer({ name: 'Late', avatar: '🐶', color: '#00ff00' });
+  assert.ok(late.ok);
+  assert.deepEqual(game.hostView().requests.map((r) => r.name), ['Late']);
+  game.setRemoteConnected(true);
+  assert.deepEqual(game.hostView().requests, []);
+  assert.equal(game.remoteView().admission.requests.length, 1);
+  game.setRemoteConnected(false);
+  assert.equal(game.hostView().requests.length, 1);
+});
+
+test('in teams, a late player goes to the smallest team', () => {
+  const { game, join } = setup(makeQuiz([Q.quiz(), Q.quiz()]));
+  game.setMode('teams');
+  for (const n of ['A', 'B', 'C']) join(n);
+  game.next();
+  const sizes = () => game.teamList().map((t) => game.teamMembers(t.id).length).sort();
+  assert.deepEqual(sizes(), [1, 2]);
+  const late = game.addPlayer({ name: 'Late', avatar: '🐶', color: '#00ff00' });
+  assert.ok(late.ok);
+  game.admit(late.playerId, true);
+  while (game.phase !== 'answering' || game.questionIndex !== 1) game.next();
+  assert.ok(game.getPlayer(late.playerId)?.teamId);
+  assert.deepEqual(sizes(), [2, 2]);
+});
+
 test('join beyond maxPlayers is refused', () => {
   const { game, join } = setup(allTypesQuiz(), { maxPlayers: 2 });
   join('A');

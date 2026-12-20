@@ -62,6 +62,7 @@ function sameToken(a: string, b: string): boolean {
 }
 
 const HOST_UPDATE_MS = 250;
+const REQUESTS_PER_MIN = 6;
 // short names a waiting TV shows, without look-alike characters (0/O, 1/I)
 const SCREEN_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
@@ -76,6 +77,8 @@ export function attachSockets(io: IO, deps: SocketDeps): { closeAll(): void; end
   // a reaction is a little burst on the TV: a few per player per moment, the rest is noise
   const reactionLimit = createRateLimiter(REACTIONS_PER_BURST, REACTION_WINDOW_MS, clock);
   const profileLimit = createRateLimiter(PROFILE_PER_BURST, PROFILE_WINDOW_MS, clock);
+  // asking to join a running game: enough for a group arriving together, not for a loop
+  const requestLimit = createRateLimiter(REQUESTS_PER_MIN, 60_000, clock);
   const pending = new Map<string, { all: boolean; hosts: boolean; players: Set<string> }>();
 
   // ---- broadcasting: changes are coalesced per room and flushed once per tick ----
@@ -132,7 +135,17 @@ export function attachSockets(io: IO, deps: SocketDeps): { closeAll(): void; end
       const v = game.playerView(id);
       if (v) io.to(playerRoom(code, id)).emit('view', v);
     }
-    if (game.phase === 'podium' && !room.historySaved) saveHistory(room);
+    if (game.phase === 'podium') {
+      // too late to come in: the phones still waiting are told so
+      for (const id of game.requestIds()) {
+        const seat = playerRoom(code, id);
+        io.to(seat).emit('closed', { reason: 'late' });
+        io.in(seat).socketsLeave(seat);
+        room.playerSockets.delete(id);
+        game.kick(id);
+      }
+      if (!room.historySaved) saveHistory(room);
+    }
   }
 
   function saveHistory(room: Room): void {
@@ -196,6 +209,7 @@ export function attachSockets(io: IO, deps: SocketDeps): { closeAll(): void; end
       socket.leave(ctlRoom(code));
       socket.leave(remoteRoom(code));
       room.controllers.delete(socket.id);
+      if (room.remotes.delete(socket.id)) room.game.setRemoteConnected(room.remotes.size > 0);
       if (room.controllers.size === 0) {
         room.hostGraceTimer = clock.setTimeout(() => close(code, 'hostLeft'), deps.graceMs);
       }
@@ -229,7 +243,11 @@ export function attachSockets(io: IO, deps: SocketDeps): { closeAll(): void; end
     if (room.hostGraceTimer !== null) clock.clearTimeout(room.hostGraceTimer);
     room.hostGraceTimer = null;
     socket.join(ctlRoom(room.code));
-    if (role === 'remote') socket.join(remoteRoom(room.code));
+    if (role === 'remote') {
+      socket.join(remoteRoom(room.code));
+      room.remotes.add(socket.id);
+      room.game.setRemoteConnected(true);
+    }
     socket.emit('view', role === 'remote' ? room.game.remoteView() : room.game.hostView());
   }
 
@@ -444,7 +462,8 @@ export function attachSockets(io: IO, deps: SocketDeps): { closeAll(): void; end
     on('player:join', (p) => {
       const room = registry.get(str(p.code));
       if (!room) return unknownCode(socket);
-      const r = room.game.addPlayer({ name: str(p.name), avatar: str(p.avatar), color: str(p.color) });
+      if (room.game.phase !== 'lobby' && !requestLimit.hit(`${room.code}:${clientIp(socket.handshake.address, socket.handshake.headers['x-forwarded-for'], deps.cfg.trustProxy)}`)) return fail('rate');
+      const r = room.game.addPlayer({ name: str(p.name), avatar: str(p.avatar), color: str(p.color), device: str(p.device) });
       if (!r.ok) return fail(r.error);
       attachPlayer(socket, room, r.playerId);
       return { ok: true, playerId: r.playerId, token: r.token, ...(r.pending ? { pending: true as const } : {}) };

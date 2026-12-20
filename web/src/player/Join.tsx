@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { t } from '../i18n/fr.ts';
 import { emitAck, type KClient } from '../net/client.ts';
 import { Field } from '../ui/Field.tsx';
-import { joinErrorField, normalizeCode, startingProfile, validateJoin } from './join.ts';
+import { deviceId, joinErrorField, normalizeCode, startingProfile, validateJoin } from './join.ts';
 import { DoodlePad } from './LazyDoodlePad.tsx';
 import { ProfilePicker } from './ProfilePicker.tsx';
 import { Phone } from './Phone.tsx';
@@ -29,7 +29,9 @@ export function Join({ socket, initialCode, notice, onJoined }: {
     setErrors(local);
     if (local.code || local.name) return;
     setBusy(true);
-    const r = await emitAck(socket, 'player:join', { code, name: name.trim(), avatar: look.avatar, color: look.color });
+    // getRandomValues, not randomUUID: the LAN page is plain http, where randomUUID does not exist
+    const device = deviceId(localStorage, () => Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, '0')).join(''));
+    const r = await emitAck(socket, 'player:join', { code, name: name.trim(), avatar: look.avatar, color: look.color, device });
     setBusy(false);
     if (!r.ok) {
       const { field, message } = joinErrorField(r.error);
