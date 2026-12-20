@@ -283,7 +283,6 @@ export const t = {
   tv: {
     joinRequests: 'Demandes pour rejoindre la partie',
     wantsIn: (name: string) => `${name} veut jouer`,
-    moreRequests: (n: number) => `+ ${n} autre${n > 1 ? 's' : ''}`,
     listen: 'Écoutez bien…',
     playSound: 'Lancer le son',
     unmuteVideo: 'Activer le son',
@@ -463,6 +462,7 @@ export const t = {
     unmute: 'Remettre le son',
     requests: (n: number) => (n <= 1 ? 'Veut rejoindre la partie' : `${n} veulent rejoindre la partie`),
     accept: 'Accepter',
+    acceptAll: (n: number) => `Tout accepter (${n})`,
     refuse: 'Refuser',
     autoAdmit: 'Accepter automatiquement les nouveaux joueurs',
     lateScore: 'Points des joueurs arrivés en cours',

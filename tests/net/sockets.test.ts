@@ -644,3 +644,17 @@ test('requests to join a running game are limited per minute', async (t) => {
   }
   assert.deepEqual(results, [true, true, true, true, true, true, false]);
 });
+
+test('the remote accepts every request in one go', async (t) => {
+  const b = await boot();
+  t.after(b.close);
+  const { host, player, created } = await hostWithPlayer(b);
+  host.emit('host:next', { expected: 'lobby' });
+  await viewIn(player, 'answering');
+  for (const name of ['A', 'B']) {
+    const c = await b.client();
+    assert.equal((await call(c, 'player:join', { code: created.code, name, avatar: '🐶', color: '#00ff00' })).pending, true);
+  }
+  assert.deepEqual(await call(host, 'host:admit:all', {}), { ok: true, count: 2 });
+  await until(() => (lastView(host) as HostView).requests.length === 0);
+});

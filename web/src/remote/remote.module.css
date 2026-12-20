@@ -99,6 +99,9 @@
 
 /* players asking to join mid-game: on top, hard to miss, one row each */
 .requests { display: grid; gap: var(--space-2); padding: var(--space-3) var(--space-4); border-radius: var(--radius-lg); background: var(--surface); border: 2px solid var(--accent); }
-.requests ul { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-2); }
+.requestsHead { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.requestsHead :global(.btn) { flex: none; white-space: nowrap; }
+/* past 5 requests the list scrolls by hand inside its frame: the rest of the remote stays where it is */
+.requests ul { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-2); max-height: calc(5 * 44px + 4 * var(--space-2)); overflow-y: auto; overscroll-behavior: contain; }
 .requests li { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; }
 .requestName { flex: 1; min-width: 0; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
