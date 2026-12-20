@@ -1,26 +1,34 @@
-/* Anniversaire — cream and confetti, bunting overhead, answers as balloons. */
-@import '@fontsource/chewy/latin-400.css';
+/* Anniversaire — bunting overhead, confetti, answers as round balloons. */
+@import '@fontsource-variable/fredoka';
 
 [data-theme="anniversaire"] {
   color-scheme: light;
   --bg: oklch(0.97 0.025 90); --surface: oklch(0.94 0.03 90); --surface-2: oklch(0.9 0.04 90); --border: oklch(0.8 0.05 90);
-  --text: oklch(0.28 0.09 300); --text-2: oklch(0.45 0.07 300); --text-3: oklch(0.48 0.07 300);
-  --accent: oklch(0.55 0.22 350); --accent-hover: oklch(0.5 0.22 350); --accent-press: oklch(0.46 0.21 350); --accent-fg: oklch(0.99 0 0);
+  --text: oklch(0.3 0.09 300); --text-2: oklch(0.4 0.08 300); --text-3: oklch(0.44 0.07 300);
+  --accent: oklch(0.55 0.2 350); --accent-hover: oklch(0.5 0.2 350); --accent-press: oklch(0.46 0.19 350); --accent-fg: oklch(0.99 0.005 90);
   --success: oklch(0.45 0.13 150); --success-soft: oklch(0.92 0.06 150);
   --danger: oklch(0.5 0.2 25); --danger-soft: oklch(0.95 0.04 25);
-  --ans-1: oklch(0.56 0.22 25); --on-ans-1: oklch(0.99 0 0);
-  --ans-2: oklch(0.78 0.14 205); --on-ans-2: oklch(0.25 0.07 300);
-  --ans-3: oklch(0.88 0.16 95); --on-ans-3: oklch(0.25 0.07 300);
-  --ans-4: oklch(0.55 0.2 320); --on-ans-4: oklch(0.99 0 0);
+  --ans-1: oklch(0.72 0.15 20);  --on-ans-1: oklch(0.25 0.07 300);
+  --ans-2: oklch(0.8 0.1 210);   --on-ans-2: oklch(0.25 0.07 300);
+  --ans-3: oklch(0.9 0.13 95);   --on-ans-3: oklch(0.25 0.07 300);
+  --ans-4: oklch(0.72 0.13 330); --on-ans-4: oklch(0.25 0.07 300);
   --focus: oklch(0.45 0.15 300);
-  --font-display: "Chewy", var(--font);
-  --display-scale: 1.0;
-  --tile-radius: 34% / 60% 60% 40% 40%;
-  --tile-shadow: inset -8px -10px 0 oklch(0 0 0 / 0.12), inset 8px 8px 0 oklch(1 0 0 / 0.22);
+  --font-display: "Fredoka Variable", var(--font);
+  --font-tile: var(--font-display);
   --page-image: url('./decor/e-cake.svg'), url('./decor/e-gift.svg'), url('./decor/anniversaire-bunting.svg'), url('./decor/anniversaire-confetti.svg');
   --page-size: calc(44px * var(--decor-zoom, 1)) auto, calc(44px * var(--decor-zoom, 1)) auto, calc(220px * var(--decor-zoom, 1)) auto, calc(260px * var(--decor-zoom, 1)) auto;
   --page-position: left calc(6px * var(--decor-zoom, 1)) bottom calc(120px * var(--decor-zoom, 1)), right calc(6px * var(--decor-zoom, 1)) bottom calc(120px * var(--decor-zoom, 1)), 0 0, 0 0;
   --page-repeat: no-repeat, no-repeat, repeat-x, repeat;
+}
+[data-theme="anniversaire"][data-dark] {
+  color-scheme: dark;
+  --bg: oklch(0.25 0.06 300); --surface: oklch(0.29 0.06 300); --surface-2: oklch(0.33 0.06 300); --border: oklch(0.43 0.06 300);
+  --text: oklch(0.96 0.03 90); --text-2: oklch(0.85 0.03 90); --text-3: oklch(0.8 0.03 90);
+  --accent: oklch(0.75 0.17 350); --accent-hover: oklch(0.79 0.15 350); --accent-press: oklch(0.7 0.17 350); --accent-fg: oklch(0.22 0.07 300);
+  --success: oklch(0.8 0.15 150); --success-soft: oklch(0.33 0.06 155);
+  --danger: oklch(0.78 0.13 25); --danger-soft: oklch(0.34 0.07 20);
+  --on-ans-1: oklch(0.22 0.07 300); --on-ans-2: oklch(0.22 0.07 300); --on-ans-3: oklch(0.22 0.07 300); --on-ans-4: oklch(0.22 0.07 300);
+  --focus: oklch(0.85 0.1 300);
 }
 /* phones keep the decor to a quiet band: the footer and the forms sit on the page itself */
 @media (max-width: 700px) {

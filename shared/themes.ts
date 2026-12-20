@@ -1,4 +1,4 @@
-export const THEME_IDS = ['classique', 'pastel', 'stade', 'riso', 'sobre', 'copie', 'tableau', 'trousse', 'noel', 'anniversaire', 'nouvelan', 'halloween', 'boite', 'arcade'] as const;
+export const THEME_IDS = ['classique', 'pastel', 'stade', 'riso', 'sobre', 'copie', 'tableau', 'trousse', 'noel', 'anniversaire', 'surprise', 'nouvelan', 'halloween', 'boite', 'arcade'] as const;
 export type ThemeId = (typeof THEME_IDS)[number];
 export const DEFAULT_THEME: ThemeId = 'classique';
 

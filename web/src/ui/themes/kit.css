@@ -45,3 +45,18 @@
   --tile-clip: polygon(12px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px), 0 12px);
   --tile-depth: inset 0 0 0 5px var(--ans), inset 0 0 0 6.5px var(--on-ans), inset 0 0 0 9px var(--ans);
 }
+
+/* Ruban: a wrapped present, the theme's --ribbon tied across the end of the tile (text kept clear of it). */
+[data-kit="ruban"] [data-tile] {
+  --tile-depth: inset 0 calc(-1 * var(--space-1)) 0 oklch(0 0 0 / 0.15);
+  --tile-mark: linear-gradient(90deg, transparent 80%, var(--ribbon) 0 86%, transparent 0);
+  --tile-end: 24%;
+}
+/* tall phone buttons: the ribbon runs across the top, away from the centred label */
+[data-kit="ruban"] [data-tile="pad"] { --tile-mark: linear-gradient(transparent 12%, var(--ribbon) 0 20%, transparent 0); --tile-end: var(--space-3); }
+
+/* Goutte: rounded at the bottom, a thick dark drip under each tile. */
+[data-kit="goutte"] [data-tile] {
+  --tile-radius: var(--radius-md) var(--radius-md) 28px 28px;
+  --tile-depth: inset 0 -9px 0 oklch(0 0 0 / 0.28);
+}
