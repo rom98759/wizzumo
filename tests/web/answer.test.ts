@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { PublicQuestion } from '../../shared/protocol.ts';
-import { answerSummary, buildAnswer, formatValue, loadPrefs, moveItem, savePrefs, snapSlider, toggleChoice } from '../../web/src/player/answer.ts';
+import { answerSummary, buildAnswer, enterHint, formatValue, loadPrefs, moveItem, savePrefs, snapSlider, toggleChoice } from '../../web/src/player/answer.ts';
 
 const media = null;
 
@@ -66,4 +66,14 @@ test('slider values read like numbers people write: years without a thousands sp
   assert.equal(formatValue(-500), '-500');
   assert.equal(formatValue(12500), '12\u202f500');
   assert.equal(formatValue(3.25), '3,25');
+});
+
+test('the Enter key hint never changes while a word is typed: Android restarts the keyboard and drops it', () => {
+  // one word only: always « send »
+  assert.equal(enterHint(1, 0), 'send');
+  // two words: « next » until the first chip, then « send » once the last word is being typed
+  assert.equal(enterHint(2, 0), 'next');
+  assert.equal(enterHint(2, 1), 'send');
+  assert.equal(enterHint(3, 1), 'next');
+  assert.equal(enterHint(3, 2), 'send');
 });
