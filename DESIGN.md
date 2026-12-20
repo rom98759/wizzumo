@@ -142,6 +142,41 @@ Source : `design/04-assemblage.html`. Les autres thèmes redéfinissent les mêm
   « + Diapo » ajoute une question quiz, le type se change ensuite.
 - Interface : clair/sombre suit le système + bouton soleil/lune mémorisé ; le thème du quiz seulement en jeu.
 
+- Refonte des thèmes (2026-12-13, /directions, retour Romain : les 14 thèmes sont « vraiment pas élégants ni beaux »). Diagnostic :
+  tuiles plates aux couleurs primaires façon Kahoot, police de titre « déguisée » plaquée sur Lexend, décor qui n'y change rien.
+  Ambiance (`design/13-themes-ambiance.html`) : gardés **1 Brasserie** (Fraunces, crème / sapin / bordeaux, tuiles aux couleurs sourdes),
+  **3 Risographie** (« beaucoup mieux » ; Anybody large, rose fluo / bleu / jaune, encres décalées), **4 Stade de nuit** (Big Shoulders
+  Display, bleu nuit / ambre, bloc de forme coloré à gauche de la tuile), **5 Céramique** (Baloo 2, sable / sauge / pêche / lilas, tuiles en galets).
+  Refusés : 2 Affiche (noir + un rouge, réponses sans couleur), 6 Typo brute (vert acide, sans tuiles).
+  Portée (Romain : « aide-moi ») → choix de Claude : **base commune refaite** (police du thème aussi dans les tuiles, tuile = vrai
+  objet : profondeur, rayon, traitement propre au thème), puis chaque thème existant repassé dedans ; les doublons fusionnés plutôt que gardés.
+  Fusion validée (2026-12-13, « parfait ; les noms pas ouf mais ok ») : Stade de nuit remplace Plateau, Brasserie remplace Kermesse,
+  Risographie remplace Stickers, Céramique devient le thème par défaut (à la place de Papier & encre) ; École, Entreprise, fêtes, Boîte,
+  Arcade restent, refaits sur la base ; vieux quiz redirigés (`LEGACY`). Noms à revoir à la fin.
+  **Base en kit** (choisi) : un thème = palette + police + un traitement de tuile pris dans une petite liste commune ; ajouter un thème
+  (envie de Romain : thèmes par époque / style) doit tenir en quelques lignes. Personnalisation par quiz : plus tard, sur ce kit.
+  Tuiles (`design/14-themes-tuiles.html`) : **les 6 traitements gardés** — A Plein, B Galet, C Bloc, D Encre décalée, E Cadre,
+  F Étiquette. Correction (`design/15-themes-correction.html`) : R1 Projecteur, R2 Tampon, R3 Seule en scène refusés — « comme l'actuel,
+  déjà bien, on laisse » : la règle actuelle reste (bonne mise en avant, mauvaises grisées mais lisibles). Mise en page : déjà tranchée (Scène centrale).
+  Assemblage 1 (`design/16-themes-assemblage.html`, 14 thèmes sur le kit) : **Brasserie = thème par défaut** (pas Céramique) ;
+  noms des Classiques à revoir ; Fêtes / Soirée pas convaincants (diagnostic Claude : sans leur décor elles perdent la fête, capitales trop
+  petites) → 2 variantes chacune, avec les vrais décors ; demande : **clair ET sombre pour chaque thème** ; tout montrer en aperçu (`design/17-themes-apercu.html`).
+  Aperçu (`design/17-themes-apercu.html`, 2026-12-20) — choix de Romain :
+  - Noms : Brasserie → **Classique** (défaut), Céramique → **Pastel**, Entreprise → **Sobre**. Les autres gardent leur nom.
+  - **Noël** : clair = la V1 sombre (fond rouge, étiquettes, DM Serif Display) ; sombre = la V2 sombre (sapin, paquets à ruban, Abril Fatface).
+    Un thème peut donc changer de traitement et de police entre clair et sombre.
+  - **Anniversaire** : V1 (ballons, Fredoka) et V2 (confettis imprimés, Bagel Fat One) gardées toutes les deux, clair + sombre → deux thèmes.
+  - **Nouvel An** : V2 (cartons Art déco, Limelight) en clair et sombre. **Halloween** : V2 (slime qui coule, Jolly Lodger) en clair et sombre.
+  - **Boîte de nuit** → renommée **Disco** ; aucun des deux designs ne convient → à refaire.
+  - **Arcade** : V1 (blocs, Pixelify Sans) et V2 (cadres pixel, Silkscreen) → deux thèmes, **Arcade** et **Pixel** ; fond de l'Arcade claire
+    (vert Game Boy quadrillé) « bizarre » → à changer.
+  - Stade de nuit, Risographie, Copie, Tableau, Trousse : validés tels quels (clair + sombre).
+  Disco / Arcade (`design/18-themes-disco-arcade.html`, 2026-12-20) : **Disco = D3 Piste lumineuse** (damier de piste de danse en fond,
+  tuiles pleines vives, Bowlby One ; refusés D1 Années 70, D2 Boule à facettes) ; **Arcade claire = A2 Borne crème** (crème + 3 bandes
+  rose / bleu / jaune en haut ; refusé A1 gris clair). Anniversaire en deux thèmes : **Anniversaire** (V1 ballons) et **Surprise** (V2 confettis).
+  Liste finale (16) : Classique (défaut), Pastel, Stade de nuit, Risographie, Sobre · Copie corrigée, Tableau, Trousse · Noël, Anniversaire,
+  Surprise, Nouvel An, Halloween · Disco, Arcade, Pixel.
+
 ## Refusé (ne pas reproposer)
 - Mini classement à côté de la question / de la correction (2026-11-28) : « écran séparé ».
 - Arcade néon / pixel : déjà pris par le projet borne-arcade.

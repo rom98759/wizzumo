@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Wizzumo · thèmes · 2 tuiles</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Anybody:wdth,wght@125,800&family=Big+Shoulders+Display:wght@700;900&family=Baloo+2:wght@700;800&family=Lexend:wght@400;600&family=Josefin+Sans:wght@600;700&family=Limelight&display=swap">
+<style>
+  :root { --page: oklch(0.97 0.004 80); --ink: oklch(0.22 0.01 60); --ink-2: oklch(0.45 0.01 60); }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--page); color: var(--ink); font: 16px/1.5 "Lexend", system-ui, sans-serif; padding: 48px 64px 64px; width: 1400px; }
+  header { margin-bottom: 32px; max-width: 75ch; }
+  header h1 { font-size: 1.95rem; line-height: 1.15; letter-spacing: -0.02em; }
+  header p { color: var(--ink-2); margin-top: 8px; }
+  .row { display: grid; grid-template-columns: 220px 1fr 300px; gap: 24px; align-items: center; padding: 24px 0; border-top: 1px solid oklch(0.88 0.008 80); }
+  .row h2 { font-size: 1.25rem; line-height: 1.2; }
+  .row p { font-size: 0.85rem; color: var(--ink-2); margin-top: 4px; }
+  .warn { color: oklch(0.5 0.15 40) !important; }
+  .stage { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 20px; border-radius: 8px; background: var(--bg); color: var(--fg); }
+  .stage .lab, .alt .lab { grid-column: span 1; font: 600 11px/1 "Lexend"; text-transform: uppercase; letter-spacing: .06em; color: var(--fg); opacity: .65; margin-bottom: -4px; }
+  .alt { display: grid; gap: 12px; padding: 20px; border-radius: 8px; background: var(--bg); color: var(--fg); }
+
+  /* tile skeleton shared by every treatment */
+  .tile { --c: var(--a1); --on: var(--on1); position: relative; height: 64px; display: flex; align-items: center; gap: 12px; padding: 0 16px;
+          font-family: var(--font); font-weight: var(--w, 700); font-size: 18px; background: var(--c); color: var(--on); }
+  .tile.n2 { --c: var(--a2); --on: var(--on2); }
+  .tile.n3 { --c: var(--a3); --on: var(--on3); }
+  .tile.n4 { --c: var(--a4); --on: var(--on4); }
+  .shape { width: 18px; height: 18px; flex: none; background: currentColor; }
+  .tri { clip-path: polygon(50% 5%, 100% 95%, 0 95%); } .dia { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); } .cir { border-radius: 50%; }
+  .tile .n { margin-left: auto; font-variant-numeric: tabular-nums; }
+  .tile.ok::after { content: "✓"; position: absolute; right: -10px; top: -10px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+                    font: 800 16px/1 "Lexend"; background: var(--good); color: var(--bg); box-shadow: 0 0 0 3px var(--bg); }
+  /* wrong = loses its fill, keeps its colour as a frame (rule validated 2026-11-28) */
+  .tile.ko { background: var(--muted); color: var(--fg); box-shadow: inset 0 0 0 3px var(--c); }
+
+  /* palettes */
+  .p-cer { --bg: oklch(0.93 0.025 70); --fg: oklch(0.34 0.035 50); --muted: oklch(0.89 0.02 70); --good: oklch(0.55 0.12 150); --font: "Baloo 2"; --w: 800;
+           --a1: oklch(0.8 0.085 45); --a2: oklch(0.78 0.065 150); --a3: oklch(0.85 0.09 90); --a4: oklch(0.78 0.06 295);
+           --on1: oklch(0.3 0.04 50); --on2: var(--on1); --on3: var(--on1); --on4: var(--on1); }
+  .p-bra { --bg: oklch(0.955 0.022 85); --fg: oklch(0.3 0.06 160); --muted: oklch(0.91 0.02 85); --good: oklch(0.5 0.12 150); --font: "Fraunces"; --w: 600;
+           --a1: oklch(0.46 0.15 22); --a2: oklch(0.36 0.07 160); --a3: oklch(0.72 0.13 80); --a4: oklch(0.36 0.08 250);
+           --on1: oklch(0.97 0.02 85); --on2: var(--on1); --on3: oklch(0.28 0.05 60); --on4: var(--on1); }
+  .p-sta { --bg: oklch(0.2 0.035 262); --fg: oklch(0.96 0.01 250); --muted: oklch(0.25 0.03 262); --good: oklch(0.8 0.15 150); --font: "Big Shoulders Display"; --w: 700;
+           --a1: oklch(0.83 0.16 78); --a2: oklch(0.78 0.12 210); --a3: oklch(0.72 0.17 30); --a4: oklch(0.8 0.15 150);
+           --on1: oklch(0.2 0.035 262); --on2: var(--on1); --on3: var(--on1); --on4: var(--on1); --tile-bg: oklch(0.27 0.04 262); }
+  .p-riso { --bg: oklch(0.95 0.025 95); --fg: oklch(0.42 0.17 262); --muted: oklch(0.91 0.03 95); --good: oklch(0.55 0.15 160); --font: "Anybody"; --w: 800;
+           --a1: oklch(0.72 0.21 0); --a2: oklch(0.88 0.17 100); --a3: oklch(0.6 0.15 262); --a4: oklch(0.8 0.12 175);
+           --on1: oklch(0.3 0.15 262); --on2: var(--on1); --on3: oklch(0.97 0.02 95); --on4: var(--on1); --mis: oklch(0.88 0.17 100); }
+  .p-nuit { --bg: oklch(0.22 0.04 265); --fg: oklch(0.93 0.03 85); --muted: oklch(0.27 0.04 265); --good: oklch(0.8 0.14 150); --font: "Josefin Sans"; --w: 700;
+           --a1: oklch(0.8 0.12 85); --a2: oklch(0.72 0.08 200); --a3: oklch(0.7 0.12 20); --a4: oklch(0.78 0.08 320);
+           --on1: oklch(0.22 0.04 265); --on2: var(--on1); --on3: var(--on1); --on4: var(--on1); }
+  .p-epo { --bg: oklch(0.92 0.035 85); --fg: oklch(0.3 0.05 40); --muted: oklch(0.88 0.03 85); --good: oklch(0.5 0.11 150); --font: "Limelight"; --w: 400;
+           --a1: oklch(0.5 0.13 30); --a2: oklch(0.45 0.07 180); --a3: oklch(0.7 0.11 75); --a4: oklch(0.42 0.08 300);
+           --on1: oklch(0.96 0.03 85); --on2: var(--on1); --on3: oklch(0.28 0.05 40); --on4: var(--on1); }
+
+  /* A · plein : flat fill, tiny radius, a slightly darker lip */
+  .t-plein .tile { border-radius: 6px; box-shadow: inset 0 -3px 0 oklch(0 0 0 / .14); }
+  .t-plein .tile.ko { box-shadow: inset 0 0 0 3px var(--c); }
+  /* B · galet : pill + pressed lip */
+  .t-galet .tile { border-radius: 999px; padding: 0 22px; box-shadow: inset 0 -6px 0 oklch(0 0 0 / .1), 0 2px 0 oklch(0.3 0.03 50 / .12); }
+  .t-galet .tile.ko { box-shadow: inset 0 0 0 3px var(--c); }
+  /* C · bloc : neutral tile, colour lives in a square block holding the shape */
+  .t-bloc .tile { background: var(--tile-bg, var(--muted)); color: var(--fg); padding: 0 16px 0 0; border-radius: 4px; overflow: hidden; text-transform: uppercase; font-size: 21px; }
+  .t-bloc .tile .blk { width: 56px; align-self: stretch; display: grid; place-items: center; background: var(--c); color: var(--on); }
+  .t-bloc .tile.ok { outline: 3px solid var(--good); outline-offset: 3px; overflow: visible; }
+  .t-bloc .tile.ok .blk { border-radius: 4px 0 0 4px; }
+  .t-bloc .tile.ko { box-shadow: none; opacity: 1; }
+  .t-bloc .tile.ko .blk { background: transparent; color: var(--c); box-shadow: inset 0 0 0 3px var(--c); }
+  /* D · encre décalée : fill + second ink printed off-register */
+  .t-encre .tile { border-radius: 2px; box-shadow: 5px 4px 0 var(--mis, var(--a2)); font-size: 15px; font-stretch: 125%; }
+  .t-encre .tile.n2 { box-shadow: -4px 5px 0 oklch(0.55 0.17 262 / .7); }
+  .t-encre .tile.ko { box-shadow: inset 0 0 0 3px var(--c), 4px 3px 0 oklch(0.67 0.24 0 / .25); }
+  /* E · cadre : outline only, filled shape; for sober / chic themes */
+  .t-cadre .tile { background: transparent; color: var(--fg); box-shadow: inset 0 0 0 2px var(--c); border-radius: 8px; }
+  .t-cadre .tile .shape { color: var(--c); width: 22px; height: 22px; }
+  .t-cadre .tile.ok { background: var(--c); color: var(--on); }
+  .t-cadre .tile.ok .shape { color: var(--on); }
+  .t-cadre .tile.ko { opacity: .45; box-shadow: inset 0 0 0 2px var(--c); background: transparent; }
+  /* F · étiquette : old-fashioned label, double inner rule, clipped corners */
+  .t-etiq .tile { clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
+                  box-shadow: inset 0 0 0 4px var(--c), inset 0 0 0 5px var(--on), inset 0 0 0 7px var(--c); letter-spacing: .02em; }
+  .t-etiq .tile.ok { clip-path: none; outline: 3px solid var(--good); outline-offset: 3px; border-radius: 0; }
+  .t-etiq .tile.ko { box-shadow: inset 0 0 0 4px var(--c), inset 0 0 0 5px var(--fg), inset 0 0 0 7px var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Étape 2 · la tuile, cœur du kit</h1>
+  <p>Chaque thème choisit un de ces traitements, puis y met sa palette et sa police. Chaque ligne montre la tuile pendant la question, en bonne réponse et en mauvaise réponse, puis dans un autre thème pour vérifier qu'elle se marie ailleurs. Garde ceux qui te plaisent : 3 ou 4 suffisent.</p>
+</header>
+
+<!-- A -->
+<div class="row t-plein">
+  <div><h2>A · Plein</h2><p>Aplat, coin à peine arrondi, petite lèvre sombre. Sobre et lisible. Base de Brasserie.</p></div>
+  <div class="stage p-bra">
+    <span class="lab">Question</span><span class="lab">Bonne</span><span class="lab">Mauvaise</span>
+    <div class="tile"><i class="shape tri"></i>L'étudiant en partiel</div>
+    <div class="tile n4 ok"><i class="shape"></i>Le koala<span class="n">5</span></div>
+    <div class="tile n3 ko"><i class="shape cir"></i>Le dauphin<span class="n">2</span></div>
+  </div>
+  <div class="alt p-nuit"><span class="lab">Dans un autre thème</span><div class="tile n2"><i class="shape dia"></i>Le chat de ta tante</div></div>
+</div>
+
+<!-- B -->
+<div class="row t-galet">
+  <div><h2>B · Galet</h2><p>Pilule bombée qui s'écrase au toucher, couleurs douces. Base de Céramique.</p></div>
+  <div class="stage p-cer">
+    <span class="lab">Question</span><span class="lab">Bonne</span><span class="lab">Mauvaise</span>
+    <div class="tile"><i class="shape tri"></i>L'étudiant en partiel</div>
+    <div class="tile n4 ok"><i class="shape"></i>Le koala<span class="n">5</span></div>
+    <div class="tile n3 ko"><i class="shape cir"></i>Le dauphin<span class="n">2</span></div>
+  </div>
+  <div class="alt p-sta"><span class="lab">Dans un autre thème</span><div class="tile n2" style="font-size:21px"><i class="shape dia"></i>Le chat de ta tante</div></div>
+</div>
+
+<!-- C -->
+<div class="row t-bloc">
+  <div><h2>C · Bloc</h2><p>Tuile neutre, la couleur tient dans un bloc carré qui porte la forme. Très lisible de loin. Base de Stade de nuit.</p></div>
+  <div class="stage p-sta">
+    <span class="lab">Question</span><span class="lab">Bonne</span><span class="lab">Mauvaise</span>
+    <div class="tile"><span class="blk"><i class="shape tri"></i></span>L'étudiant en partiel</div>
+    <div class="tile n4 ok"><span class="blk"><i class="shape"></i></span>Le koala<span class="n">5</span></div>
+    <div class="tile n3 ko"><span class="blk"><i class="shape cir"></i></span>Le dauphin<span class="n">2</span></div>
+  </div>
+  <div class="alt p-cer"><span class="lab">Dans un autre thème</span><div class="tile n2" style="--tile-bg: oklch(0.97 0.015 70)"><span class="blk"><i class="shape dia"></i></span>Le chat de ta tante</div></div>
+</div>
+
+<!-- D -->
+<div class="row t-encre">
+  <div><h2>D · Encre décalée</h2><p>Aplat avec une deuxième encre imprimée à côté, comme une impression ratée. Base de Risographie.</p><p class="warn">⚠ ombre colorée volontaire (pas un halo).</p></div>
+  <div class="stage p-riso">
+    <span class="lab">Question</span><span class="lab">Bonne</span><span class="lab">Mauvaise</span>
+    <div class="tile"><i class="shape tri"></i>L'étudiant en partiel</div>
+    <div class="tile n4 ok"><i class="shape"></i>Le koala<span class="n">5</span></div>
+    <div class="tile n3 ko"><i class="shape cir"></i>Le dauphin<span class="n">2</span></div>
+  </div>
+  <div class="alt p-bra"><span class="lab">Dans un autre thème</span><div class="tile n2" style="--mis: oklch(0.72 0.13 80); box-shadow: 5px 4px 0 var(--mis)"><i class="shape dia"></i>Le chat de ta tante</div></div>
+</div>
+
+<!-- E -->
+<div class="row t-cadre">
+  <div><h2>E · Cadre</h2><p>Seulement un contour et une forme pleine ; la tuile se remplit quand c'est la bonne. Pour les thèmes chics ou sobres (Nouvel An, Entreprise).</p></div>
+  <div class="stage p-nuit">
+    <span class="lab">Question</span><span class="lab">Bonne</span><span class="lab">Mauvaise</span>
+    <div class="tile"><i class="shape tri"></i>L'étudiant en partiel</div>
+    <div class="tile n4 ok"><i class="shape"></i>Le koala<span class="n">5</span></div>
+    <div class="tile n3 ko"><i class="shape cir"></i>Le dauphin<span class="n">2</span></div>
+  </div>
+  <div class="alt p-cer"><span class="lab">Dans un autre thème</span><div class="tile n2"><i class="shape dia"></i>Le chat de ta tante</div></div>
+</div>
+
+<!-- F -->
+<div class="row t-etiq">
+  <div><h2>F · Étiquette</h2><p>Coins coupés, double filet intérieur, comme une étiquette de bocal ou une affiche ancienne. Pour les thèmes d'époque (Belle Époque, années 30…).</p></div>
+  <div class="stage p-epo">
+    <span class="lab">Question</span><span class="lab">Bonne</span><span class="lab">Mauvaise</span>
+    <div class="tile"><i class="shape tri"></i>L'étudiant en partiel</div>
+    <div class="tile n4 ok"><i class="shape"></i>Le koala<span class="n">5</span></div>
+    <div class="tile n3 ko"><i class="shape cir"></i>Le dauphin<span class="n">2</span></div>
+  </div>
+  <div class="alt p-bra"><span class="lab">Dans un autre thème</span><div class="tile n2"><i class="shape dia"></i>Le chat de ta tante</div></div>
+</div>
+
+</body>
+</html>

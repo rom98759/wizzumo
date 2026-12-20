@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Wizzumo · thèmes · Disco, Arcade, Noël</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Big+Shoulders+Display:wght@700;900&family=Anybody:wdth,wght@125,800;125,900&family=Caveat:wght@700&family=Gochi+Hand&family=Permanent+Marker&family=Manrope:wght@600;800&family=DM+Serif+Display&family=Abril+Fatface&family=Fredoka:wght@600;700&family=Bagel+Fat+One&family=Josefin+Sans:wght@600;700&family=Limelight&family=Grenze+Gotisch:wght@600;800&family=Jolly+Lodger&family=Unbounded:wght@500;800&family=Syne:wght@700;800&family=Pixelify+Sans:wght@500;700&family=Silkscreen:wght@400;700&family=Righteous&family=Lilita+One&family=Bowlby+One&family=Lexend:wght@400;600&display=swap">
+<style>
+  :root { --page: oklch(0.97 0.004 80); --ink: oklch(0.22 0.01 60); --ink-2: oklch(0.45 0.01 60); --line: oklch(0.88 0.008 80); }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--page); color: var(--ink); font: 16px/1.5 "Lexend", system-ui, sans-serif; padding: 48px 64px 64px; width: 1600px; }
+  header { margin-bottom: 24px; max-width: 80ch; }
+  header h1 { font-size: 1.95rem; line-height: 1.15; letter-spacing: -0.02em; }
+  header p { color: var(--ink-2); margin-top: 8px; }
+  h3.group { font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-2); margin: 48px 0 0; }
+  .theme { display: grid; grid-template-columns: 200px 1fr; gap: 24px; padding: 24px 0; border-top: 1px solid var(--line); }
+  .theme h2 { font-size: 1.25rem; line-height: 1.2; }
+  .theme .now { font-size: .8rem; color: var(--ink-2); }
+  .names { margin-top: 12px; display: grid; gap: 4px; font-size: .85rem; }
+  .names b { font-weight: 600; }
+  .names span { color: var(--ink-2); }
+  .minis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .mini .lab { font-size: .75rem; font-weight: 600; color: var(--ink-2); margin-bottom: 6px; }
+  .mini .lab em { font-style: normal; color: oklch(0.5 0.15 40); }
+
+  /* TV drawn at 640x360, zoomed to fit */
+  .tv { zoom: .46; width: 640px; height: 360px; border-radius: 12px; padding: 28px 36px; display: flex; flex-direction: column; gap: 16px;
+        background-color: var(--bg); color: var(--fg); font-family: var(--font); position: relative; overflow: hidden;
+        background-image: var(--decor, none); background-size: var(--decor-size, auto); background-position: var(--decor-pos, 0 0); background-repeat: var(--decor-rep, no-repeat);
+        box-shadow: 0 1px 2px oklch(0 0 0 / .08), 0 8px 32px oklch(0 0 0 / .1); }
+  .tv > * { position: relative; }
+  .top { display: flex; justify-content: space-between; font-size: 15px; font-weight: var(--w); opacity: .8; letter-spacing: var(--ls, 0); }
+  .q { font-weight: var(--qw); font-size: var(--qs, 31px); line-height: var(--qlh, 1.08); letter-spacing: var(--qls, -0.01em); text-transform: var(--qcase, none); text-wrap: balance; }
+  .ans { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; flex: 1; align-content: center; }
+  .tile { --c: var(--a1); --on: var(--on1); height: 78px; display: flex; align-items: center; gap: 14px; padding: 0 18px; position: relative;
+          font-weight: var(--w); font-size: var(--ts, 21px); letter-spacing: var(--ls, 0); text-transform: var(--tcase, none); line-height: 1.05;
+          background: var(--c); color: var(--on); }
+  .n2 { --c: var(--a2); --on: var(--on2); } .n3 { --c: var(--a3); --on: var(--on3); } .n4 { --c: var(--a4); --on: var(--on4); }
+  .shape { width: 22px; height: 22px; flex: none; background: currentColor; }
+  .tri { clip-path: polygon(50% 5%, 100% 95%, 0 95%); } .dia { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); } .cir { border-radius: 50%; }
+  .bar { height: 10px; border-radius: var(--bar-r, 5px); background: var(--track); }
+  .bar::after { content: ""; display: block; height: 100%; width: 70%; border-radius: inherit; background: var(--acc); }
+
+  .k-plein .tile { border-radius: var(--r, 6px); box-shadow: inset 0 -4px 0 oklch(0 0 0 / .15); }
+  .k-ruban .tile { border-radius: var(--r, 6px); box-shadow: inset 0 -4px 0 oklch(0 0 0 / .15);
+                   background-image: linear-gradient(90deg, transparent 80%, var(--ribbon) 80% 86%, transparent 86%); padding-right: 24%; }
+  .k-goutte .tile { border-radius: 8px 8px 28px 28px; box-shadow: inset 0 -9px 0 oklch(0 0 0 / .28); }
+  .k-galet .tile { border-radius: 999px; padding: 0 26px; box-shadow: inset 0 -7px 0 oklch(0 0 0 / .1), 0 3px 0 oklch(0 0 0 / .08); }
+  .k-bloc .tile { background: var(--tile-bg); color: var(--fg); padding: 0 18px 0 0; border-radius: var(--r, 4px); }
+  .k-bloc .tile .blk { width: 64px; align-self: stretch; display: grid; place-items: center; background: var(--c); color: var(--on); border-radius: var(--r, 4px) 0 0 var(--r, 4px); }
+  .k-encre .tile { border-radius: var(--r, 2px); box-shadow: 6px 5px 0 var(--mis1); }
+  .k-encre .tile.n2 { box-shadow: -5px 6px 0 var(--mis2); } .k-encre .tile.n3 { box-shadow: 5px -5px 0 var(--mis3, var(--mis1)); } .k-encre .tile.n4 { box-shadow: -6px -4px 0 var(--mis2); }
+  .k-cadre .tile, .k-pixel .tile { background: transparent; color: var(--fg); box-shadow: inset 0 0 0 var(--bw, 3px) var(--c); border-radius: var(--r, 8px); }
+  .k-cadre .tile .shape, .k-pixel .tile .shape { color: var(--c); width: 24px; height: 24px; }
+  .k-pixel .tile { border-radius: 0; --p: 6px; clip-path: polygon(var(--p) 0, calc(100% - var(--p)) 0, calc(100% - var(--p)) var(--p), 100% var(--p), 100% calc(100% - var(--p)), calc(100% - var(--p)) calc(100% - var(--p)), calc(100% - var(--p)) 100%, var(--p) 100%, var(--p) calc(100% - var(--p)), 0 calc(100% - var(--p)), 0 var(--p), var(--p) var(--p)); box-shadow: inset 0 0 0 4px var(--c); }
+  .k-etiq .tile { clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px), 0 12px);
+                  box-shadow: inset 0 0 0 5px var(--c), inset 0 0 0 6.5px var(--on), inset 0 0 0 9px var(--c); }
+
+  .seyes { background-image: linear-gradient(var(--rule) 1px, transparent 1px), linear-gradient(90deg, var(--margin) 1px, transparent 1px);
+           background-size: 100% 18px, 100% 100%; background-position: 0 0, 56px 0; background-repeat: repeat, no-repeat; }
+  .frame { box-shadow: inset 0 0 0 14px var(--wood), inset 0 0 0 16px var(--wood-2), 0 8px 32px oklch(0 0 0 / .1); padding: 40px 48px; }
+  .stripes { background-image: repeating-linear-gradient(90deg, transparent 0 62px, var(--stripe) 62px 64px); }
+  .beams { background-image: conic-gradient(from 160deg at 20% -10%, transparent 0 10deg, var(--beam) 10deg 22deg, transparent 22deg 60deg),
+                             conic-gradient(from 170deg at 80% -10%, transparent 0 8deg, var(--beam2) 8deg 20deg, transparent 20deg 60deg); }
+  .grid8 { background-image: linear-gradient(var(--gl) 1px, transparent 1px), linear-gradient(90deg, var(--gl) 1px, transparent 1px); background-size: 32px 32px; }
+  .k-facette .tile { border-radius: var(--r, 8px); box-shadow: inset 0 -4px 0 oklch(0 0 0 / .15);
+                     background-image: repeating-conic-gradient(oklch(1 0 0 / .14) 0 25%, transparent 0 50%); background-size: 14px 14px; }
+  .sunset { background-image: repeating-linear-gradient(0deg, var(--s3) 0 10px, transparent 10px 14px, var(--s2) 14px 24px, transparent 24px 28px, var(--s1) 28px 38px, transparent 38px);
+            background-size: 100% 38px; background-position: bottom; background-repeat: repeat-x; }
+  .floor { background-image: repeating-conic-gradient(var(--f1) 0 25%, var(--f2) 0 50%), repeating-conic-gradient(var(--f3) 0 25%, var(--f4) 0 50%);
+           background-size: 96px 96px, 192px 192px; background-repeat: repeat; }
+  .sidestripes { background-image: linear-gradient(var(--st1) 0 10px, transparent 10px 14px, var(--st2) 14px 24px, transparent 24px 28px, var(--st3) 28px 38px, transparent 38px);
+                 background-repeat: no-repeat; padding-top: 52px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Disco à refaire, fond de l'Arcade claire, Noël composé</h1>
+  <p>Disco : trois pistes, de la plus sûre à la plus osée (★ = ma recommandation). Arcade : deux fonds pour la version claire. Noël : ta combinaison, pour vérifier que clair et sombre vont ensemble.</p>
+</header>
+<div id="root"></div>
+<script>
+const D = '../web/src/ui/themes/decor/';
+const decor = {
+  noel: { decor: `url(${D}e-tree.svg), url(${D}e-snowman.svg), url(${D}noel-lights.svg), url(${D}noel-snow.svg)`, 'decor-size': '24px auto, 24px auto, 120px auto, 100px auto',
+          'decor-pos': 'left 4px bottom 10px, right 4px bottom 10px, 0 0, 0 0', 'decor-rep': 'no-repeat, no-repeat, repeat-x, repeat' },
+  anniv: { decor: `url(${D}e-cake.svg), url(${D}e-gift.svg), url(${D}anniversaire-bunting.svg), url(${D}anniversaire-confetti.svg)`, 'decor-size': '24px auto, 24px auto, 110px auto, 130px auto',
+          'decor-pos': 'left 4px bottom 10px, right 4px bottom 10px, 0 0, 0 0', 'decor-rep': 'no-repeat, no-repeat, repeat-x, repeat' },
+  nouvelan: { decor: `url(${D}nouvelan-burst-a.svg), url(${D}nouvelan-burst-b.svg), url(${D}nouvelan-glitter.svg)`, 'decor-size': '60px auto, 60px auto, 120px auto',
+          'decor-pos': 'left -16px top -16px, right -16px top -16px, 0 0', 'decor-rep': 'no-repeat, no-repeat, repeat' },
+  halloween: { decor: `url(${D}halloween-moon.svg), url(${D}halloween-bats.svg), url(${D}halloween-web-left.svg), url(${D}halloween-web-right.svg)`, 'decor-size': '70px auto, 130px auto, 70px auto, 70px auto',
+          'decor-pos': 'right 30px top 20px, center top 4px, left 0 top 0, right 0 top 0', 'decor-rep': 'no-repeat' },
+};
+// A theme = kit + font + clair/sombre palettes (+ optional surface and decor). on2..on4 default to on.
+const G = [
+ ['Disco · à refaire (Boîte de nuit renommée)', [
+  { name: 'D1 · Années 70', now: 'socle classique · galets, Righteous, soleil couchant orange / moutarde / brun', names: [],
+    v: [{ kit: 'galet', font: '"Righteous"', w: 400, qw: 400, qs: '33px', ts: '22px', surf: 'sunset',
+      L: { bg: 'oklch(0.95 0.03 75)', fg: 'oklch(0.3 0.07 45)', acc: 'oklch(0.62 0.17 45)', track: 'oklch(0.89 0.04 75)', s1: 'oklch(0.8 0.14 85)', s2: 'oklch(0.7 0.16 50)', s3: 'oklch(0.55 0.15 35)', a1: 'oklch(0.7 0.16 50)', a2: 'oklch(0.8 0.14 85)', a3: 'oklch(0.52 0.15 35)', a4: 'oklch(0.55 0.08 195)', on: 'oklch(0.25 0.06 45)', on3: 'oklch(0.97 0.02 75)', on4: 'oklch(0.97 0.02 75)' },
+      S: { bg: 'oklch(0.23 0.045 45)', fg: 'oklch(0.95 0.03 75)', acc: 'oklch(0.8 0.14 85)', track: 'oklch(0.3 0.045 45)', s1: 'oklch(0.8 0.14 85)', s2: 'oklch(0.7 0.16 50)', s3: 'oklch(0.55 0.15 35)', a1: 'oklch(0.72 0.16 50)', a2: 'oklch(0.82 0.14 85)', a3: 'oklch(0.62 0.15 35)', a4: 'oklch(0.66 0.08 195)', on: 'oklch(0.22 0.05 45)' } }] },
+  { name: 'D2 · Boule à facettes', now: 'socle naturel · tuiles pleines à facettes, Lilita One, argent / rose / bleu', names: [],
+    v: [{ kit: 'facette', font: '"Lilita One"', w: 400, qw: 400, qs: '34px', ts: '23px',
+      L: { bg: 'oklch(0.95 0.012 280)', fg: 'oklch(0.24 0.06 285)', acc: 'oklch(0.6 0.22 345)', track: 'oklch(0.89 0.015 280)', a1: 'oklch(0.66 0.2 345)', a2: 'oklch(0.66 0.12 220)', a3: 'oklch(0.8 0.02 280)', a4: 'oklch(0.5 0.17 295)', on: 'oklch(0.99 0.005 280)', on3: 'oklch(0.24 0.06 285)' },
+      S: { bg: 'oklch(0.18 0.05 280)', fg: 'oklch(0.96 0.01 280)', acc: 'oklch(0.75 0.19 345)', track: 'oklch(0.25 0.05 280)', a1: 'oklch(0.7 0.2 345)', a2: 'oklch(0.76 0.12 215)', a3: 'oklch(0.86 0.015 280)', a4: 'oklch(0.6 0.17 295)', on: 'oklch(0.16 0.04 280)', on4: 'oklch(0.98 0.005 280)' } }] },
+  { name: 'D3 · Piste lumineuse ★', now: 'exploration · la piste de danse en damier allumée sous le jeu, Bowlby One', names: [],
+    v: [{ kit: 'plein', font: '"Bowlby One"', w: 400, qw: 400, qs: '30px', ts: '19px', r: '3px', surf: 'floor',
+      L: { bg: 'oklch(0.96 0.015 300)', fg: 'oklch(0.22 0.07 300)', acc: 'oklch(0.62 0.22 345)', track: 'oklch(0.88 0.03 300)', f1: 'oklch(0.86 0.09 345 / .45)', f2: 'oklch(0.88 0.08 205 / .45)', f3: 'oklch(0.93 0.1 100 / .5)', f4: 'oklch(0.85 0.08 295 / .45)', a1: 'oklch(0.64 0.22 345)', a2: 'oklch(0.62 0.13 215)', a3: 'oklch(0.86 0.16 100)', a4: 'oklch(0.5 0.19 295)', on: 'oklch(0.99 0.005 300)', on3: 'oklch(0.22 0.07 300)' },
+      S: { bg: 'oklch(0.15 0.035 300)', fg: 'oklch(0.97 0.01 300)', acc: 'oklch(0.76 0.2 345)', track: 'oklch(0.23 0.04 300)', f1: 'oklch(0.7 0.2 345 / .2)', f2: 'oklch(0.78 0.13 205 / .18)', f3: 'oklch(0.88 0.16 100 / .16)', f4: 'oklch(0.6 0.2 295 / .22)', a1: 'oklch(0.72 0.2 345)', a2: 'oklch(0.8 0.12 205)', a3: 'oklch(0.89 0.16 100)', a4: 'oklch(0.64 0.19 295)', on: 'oklch(0.15 0.035 300)', on4: 'oklch(0.98 0.005 300)' } }] },
+ ]],
+ ['Arcade · nouveau fond en clair (le sombre ne change pas)', [
+  { name: 'A1 · Salle éclairée', now: 'socle classique · gris clair légèrement bleuté, plus de quadrillage', names: [],
+    v: [{ kit: 'bloc', font: '"Pixelify Sans"', w: 500, qw: 700, qs: '31px', ts: '21px', r: '0', bar: '0',
+      L: { bg: 'oklch(0.95 0.008 280)', fg: 'oklch(0.22 0.05 280)', acc: 'oklch(0.58 0.24 340)', track: 'oklch(0.89 0.01 280)', 'tile-bg': 'oklch(0.995 0.003 280)', a1: 'oklch(0.6 0.24 340)', a2: 'oklch(0.58 0.13 230)', a3: 'oklch(0.78 0.16 85)', a4: 'oklch(0.56 0.15 150)', on: 'oklch(0.99 0.003 280)', on3: 'oklch(0.22 0.05 280)' },
+      S: { bg: 'oklch(0.14 0.02 280)', fg: 'oklch(0.92 0.17 145)', acc: 'oklch(0.7 0.26 340)', track: 'oklch(0.22 0.03 280)', 'tile-bg': 'oklch(0.2 0.03 280)', a1: 'oklch(0.7 0.26 340)', a2: 'oklch(0.85 0.14 205)', a3: 'oklch(0.9 0.19 105)', a4: 'oklch(0.75 0.18 145)', on: 'oklch(0.14 0.02 280)' } }] },
+  { name: 'A2 · Borne crème ★', now: 'socle naturel · crème de borne d\'arcade avec les bandes de couleur du côté de la borne', names: [],
+    v: [{ kit: 'bloc', font: '"Pixelify Sans"', w: 500, qw: 700, qs: '31px', ts: '21px', r: '0', bar: '0', surf: 'sidestripes',
+      L: { bg: 'oklch(0.94 0.03 85)', fg: 'oklch(0.25 0.05 280)', acc: 'oklch(0.58 0.24 340)', track: 'oklch(0.88 0.035 85)', 'tile-bg': 'oklch(0.985 0.012 85)', st1: 'oklch(0.6 0.24 340)', st2: 'oklch(0.62 0.13 220)', st3: 'oklch(0.82 0.16 85)', a1: 'oklch(0.6 0.24 340)', a2: 'oklch(0.58 0.13 230)', a3: 'oklch(0.78 0.16 85)', a4: 'oklch(0.56 0.15 150)', on: 'oklch(0.99 0.01 85)', on3: 'oklch(0.25 0.05 280)' },
+      S: { bg: 'oklch(0.14 0.02 280)', fg: 'oklch(0.92 0.17 145)', acc: 'oklch(0.7 0.26 340)', track: 'oklch(0.22 0.03 280)', 'tile-bg': 'oklch(0.2 0.03 280)', st1: 'oklch(0.7 0.26 340)', st2: 'oklch(0.85 0.14 205)', st3: 'oklch(0.9 0.19 105)', a1: 'oklch(0.7 0.26 340)', a2: 'oklch(0.85 0.14 205)', a3: 'oklch(0.9 0.19 105)', a4: 'oklch(0.75 0.18 145)', on: 'oklch(0.14 0.02 280)' } }] },
+ ]],
+ ['Pour vérifier · Noël tel que tu l\'as composé', [
+  { name: 'Noël', now: 'clair = étiquettes sur fond rouge · sombre = paquets à ruban sur sapin', names: [],
+    v: [{ kit: 'etiq', font: '"DM Serif Display"', w: 400, qw: 400, qs: '34px', qls: '0', deco: 'noel', modes: ['clair'],
+      L: { bg: 'oklch(0.29 0.08 22)', fg: 'oklch(0.96 0.02 85)', acc: 'oklch(0.8 0.12 85)', track: 'oklch(0.36 0.08 22)', a1: 'oklch(0.5 0.15 25)', a2: 'oklch(0.42 0.09 158)', a3: 'oklch(0.95 0.02 85)', a4: 'oklch(0.78 0.12 82)', on: 'oklch(0.96 0.02 85)', on3: 'oklch(0.29 0.08 22)', on4: 'oklch(0.29 0.08 22)' } },
+        { kit: 'ruban', font: '"Abril Fatface"', w: 400, qw: 400, qs: '33px', qls: '0', deco: 'noel', modes: ['sombre'],
+      S: { bg: 'oklch(0.27 0.06 158)', fg: 'oklch(0.96 0.02 85)', acc: 'oklch(0.8 0.13 85)', track: 'oklch(0.33 0.06 158)', ribbon: 'oklch(0.8 0.13 85)', a1: 'oklch(0.54 0.17 25)', a2: 'oklch(0.95 0.02 85)', a3: 'oklch(0.4 0.12 20)', a4: 'oklch(0.5 0.1 250)', on: 'oklch(0.97 0.02 85)', on2: 'oklch(0.27 0.06 158)' } }] },
+ ]],
+];
+const A = [['tri', "L'étudiant en partiel"], ['dia', 'Le chat de ta tante'], ['cir', 'Le dauphin'], ['', 'Le koala']];
+function tv(t, pal) {
+  const v = { ...pal, on1: pal.on, on2: pal.on2 ?? pal.on, on3: pal.on3 ?? pal.on, on4: pal.on4 ?? pal.on, ...(t.deco ? decor[t.deco] : {}) };
+  const opt = { qs: t.qs, qlh: t.qlh, ts: t.ts, qcase: t.qcase, tcase: t.tcase ?? t.qcase, ls: t.ls, qls: t.qls, r: t.r, bw: t.bw, 'bar-r': t.bar };
+  const style = Object.entries({ ...v, ...opt }).filter(([, x]) => x !== undefined).map(([k, x]) => `--${k}:${x}`).join(';') +
+    `;--font:${t.font};--w:${t.w};--qw:${t.qw}` + (t.stretch ? ';font-stretch:125%' : '');
+  const tiles = A.map(([s, txt], i) => { const sh = `<i class="shape ${s}"></i>`; return `<div class="tile n${i + 1}">${t.kit === 'bloc' ? `<span class="blk">${sh}</span>` : sh}${txt}</div>`; }).join('');
+  return `<div class="tv k-${t.kit} ${t.surf ?? ''}" style='${style}'><div class="top"><span>Question 2 / 10</span><span>7 / 12 ont répondu</span></div>
+    <div class="q">Quel animal dort jusqu'à 22 heures par jour ?</div><div class="ans">${tiles}</div><div class="bar"></div></div>`;
+}
+const root = document.getElementById('root');
+for (const [group, themes] of G) {
+  root.insertAdjacentHTML('beforeend', `<h3 class="group">${group}</h3>`);
+  for (const th of themes) {
+    const names = th.names.length ? `<div class="names">Nom proposé :${th.names.map(([n, why]) => `<div><b>${n}</b>${why ? ` <span>· ${why}</span>` : ''}</div>`).join('')}</div>` : '';
+    const minis = th.v.flatMap((t) => [['clair', t.L], ['sombre', t.S]].filter(([, p]) => p).map(([m, p]) =>
+      `<div class="mini"><div class="lab">${m}</div>${tv(t, p)}</div>`)).join('');
+    root.insertAdjacentHTML('beforeend', `<section class="theme"><div><h2>${th.name}</h2><p class="now">${th.now}</p>${names}</div><div class="minis">${minis}</div></section>`);
+  }
+}
+</script>
+</body>
+</html>

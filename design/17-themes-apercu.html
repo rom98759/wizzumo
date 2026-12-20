@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Wizzumo · thèmes · aperçu clair et sombre</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Big+Shoulders+Display:wght@700;900&family=Anybody:wdth,wght@125,800;125,900&family=Caveat:wght@700&family=Gochi+Hand&family=Permanent+Marker&family=Manrope:wght@600;800&family=DM+Serif+Display&family=Abril+Fatface&family=Fredoka:wght@600;700&family=Bagel+Fat+One&family=Josefin+Sans:wght@600;700&family=Limelight&family=Grenze+Gotisch:wght@600;800&family=Jolly+Lodger&family=Unbounded:wght@500;800&family=Syne:wght@700;800&family=Pixelify+Sans:wght@500;700&family=Silkscreen:wght@400;700&family=Lexend:wght@400;600&display=swap">
+<style>
+  :root { --page: oklch(0.97 0.004 80); --ink: oklch(0.22 0.01 60); --ink-2: oklch(0.45 0.01 60); --line: oklch(0.88 0.008 80); }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--page); color: var(--ink); font: 16px/1.5 "Lexend", system-ui, sans-serif; padding: 48px 64px 64px; width: 1600px; }
+  header { margin-bottom: 24px; max-width: 80ch; }
+  header h1 { font-size: 1.95rem; line-height: 1.15; letter-spacing: -0.02em; }
+  header p { color: var(--ink-2); margin-top: 8px; }
+  h3.group { font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-2); margin: 48px 0 0; }
+  .theme { display: grid; grid-template-columns: 200px 1fr; gap: 24px; padding: 24px 0; border-top: 1px solid var(--line); }
+  .theme h2 { font-size: 1.25rem; line-height: 1.2; }
+  .theme .now { font-size: .8rem; color: var(--ink-2); }
+  .names { margin-top: 12px; display: grid; gap: 4px; font-size: .85rem; }
+  .names b { font-weight: 600; }
+  .names span { color: var(--ink-2); }
+  .minis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .mini .lab { font-size: .75rem; font-weight: 600; color: var(--ink-2); margin-bottom: 6px; }
+  .mini .lab em { font-style: normal; color: oklch(0.5 0.15 40); }
+
+  /* TV drawn at 640x360, zoomed to fit */
+  .tv { zoom: .46; width: 640px; height: 360px; border-radius: 12px; padding: 28px 36px; display: flex; flex-direction: column; gap: 16px;
+        background-color: var(--bg); color: var(--fg); font-family: var(--font); position: relative; overflow: hidden;
+        background-image: var(--decor, none); background-size: var(--decor-size, auto); background-position: var(--decor-pos, 0 0); background-repeat: var(--decor-rep, no-repeat);
+        box-shadow: 0 1px 2px oklch(0 0 0 / .08), 0 8px 32px oklch(0 0 0 / .1); }
+  .tv > * { position: relative; }
+  .top { display: flex; justify-content: space-between; font-size: 15px; font-weight: var(--w); opacity: .8; letter-spacing: var(--ls, 0); }
+  .q { font-weight: var(--qw); font-size: var(--qs, 31px); line-height: var(--qlh, 1.08); letter-spacing: var(--qls, -0.01em); text-transform: var(--qcase, none); text-wrap: balance; }
+  .ans { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; flex: 1; align-content: center; }
+  .tile { --c: var(--a1); --on: var(--on1); height: 78px; display: flex; align-items: center; gap: 14px; padding: 0 18px; position: relative;
+          font-weight: var(--w); font-size: var(--ts, 21px); letter-spacing: var(--ls, 0); text-transform: var(--tcase, none); line-height: 1.05;
+          background: var(--c); color: var(--on); }
+  .n2 { --c: var(--a2); --on: var(--on2); } .n3 { --c: var(--a3); --on: var(--on3); } .n4 { --c: var(--a4); --on: var(--on4); }
+  .shape { width: 22px; height: 22px; flex: none; background: currentColor; }
+  .tri { clip-path: polygon(50% 5%, 100% 95%, 0 95%); } .dia { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); } .cir { border-radius: 50%; }
+  .bar { height: 10px; border-radius: var(--bar-r, 5px); background: var(--track); }
+  .bar::after { content: ""; display: block; height: 100%; width: 70%; border-radius: inherit; background: var(--acc); }
+
+  .k-plein .tile { border-radius: var(--r, 6px); box-shadow: inset 0 -4px 0 oklch(0 0 0 / .15); }
+  .k-ruban .tile { border-radius: var(--r, 6px); box-shadow: inset 0 -4px 0 oklch(0 0 0 / .15);
+                   background-image: linear-gradient(90deg, transparent 80%, var(--ribbon) 80% 86%, transparent 86%); padding-right: 24%; }
+  .k-goutte .tile { border-radius: 8px 8px 28px 28px; box-shadow: inset 0 -9px 0 oklch(0 0 0 / .28); }
+  .k-galet .tile { border-radius: 999px; padding: 0 26px; box-shadow: inset 0 -7px 0 oklch(0 0 0 / .1), 0 3px 0 oklch(0 0 0 / .08); }
+  .k-bloc .tile { background: var(--tile-bg); color: var(--fg); padding: 0 18px 0 0; border-radius: var(--r, 4px); }
+  .k-bloc .tile .blk { width: 64px; align-self: stretch; display: grid; place-items: center; background: var(--c); color: var(--on); border-radius: var(--r, 4px) 0 0 var(--r, 4px); }
+  .k-encre .tile { border-radius: var(--r, 2px); box-shadow: 6px 5px 0 var(--mis1); }
+  .k-encre .tile.n2 { box-shadow: -5px 6px 0 var(--mis2); } .k-encre .tile.n3 { box-shadow: 5px -5px 0 var(--mis3, var(--mis1)); } .k-encre .tile.n4 { box-shadow: -6px -4px 0 var(--mis2); }
+  .k-cadre .tile, .k-pixel .tile { background: transparent; color: var(--fg); box-shadow: inset 0 0 0 var(--bw, 3px) var(--c); border-radius: var(--r, 8px); }
+  .k-cadre .tile .shape, .k-pixel .tile .shape { color: var(--c); width: 24px; height: 24px; }
+  .k-pixel .tile { border-radius: 0; --p: 6px; clip-path: polygon(var(--p) 0, calc(100% - var(--p)) 0, calc(100% - var(--p)) var(--p), 100% var(--p), 100% calc(100% - var(--p)), calc(100% - var(--p)) calc(100% - var(--p)), calc(100% - var(--p)) 100%, var(--p) 100%, var(--p) calc(100% - var(--p)), 0 calc(100% - var(--p)), 0 var(--p), var(--p) var(--p)); box-shadow: inset 0 0 0 4px var(--c); }
+  .k-etiq .tile { clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px), 0 12px);
+                  box-shadow: inset 0 0 0 5px var(--c), inset 0 0 0 6.5px var(--on), inset 0 0 0 9px var(--c); }
+
+  .seyes { background-image: linear-gradient(var(--rule) 1px, transparent 1px), linear-gradient(90deg, var(--margin) 1px, transparent 1px);
+           background-size: 100% 18px, 100% 100%; background-position: 0 0, 56px 0; background-repeat: repeat, no-repeat; }
+  .frame { box-shadow: inset 0 0 0 14px var(--wood), inset 0 0 0 16px var(--wood-2), 0 8px 32px oklch(0 0 0 / .1); padding: 40px 48px; }
+  .stripes { background-image: repeating-linear-gradient(90deg, transparent 0 62px, var(--stripe) 62px 64px); }
+  .beams { background-image: conic-gradient(from 160deg at 20% -10%, transparent 0 10deg, var(--beam) 10deg 22deg, transparent 22deg 60deg),
+                             conic-gradient(from 170deg at 80% -10%, transparent 0 8deg, var(--beam2) 8deg 20deg, transparent 20deg 60deg); }
+  .grid8 { background-image: linear-gradient(var(--gl) 1px, transparent 1px), linear-gradient(90deg, var(--gl) 1px, transparent 1px); background-size: 32px 32px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Aperçu · chaque thème en clair et en sombre</h1>
+  <p>Brasserie devient le thème par défaut. Pour chaque thème : la version claire, la version sombre, et deux idées de nom. Fêtes et Soirée ont deux variantes (V1 = celle d'avant, en mieux ; V2 = une autre idée), avec leurs vrais décors. Réponds par exemple : « Noël V2, Arcade V1, noms : Bistrot, Galets… ».</p>
+</header>
+<div id="root"></div>
+<script>
+const D = '../web/src/ui/themes/decor/';
+const decor = {
+  noel: { decor: `url(${D}e-tree.svg), url(${D}e-snowman.svg), url(${D}noel-lights.svg), url(${D}noel-snow.svg)`, 'decor-size': '24px auto, 24px auto, 120px auto, 100px auto',
+          'decor-pos': 'left 4px bottom 10px, right 4px bottom 10px, 0 0, 0 0', 'decor-rep': 'no-repeat, no-repeat, repeat-x, repeat' },
+  anniv: { decor: `url(${D}e-cake.svg), url(${D}e-gift.svg), url(${D}anniversaire-bunting.svg), url(${D}anniversaire-confetti.svg)`, 'decor-size': '24px auto, 24px auto, 110px auto, 130px auto',
+          'decor-pos': 'left 4px bottom 10px, right 4px bottom 10px, 0 0, 0 0', 'decor-rep': 'no-repeat, no-repeat, repeat-x, repeat' },
+  nouvelan: { decor: `url(${D}nouvelan-burst-a.svg), url(${D}nouvelan-burst-b.svg), url(${D}nouvelan-glitter.svg)`, 'decor-size': '60px auto, 60px auto, 120px auto',
+          'decor-pos': 'left -16px top -16px, right -16px top -16px, 0 0', 'decor-rep': 'no-repeat, no-repeat, repeat' },
+  halloween: { decor: `url(${D}halloween-moon.svg), url(${D}halloween-bats.svg), url(${D}halloween-web-left.svg), url(${D}halloween-web-right.svg)`, 'decor-size': '70px auto, 130px auto, 70px auto, 70px auto',
+          'decor-pos': 'right 30px top 20px, center top 4px, left 0 top 0, right 0 top 0', 'decor-rep': 'no-repeat' },
+};
+// A theme = kit + font + clair/sombre palettes (+ optional surface and decor). on2..on4 default to on.
+const G = [
+ ['Classiques', [
+  { name: 'Brasserie', now: 'défaut · nouveau', names: [['Bistrot', 'le quiz du jeudi au comptoir'], ['Ardoise', 'le menu à la craie du bistrot']],
+    v: [{ kit: 'plein', font: '"Fraunces"', w: 600, qw: 800, qls: '-0.02em',
+      L: { bg: 'oklch(0.955 0.022 85)', fg: 'oklch(0.3 0.06 160)', acc: 'oklch(0.46 0.15 22)', track: 'oklch(0.88 0.03 85)', a1: 'oklch(0.46 0.15 22)', a2: 'oklch(0.36 0.07 160)', a3: 'oklch(0.72 0.13 80)', a4: 'oklch(0.36 0.08 250)', on: 'oklch(0.97 0.02 85)', on3: 'oklch(0.28 0.05 60)' },
+      S: { bg: 'oklch(0.24 0.035 160)', fg: 'oklch(0.94 0.025 85)', acc: 'oklch(0.75 0.12 80)', track: 'oklch(0.31 0.035 160)', a1: 'oklch(0.56 0.15 22)', a2: 'oklch(0.7 0.07 165)', a3: 'oklch(0.78 0.12 80)', a4: 'oklch(0.55 0.09 250)', on: 'oklch(0.97 0.02 85)', on2: 'oklch(0.22 0.04 160)', on3: 'oklch(0.22 0.04 160)' } }] },
+  { name: 'Céramique', now: 'nouveau', names: [['Galets', 'tuiles rondes et douces'], ['Grès', 'bols émaillés, tons de terre']],
+    v: [{ kit: 'galet', font: '"Baloo 2"', w: 800, qw: 800,
+      L: { bg: 'oklch(0.93 0.025 70)', fg: 'oklch(0.34 0.035 50)', acc: 'oklch(0.62 0.1 40)', track: 'oklch(0.87 0.03 70)', a1: 'oklch(0.8 0.085 45)', a2: 'oklch(0.78 0.065 150)', a3: 'oklch(0.85 0.09 90)', a4: 'oklch(0.78 0.06 295)', on: 'oklch(0.3 0.04 50)' },
+      S: { bg: 'oklch(0.27 0.02 60)', fg: 'oklch(0.93 0.02 70)', acc: 'oklch(0.76 0.1 45)', track: 'oklch(0.33 0.02 60)', a1: 'oklch(0.74 0.09 45)', a2: 'oklch(0.72 0.07 150)', a3: 'oklch(0.8 0.09 90)', a4: 'oklch(0.72 0.065 295)', on: 'oklch(0.25 0.03 50)' } }] },
+  { name: 'Stade de nuit', now: 'nouveau · remplace Plateau télé', names: [['Nocturne', 'match en soirée sous les projecteurs'], ['Tableau d\'affichage', 'le panneau du stade']],
+    v: [{ kit: 'bloc', font: '"Big Shoulders Display"', w: 700, qw: 900, qs: '44px', qlh: .95, ts: '26px', qcase: 'uppercase', tcase: 'uppercase',
+      L: { bg: 'oklch(0.95 0.01 250)', fg: 'oklch(0.22 0.04 262)', acc: 'oklch(0.6 0.19 30)', track: 'oklch(0.88 0.015 250)', 'tile-bg': 'oklch(0.99 0.004 250)', a1: 'oklch(0.78 0.16 75)', a2: 'oklch(0.68 0.13 225)', a3: 'oklch(0.66 0.19 30)', a4: 'oklch(0.7 0.15 150)', on: 'oklch(0.2 0.035 262)' },
+      S: { bg: 'oklch(0.2 0.035 262)', fg: 'oklch(0.96 0.01 250)', acc: 'oklch(0.83 0.16 78)', track: 'oklch(0.3 0.04 262)', 'tile-bg': 'oklch(0.27 0.04 262)', a1: 'oklch(0.83 0.16 78)', a2: 'oklch(0.78 0.12 210)', a3: 'oklch(0.72 0.17 30)', a4: 'oklch(0.8 0.15 150)', on: 'oklch(0.2 0.035 262)' } }] },
+  { name: 'Risographie', now: 'nouveau · remplace Stickers', names: [['Fanzine', 'petit journal imprimé à la main'], ['Imprimerie', 'encres fluo qui débordent']],
+    v: [{ kit: 'encre', font: '"Anybody"', stretch: 1, w: 800, qw: 900, qs: '27px', ts: '19px', qcase: 'uppercase', tcase: 'uppercase',
+      L: { bg: 'oklch(0.95 0.025 95)', fg: 'oklch(0.42 0.17 262)', acc: 'oklch(0.67 0.24 0)', track: 'oklch(0.88 0.05 95)', a1: 'oklch(0.72 0.21 0)', a2: 'oklch(0.88 0.17 100)', a3: 'oklch(0.6 0.15 262)', a4: 'oklch(0.8 0.12 175)', on: 'oklch(0.3 0.15 262)', on3: 'oklch(0.97 0.02 95)', mis1: 'oklch(0.88 0.17 100)', mis2: 'oklch(0.55 0.17 262 / .7)', mis3: 'oklch(0.72 0.21 0 / .7)' },
+      S: { bg: 'oklch(0.25 0.07 262)', fg: 'oklch(0.94 0.05 95)', acc: 'oklch(0.72 0.22 0)', track: 'oklch(0.32 0.07 262)', a1: 'oklch(0.72 0.21 0)', a2: 'oklch(0.88 0.17 100)', a3: 'oklch(0.7 0.13 262)', a4: 'oklch(0.8 0.12 175)', on: 'oklch(0.22 0.08 262)', mis1: 'oklch(0.88 0.17 100)', mis2: 'oklch(0.72 0.21 0 / .8)', mis3: 'oklch(0.8 0.12 175 / .8)' } }] },
+  { name: 'Entreprise', now: 'refait', names: [['Réunion', 'le séminaire d\'équipe'], ['Bureau', 'sobre, rien qui dépasse']],
+    v: [{ kit: 'plein', font: '"Manrope"', w: 600, qw: 800, qls: '-0.025em', r: '8px',
+      L: { bg: 'oklch(0.97 0.006 250)', fg: 'oklch(0.25 0.04 255)', acc: 'oklch(0.5 0.12 200)', track: 'oklch(0.9 0.01 250)', a1: 'oklch(0.42 0.08 255)', a2: 'oklch(0.5 0.1 200)', a3: 'oklch(0.8 0.09 85)', a4: 'oklch(0.52 0.1 25)', on: 'oklch(0.99 0.003 250)', on3: 'oklch(0.25 0.04 255)' },
+      S: { bg: 'oklch(0.22 0.025 255)', fg: 'oklch(0.94 0.01 250)', acc: 'oklch(0.72 0.11 200)', track: 'oklch(0.3 0.025 255)', a1: 'oklch(0.66 0.08 255)', a2: 'oklch(0.68 0.1 200)', a3: 'oklch(0.82 0.09 85)', a4: 'oklch(0.68 0.11 25)', on: 'oklch(0.18 0.03 255)' } }] },
+ ]],
+ ['École', [
+  { name: 'Copie corrigée', now: 'refait', names: [['Copie', ''], ['Cahier', '']],
+    v: [{ kit: 'cadre', font: '"Caveat"', w: 700, qw: 700, qs: '40px', ts: '30px', surf: 'seyes',
+      L: { bg: 'oklch(0.99 0.005 95)', fg: 'oklch(0.35 0.12 265)', acc: 'oklch(0.55 0.21 28)', track: 'oklch(0.92 0.02 95)', rule: 'oklch(0.75 0.08 240 / .35)', margin: 'oklch(0.6 0.2 20 / .5)', a1: 'oklch(0.55 0.21 28)', a2: 'oklch(0.42 0.14 265)', a3: 'oklch(0.72 0.15 115)', a4: 'oklch(0.48 0.12 160)', on: 'oklch(0.99 0.005 95)' },
+      S: { bg: 'oklch(0.25 0.045 265)', fg: 'oklch(0.94 0.03 95)', acc: 'oklch(0.7 0.17 28)', track: 'oklch(0.32 0.045 265)', rule: 'oklch(0.7 0.06 240 / .18)', margin: 'oklch(0.65 0.17 20 / .45)', a1: 'oklch(0.7 0.17 28)', a2: 'oklch(0.76 0.1 255)', a3: 'oklch(0.88 0.16 115)', a4: 'oklch(0.74 0.12 160)', on: 'oklch(0.2 0.04 265)' } }] },
+  { name: 'Tableau', now: 'refait · le clair devient un tableau blanc', names: [['Craie', ''], ['Tableau', '']],
+    v: [{ kit: 'cadre', font: '"Gochi Hand"', w: 400, qw: 400, qs: '35px', ts: '25px', surf: 'frame', bw: '2.5px',
+      L: { bg: 'oklch(0.975 0.004 240)', fg: 'oklch(0.28 0.03 250)', acc: 'oklch(0.55 0.2 25)', track: 'oklch(0.91 0.005 240)', wood: 'oklch(0.82 0.01 250)', 'wood-2': 'oklch(0.7 0.01 250)', a1: 'oklch(0.55 0.2 25)', a2: 'oklch(0.5 0.15 255)', a3: 'oklch(0.68 0.15 65)', a4: 'oklch(0.52 0.14 150)', on: 'oklch(0.98 0.004 240)' },
+      S: { bg: 'oklch(0.33 0.045 165)', fg: 'oklch(0.96 0.01 100)', acc: 'oklch(0.9 0.11 95)', track: 'oklch(0.4 0.04 165)', wood: 'oklch(0.48 0.07 60)', 'wood-2': 'oklch(0.38 0.06 60)', a1: 'oklch(0.85 0.09 20)', a2: 'oklch(0.85 0.08 215)', a3: 'oklch(0.9 0.11 95)', a4: 'oklch(0.85 0.1 150)', on: 'oklch(0.26 0.05 165)' } }] },
+  { name: 'Trousse', now: 'refait', names: [['Feutres', ''], ['Trousse', '']],
+    v: [{ kit: 'encre', font: '"Permanent Marker"', w: 400, qw: 400, qs: '32px', ts: '22px', surf: 'stripes', r: '6px',
+      L: { bg: 'oklch(0.92 0.12 95)', fg: 'oklch(0.22 0.03 60)', acc: 'oklch(0.22 0.03 60)', track: 'oklch(0.85 0.12 92)', stripe: 'oklch(0.84 0.12 92)', a1: 'oklch(0.8 0.11 15)', a2: 'oklch(0.83 0.09 210)', a3: 'oklch(0.98 0.02 95)', a4: 'oklch(0.8 0.12 150)', on: 'oklch(0.22 0.03 60)', mis1: 'oklch(0.22 0.03 60)', mis2: 'oklch(0.22 0.03 60)' },
+      S: { bg: 'oklch(0.23 0.02 60)', fg: 'oklch(0.93 0.1 95)', acc: 'oklch(0.88 0.15 95)', track: 'oklch(0.3 0.02 60)', stripe: 'oklch(0.27 0.02 60)', a1: 'oklch(0.8 0.11 15)', a2: 'oklch(0.83 0.09 210)', a3: 'oklch(0.97 0.02 95)', a4: 'oklch(0.8 0.12 150)', on: 'oklch(0.22 0.03 60)', mis1: 'oklch(0.88 0.15 95)', mis2: 'oklch(0.88 0.15 95)' } }] },
+ ]],
+ ['Fêtes', [
+  { name: 'Noël', now: 'V1 étiquettes · V2 paquets à ruban', names: [],
+    v: [{ kit: 'etiq', font: '"DM Serif Display"', w: 400, qw: 400, qs: '34px', qls: '0', deco: 'noel',
+      L: { bg: 'oklch(0.96 0.02 85)', fg: 'oklch(0.33 0.1 22)', acc: 'oklch(0.5 0.16 25)', track: 'oklch(0.9 0.025 85)', a1: 'oklch(0.5 0.16 25)', a2: 'oklch(0.42 0.09 158)', a3: 'oklch(0.76 0.12 82)', a4: 'oklch(0.38 0.06 45)', on: 'oklch(0.97 0.02 85)', on3: 'oklch(0.28 0.06 30)' },
+      S: { bg: 'oklch(0.29 0.08 22)', fg: 'oklch(0.96 0.02 85)', acc: 'oklch(0.8 0.12 85)', track: 'oklch(0.36 0.08 22)', a1: 'oklch(0.5 0.15 25)', a2: 'oklch(0.42 0.09 158)', a3: 'oklch(0.95 0.02 85)', a4: 'oklch(0.78 0.12 82)', on: 'oklch(0.96 0.02 85)', on3: 'oklch(0.29 0.08 22)', on4: 'oklch(0.29 0.08 22)' } },
+        { kit: 'ruban', font: '"Abril Fatface"', w: 400, qw: 400, qs: '33px', qls: '0', deco: 'noel',
+      L: { bg: 'oklch(0.95 0.025 150)', fg: 'oklch(0.3 0.07 158)', acc: 'oklch(0.52 0.17 25)', track: 'oklch(0.89 0.03 150)', ribbon: 'oklch(0.8 0.13 85)', a1: 'oklch(0.52 0.17 25)', a2: 'oklch(0.38 0.08 158)', a3: 'oklch(0.99 0.01 85)', a4: 'oklch(0.4 0.12 20)', on: 'oklch(0.97 0.02 85)', on3: 'oklch(0.3 0.07 158)' },
+      S: { bg: 'oklch(0.27 0.06 158)', fg: 'oklch(0.96 0.02 85)', acc: 'oklch(0.8 0.13 85)', track: 'oklch(0.33 0.06 158)', ribbon: 'oklch(0.8 0.13 85)', a1: 'oklch(0.54 0.17 25)', a2: 'oklch(0.95 0.02 85)', a3: 'oklch(0.4 0.12 20)', a4: 'oklch(0.5 0.1 250)', on: 'oklch(0.97 0.02 85)', on2: 'oklch(0.27 0.06 158)' } }] },
+  { name: 'Anniversaire', now: 'V1 ballons · V2 confettis imprimés', names: [],
+    v: [{ kit: 'galet', font: '"Fredoka"', w: 600, qw: 700, deco: 'anniv',
+      L: { bg: 'oklch(0.97 0.025 90)', fg: 'oklch(0.3 0.09 300)', acc: 'oklch(0.58 0.2 350)', track: 'oklch(0.91 0.03 90)', a1: 'oklch(0.72 0.15 20)', a2: 'oklch(0.8 0.1 210)', a3: 'oklch(0.9 0.13 95)', a4: 'oklch(0.72 0.13 330)', on: 'oklch(0.25 0.07 300)' },
+      S: { bg: 'oklch(0.25 0.06 300)', fg: 'oklch(0.96 0.03 90)', acc: 'oklch(0.75 0.17 350)', track: 'oklch(0.32 0.06 300)', a1: 'oklch(0.72 0.15 20)', a2: 'oklch(0.8 0.1 210)', a3: 'oklch(0.9 0.13 95)', a4: 'oklch(0.72 0.13 330)', on: 'oklch(0.22 0.07 300)' } },
+        { kit: 'encre', font: '"Bagel Fat One"', w: 400, qw: 400, qs: '33px', ts: '22px', deco: 'anniv',
+      L: { bg: 'oklch(0.96 0.03 350)', fg: 'oklch(0.3 0.12 300)', acc: 'oklch(0.6 0.22 350)', track: 'oklch(0.9 0.04 350)', a1: 'oklch(0.68 0.2 20)', a2: 'oklch(0.78 0.12 220)', a3: 'oklch(0.9 0.15 100)', a4: 'oklch(0.72 0.16 320)', on: 'oklch(0.25 0.1 300)', mis1: 'oklch(0.3 0.12 300)', mis2: 'oklch(0.3 0.12 300)' },
+      S: { bg: 'oklch(0.22 0.07 320)', fg: 'oklch(0.96 0.03 90)', acc: 'oklch(0.9 0.15 100)', track: 'oklch(0.3 0.07 320)', a1: 'oklch(0.68 0.2 20)', a2: 'oklch(0.78 0.12 220)', a3: 'oklch(0.9 0.15 100)', a4: 'oklch(0.72 0.16 320)', on: 'oklch(0.22 0.07 320)', mis1: 'oklch(0.9 0.15 100)', mis2: 'oklch(0.78 0.12 220)' } }] },
+  { name: 'Nouvel An', now: 'V1 cadre doré · V2 cartons Art déco', names: [],
+    v: [{ kit: 'cadre', font: '"Josefin Sans"', w: 700, qw: 700, qs: '31px', ts: '22px', qcase: 'uppercase', ls: '.03em', qls: '.02em', r: '0', bw: '2px', deco: 'nouvelan',
+      L: { bg: 'oklch(0.96 0.015 85)', fg: 'oklch(0.22 0.05 265)', acc: 'oklch(0.62 0.12 80)', track: 'oklch(0.9 0.02 85)', a1: 'oklch(0.62 0.12 80)', a2: 'oklch(0.5 0.08 220)', a3: 'oklch(0.52 0.14 20)', a4: 'oklch(0.5 0.1 310)', on: 'oklch(0.97 0.015 85)' },
+      S: { bg: 'oklch(0.18 0.05 265)', fg: 'oklch(0.95 0.03 88)', acc: 'oklch(0.84 0.12 85)', track: 'oklch(0.25 0.05 265)', a1: 'oklch(0.84 0.12 85)', a2: 'oklch(0.75 0.07 200)', a3: 'oklch(0.72 0.1 20)', a4: 'oklch(0.76 0.08 310)', on: 'oklch(0.18 0.05 265)' } },
+        { kit: 'etiq', font: '"Limelight"', w: 400, qw: 400, qs: '32px', ts: '22px', deco: 'nouvelan',
+      L: { bg: 'oklch(0.95 0.02 85)', fg: 'oklch(0.2 0.04 265)', acc: 'oklch(0.62 0.12 80)', track: 'oklch(0.89 0.025 85)', a1: 'oklch(0.3 0.08 265)', a2: 'oklch(0.34 0.12 15)', a3: 'oklch(0.34 0.09 160)', a4: 'oklch(0.36 0.12 305)', on: 'oklch(0.88 0.11 85)' },
+      S: { bg: 'oklch(0.15 0.03 265)', fg: 'oklch(0.88 0.1 85)', acc: 'oklch(0.85 0.12 85)', track: 'oklch(0.22 0.03 265)', a1: 'oklch(0.32 0.08 265)', a2: 'oklch(0.34 0.12 15)', a3: 'oklch(0.34 0.09 160)', a4: 'oklch(0.36 0.12 305)', on: 'oklch(0.88 0.11 85)' } }] },
+  { name: 'Halloween', now: 'V1 étiquettes d\'apothicaire · V2 slime qui coule', names: [],
+    v: [{ kit: 'etiq', font: '"Grenze Gotisch"', w: 600, qw: 800, qs: '37px', ts: '25px', deco: 'halloween',
+      L: { bg: 'oklch(0.93 0.04 70)', fg: 'oklch(0.22 0.06 300)', acc: 'oklch(0.62 0.18 50)', track: 'oklch(0.87 0.05 70)', a1: 'oklch(0.68 0.18 50)', a2: 'oklch(0.42 0.15 305)', a3: 'oklch(0.72 0.18 135)', a4: 'oklch(0.3 0.06 300)', on: 'oklch(0.2 0.06 300)', on2: 'oklch(0.95 0.02 85)', on4: 'oklch(0.95 0.02 85)' },
+      S: { bg: 'oklch(0.19 0.05 300)', fg: 'oklch(0.94 0.03 85)', acc: 'oklch(0.74 0.17 55)', track: 'oklch(0.26 0.05 300)', a1: 'oklch(0.72 0.17 55)', a2: 'oklch(0.45 0.15 305)', a3: 'oklch(0.78 0.17 135)', a4: 'oklch(0.36 0.08 300)', on: 'oklch(0.19 0.05 300)', on2: 'oklch(0.95 0.02 85)', on4: 'oklch(0.95 0.02 85)' } },
+        { kit: 'goutte', font: '"Jolly Lodger"', w: 400, qw: 400, qs: '42px', ts: '30px', ls: '.02em', deco: 'halloween',
+      L: { bg: 'oklch(0.94 0.03 110)', fg: 'oklch(0.22 0.05 300)', acc: 'oklch(0.62 0.18 50)', track: 'oklch(0.88 0.04 110)', a1: 'oklch(0.7 0.18 50)', a2: 'oklch(0.5 0.18 305)', a3: 'oklch(0.76 0.2 135)', a4: 'oklch(0.32 0.04 300)', on: 'oklch(0.2 0.05 300)', on2: 'oklch(0.96 0.02 90)', on4: 'oklch(0.96 0.02 90)' },
+      S: { bg: 'oklch(0.18 0.035 150)', fg: 'oklch(0.94 0.03 90)', acc: 'oklch(0.8 0.2 135)', track: 'oklch(0.25 0.035 150)', a1: 'oklch(0.72 0.18 50)', a2: 'oklch(0.58 0.18 305)', a3: 'oklch(0.8 0.2 135)', a4: 'oklch(0.85 0.03 90)', on: 'oklch(0.18 0.035 150)' } }] },
+ ]],
+ ['Soirée', [
+  { name: 'Boîte de nuit', now: 'V1 néons au trait · V2 pastilles brillantes', names: [['Dancefloor', ''], ['Disco', '']],
+    v: [{ kit: 'cadre', font: '"Unbounded"', w: 500, qw: 800, qs: '27px', ts: '17px', qls: '-0.03em', r: '14px', bw: '2.5px', surf: 'beams',
+      L: { bg: 'oklch(0.96 0.02 330)', fg: 'oklch(0.2 0.05 295)', acc: 'oklch(0.6 0.22 345)', track: 'oklch(0.9 0.025 330)', beam: 'oklch(0.85 0.08 345 / .35)', beam2: 'oklch(0.85 0.07 205 / .35)', a1: 'oklch(0.6 0.22 345)', a2: 'oklch(0.58 0.12 220)', a3: 'oklch(0.68 0.15 85)', a4: 'oklch(0.5 0.2 295)', on: 'oklch(0.98 0.01 330)' },
+      S: { bg: 'oklch(0.16 0.04 295)', fg: 'oklch(0.96 0.01 300)', acc: 'oklch(0.76 0.2 340)', track: 'oklch(0.23 0.05 295)', beam: 'oklch(0.76 0.2 340 / .14)', beam2: 'oklch(0.83 0.13 205 / .12)', a1: 'oklch(0.74 0.2 345)', a2: 'oklch(0.83 0.13 205)', a3: 'oklch(0.89 0.16 100)', a4: 'oklch(0.66 0.18 295)', on: 'oklch(0.16 0.04 295)' } },
+        { kit: 'galet', font: '"Syne"', w: 800, qw: 800, qs: '27px', ts: '18px', qls: '-0.02em', surf: 'beams',
+      L: { bg: 'oklch(0.95 0.03 300)', fg: 'oklch(0.22 0.07 295)', acc: 'oklch(0.6 0.22 345)', track: 'oklch(0.89 0.04 300)', beam: 'oklch(0.85 0.08 345 / .35)', beam2: 'oklch(0.85 0.07 205 / .35)', a1: 'oklch(0.72 0.2 345)', a2: 'oklch(0.8 0.12 205)', a3: 'oklch(0.88 0.15 100)', a4: 'oklch(0.62 0.18 295)', on: 'oklch(0.18 0.05 295)', on4: 'oklch(0.98 0.01 300)' },
+      S: { bg: 'oklch(0.18 0.05 295)', fg: 'oklch(0.97 0.01 300)', acc: 'oklch(0.76 0.2 340)', track: 'oklch(0.25 0.05 295)', beam: 'oklch(0.76 0.2 340 / .14)', beam2: 'oklch(0.83 0.13 205 / .12)', a1: 'oklch(0.72 0.2 345)', a2: 'oklch(0.8 0.12 205)', a3: 'oklch(0.88 0.15 100)', a4: 'oklch(0.62 0.18 295)', on: 'oklch(0.18 0.05 295)', on4: 'oklch(0.98 0.01 300)' } }] },
+  { name: 'Salle d\'arcade', now: 'V1 blocs · V2 cadres pixel', names: [['Arcade', ''], ['Pixel', '']],
+    v: [{ kit: 'bloc', font: '"Pixelify Sans"', w: 500, qw: 700, qs: '31px', ts: '21px', r: '0', bar: '0', surf: 'grid8',
+      L: { bg: 'oklch(0.9 0.06 125)', fg: 'oklch(0.25 0.06 145)', acc: 'oklch(0.55 0.22 340)', track: 'oklch(0.84 0.06 125)', gl: 'oklch(0.8 0.06 125 / .6)', 'tile-bg': 'oklch(0.95 0.04 125)', a1: 'oklch(0.55 0.22 340)', a2: 'oklch(0.55 0.13 230)', a3: 'oklch(0.72 0.16 80)', a4: 'oklch(0.5 0.15 150)', on: 'oklch(0.97 0.02 125)' },
+      S: { bg: 'oklch(0.14 0.02 280)', fg: 'oklch(0.92 0.17 145)', acc: 'oklch(0.7 0.26 340)', track: 'oklch(0.22 0.03 280)', gl: 'oklch(0.7 0.26 340 / .1)', 'tile-bg': 'oklch(0.2 0.03 280)', a1: 'oklch(0.7 0.26 340)', a2: 'oklch(0.85 0.14 205)', a3: 'oklch(0.9 0.19 105)', a4: 'oklch(0.75 0.18 145)', on: 'oklch(0.14 0.02 280)' } },
+        { kit: 'pixel', font: '"Silkscreen"', w: 400, qw: 700, qs: '27px', ts: '17px', bar: '0', surf: 'grid8',
+      L: { bg: 'oklch(0.96 0.01 280)', fg: 'oklch(0.2 0.04 280)', acc: 'oklch(0.58 0.24 340)', track: 'oklch(0.9 0.01 280)', gl: 'oklch(0.88 0.02 280 / .7)', a1: 'oklch(0.58 0.24 340)', a2: 'oklch(0.55 0.13 230)', a3: 'oklch(0.66 0.15 80)', a4: 'oklch(0.52 0.15 150)', on: 'oklch(0.97 0.01 280)' },
+      S: { bg: 'oklch(0.15 0.04 280)', fg: 'oklch(0.95 0.02 280)', acc: 'oklch(0.7 0.26 340)', track: 'oklch(0.22 0.04 280)', gl: 'oklch(0.85 0.14 205 / .08)', a1: 'oklch(0.7 0.26 340)', a2: 'oklch(0.85 0.14 205)', a3: 'oklch(0.9 0.19 105)', a4: 'oklch(0.75 0.18 145)', on: 'oklch(0.15 0.04 280)' } }] },
+ ]],
+];
+const A = [['tri', "L'étudiant en partiel"], ['dia', 'Le chat de ta tante'], ['cir', 'Le dauphin'], ['', 'Le koala']];
+function tv(t, pal) {
+  const v = { ...pal, on1: pal.on, on2: pal.on2 ?? pal.on, on3: pal.on3 ?? pal.on, on4: pal.on4 ?? pal.on, ...(t.deco ? decor[t.deco] : {}) };
+  const opt = { qs: t.qs, qlh: t.qlh, ts: t.ts, qcase: t.qcase, tcase: t.tcase ?? t.qcase, ls: t.ls, qls: t.qls, r: t.r, bw: t.bw, 'bar-r': t.bar };
+  const style = Object.entries({ ...v, ...opt }).filter(([, x]) => x !== undefined).map(([k, x]) => `--${k}:${x}`).join(';') +
+    `;--font:${t.font};--w:${t.w};--qw:${t.qw}` + (t.stretch ? ';font-stretch:125%' : '');
+  const tiles = A.map(([s, txt], i) => { const sh = `<i class="shape ${s}"></i>`; return `<div class="tile n${i + 1}">${t.kit === 'bloc' ? `<span class="blk">${sh}</span>` : sh}${txt}</div>`; }).join('');
+  return `<div class="tv k-${t.kit} ${t.surf ?? ''}" style='${style}'><div class="top"><span>Question 2 / 10</span><span>7 / 12 ont répondu</span></div>
+    <div class="q">Quel animal dort jusqu'à 22 heures par jour ?</div><div class="ans">${tiles}</div><div class="bar"></div></div>`;
+}
+const root = document.getElementById('root');
+for (const [group, themes] of G) {
+  root.insertAdjacentHTML('beforeend', `<h3 class="group">${group}</h3>`);
+  for (const th of themes) {
+    const names = th.names.length ? `<div class="names">Nom proposé :${th.names.map(([n, why]) => `<div><b>${n}</b>${why ? ` <span>· ${why}</span>` : ''}</div>`).join('')}</div>` : '';
+    const minis = th.v.flatMap((t, i) => [['clair', t.L], ['sombre', t.S]].map(([m, p]) =>
+      `<div class="mini"><div class="lab">${th.v.length > 1 ? `<em>V${i + 1}</em> · ` : ''}${m}</div>${tv(t, p)}</div>`)).join('');
+    root.insertAdjacentHTML('beforeend', `<section class="theme"><div><h2>${th.name}</h2><p class="now">${th.now}</p>${names}</div><div class="minis">${minis}</div></section>`);
+  }
+}
+</script>
+</body>
+</html>
