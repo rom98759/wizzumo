@@ -539,3 +539,20 @@ test('leaving without being a player is refused', async (t) => {
   const stranger = await b.client();
   assert.deepEqual(await call(stranger, 'player:leave'), { ok: false, error: 'role' });
 });
+
+test('a player who left mid-game gets their seat back by joining with the same name', async (t) => {
+  const b = await boot();
+  t.after(b.close);
+  const { host, player, created, joined } = await hostWithPlayer(b);
+  host.emit('host:next', { expected: 'lobby' });
+  await viewIn(player, 'answering');
+  assert.deepEqual(await call(player, 'player:leave', {}), { ok: true });
+  await until(() => host.views.findLast((v) => 'players' in v && v.players.some((p) => !p.connected)));
+  const phone = await b.client();
+  const again = await call(phone, 'player:join', { code: created.code, name: 'alice', avatar: '🐶', color: '#00ff00' });
+  assert.equal(again.ok, true, JSON.stringify(again));
+  assert.equal(again.playerId, joined.playerId);
+  const v = (await viewIn(phone, 'answering')) as PlayerView;
+  assert.equal(v.me.name, 'Alice');
+  assert.equal((await call(player, 'player:attach', { code: created.code, playerId: joined.playerId, token: joined.token })).ok, false);
+});

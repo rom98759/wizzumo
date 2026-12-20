@@ -308,8 +308,10 @@ export class Game {
   // ---- players ----
 
   addPlayer(input: { name: string; avatar: string; color: string }):
-    | { ok: true; playerId: string; token: string }
+    | { ok: true; playerId: string; token: string; resumed?: true }
     | { ok: false; error: JoinError } {
+    const back = this.disconnectedNamed(input.name);
+    if (back) return this.reclaim(back);
     if (this._phase !== 'lobby') return { ok: false, error: 'started' };
     if (this.players.size >= this.maxPlayers) return { ok: false, error: 'full' };
     const name = sanitizeName(input.name, [...this.players.values()].map((p) => p.name));
@@ -362,6 +364,24 @@ export class Game {
     this.avatarLocked.add(playerId);
     this.notify('all');
     return true;
+  }
+
+  /** A phone that lost its session (back button, closed tab, other device) gets in again by typing the same name. */
+  private disconnectedNamed(raw: string): PlayerState | null {
+    const name = sanitizeName(raw, [])?.toLocaleLowerCase();
+    if (!name) return null;
+    for (const p of this.players.values()) if (!p.connected && p.name.toLocaleLowerCase() === name) return p;
+    return null;
+  }
+
+  // a new token, so the phone that lost the seat cannot silently take it back
+  private reclaim(p: PlayerState): { ok: true; playerId: string; token: string; resumed: true } {
+    if (p.graceTimer !== null) this.clock.clearTimeout(p.graceTimer);
+    p.graceTimer = null;
+    p.token = randomUUID();
+    p.connected = true;
+    this.notify('all');
+    return { ok: true, playerId: p.id, token: p.token, resumed: true };
   }
 
   reconnectPlayer(playerId: string, token: string): boolean {

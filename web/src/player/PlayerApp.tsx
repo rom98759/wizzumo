@@ -8,6 +8,7 @@ import { useRoom } from '../net/useRoom.ts';
 import { Answer } from './Answer.tsx';
 import { loadPrefs, savePrefs } from './answer.ts';
 import { Join } from './Join.tsx';
+import { forgetGame, recentGame, rememberGame } from './join.ts';
 import { Lobby } from './Lobby.tsx';
 import { Result } from './Result.tsx';
 import { Reactions } from './Reactions.tsx';
@@ -26,7 +27,9 @@ const session = createSession(sessionStorage);
 
 export default function PlayerApp({ initialCode }: { initialCode: string | null }) {
   const socket = useMemo(connect, []);
-  const [code, setCode] = useState<string | null>(() => (initialCode && session.loadPlayer(initialCode) ? initialCode : null));
+  // without a code in the link (back button, home page), the last game this phone joined
+  const [lastCode] = useState(() => initialCode ?? recentGame(localStorage, Date.now()));
+  const [code, setCode] = useState<string | null>(() => (lastCode && session.loadPlayer(lastCode) ? lastCode : null));
   const [notice, setNotice] = useState<string | null>(null);
 
   // Runs on every (re)connection: the server forgets a dropped socket, so the saved session re-attaches.
@@ -47,14 +50,16 @@ export default function PlayerApp({ initialCode }: { initialCode: string | null 
   const online = useOnline();
   useTheme(room.view?.theme, room.view?.dark);
 
-  const leave = () => {
+  // `forget` once the game is over; a quit keeps the code, since it may have been a wrong tap
+  const leave = (forget = false) => {
     if (code) session.clearPlayer(code);
+    if (forget) forgetGame(localStorage);
     room.reset();
     setNotice(null);
     setCode(null);
   };
 
-  if (room.closed) return <Closed reason={room.closed} onAgain={leave} />;
+  if (room.closed) return <Closed reason={room.closed} onAgain={() => leave(true)} />;
 
   if (!code || !room.view) {
     if (code) return <Status title={t.loading} />;
@@ -63,10 +68,11 @@ export default function PlayerApp({ initialCode }: { initialCode: string | null 
       <ModeToggle className="corner-toggle" />
       <Join
         socket={socket}
-        initialCode={initialCode}
+        initialCode={lastCode}
         notice={notice}
         onJoined={(c, playerId, token) => {
           session.savePlayer(c, { playerId, token });
+          rememberGame(localStorage, c, Date.now());
           history.replaceState(null, '', `/?code=${c}`);
           setCode(c);
         }}
@@ -76,11 +82,11 @@ export default function PlayerApp({ initialCode }: { initialCode: string | null 
   }
 
   const quit = () => {
-    // the answer does not matter: the seat is given up here either way
+    // the answer does not matter: this phone leaves either way
     void emitAck(socket, 'player:leave', {});
     leave();
   };
-  return <InGame view={room.view} socket={socket} connected={room.connected && online} onLeave={leave} onQuit={quit} />;
+  return <InGame view={room.view} socket={socket} connected={room.connected && online} onLeave={() => leave(true)} onQuit={quit} />;
 }
 
 function InGame({ view, socket, connected, onLeave, onQuit }: { view: PlayerView; socket: ReturnType<typeof connect>; connected: boolean; onLeave: () => void; onQuit: () => void }) {

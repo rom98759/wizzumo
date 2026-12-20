@@ -232,6 +232,44 @@ test('join after start is refused', () => {
   assert.deepEqual(game.addPlayer({ name: 'Late', avatar: '🐶', color: '#00ff00' }), { ok: false, error: 'started' });
 });
 
+test('after start, a disconnected player takes their seat back with the same name', () => {
+  const { game, join } = setup(makeQuiz([Q.quiz(), Q.quiz()]));
+  const a = join('Alice');
+  game.next();
+  game.submitAnswer(a.playerId, 0, { choices: [0] }, 0);
+  const score = game.getPlayer(a.playerId)!.score;
+  assert.ok(score > 0);
+  game.disconnectPlayer(a.playerId);
+  const r = game.addPlayer({ name: '  alice ', avatar: '🐶', color: '#00ff00' });
+  assert.ok(r.ok);
+  assert.equal(r.playerId, a.playerId);
+  assert.notEqual(r.token, a.token);
+  const p = game.getPlayer(a.playerId)!;
+  assert.equal(p.connected, true);
+  assert.equal(p.score, score);
+  assert.equal(p.avatar, '🐱');
+  assert.equal(game.reconnectPlayer(a.playerId, a.token), false);
+  assert.equal(game.reconnectPlayer(a.playerId, r.token), true);
+});
+
+test('a connected player\'s name cannot be used to take their seat', () => {
+  const { game, join } = setup();
+  join('Alice');
+  game.next();
+  assert.deepEqual(game.addPlayer({ name: 'Alice', avatar: '🐶', color: '#00ff00' }), { ok: false, error: 'started' });
+});
+
+test('in the lobby, rejoining with the name of a player still in grace takes their seat', () => {
+  const { game, join, clock } = setup();
+  const a = join('Alice');
+  game.disconnectPlayer(a.playerId);
+  const r = game.addPlayer({ name: 'Alice', avatar: '🐶', color: '#00ff00' });
+  assert.ok(r.ok);
+  assert.equal(r.playerId, a.playerId);
+  clock.advance(60_000);
+  assert.ok(game.getPlayer(a.playerId));
+});
+
 test('join beyond maxPlayers is refused', () => {
   const { game, join } = setup(allTypesQuiz(), { maxPlayers: 2 });
   join('A');
