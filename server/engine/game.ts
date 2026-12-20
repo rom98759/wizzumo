@@ -480,6 +480,11 @@ export class Game {
     this.notify('all');
   }
 
+  /** Whether joining under this name would take a disconnected player's seat back (never rate limited). */
+  takesSeatBack(name: string): boolean {
+    return this.disconnectedNamed(name) !== null;
+  }
+
   /** A phone that lost its session (back button, closed tab, other device) gets in again by typing the same name. */
   private disconnectedNamed(raw: string): PlayerState | null {
     const clean = sanitizeName(raw, []);
