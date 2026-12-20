@@ -113,7 +113,11 @@ export function Editor({ id, go }: { id: string | null; go: (page: AdminPage, re
   const grouped = useMemo(() => issuesBySlide(issues), [issues]);
   const shown = useMemo(() => visibleIssues(issues, touched), [issues, touched]);
   const titleError = shown.find((i) => i.path === 'title')?.message;
-  const save = useAutosave(id, draft, savable, loaded);
+  // another tab saved this quiz while this one sat idle: show its copy, on the same slide
+  const save = useAutosave(id, draft, savable, loaded, (remote) => {
+    send({ type: 'reset', draft: remote, selected });
+    setLoaded(remote);
+  });
   // A brand-new, untouched quiz is not "4 problems": it is just empty.
   const pristine = !id && draft === loaded;
 
@@ -209,13 +213,6 @@ export function Editor({ id, go }: { id: string | null; go: (page: AdminPage, re
             )}
           </div>
         </header>
-        {save.conflict && (
-          <div className={s.restore} role="alert">
-            <span>{ta.editor.conflict}</span>
-            <button className="btn btn-primary btn-sm" type="button" onClick={() => { const theirs = save.conflict!.draft; save.takeTheirs(); send({ type: 'reset', draft: theirs }); setLoaded(theirs); }}>{ta.editor.takeTheirs}</button>
-            <button className="btn btn-secondary btn-sm" type="button" onClick={save.keepMine}>{ta.editor.keepMine}</button>
-          </div>
-        )}
         {restore && (
           <div className={s.restore} role="alert">
             <span>{ta.editor.restoreAsk(new Date(restore.savedAt).toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' }))}</span>

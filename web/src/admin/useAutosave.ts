@@ -1,31 +1,38 @@
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../net/api.ts';
+import type { Quiz } from '../../../shared/quiz.ts';
 import { adminPath } from './nav.ts';
 import { createSaver, draftStore, type SaveStatus } from './autosave.ts';
 import { forServer, type Draft } from './editor.ts';
 
 export type EditorSave = SaveStatus | 'idle' | 'invalid';
-/** The copy the server has after someone else saved it, offered instead of overwriting it. */
-export type Conflict = { draft: Draft; version: string | null };
 
 const store = draftStore(localStorage);
 const clock = { setTimeout: (fn: () => void, ms: number) => window.setTimeout(fn, ms), clearTimeout: (h: unknown) => window.clearTimeout(h as number) };
 
+/** What a tab tells the other tabs of this browser after saving a quiz. */
+type Saved = { id: string; draft: Draft; version: string | null };
+const CHANNEL = 'kl:quiz-saved';
+
 /**
  * Valid drafts go to the server (create first, then update); every change is also kept in the
  * browser until the server has it, so an incomplete quiz or a lost connection never loses work.
- * Each save names the version it builds on, so a second tab cannot silently overwrite the first.
+ * Tabs of the same browser follow each other's saves, so an idle tab never holds a stale copy;
+ * when two copies still collide (two edits at once, another device), the last save wins.
  */
-export function useAutosave(initialId: string | null, draft: Draft, valid: boolean, loaded: Draft | null) {
+export function useAutosave(initialId: string | null, draft: Draft, valid: boolean, loaded: Draft | null, onRemote: (draft: Draft) => void) {
   const [status, setStatus] = useState<EditorSave>('idle');
-  const [conflict, setConflict] = useState<Conflict | null>(null);
   const id = useRef(initialId);
   const version = useRef<string | null>(null);
   const invalidSince = useRef(false);
   const saver = useRef<ReturnType<typeof createSaver<Draft>> | null>(null);
   const seenLoaded = useRef<Draft | null>(null);
+  const channel = useRef<BroadcastChannel | null>(null);
+  const remote = useRef(onRemote);
+  remote.current = onRemote;
 
   if (!saver.current) {
+    const put = (quizId: string, value: Draft) => api.updateQuiz(quizId, value, version.current ?? undefined);
     saver.current = createSaver<Draft>({
       clock,
       delayMs: 800,
@@ -37,25 +44,44 @@ export function useAutosave(initialId: string | null, draft: Draft, valid: boole
         setStatus(invalidSince.current && s === 'saved' ? 'invalid' : s);
       },
       send: async (value) => {
-        const r = id.current ? await api.updateQuiz(id.current, value, version.current ?? undefined) : await api.createQuiz(value);
-        if (!r.ok) {
-          if (r.status === 409 && r.quiz) {
-            const { id: _id, ...theirs } = r.quiz;
-            setConflict({ draft: theirs, version: r.version ?? null });
-            return 'conflict';
-          }
-          return r.status === 0 ? 'offline' : 'error';
+        let r = id.current ? await put(id.current, value) : await api.createQuiz(value);
+        if (!r.ok && r.status === 409 && id.current) {
+          // Saved elsewhere since this copy was loaded: this tab is the one being edited, so it wins.
+          version.current = r.version ?? null;
+          r = await put(id.current, value);
         }
+        if (!r.ok) return r.status === 0 ? 'offline' : 'error';
         version.current = r.version ?? null;
         if (!id.current) {
           // The quiz now exists: further saves update it, and a reload opens it by its id.
           id.current = r.data.id;
           history.replaceState(null, '', adminPath({ view: 'edit', id: r.data.id }));
         }
+        const { id: savedId, ...saved } = r.data as Quiz;
+        channel.current?.postMessage({ id: savedId, draft: saved, version: version.current } satisfies Saved);
         return 'saved';
       },
     });
   }
+
+  useEffect(() => {
+    if (typeof BroadcastChannel === 'undefined') return;
+    const ch = new BroadcastChannel(CHANNEL);
+    channel.current = ch;
+    ch.onmessage = (e: MessageEvent<Saved>) => {
+      const m = e.data;
+      if (!m || m.id !== id.current || typeof m.draft !== 'object') return;
+      version.current = m.version;
+      // An edit of this tab still on its way will overwrite that copy anyway.
+      if (saver.current!.busy() || invalidSince.current) return;
+      store.clear(m.id);
+      remote.current(m.draft);
+    };
+    return () => {
+      ch.close();
+      channel.current = null;
+    };
+  }, []);
 
   useEffect(() => {
     if (!loaded) return;
@@ -77,25 +103,9 @@ export function useAutosave(initialId: string | null, draft: Draft, valid: boole
     status,
     // read at render time: every save ends with a status change, which re-renders with the new id
     savedId: id.current,
-    conflict,
     /** The version the editor was loaded from. */
     setVersion: (v: string | null) => {
       version.current = v;
-    },
-    /** Overwrite the other copy with this one, knowingly. */
-    keepMine: () => {
-      if (!conflict) return;
-      version.current = conflict.version;
-      setConflict(null);
-      saver.current!.retry();
-    },
-    /** Drop this tab's changes and continue from the server copy; the caller loads `conflict.draft`. */
-    takeTheirs: () => {
-      if (!conflict) return;
-      version.current = conflict.version;
-      store.clear(id.current ?? 'new');
-      setConflict(null);
-      setStatus('saved');
     },
     retry: () => saver.current!.retry(),
     localDraft: () => store.load(id.current ?? 'new'),
