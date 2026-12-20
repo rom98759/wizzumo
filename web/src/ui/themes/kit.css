@@ -60,3 +60,14 @@
   --tile-radius: var(--radius-md) var(--radius-md) 28px 28px;
   --tile-depth: inset 0 -9px 0 oklch(0 0 0 / 0.28);
 }
+
+/* Cadre pixel: an outline in the answer colour with stepped corners, like an 8-bit sprite. */
+[data-kit="pixel"] [data-tile] {
+  --tile-radius: 0;
+  --tile-fill: var(--tile-bg, transparent);
+  --tile-ink: var(--text);
+  --shape-ink: var(--ans);
+  --tile-depth: inset 0 0 0 var(--space-1) var(--ans);
+  --press-shade: transparent;
+  --tile-clip: polygon(6px 0, calc(100% - 6px) 0, calc(100% - 6px) 6px, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 6px calc(100% - 6px), 0 calc(100% - 6px), 0 6px, 6px 6px);
+}

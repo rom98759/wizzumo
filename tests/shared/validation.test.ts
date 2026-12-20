@@ -132,7 +132,7 @@ test('rejects time limits outside bounds and non-object input', () => {
 });
 
 test('reads theme ids from before the redesigns as their replacement', () => {
-  const moved = { classic: 'classique', neon: 'classique', sombre: 'classique', neutre: 'classique', kermesse: 'classique', plateau: 'stade', stickers: 'riso', entreprise: 'sobre' };
+  const moved = { classic: 'classique', neon: 'classique', sombre: 'classique', neutre: 'classique', kermesse: 'classique', plateau: 'stade', stickers: 'riso', entreprise: 'sobre', boite: 'disco' };
   for (const [legacy, now] of Object.entries(moved)) {
     const r = validateQuiz({ ...allTypes(), theme: legacy });
     assert.ok(r.ok);

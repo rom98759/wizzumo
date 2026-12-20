@@ -464,7 +464,7 @@ export const t = {
     lateScores: { last: 'Comme le dernier', zero: '0 point' },
   },
   mode: { toLight: 'Passer en mode clair', toDark: 'Passer en mode sombre' },
-  themes: { classique: 'Classique', pastel: 'Pastel', stade: 'Stade de nuit', riso: 'Risographie', sobre: 'Sobre', copie: 'Copie corrigée', tableau: 'École : tableau noir', trousse: 'École : trousse', noel: 'Noël', anniversaire: 'Anniversaire', surprise: 'Surprise', nouvelan: 'Nouvel An', halloween: 'Halloween', boite: 'Boîte de nuit', arcade: 'Salle d’arcade' },
+  themes: { classique: 'Classique', pastel: 'Pastel', stade: 'Stade de nuit', riso: 'Risographie', sobre: 'Sobre', copie: 'Copie corrigée', tableau: 'École : tableau noir', trousse: 'École : trousse', noel: 'Noël', anniversaire: 'Anniversaire', surprise: 'Surprise', nouvelan: 'Nouvel An', halloween: 'Halloween', disco: 'Disco', arcade: 'Arcade', pixel: 'Pixel' },
   progress: (i: number, n: number) => `Question ${i} / ${n}`,
   pts: (p: string) => `${p} pts`,
 } as const;

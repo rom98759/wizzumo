@@ -85,7 +85,7 @@ export const THEME_GROUPS: readonly { id: 'classic' | 'school' | 'party' | 'nigh
   { id: 'classic', themes: ['classique', 'pastel', 'stade', 'riso', 'sobre', 'copie'] },
   { id: 'school', themes: ['tableau', 'trousse'] },
   { id: 'party', themes: ['noel', 'anniversaire', 'surprise', 'nouvelan', 'halloween'] },
-  { id: 'night', themes: ['boite', 'arcade'] },
+  { id: 'night', themes: ['disco', 'arcade', 'pixel'] },
 ];
 
 /** Types with settings of their own: only these get a titled block in the properties panel. */
