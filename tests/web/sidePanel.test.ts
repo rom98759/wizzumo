@@ -53,6 +53,7 @@ test('a wide panel shows themes in three columns', () => {
 test('only types with their own settings get a titled block', () => {
   assert.equal(OWN_SETTINGS.has('true_false'), false);
   assert.equal(OWN_SETTINGS.has('pin'), true);
+  assert.equal(OWN_SETTINGS.has('order'), true);
 });
 
 test('the NPS card makes a 0-10 scale, and a 0-10 scale shows as the NPS card', () => {

@@ -48,7 +48,22 @@ test('accepts a minimal quiz of each type and fills defaults', () => {
   if (slider.type === 'slider') {
     assert.equal(slider.margin, 10);
     assert.equal(slider.unit, '');
+    assert.equal(slider.strict, false);
   }
+  const order = quiz.questions[6]!;
+  assert.equal(order.type === 'order' && order.partial, false);
+});
+
+test('keeps the scoring options of a slider and an order question', () => {
+  const r = validateQuiz({ title: 'T', questions: [
+    { type: 'slider', question: 'Q', min: 0, max: 10, correct: 5, strict: true },
+    { type: 'order', question: 'Q', items: ['a', 'b', 'c'], partial: true },
+  ] });
+  assert.ok(r.ok);
+  if (!r.ok) return;
+  const [slider, order] = r.quiz.questions;
+  assert.equal(slider?.type === 'slider' && slider.strict, true);
+  assert.equal(order?.type === 'order' && order.partial, true);
 });
 
 test('rejects out-of-range correct index', () => {

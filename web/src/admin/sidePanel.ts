@@ -89,7 +89,7 @@ export const THEME_GROUPS: readonly { id: 'classic' | 'school' | 'party' | 'nigh
 ];
 
 /** Types with settings of their own: only these get a titled block in the properties panel. */
-export const OWN_SETTINGS: ReadonlySet<QuestionType> = new Set<QuestionType>(['quiz', 'poll', 'slider', 'word_cloud', 'brainstorm', 'scale', 'pin']);
+export const OWN_SETTINGS: ReadonlySet<QuestionType> = new Set<QuestionType>(['quiz', 'poll', 'slider', 'order', 'word_cloud', 'brainstorm', 'scale', 'pin']);
 
 /** Index of the card the arrow keys lead to; the edges stop it, other keys leave it. */
 export function gridMove(index: number, key: string, columns: number, count: number): number {

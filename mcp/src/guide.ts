@@ -23,7 +23,7 @@ Slide types ("type" field):
 - "true_false": statement to judge. "correct": 0 = true (Vrai), 1 = false (Faux).
 - "poll": opinion vote, no right answer, no points. "options": 2-6 strings, "allowMultiple": boolean.
 - "slider": guess a number. "min", "max" (min < max), "step" (> 0, at most 10000 steps), "correct" (between min and max),
-  "margin" (full points within ±margin), "unit" (max ${LIMITS.unit} chars, e.g. "km").
+  "margin" (full points within ±margin), "strict" (boolean, default false: false = points then fade to 0 at twice the margin, true = nothing outside the margin), "unit" (max ${LIMITS.unit} chars, e.g. "km").
 - "open": short typed answer. "accepted": 1-${LIMITS.openAccepted} accepted answers (max ${LIMITS.openAnswer} chars each);
   case, accents and extra spaces are ignored when comparing.
 - "word_cloud": each player types up to "maxWords" (1-3, default 3) short words, the TV shows them as a cloud;
@@ -42,6 +42,7 @@ Slide types ("type" field):
   chars), shown with the answer. Maps cover lon -5.6…10 lat 41.2…51.3 (france), lon -25…45 lat 34…72 (europe), the world (monde).
   "opinion": true = an opinion pin ("where are you from?"): no target, radius or label, no points; the TV shows every pin.
 - "order": put items in order. "items": 3-6 strings listed in the CORRECT order (the game shuffles them).
+  "partial" (boolean, default false: all or nothing; true = a share of the points per item in its place).
 - "content": an information slide between questions, no answer. "title" (max ${LIMITS.contentTitle} chars), "body" (max ${LIMITS.body} chars),
   "media"; needs at least a title, a body or an image. No question/timeLimit/points. Optional "layout": "classic" (default),
   "title" (big title, body = subtitle), "list" (body = one bullet per line), "quote" (body = the quote, title = its author),
