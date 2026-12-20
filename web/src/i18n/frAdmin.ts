@@ -197,6 +197,7 @@ export const ta = {
     themeGroups: { classic: 'Classiques', school: 'École', party: 'Fêtes', night: 'Soirée' },
     themeCard: { tableau: 'Tableau noir', trousse: 'Trousse' } as Record<string, string>,
     look: 'Couleurs en jeu',
+    lookHint: 'Pour tout le quiz : la TV et les téléphones suivent.',
     looks: { light: 'Clair', dark: 'Sombre' },
     duplicateShort: 'Dupliquer',
     deleteShort: 'Supprimer',

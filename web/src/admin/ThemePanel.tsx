@@ -4,7 +4,7 @@ import { t } from '../i18n/fr.ts';
 import { ta } from '../i18n/frAdmin.ts';
 import { useAllThemeStyles } from '../ui/useTheme.ts';
 import { themeAttrs } from '../ui/themeLook.ts';
-import { Pills } from './SettingsPanel.tsx';
+import { MOON, SUN } from '../ui/ModeToggle.tsx';
 import { Scaled } from './canvas/Scaled.tsx';
 import { TvSlide } from './canvas/TvSlide.tsx';
 import { THEME_GROUPS, themeColumns } from './sidePanel.ts';
@@ -31,7 +31,20 @@ export function ThemePanel({ q, index, total, theme, dark, width, onTheme, onDar
   const card = Math.floor((width - CHROME - GAP * (columns - 1) - 1) / columns);
   return (
     <div className={s.themes}>
-      <Pills label={ta.editor.look} value={dark ? 'dark' : 'light'} options={['light', 'dark'] as const} format={(v) => ta.editor.looks[v]} onChange={(v) => onDark(v === 'dark')} />
+      {/* stays at the top while the gallery scrolls: every preview below follows it */}
+      <div className={s.look}>
+        <div className={s.lookSwitch} role="group" aria-label={ta.editor.look}>
+          {([false, true] as const).map((v) => (
+            <button key={String(v)} type="button" className={s.lookBtn} aria-pressed={dark === v} onClick={() => onDark(v)}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d={v ? MOON : SUN} />
+              </svg>
+              {ta.editor.looks[v ? 'dark' : 'light']}
+            </button>
+          ))}
+        </div>
+        <p className={s.lookHint}>{ta.editor.lookHint}</p>
+      </div>
       {THEME_GROUPS.map((g) => (
         <section key={g.id} className={s.group} aria-label={ta.editor.themeGroups[g.id]}>
           <h3 className={s.groupTitle}>{ta.editor.themeGroups[g.id]}</h3>
