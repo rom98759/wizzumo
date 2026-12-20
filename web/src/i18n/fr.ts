@@ -54,7 +54,7 @@ export const t = {
     empty: 'Dessine quelque chose d’abord.',
   },
   join: {
-    resumeFailed: 'Ta place dans la partie n’a pas pu être reprise (partie terminée, ou tu en es sorti). Rejoins avec le code.',
+    resumeFailed: 'Ta place n’a pas pu être reprise toute seule. Rejoins avec le code et le même pseudo pour la retrouver.',
     title: 'Rejoindre la partie',
     code: 'Code de la partie',
     codeHelp: 'Les 6 chiffres affichés sur la TV',
@@ -68,7 +68,7 @@ export const t = {
       rate: 'Trop d’essais. Attends une minute avant de réessayer.',
       nameEmpty: 'Choisis un pseudo.',
       nameLong: '20 caractères maximum.',
-      started: 'La partie a déjà commencé. Attends la suivante !',
+      started: 'La partie a déjà commencé. Tu y jouais ? Mets exactement le même pseudo pour reprendre ta place.',
       full: 'La partie est complète.',
       timeout: 'Le serveur ne répond pas. Vérifie ta connexion et réessaie.',
       generic: 'Impossible de rejoindre pour le moment. Réessaie.',

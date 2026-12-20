@@ -42,6 +42,26 @@ export function joinErrorField(error: string): { field: 'code' | 'name' | 'form'
   }
 }
 
+const LAST_KEY = 'kl:last';
+// a game lasts well under this; past it the code is most likely someone else's game or gone
+const LAST_TTL_MS = 6 * 3600_000;
+type Store = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
+
+/** The game this phone joined last, so a wrong tap that lands on the home page can get back in. */
+export const rememberGame = (store: Store, code: string, now: number): void => store.setItem(LAST_KEY, JSON.stringify({ code, at: now }));
+export const forgetGame = (store: Store): void => store.removeItem(LAST_KEY);
+
+export function recentGame(store: Store, now: number): string | null {
+  try {
+    const v: unknown = JSON.parse(store.getItem(LAST_KEY) ?? 'null');
+    if (!v || typeof v !== 'object') return null;
+    const { code, at } = v as { code?: unknown; at?: unknown };
+    return typeof code === 'string' && /^\d{6}$/.test(code) && typeof at === 'number' && now - at < LAST_TTL_MS ? code : null;
+  } catch {
+    return null;
+  }
+}
+
 export const randomOf = <T,>(list: readonly T[]): T => list[Math.floor(Math.random() * list.length)]!;
 
 /** The look a player used last time (if still valid), otherwise a random one. */

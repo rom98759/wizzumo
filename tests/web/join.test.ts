@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { AVATARS, PLAYER_COLORS, joinErrorField, normalizeCode, startingProfile, validateJoin } from '../../web/src/player/join.ts';
+import { AVATARS, PLAYER_COLORS, joinErrorField, recentGame, rememberGame, normalizeCode, startingProfile, validateJoin } from '../../web/src/player/join.ts';
 import { isDressed } from '../../shared/dressed.ts';
 
 test('normalizeCode keeps the first six digits', () => {
@@ -42,4 +42,19 @@ test('startingProfile reuses a valid saved look and falls back to a random one',
   const junk = startingProfile({ avatar: '<img>', color: 'red' });
   assert.ok(isDressed(junk.avatar), 'a new player starts as a random dressed-up animal');
   assert.ok((PLAYER_COLORS as readonly string[]).includes(junk.color));
+});
+
+function memory() {
+  const m = new Map<string, string>();
+  return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) };
+}
+
+test('the last game code is offered back for a few hours only', () => {
+  const store = memory();
+  assert.equal(recentGame(store, 0), null);
+  rememberGame(store, '482913', 1_000);
+  assert.equal(recentGame(store, 1_000 + 60_000), '482913');
+  assert.equal(recentGame(store, 1_000 + 7 * 3600_000), null);
+  store.setItem('kl:last', '{oops');
+  assert.equal(recentGame(store, 0), null);
 });
