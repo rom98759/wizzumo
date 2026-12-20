@@ -1,13 +1,15 @@
 import { useEffect, useState } from 'react';
 import type { ThemeId } from '../../../shared/themes.ts';
+import { themeAttrs } from './themeLook.ts';
 
-// One lazy chunk per theme: its fonts never reach a phone playing a neutral quiz.
-const LOADERS: Record<Exclude<ThemeId, 'neutre'>, () => Promise<unknown>> = {
-  plateau: () => import('./themes/plateau.css'),
-  kermesse: () => import('./themes/kermesse.css'),
+// One lazy chunk per theme: its fonts never reach a phone playing another theme.
+const LOADERS: Record<ThemeId, () => Promise<unknown>> = {
+  classique: () => import('./themes/classique.css'),
+  pastel: () => import('./themes/pastel.css'),
+  stade: () => import('./themes/stade.css'),
+  riso: () => import('./themes/riso.css'),
+  sobre: () => import('./themes/sobre.css'),
   copie: () => import('./themes/copie.css'),
-  stickers: () => import('./themes/stickers.css'),
-  entreprise: () => import('./themes/entreprise.css'),
   tableau: () => import('./themes/tableau.css'),
   trousse: () => import('./themes/trousse.css'),
   noel: () => import('./themes/noel.css'),
@@ -22,23 +24,30 @@ const LOADERS: Record<Exclude<ThemeId, 'neutre'>, () => Promise<unknown>> = {
  * Applies the quiz theme to the page during a game; `undefined` (no game yet) keeps the interface
  * in its light/dark mode. Set on <body>, so it overrides the mode tokens declared on <html>.
  */
-export function useTheme(theme: ThemeId | undefined) {
+export function useTheme(theme: ThemeId | undefined, dark = false) {
   useEffect(() => {
-    if (!theme || theme === 'neutre') return;
+    if (!theme) return;
     const root = document.body;
+    const attrs = Object.entries(themeAttrs(theme, dark));
     let alive = true;
     // Switch only once the stylesheet is there, so the page never shows half a theme.
-    void LOADERS[theme]().then(() => alive && root.setAttribute('data-theme', theme), () => {});
+    void LOADERS[theme]().then(() => {
+      if (!alive) return;
+      for (const [name, value] of attrs) {
+        if (value === undefined) root.removeAttribute(name);
+        else root.setAttribute(name, value);
+      }
+    }, () => {});
     return () => {
       alive = false;
-      root.removeAttribute('data-theme');
+      for (const [name] of attrs) root.removeAttribute(name);
     };
-  }, [theme]);
+  }, [theme, dark]);
 }
 
 /** Loads every theme stylesheet once `enabled`, for a gallery of previews; returns the themes ready so far. */
 export function useAllThemeStyles(enabled: boolean): ReadonlySet<ThemeId> {
-  const [ready, setReady] = useState<ReadonlySet<ThemeId>>(() => new Set<ThemeId>(['neutre']));
+  const [ready, setReady] = useState<ReadonlySet<ThemeId>>(() => new Set<ThemeId>());
   useEffect(() => {
     if (!enabled) return;
     let alive = true;
@@ -56,12 +65,11 @@ export function useAllThemeStyles(enabled: boolean): ReadonlySet<ThemeId> {
 export function useThemeStyles(theme: ThemeId): boolean {
   const [ready, setReady] = useState<ThemeId | null>(null);
   useEffect(() => {
-    if (theme === 'neutre') return;
     let alive = true;
     void LOADERS[theme]().then(() => alive && setReady(theme), () => {});
     return () => {
       alive = false;
     };
   }, [theme]);
-  return theme === 'neutre' || ready === theme;
+  return ready === theme;
 }

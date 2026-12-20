@@ -1,0 +1,47 @@
+/*
+ * Answer tile kit: a theme picks one treatment (ui/themeLook.ts → data-kit on the themed element), the tiles
+ * carry data-tile ("tv" on the TV and in the editor, "pad" on the phone) and their answer colours (--ans,
+ * --on-ans, --mis…, set inline by tileVars). Only variables live here: the tile modules read them, so their
+ * own states (pressed, focused, right, wrong) always win over the treatment.
+ */
+
+/* Plein: the answer colour, a darker edge at the bottom. */
+[data-kit="plein"] [data-tile] { --tile-depth: inset 0 calc(-1 * var(--space-1)) 0 oklch(0 0 0 / 0.15); }
+
+/* Galet: rounded pebbles, soft edge and a small drop. */
+[data-kit="galet"] [data-tile] {
+  --tile-radius: var(--radius-pill);
+  --tile-depth: inset 0 calc(-1 * var(--space-2)) 0 oklch(0 0 0 / 0.1), 0 3px 0 oklch(0 0 0 / 0.08);
+}
+/* a pill on a tall phone button would pinch the label */
+[data-kit="galet"] [data-tile="pad"] { --tile-radius: var(--space-7); }
+
+/* Bloc: a plain tile with a block of the answer colour holding the shape (TV); a square button on the phone. */
+[data-kit="bloc"] [data-tile] { --tile-radius: var(--radius-sm); }
+[data-kit="bloc"] [data-tile="tv"] {
+  --tile-fill: var(--tile-bg);
+  --tile-ink: var(--text);
+  --shape-ink: var(--on-ans);
+  /* the TV shape is 40px with space-6 on each side */
+  --tile-mark: linear-gradient(90deg, var(--ans) 0 calc(var(--space-6) * 2 + 40px), transparent 0);
+  --tile-gap: calc(var(--space-6) + var(--space-5));
+}
+
+/* Encre décalée: a second ink printed slightly off register, a different direction for each answer. */
+[data-kit="encre"] [data-tile] { --tile-radius: var(--radius-sm); --tile-depth: var(--mis-x) var(--mis-y) 0 var(--mis); }
+
+/* Cadre: an outline in the answer colour on the page, text in the page ink. */
+[data-kit="cadre"] [data-tile] {
+  --tile-fill: var(--tile-bg, transparent);
+  --tile-ink: var(--text);
+  --shape-ink: var(--ans);
+  --tile-depth: inset 0 0 0 var(--frame-w, 3px) var(--ans);
+  --press-shade: transparent;
+}
+
+/* Étiquette: a label with cut corners and a double border inside. */
+[data-kit="etiquette"] [data-tile] {
+  --tile-radius: 0;
+  --tile-clip: polygon(12px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px), 0 12px);
+  --tile-depth: inset 0 0 0 5px var(--ans), inset 0 0 0 6.5px var(--on-ans), inset 0 0 0 9px var(--ans);
+}

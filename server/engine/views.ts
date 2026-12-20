@@ -220,6 +220,7 @@ export function buildHostView(s: ViewSource): HostView {
     code: s.code,
     quizTitle: s.quiz.title,
     theme: s.quiz.theme,
+    dark: s.quiz.dark,
     mode: s.mode,
     shuffleQuestions: s.shuffleQuestions,
     muted: s.muted,
@@ -265,7 +266,7 @@ export function buildHostView(s: ViewSource): HostView {
 export function buildPlayerView(s: ViewSource, playerId: string): PlayerView | null {
   const me = s.entry(playerId);
   if (!me) return null;
-  const common = { code: s.code, quizTitle: s.quiz.title, theme: s.quiz.theme, mode: s.mode, me, paused: s.paused, reactions: s.reactions };
+  const common = { code: s.code, quizTitle: s.quiz.title, theme: s.quiz.theme, dark: s.quiz.dark, mode: s.mode, me, paused: s.paused, reactions: s.reactions };
   const question = forPlayer(currentPublic(s), playerId, s);
   const myTeam = () => (me.teamId ? (s.teamEntries().find((t) => t.id === me.teamId) ?? null) : null);
   switch (s.phase) {

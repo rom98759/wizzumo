@@ -24,8 +24,18 @@ export const ansVars = (index: number) => {
   return { backgroundColor: `var(--ans-${n})`, color: `var(--on-ans-${n})` };
 };
 
-/** ansVars plus the theme's tile fill (ribbon, gloss…): only for real answer buttons. */
-export const tileVars = (index: number) => ({ ...ansVars(index), backgroundImage: 'var(--tile-image)' });
+// Off-register print (kit "encre"): each answer's second ink slips a different way, in another answer's colour.
+const MIS: readonly (readonly [string, string, number])[] = [['6px', '5px', 1], ['-5px', '6px', 2], ['5px', '-5px', 3], ['-6px', '-4px', 2]];
+
+/**
+ * A real answer tile (TV, editor, phone): its colours as variables only, so the theme's tile kit
+ * (ui/themes/kit.css) decides how they are painted. Goes with data-tile on the element.
+ */
+export const tileVars = (index: number) => {
+  const n = index % 4;
+  const [x, y, mis] = MIS[n]!;
+  return { '--ans': `var(--ans-${n + 1})`, '--on-ans': `var(--on-ans-${n + 1})`, '--mis': `var(--mis-${mis}, transparent)`, '--mis-x': x, '--mis-y': y } as CSSProperties;
+};
 
 /** Same colours as CSS variables only, for parts that paint just a piece of themselves (vote bars). */
 export const ansColorVars = (index: number) => {

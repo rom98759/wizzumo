@@ -4,8 +4,10 @@
 /* game-pad buttons: a darker lip at the bottom that flattens under the finger */
 .tile {
   border: var(--tile-border); border-radius: var(--tile-radius, var(--radius-xl)); display: grid; place-items: center; align-content: center; gap: var(--space-3);
-  padding: var(--space-3) var(--tile-end, var(--space-3)) var(--space-3) var(--space-3); cursor: pointer; font: 700 var(--step-0) var(--font); line-height: 1.2; text-align: center;
-  box-shadow: var(--tile-shadow), inset 0 calc(-1 * var(--space-2)) 0 var(--press-shade);
+  padding: var(--space-3) var(--tile-end, var(--space-3)) var(--space-3) var(--space-3); cursor: pointer; font: 700 calc(var(--step-0) * var(--tile-scale)) var(--font-tile); line-height: 1.2; text-align: center;
+  font-stretch: var(--display-stretch); text-transform: var(--display-case);
+  background-color: var(--tile-fill, var(--ans)); background-image: var(--tile-mark, none), var(--tile-image); color: var(--tile-ink, var(--on-ans)); clip-path: var(--tile-clip, none);
+  box-shadow: var(--tile-depth, 0 0 transparent), var(--tile-shadow), inset 0 calc(-1 * var(--space-2)) 0 var(--press-shade);
   transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
   min-height: 88px; overflow-wrap: anywhere;
 }
@@ -16,8 +18,9 @@
 .tile:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--bg), 0 0 0 7px var(--focus), inset 0 calc(-1 * var(--space-2)) 0 var(--press-shade); }
 .tile[aria-pressed="true"]:focus-visible { box-shadow: inset 0 0 0 5px var(--bg), 0 0 0 3px var(--bg), 0 0 0 7px var(--focus); }
 .shape { width: var(--space-8); height: var(--space-8); }
+.tile .shape { fill: var(--shape-ink, currentColor); }
 .compact .shape { width: var(--space-9); height: var(--space-9); }
-.tf .tile { grid-auto-flow: column; gap: var(--space-4); font-size: var(--step-3); }
+.tf .tile { grid-auto-flow: column; gap: var(--space-4); font-size: calc(var(--step-3) * var(--tile-scale)); }
 .tf .shape { width: var(--space-7); height: var(--space-7); }
 
 /* long texts and big numbers step down instead of overflowing the phone (ui/fit.ts) */

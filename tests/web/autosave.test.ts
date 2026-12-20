@@ -66,7 +66,7 @@ test('local drafts round-trip per quiz and ignore broken entries', () => {
   const m = new Map<string, string>();
   const storage = { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) };
   const store = draftStore(storage, () => 42);
-  const draft = { title: 'T', theme: 'neutre' as const, questions: [] };
+  const draft = { title: 'T', theme: 'classique' as const, dark: false, questions: [] };
   assert.equal(store.load('quiz-1'), null);
   store.save('quiz-1', draft);
   assert.deepEqual(store.load('quiz-1'), { draft, savedAt: 42 });
@@ -77,6 +77,12 @@ test('local drafts round-trip per quiz and ignore broken entries', () => {
   assert.equal(store.load('bad'), null);
   m.set('kl:draft:shape', JSON.stringify({ savedAt: 1, draft: { title: 3 } }));
   assert.equal(store.load('shape'), null);
+});
+
+test('a local draft from an older version gets the renamed theme and the light palette', () => {
+  const m = new Map<string, string>([['kl:draft:old', JSON.stringify({ savedAt: 1, draft: { title: 'T', theme: 'plateau', questions: [] } })]]);
+  const store = draftStore({ getItem: (k) => m.get(k) ?? null, setItem: () => {}, removeItem: () => {} });
+  assert.deepEqual(store.load('old')?.draft, { title: 'T', theme: 'stade', dark: false, questions: [] });
 });
 
 test('a save refused because someone else saved first is reported and not sent again on its own', async () => {

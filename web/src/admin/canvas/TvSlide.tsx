@@ -19,7 +19,7 @@ import sc from '../../host/screens/screens.module.css';
 import { t } from '../../i18n/fr.ts';
 import { ta } from '../../i18n/frAdmin.ts';
 import { cards } from '../../i18n/editorCards.ts';
-import { Shape, ansColorVars } from '../../ui/Shape.tsx';
+import { Shape, tileVars } from '../../ui/Shape.tsx';
 import { fieldError } from '../editor.ts';
 import { InlineNumber, InlineText } from './InlineText.tsx';
 import { MediaThumb, SoundIcon } from '../MediaPicker.tsx';
@@ -249,7 +249,7 @@ function Answers(props: SlideProps) {
         <div className={c.answersWrap}>
           <div className={sc.answers} data-fit={fitLevel(longest(q.options), FIT.tvAnswers)}>
             {q.options.map((o, i) => (
-              <div key={i} className={`${sc.ans} ${c.ans}`} style={ansColorVars(i)} data-ok={q.type === 'quiz' && q.correct.length > 0 ? correct.includes(i) : undefined}>
+              <div key={i} className={`${sc.ans} ${c.ans}`} style={tileVars(i)} data-tile="tv" data-ok={q.type === 'quiz' && q.correct.length > 0 ? correct.includes(i) : undefined}>
                 <Shape index={i} className={sc.shape} />
                 <InlineText readOnly={readOnly} className={c.ansText} name={name(`options.${i}`)} label={ta.editor.option(i + 1)} placeholder={ta.editor.option(i + 1)} maxLength={LIMITS.option} value={o} error={err(`options.${i}`)} onChange={(v) => patch({ options: listSet(q.options, i, v) })} />
                 {q.type === 'quiz' && (
@@ -276,7 +276,7 @@ function Answers(props: SlideProps) {
       return (
         <div className={sc.answers}>
           {(['Vrai', 'Faux'] as const).map((label, i) => (
-            <Act ro={readOnly} key={label} type="button" className={`${sc.ans} ${c.ans} ${c.tfAns}`} style={ansColorVars(i)} data-ok={q.correct === i} aria-pressed={q.correct === i} aria-label={`${ta.editor.correct} : ${label}`} onClick={() => patch({ correct: i })}>
+            <Act ro={readOnly} key={label} type="button" className={`${sc.ans} ${c.ans} ${c.tfAns}`} style={tileVars(i)} data-tile="tv" data-ok={q.correct === i} aria-pressed={q.correct === i} aria-label={`${ta.editor.correct} : ${label}`} onClick={() => patch({ correct: i })}>
               <Shape index={i} className={sc.shape} />
               <span className={c.ansText}>{label}</span>
               <span className={c.tick} aria-hidden="true"><Check /></span>

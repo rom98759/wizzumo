@@ -32,6 +32,7 @@ export function Tiles({ options, multi, compact, trueFalse, busy, onSubmit }: {
             type="button"
             className={`${s.tile} ${multi ? s.multi : ''}`}
             style={tileVars(i)}
+            data-tile="pad"
             aria-pressed={selected.includes(i)}
             aria-label={compact ? label : undefined}
             disabled={busy && !multi}

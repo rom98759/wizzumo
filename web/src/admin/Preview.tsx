@@ -7,6 +7,7 @@ import { t } from '../i18n/fr.ts';
 import { ta } from '../i18n/frAdmin.ts';
 import { Scaled } from './canvas/Scaled.tsx';
 import { useThemeStyles } from '../ui/useTheme.ts';
+import { themeAttrs } from '../ui/themeLook.ts';
 import { LockIcon } from './SlideList.tsx';
 import { previewSteps, stepAt, type PreviewStep } from './preview.ts';
 import c from './canvas/canvas.module.css';
@@ -16,7 +17,7 @@ import s from './editor.module.css';
  * The quiz as the TV will show it, screen after screen (question, then its correction), without
  * starting a game. Arrows, space or the buttons move; Escape closes, back on the slide last seen.
  */
-export function Preview({ quiz, start, onClose }: { quiz: Pick<Quiz, 'title' | 'theme' | 'questions'>; start: number; onClose: (slide: number) => void }) {
+export function Preview({ quiz, start, onClose }: { quiz: Pick<Quiz, 'title' | 'theme' | 'dark' | 'questions'>; start: number; onClose: (slide: number) => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const steps = useMemo(() => previewSteps(quiz), [quiz]);
   const [at, setAt] = useState(() => stepAt(steps, start));
@@ -34,7 +35,7 @@ export function Preview({ quiz, start, onClose }: { quiz: Pick<Quiz, 'title' | '
   const kind = step ? (step.view.phase === 'reveal' ? ta.editor.previewKinds.reveal : step.view.phase === 'content' ? ta.editor.previewKinds.content : ta.editor.previewKinds.question) : '';
   return (
     <dialog ref={dialog} className={s.previewDialog} aria-label={ta.editor.previewTitle(quiz.title)} onKeyDown={onKey} onClose={() => onClose(step?.slide ?? start)}>
-      <div className={s.previewStage} data-theme={quiz.theme}>
+      <div className={s.previewStage} {...themeAttrs(quiz.theme, quiz.dark)}>
         {step && themeReady && (
           <Scaled w={1280} h={720}>
             <div className={`${c.tv} ${s.previewTv}`}>

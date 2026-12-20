@@ -69,12 +69,13 @@ function correction(q: Scored): Reveal | PollReveal {
 }
 
 /** Every screen of the quiz in game order, built from the quiz alone: no game, no players. */
-export function previewSteps(quiz: Pick<Quiz, 'title' | 'theme' | 'questions'>): PreviewStep[] {
+export function previewSteps(quiz: Pick<Quiz, 'title' | 'theme' | 'dark' | 'questions'>): PreviewStep[] {
   const total = quiz.questions.length;
   const common = {
     code: '',
     quizTitle: quiz.title,
     theme: quiz.theme,
+    dark: quiz.dark,
     mode: 'solo' as const,
     shuffleQuestions: false,
     muted: false,

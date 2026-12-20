@@ -1,9 +1,12 @@
-export const THEME_IDS = ['neutre', 'plateau', 'kermesse', 'copie', 'stickers', 'entreprise', 'tableau', 'trousse', 'noel', 'anniversaire', 'nouvelan', 'halloween', 'boite', 'arcade'] as const;
+export const THEME_IDS = ['classique', 'pastel', 'stade', 'riso', 'sobre', 'copie', 'tableau', 'trousse', 'noel', 'anniversaire', 'nouvelan', 'halloween', 'boite', 'arcade'] as const;
 export type ThemeId = (typeof THEME_IDS)[number];
-export const DEFAULT_THEME: ThemeId = 'neutre';
+export const DEFAULT_THEME: ThemeId = 'classique';
 
-// Ids used before the redesign: quizzes saved with them must stay readable.
-const LEGACY: Record<string, ThemeId> = { classic: 'neutre', neon: 'neutre', sombre: 'neutre' };
+// Ids used before the redesigns: quizzes saved with them must stay readable.
+const LEGACY: Record<string, ThemeId> = {
+  classic: 'classique', neon: 'classique', sombre: 'classique',
+  neutre: 'classique', kermesse: 'classique', plateau: 'stade', stickers: 'riso', entreprise: 'sobre',
+};
 
 export function isThemeId(v: unknown): v is ThemeId {
   return typeof v === 'string' && (THEME_IDS as readonly string[]).includes(v);

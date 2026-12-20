@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { THEME_IDS } from '../../shared/themes.ts';
 import { contrast, tokens } from '../helpers/contrast.ts';
+import { KITS, kitOf, themeAttrs } from '../../web/src/ui/themeLook.ts';
 
 const UI = path.resolve(import.meta.dirname, '../../web/src/ui');
 const base = fs.readFileSync(path.join(UI, 'tokens.css'), 'utf8');
@@ -27,20 +28,39 @@ function check(name: string, t: Record<string, string>) {
   }
 }
 
-test('the neutral theme is readable in light and dark', () => {
-  check('neutre clair', light);
-  check('neutre sombre', dark);
+test('the interface is readable in light and dark', () => {
+  check('interface claire', light);
+  check('interface sombre', dark);
 });
 
-for (const id of THEME_IDS.filter((x) => x !== 'neutre')) {
+for (const id of THEME_IDS) {
   test(`theme ${id} has its file, its title font and readable colours`, () => {
     const file = path.join(UI, 'themes', `${id}.css`);
     assert.ok(fs.existsSync(file), `${id}.css missing`);
     const css = fs.readFileSync(file, 'utf8');
     const own = tokens(css, new RegExp(`\\[data-theme="${id}"\\]\\s*\\{`));
     assert.ok(own['--font-display'], `${id} sets --font-display`);
-    // A theme has one fixed palette: it must hold over both the light and the dark neutral defaults.
-    check(`${id} (sur clair)`, { ...light, ...own });
-    check(`${id} (sur sombre)`, { ...dark, ...own });
+    // Played on a page whose interface may be light or dark: the theme's palette must hold over both.
+    check(`${id} clair (sur clair)`, { ...light, ...own });
+    check(`${id} clair (sur sombre)`, { ...dark, ...own });
+    const darkRule = new RegExp(`\\[data-theme="${id}"\\]\\[data-dark\\]\\s*\\{`);
+    if (kitOf(id, false)) assert.match(css, darkRule, `${id} is on the tile kit: it needs its dark palette`);
+    if (darkRule.test(css)) {
+      const own2 = { ...own, ...tokens(css, darkRule) };
+      check(`${id} sombre (sur clair)`, { ...light, ...own2 });
+      check(`${id} sombre (sur sombre)`, { ...dark, ...own2 });
+    }
   });
 }
+
+test('every kit treatment is drawn and no theme file is left over', () => {
+  const kit = fs.readFileSync(path.join(UI, 'themes', 'kit.css'), 'utf8');
+  for (const k of KITS) assert.ok(kit.includes(`[data-kit="${k}"]`), `kit.css draws ${k}`);
+  const files = fs.readdirSync(path.join(UI, 'themes')).filter((f) => f.endsWith('.css') && f !== 'kit.css');
+  assert.deepEqual(files.map((f) => f.slice(0, -4)).sort(), [...THEME_IDS].sort());
+});
+
+test('a theme dresses an element with its kit and its light or dark palette', () => {
+  assert.deepEqual(themeAttrs('stade', true), { 'data-theme': 'stade', 'data-dark': '', 'data-kit': 'bloc' });
+  assert.deepEqual(themeAttrs('copie', false), { 'data-theme': 'copie', 'data-dark': undefined, 'data-kit': undefined });
+});

@@ -3,7 +3,7 @@ import { THEME_IDS } from '../../shared/themes.ts';
 
 /** The quiz JSON format, built from the validator's own limits so the two cannot drift apart. */
 export const QUIZ_FORMAT = `Quiz JSON format:
-{ "title": string (1-${LIMITS.title} chars), "theme": ${THEME_IDS.map((t) => `"${t}"`).join(' | ')} (default "neutre"),
+{ "title": string (1-${LIMITS.title} chars), "theme": ${THEME_IDS.map((t) => `"${t}"`).join(' | ')} (default "classique"), "dark": boolean (default false: the theme's light palette),
   "questions": [1-${LIMITS.questions} slides] }
 (Whether the slides are shuffled is chosen when the game is launched, not in the quiz.)
 

@@ -1,0 +1,38 @@
+/* Stade de nuit — an evening match under the floodlights: navy and amber, a colour block on each tile, tall capitals. */
+@import '@fontsource-variable/big-shoulders-display';
+
+[data-theme="stade"] {
+  color-scheme: light;
+  --bg: oklch(0.95 0.01 250); --surface: oklch(0.92 0.013 250); --surface-2: oklch(0.88 0.015 250); --border: oklch(0.79 0.02 250);
+  --text: oklch(0.22 0.04 262); --text-2: oklch(0.38 0.04 262); --text-3: oklch(0.42 0.035 262);
+  --accent: oklch(0.54 0.19 30); --accent-hover: oklch(0.5 0.19 30); --accent-press: oklch(0.46 0.18 30); --accent-fg: oklch(0.99 0.004 250);
+  --success: oklch(0.47 0.13 150); --success-soft: oklch(0.9 0.06 150);
+  --danger: oklch(0.5 0.19 28); --danger-soft: oklch(0.93 0.035 30);
+  --ans-1: oklch(0.78 0.16 75);  --on-ans-1: oklch(0.2 0.035 262);
+  --ans-2: oklch(0.68 0.13 225); --on-ans-2: oklch(0.2 0.035 262);
+  --ans-3: oklch(0.66 0.19 30);  --on-ans-3: oklch(0.2 0.035 262);
+  --ans-4: oklch(0.7 0.15 150);  --on-ans-4: oklch(0.2 0.035 262);
+  --focus: oklch(0.45 0.15 255);
+  --tile-bg: oklch(0.99 0.004 250);
+  --font-display: "Big Shoulders Display Variable", var(--font);
+  --font-tile: var(--font-display);
+  --display-case: uppercase;
+  /* a condensed face: bigger for the same width */
+  --display-scale: 1.15;
+  --ch-fix: 1.3;
+  --tile-scale: 1.25;
+}
+[data-theme="stade"][data-dark] {
+  color-scheme: dark;
+  --bg: oklch(0.2 0.035 262); --surface: oklch(0.25 0.04 262); --surface-2: oklch(0.3 0.04 262); --border: oklch(0.4 0.04 262);
+  --text: oklch(0.96 0.01 250); --text-2: oklch(0.84 0.02 250); --text-3: oklch(0.78 0.025 250);
+  --accent: oklch(0.83 0.16 78); --accent-hover: oklch(0.87 0.15 78); --accent-press: oklch(0.78 0.16 78); --accent-fg: oklch(0.2 0.035 262);
+  --success: oklch(0.8 0.15 150); --success-soft: oklch(0.32 0.06 155);
+  --danger: oklch(0.76 0.15 28); --danger-soft: oklch(0.32 0.07 25);
+  --ans-1: oklch(0.83 0.16 78);  --on-ans-1: oklch(0.2 0.035 262);
+  --ans-2: oklch(0.78 0.12 210); --on-ans-2: oklch(0.2 0.035 262);
+  --ans-3: oklch(0.72 0.17 30);  --on-ans-3: oklch(0.2 0.035 262);
+  --ans-4: oklch(0.8 0.15 150);  --on-ans-4: oklch(0.2 0.035 262);
+  --focus: oklch(0.83 0.16 78);
+  --tile-bg: oklch(0.27 0.04 262);
+}

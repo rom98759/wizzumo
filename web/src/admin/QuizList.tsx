@@ -13,6 +13,7 @@ import type { Quiz } from '../../../shared/quiz.ts';
 import { Scaled } from './canvas/Scaled.tsx';
 import { TvSlide } from './canvas/TvSlide.tsx';
 import { useThemeStyles } from '../ui/useTheme.ts';
+import { themeAttrs } from '../ui/themeLook.ts';
 
 type State = { kind: 'loading' } | { kind: 'error' } | { kind: 'ready'; quizzes: QuizSummary[] };
 type Notice = { kind: 'ok'; text: string } | { kind: 'error'; text: string; lines?: string[] };
@@ -201,7 +202,7 @@ function QuizThumb({ quiz, busy, onOpen }: { quiz: QuizSummary; busy: boolean; o
     <button className={s.quizThumb} type="button" aria-label={ta.admin.previewOf(quiz.title)} aria-busy={busy} onClick={onOpen}>
       {quiz.first && ready && (
         <Scaled w={1280} h={720} width={THUMB_W}>
-          <div aria-hidden="true" className={s.quizThumbFrame} data-theme={quiz.theme}>
+          <div aria-hidden="true" className={s.quizThumbFrame} {...themeAttrs(quiz.theme, quiz.dark)}>
             <TvSlide q={quiz.first} index={0} total={quiz.questionCount} issues={[]} patch={noop} readOnly />
           </div>
         </Scaled>

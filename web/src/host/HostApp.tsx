@@ -140,7 +140,7 @@ function HostScreens({ quiz, launch, join: launchJoin }: HostProps) {
 
   useHostKeys(socket, live.view);
   const audible = useMusic(live.view, (track) => socket.emit('host:music:skip', { from: track }));
-  useTheme(live.view?.theme);
+  useTheme(live.view?.theme, live.view?.dark);
 
   if (access === 'checking') return <main className={s.center}><p className={s.muted}>{t.loading}</p></main>;
   if (access === 'offline') {

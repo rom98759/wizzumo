@@ -1,8 +1,9 @@
 // End-to-end check: real server, the real TV page and a real phone page in headless Chrome,
 // 3 Socket.IO bots, a phone-remote client driving a whole game of the demo quiz.
-// Usage: npm run e2e -- [--out dir] [--theme id] [--until key]
+// Usage: npm run e2e -- [--out dir] [--theme id] [--dark] [--until key]
 //   --out    screenshots folder (default e2e-shots/)
 //   --theme  play the demo quiz with this theme
+//   --dark   in the theme's dark palette
 //   --until  stop after this screen, e.g. 1-reveal (default: the podium)
 import { spawn, type ChildProcess } from 'node:child_process';
 import fs from 'node:fs';
@@ -21,6 +22,7 @@ const arg = (name: string) => {
 };
 const OUT = path.resolve(arg('out') ?? path.join(ROOT, 'e2e-shots'));
 const THEME = arg('theme');
+const DARK = process.argv.includes('--dark');
 const UNTIL = arg('until');
 const CHROME = process.env.CHROME || 'google-chrome';
 const QUIZ_TITLE = 'Démo';
@@ -172,11 +174,11 @@ async function main() {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kl-e2e-'));
   litter.dirs.add(dataDir);
   seedExamples(dataDir, path.join(ROOT, 'examples'));
-  if (THEME) {
+  if (THEME || DARK) {
     const dir = path.join(dataDir, 'quizzes');
     for (const f of fs.readdirSync(dir)) {
       const quiz = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
-      fs.writeFileSync(path.join(dir, f), JSON.stringify({ ...quiz, theme: THEME }));
+      fs.writeFileSync(path.join(dir, f), JSON.stringify({ ...quiz, theme: THEME ?? quiz.theme, dark: DARK }));
     }
   }
   const srv = await createServer({ ...loadConfig({}), port: 0, dataDir, publicUrl: null });
