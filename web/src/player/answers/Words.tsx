@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { t } from '../../i18n/fr.ts';
 import { Field } from '../../ui/Field.tsx';
+import { enterHint } from '../answer.ts';
 import s from './answers.module.css';
 
 type Labels = { one: string; many: (max: number) => string; help: (n: number) => string; add: string; remove: (w: string) => string; send: (n: number, max: number) => string; validate: string };
@@ -35,7 +36,7 @@ export function Words({ max, maxLength, busy, onSubmit, labels = WORD_LABELS }: 
         maxLength={maxLength}
         autoComplete="off"
         autoFocus
-        enterKeyHint={canAdd ? 'next' : 'send'}
+        enterKeyHint={enterHint(max, words.length)}
         value={text}
         disabled={words.length >= max}
         onChange={(e) => setText(e.target.value)}

@@ -94,3 +94,10 @@ export function answerSummary(q: PublicQuestion, a: Answer): string {
   if ('x' in a) return t.answer.pinPlaced;
   return q.type === 'order' && 'order' in a ? a.order.map((i) => q.items[i] ?? '?').join(' → ') : '';
 }
+
+/**
+ * The Enter key of the phone keyboard: « next » while another word can follow, else « send ». It depends on the
+ * words already kept only, never on the text being typed: Android restarts the keyboard when the hint changes
+ * under the finger, and the letters being composed are lost.
+ */
+export const enterHint = (max: number, kept: number): 'next' | 'send' => (kept + 1 < max ? 'next' : 'send');
