@@ -55,6 +55,7 @@ export type EditorAction =
   | { type: 'load'; draft: Draft; selected?: number }
   | { type: 'title'; value: string }
   | { type: 'theme'; value: Draft['theme'] }
+  | { type: 'dark'; value: boolean }
   | { type: 'select'; index: number }
   /** `preset` = settings of a card of the type grid, applied over the defaults */
   | { type: 'add'; kind: QuestionType; preset?: Record<string, unknown> | undefined }
@@ -79,6 +80,8 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
       return { ...state, draft: { ...draft, title: action.value } };
     case 'theme':
       return { ...state, draft: { ...draft, theme: action.value } };
+    case 'dark':
+      return { ...state, draft: { ...draft, dark: action.value } };
     case 'select':
       return { ...state, selected: clamp(action.index, draft.questions.length) };
     case 'add': {

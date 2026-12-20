@@ -45,7 +45,7 @@ export default function RemoteApp({ code, token }: { code: string | null; token:
     });
   }, [creds, socket]);
   const live = useRoom<HostView>(socket, attach);
-  useTheme(live.view?.theme);
+  useTheme(live.view?.theme, live.view?.dark);
 
   if (expired) return <Message title={t.remote.expired} hint={t.remote.expiredHint} />;
   if (live.closed) return <Message title={t.remote.closed} hint={t.remote.closedHint} />;

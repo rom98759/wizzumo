@@ -30,7 +30,8 @@ test('accepts a minimal quiz of each type and fills defaults', () => {
   assert.ok(r.ok, JSON.stringify(!r.ok && r.issues));
   const quiz = r.quiz;
   assert.equal(quiz.title, 'Démo');
-  assert.equal(quiz.theme, 'neutre');
+  assert.equal(quiz.theme, 'classique');
+  assert.equal(quiz.dark, false);
   assert.equal(quiz.questions[0]!.keepPlace, false);
   assert.equal(quiz.questions.length, 7);
   const first = quiz.questions[0]!;
@@ -115,30 +116,38 @@ test('rejects time limits outside bounds and non-object input', () => {
   assert.ok(issuesFor('quiz').length > 0);
 });
 
-test('reads legacy theme ids as the neutral theme', () => {
-  for (const legacy of ['classic', 'neon', 'sombre']) {
+test('reads theme ids from before the redesigns as their replacement', () => {
+  const moved = { classic: 'classique', neon: 'classique', sombre: 'classique', neutre: 'classique', kermesse: 'classique', plateau: 'stade', stickers: 'riso', entreprise: 'sobre' };
+  for (const [legacy, now] of Object.entries(moved)) {
     const r = validateQuiz({ ...allTypes(), theme: legacy });
     assert.ok(r.ok);
-    assert.equal(r.ok && r.quiz.theme, 'neutre');
+    assert.equal(r.ok && r.quiz.theme, now);
   }
 });
 
+test('keeps the light or dark choice and refuses anything but a boolean', () => {
+  const dark = validateQuiz({ ...allTypes(), dark: true });
+  assert.equal(dark.ok && dark.quiz.dark, true);
+  const bad = validateQuiz({ ...allTypes(), dark: 'oui' });
+  assert.ok(!bad.ok && bad.issues.some((i) => i.path === 'dark'));
+});
+
 test('keeps a known theme id and rejects an unknown one', () => {
-  const r = validateQuiz({ ...allTypes(), theme: 'kermesse' });
-  assert.equal(r.ok && r.quiz.theme, 'kermesse');
+  const r = validateQuiz({ ...allTypes(), theme: 'riso' });
+  assert.equal(r.ok && r.quiz.theme, 'riso');
   assert.deepEqual(issuesFor({ ...allTypes(), theme: 'xyz' }), [{ path: 'theme', message: 'Thème inconnu.' }]);
 });
 
 test('a brainstorm may have no vote round (votes: 0)', () => {
-  const r = validateQuiz({ title: 'T', theme: 'neutre', questions: [{ type: 'brainstorm', question: 'Un mot sur la soirée ?', timeLimit: 30, votes: 0 }] });
+  const r = validateQuiz({ title: 'T', theme: 'classique', questions: [{ type: 'brainstorm', question: 'Un mot sur la soirée ?', timeLimit: 30, votes: 0 }] });
   assert.ok(r.ok);
   assert.equal((r.quiz.questions[0] as { votes: number }).votes, 0);
 });
 
 test('an opinion pin needs no right answer', () => {
-  const r = validateQuiz({ title: 'T', theme: 'neutre', questions: [{ type: 'pin', question: 'D’où venez-vous ?', timeLimit: 30, board: { kind: 'map', map: 'france' }, opinion: true }] });
+  const r = validateQuiz({ title: 'T', theme: 'classique', questions: [{ type: 'pin', question: 'D’où venez-vous ?', timeLimit: 30, board: { kind: 'map', map: 'france' }, opinion: true }] });
   assert.ok(r.ok);
   assert.equal((r.quiz.questions[0] as { opinion?: boolean }).opinion, true);
-  const scored = validateQuiz({ title: 'T', theme: 'neutre', questions: [{ type: 'pin', question: 'Où ?', timeLimit: 30, board: { kind: 'map', map: 'france' } }] });
+  const scored = validateQuiz({ title: 'T', theme: 'classique', questions: [{ type: 'pin', question: 'Où ?', timeLimit: 30, board: { kind: 'map', map: 'france' } }] });
   assert.equal(scored.ok, false, 'a scored pin still needs its target');
 });

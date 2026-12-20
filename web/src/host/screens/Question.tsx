@@ -4,7 +4,7 @@ import type { HostView, PublicQuestion } from '../../../../shared/protocol.ts';
 import { FIT, fitLevel, longest, questionFit } from '../../ui/fit.ts';
 import { TRUE_FALSE_OPTIONS } from '../../../../shared/quiz.ts';
 import { t } from '../../i18n/fr.ts';
-import { Shape, ansVars } from '../../ui/Shape.tsx';
+import { Shape, tileVars } from '../../ui/Shape.tsx';
 import { useCountdown } from '../../ui/useCountdown.ts';
 import { slideShape } from '../slideShape.ts';
 import { Placed, useMediaLayout } from './Placed.tsx';
@@ -37,7 +37,7 @@ export function Question({ view, timeLimitKey }: { view: Running; timeLimitKey: 
       {options.length > 0 ? (
         <div className={s.answers} data-fit={fitLevel(longest(options), FIT.tvAnswers)}>
           {options.map((o, i) => (
-            <div key={i} className={s.ans} style={ansVars(i)}>
+            <div key={i} className={s.ans} style={tileVars(i)} data-tile="tv">
               <Shape index={i} className={s.shape} />
               <span className={s.ansText}>{o}</span>
             </div>

@@ -45,7 +45,7 @@ export default function PlayerApp({ initialCode }: { initialCode: string | null 
   const room = useRoom<PlayerView>(socket, attach);
   // the socket notices a dead network only after its ping timeout; the browser knows at once
   const online = useOnline();
-  useTheme(room.view?.theme);
+  useTheme(room.view?.theme, room.view?.dark);
 
   const leave = () => {
     if (code) session.clearPlayer(code);

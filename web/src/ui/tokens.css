@@ -26,7 +26,13 @@
   --font-display: var(--font);
   --display-scale: 1;
   --tile-border: 0 solid transparent;
-  --tile-shadow: none;
+  /* a list item, never `none`: tiles add their own shadows after it */
+  --tile-shadow: 0 0 transparent;
+  /* title and tile lettering: themes with a condensed or wide display font set these */
+  --display-case: none;
+  --display-stretch: normal;
+  --font-tile: var(--font);
+  --tile-scale: 1;
   /* the darker lip under the phone's big buttons, pressed flat when touched */
   --press-shade: oklch(0 0 0 / 0.18);
   --radius-xl: 20px;

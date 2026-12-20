@@ -454,7 +454,7 @@ export const t = {
     unmute: 'Remettre le son',
   },
   mode: { toLight: 'Passer en mode clair', toDark: 'Passer en mode sombre' },
-  themes: { neutre: 'Neutre', plateau: 'Plateau télé', kermesse: 'Kermesse', copie: 'Copie corrigée', stickers: 'Stickers', entreprise: 'Entreprise', tableau: 'École : tableau noir', trousse: 'École : trousse', noel: 'Noël', anniversaire: 'Anniversaire', nouvelan: 'Nouvel An', halloween: 'Halloween', boite: 'Boîte de nuit', arcade: 'Salle d’arcade' },
+  themes: { classique: 'Classique', pastel: 'Pastel', stade: 'Stade de nuit', riso: 'Risographie', sobre: 'Sobre', copie: 'Copie corrigée', tableau: 'École : tableau noir', trousse: 'École : trousse', noel: 'Noël', anniversaire: 'Anniversaire', nouvelan: 'Nouvel An', halloween: 'Halloween', boite: 'Boîte de nuit', arcade: 'Salle d’arcade' },
   progress: (i: number, n: number) => `Question ${i} / ${n}`,
   pts: (p: string) => `${p} pts`,
 } as const;

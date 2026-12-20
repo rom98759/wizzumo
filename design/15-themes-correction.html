@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Wizzumo · thèmes · correction</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Big+Shoulders+Display:wght@700;900&family=Lexend:wght@400;600;800&display=swap">
+<style>
+  :root { --page: oklch(0.97 0.004 80); --ink: oklch(0.22 0.01 60); --ink-2: oklch(0.45 0.01 60); }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--page); color: var(--ink); font: 16px/1.5 "Lexend", system-ui, sans-serif; padding: 48px 64px 64px; width: 1400px; }
+  header { margin-bottom: 24px; max-width: 75ch; }
+  header h1 { font-size: 1.95rem; line-height: 1.15; letter-spacing: -0.02em; }
+  header p { color: var(--ink-2); margin-top: 8px; }
+  .row { padding: 32px 0; border-top: 1px solid oklch(0.88 0.008 80); }
+  .row h2 { font-size: 1.25rem; } .row > p { font-size: .9rem; color: var(--ink-2); max-width: 80ch; }
+  .warn { color: oklch(0.5 0.15 40) !important; }
+  .pair { display: flex; gap: 32px; margin-top: 16px; }
+
+  .tv { width: 620px; height: 350px; border-radius: 8px; padding: 24px 32px; background: var(--bg); color: var(--fg); position: relative; overflow: hidden;
+        display: flex; flex-direction: column; gap: 16px; box-shadow: 0 1px 2px oklch(0 0 0 / .08), 0 6px 24px oklch(0 0 0 / .08); }
+  .q { font-family: var(--font); font-weight: var(--qw); font-size: var(--qs, 24px); line-height: 1.1; text-transform: var(--case, none); text-wrap: balance; }
+  .ans { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; flex: 1; align-content: center; }
+  .tile { --c: var(--a1); --on: var(--on1); position: relative; height: 72px; display: flex; align-items: center; gap: 12px; padding: 0 16px;
+          font-family: var(--font); font-weight: var(--w); font-size: var(--ts, 18px); text-transform: var(--case, none);
+          background: var(--c); color: var(--on); border-radius: var(--r); box-shadow: inset 0 -3px 0 oklch(0 0 0 / .14);
+          transition: none; }
+  .n2 { --c: var(--a2); --on: var(--on2); } .n3 { --c: var(--a3); --on: var(--on3); } .n4 { --c: var(--a4); --on: var(--on4); }
+  .shape { width: 18px; height: 18px; flex: none; background: currentColor; }
+  .tri { clip-path: polygon(50% 5%, 100% 95%, 0 95%); } .dia { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); } .cir { border-radius: 50%; }
+  .cnt { margin-left: auto; padding-left: 12px; font-variant-numeric: tabular-nums; font-family: "Lexend"; font-weight: 800; font-size: 18px; }
+  /* bloc treatment */
+  .bloc .tile { background: var(--tile-bg); color: var(--fg); padding: 0 16px 0 0; box-shadow: none; }
+  .bloc .tile .blk { width: 60px; align-self: stretch; display: grid; place-items: center; background: var(--c); color: var(--on); border-radius: var(--r) 0 0 var(--r); }
+
+  .p-bra { --bg: oklch(0.955 0.022 85); --fg: oklch(0.3 0.06 160); --muted: oklch(0.91 0.02 85); --good: oklch(0.5 0.13 150); --bad: oklch(0.5 0.17 25);
+           --font: "Fraunces"; --w: 600; --qw: 800; --r: 6px;
+           --a1: oklch(0.46 0.15 22); --a2: oklch(0.36 0.07 160); --a3: oklch(0.72 0.13 80); --a4: oklch(0.36 0.08 250);
+           --on1: oklch(0.97 0.02 85); --on2: var(--on1); --on3: oklch(0.28 0.05 60); --on4: var(--on1); }
+  .p-sta { --bg: oklch(0.2 0.035 262); --fg: oklch(0.96 0.01 250); --muted: oklch(0.25 0.03 262); --good: oklch(0.8 0.16 150); --bad: oklch(0.7 0.17 25);
+           --font: "Big Shoulders Display"; --w: 700; --qw: 900; --qs: 32px; --ts: 22px; --case: uppercase; --r: 4px; --tile-bg: oklch(0.27 0.04 262);
+           --a1: oklch(0.83 0.16 78); --a2: oklch(0.78 0.12 210); --a3: oklch(0.72 0.17 30); --a4: oklch(0.8 0.15 150);
+           --on1: oklch(0.2 0.035 262); --on2: var(--on1); --on3: var(--on1); --on4: var(--on1); }
+
+  /* R1 · Projecteur : correct grows + labelled band, wrong ones become ghosts with a cross */
+  .r1 .tile.ok { transform: scale(1.06); z-index: 1; box-shadow: 0 0 0 4px var(--bg), 0 0 0 8px var(--good); }
+  .r1 .tile.ok::before { content: "Bonne réponse"; position: absolute; left: 12px; top: -12px; padding: 2px 8px; border-radius: 4px;
+        background: var(--good); color: var(--bg); font: 800 12px/1.4 "Lexend"; text-transform: none; letter-spacing: .02em; }
+  .r1 .tile.ko { transform: scale(.94); background: transparent; color: var(--fg); opacity: .5; box-shadow: inset 0 0 0 2px color-mix(in oklch, var(--fg) 35%, transparent); }
+  .r1 .tile.ko .shape { color: var(--c); }
+  .r1 .tile.ko .txt { text-decoration: line-through 2px; }
+  .r1.bloc .tile.ko .blk { background: transparent; color: var(--c); }
+
+  /* R2 · Tampon : rubber stamps on every tile */
+  .r2 .tile.ko { background: var(--muted); color: color-mix(in oklch, var(--fg) 55%, var(--muted)); box-shadow: none; }
+  .r2 .tile.ko .shape { color: var(--c); }
+  .r2.bloc .tile.ko .blk { background: transparent; color: var(--c); }
+  .r2 .stamp { position: relative; margin-left: auto; flex: none; font: 800 13px/1 "Lexend"; text-transform: uppercase; letter-spacing: .08em; padding: 6px 10px; border: 3px solid; border-radius: 6px; rotate: -8deg; }
+  .r2 .tile.ok .stamp { position: absolute; left: 16px; top: -18px; margin: 0; color: var(--good); background: var(--bg); font-size: 15px; }
+  .r2 .tile.ok .cnt { margin-left: auto; padding-left: 12px; }
+  .r2 .tile.ko .stamp { color: var(--bad); border-width: 2px; font-size: 11px; opacity: .8; rotate: 6deg; }
+  .r2 .tile.ok { box-shadow: 0 0 0 4px var(--good); }
+
+  /* R3 · Seule en scène : the correct answer takes the stage, the others shrink to a row of chips */
+  .r3 .ans { grid-template-columns: 1fr; align-content: start; gap: 16px; }
+  .r3 .tile.ok { height: 104px; font-size: calc(var(--ts, 18px) * 1.5); padding-left: 24px; }
+  .r3.bloc .tile.ok { padding-left: 0; } .r3.bloc .tile.ok .blk { width: 96px; }
+  .r3 .tile.ok .shape { width: 28px; height: 28px; }
+  .r3 .tile.ok .cnt { font-size: 28px; }
+  .r3 .tile.ok::after { content: "✓"; position: absolute; right: -12px; top: -12px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center;
+        font: 800 20px/1 "Lexend"; background: var(--good); color: var(--bg); box-shadow: 0 0 0 3px var(--bg); }
+  .r3 .chips { display: flex; gap: 8px; }
+  .r3 .chip { --c: var(--a1); display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; flex: 1; border-radius: var(--r);
+              font-family: var(--font); font-weight: var(--w); font-size: 14px; text-transform: var(--case, none); color: var(--fg); opacity: .6;
+              box-shadow: inset 0 0 0 2px color-mix(in oklch, var(--fg) 25%, transparent); }
+  .r3 .chip .shape { width: 12px; height: 12px; color: var(--c); }
+  .r3 .chip.n2 { --c: var(--a2); } .r3 .chip.n3 { --c: var(--a3); }
+  .r3 .chip .cnt { font-size: 13px; }
+  .r3 .line { font: 600 14px/1.3 "Lexend"; color: var(--fg); opacity: .75; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Correction · faire ressortir la bonne et les mauvaises réponses</h1>
+  <p>La même règle pour tous les thèmes, quel que soit le traitement de tuile. Chacune est montrée dans Brasserie (tuile pleine) et dans Stade de nuit (bloc). Question : « Quel animal dort jusqu'à 22 heures par jour ? », 12 joueurs, 5 ont trouvé.</p>
+</header>
+
+<section class="row">
+  <h2>R1 · Projecteur</h2>
+  <p>La bonne réponse grossit, prend un anneau vert et un libellé « Bonne réponse ». Les mauvaises rapetissent, se vident et sont barrées.</p>
+  <p class="warn">⚠ remplace la règle actuelle (mauvaise = vidée mais cadre de couleur bien visible) : les mauvaises sont plus effacées.</p>
+  <div class="pair">
+    <div class="tv p-bra r1"><div class="q">Quel animal dort jusqu'à 22 heures par jour ?</div><div class="ans">
+      <div class="tile ko"><i class="shape tri"></i><span class="txt">L'étudiant en partiel</span><span class="cnt">3</span></div>
+      <div class="tile n2 ko"><i class="shape dia"></i><span class="txt">Le chat de ta tante</span><span class="cnt">2</span></div>
+      <div class="tile n3 ko"><i class="shape cir"></i><span class="txt">Le dauphin</span><span class="cnt">2</span></div>
+      <div class="tile n4 ok"><i class="shape"></i><span class="txt">Le koala</span><span class="cnt">5</span></div></div></div>
+    <div class="tv p-sta bloc r1"><div class="q">Quel animal dort jusqu'à 22 heures par jour ?</div><div class="ans">
+      <div class="tile ko"><span class="blk"><i class="shape tri"></i></span><span class="txt">L'étudiant en partiel</span><span class="cnt">3</span></div>
+      <div class="tile n2 ko"><span class="blk"><i class="shape dia"></i></span><span class="txt">Le chat de ta tante</span><span class="cnt">2</span></div>
+      <div class="tile n3 ko"><span class="blk"><i class="shape cir"></i></span><span class="txt">Le dauphin</span><span class="cnt">2</span></div>
+      <div class="tile n4 ok"><span class="blk"><i class="shape"></i></span><span class="txt">Le koala</span><span class="cnt">5</span></div></div></div>
+  </div>
+</section>
+
+<section class="row">
+  <h2>R2 · Tampon</h2>
+  <p>Chaque tuile reçoit un coup de tampon : « Bonne réponse » en vert sur la bonne, « Raté » en rouge sur les autres, qui passent en gris. Ton de copie corrigée, plus drôle.</p>
+  <div class="pair">
+    <div class="tv p-bra r2"><div class="q">Quel animal dort jusqu'à 22 heures par jour ?</div><div class="ans">
+      <div class="tile ko"><i class="shape tri"></i>L'étudiant en partiel<span class="stamp">Raté</span><span class="cnt">3</span></div>
+      <div class="tile n2 ko"><i class="shape dia"></i>Le chat de ta tante<span class="stamp">Raté</span><span class="cnt">2</span></div>
+      <div class="tile n3 ko"><i class="shape cir"></i>Le dauphin<span class="stamp">Raté</span><span class="cnt">2</span></div>
+      <div class="tile n4 ok"><i class="shape"></i>Le koala<span class="stamp">Bonne réponse</span><span class="cnt">5</span></div></div></div>
+    <div class="tv p-sta bloc r2"><div class="q">Quel animal dort jusqu'à 22 heures par jour ?</div><div class="ans">
+      <div class="tile ko"><span class="blk"><i class="shape tri"></i></span>L'étudiant en partiel<span class="stamp">Raté</span><span class="cnt">3</span></div>
+      <div class="tile n2 ko"><span class="blk"><i class="shape dia"></i></span>Le chat de ta tante<span class="stamp">Raté</span><span class="cnt">2</span></div>
+      <div class="tile n3 ko"><span class="blk"><i class="shape cir"></i></span>Le dauphin<span class="stamp">Raté</span><span class="cnt">2</span></div>
+      <div class="tile n4 ok"><span class="blk"><i class="shape"></i></span>Le koala<span class="stamp">Bonne réponse</span><span class="cnt">5</span></div></div></div>
+  </div>
+</section>
+
+<section class="row">
+  <h2>R3 · Seule en scène</h2>
+  <p>La bonne réponse prend toute la largeur, en grand. Les mauvaises se rangent dessous en petites étiquettes avec leur nombre de votes. Le changement de mise en page se voit depuis le canapé.</p>
+  <p class="warn">⚠ la grille de réponses bouge au moment de la correction : volontaire.</p>
+  <div class="pair">
+    <div class="tv p-bra r3"><div class="q">Quel animal dort jusqu'à 22 heures par jour ?</div><div class="ans">
+      <div class="tile n4 ok"><i class="shape"></i>Le koala<span class="cnt">5</span></div>
+      <div class="chips"><span class="chip"><i class="shape tri"></i>L'étudiant en partiel<span class="cnt">3</span></span><span class="chip n2"><i class="shape dia"></i>Le chat de ta tante<span class="cnt">2</span></span><span class="chip n3"><i class="shape cir"></i>Le dauphin<span class="cnt">2</span></span></div>
+      <p class="line">5 joueurs sur 12 ont trouvé.</p></div></div>
+    <div class="tv p-sta bloc r3"><div class="q">Quel animal dort jusqu'à 22 heures par jour ?</div><div class="ans">
+      <div class="tile n4 ok"><span class="blk"><i class="shape"></i></span>Le koala<span class="cnt">5</span></div>
+      <div class="chips"><span class="chip"><i class="shape tri"></i>L'étudiant…<span class="cnt">3</span></span><span class="chip n2"><i class="shape dia"></i>Le chat de ta tante<span class="cnt">2</span></span><span class="chip n3"><i class="shape cir"></i>Le dauphin<span class="cnt">2</span></span></div>
+      <p class="line">5 joueurs sur 12 ont trouvé.</p></div></div>
+  </div>
+</section>
+</body>
+</html>

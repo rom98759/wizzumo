@@ -196,6 +196,8 @@ export const ta = {
     typeLabel: 'Type de question',
     themeGroups: { classic: 'Classiques', school: 'École', party: 'Fêtes', night: 'Soirée' },
     themeCard: { tableau: 'Tableau noir', trousse: 'Trousse' } as Record<string, string>,
+    look: 'Couleurs en jeu',
+    looks: { light: 'Clair', dark: 'Sombre' },
     duplicateShort: 'Dupliquer',
     deleteShort: 'Supprimer',
     addSlideOf: 'Ajouter une diapo',

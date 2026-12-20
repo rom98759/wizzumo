@@ -1,0 +1,40 @@
+/* Risographie — a hand-printed fanzine: fluo pink, blue and yellow inks printed slightly off register. */
+@import '@fontsource-variable/anybody/wdth';
+
+[data-theme="riso"] {
+  color-scheme: light;
+  --bg: oklch(0.95 0.025 95); --surface: oklch(0.92 0.035 95); --surface-2: oklch(0.88 0.05 95); --border: oklch(0.78 0.06 95);
+  --text: oklch(0.42 0.17 262); --text-2: oklch(0.44 0.15 262); --text-3: oklch(0.45 0.14 262);
+  --accent: oklch(0.58 0.23 0); --accent-hover: oklch(0.54 0.23 0); --accent-press: oklch(0.5 0.22 0); --accent-fg: oklch(0.98 0.015 95);
+  --success: oklch(0.48 0.13 160); --success-soft: oklch(0.9 0.07 160);
+  --danger: oklch(0.5 0.2 15); --danger-soft: oklch(0.93 0.04 20);
+  --ans-1: oklch(0.72 0.21 0);   --on-ans-1: oklch(0.25 0.13 262);
+  --ans-2: oklch(0.88 0.17 100); --on-ans-2: oklch(0.3 0.15 262);
+  --ans-3: oklch(0.5 0.16 262);  --on-ans-3: oklch(0.97 0.02 95);
+  --ans-4: oklch(0.8 0.12 175);  --on-ans-4: oklch(0.3 0.15 262);
+  --mis-1: oklch(0.88 0.17 100); --mis-2: oklch(0.55 0.17 262 / 0.7); --mis-3: oklch(0.72 0.21 0 / 0.7);
+  --focus: oklch(0.42 0.17 262);
+  --tile-bg: oklch(0.98 0.015 95);
+  --font-display: "Anybody Variable", var(--font);
+  --font-tile: var(--font-display);
+  --display-case: uppercase;
+  --display-stretch: 125%;
+  /* a wide face: smaller for the same width */
+  --display-scale: 0.82;
+  --ch-fix: 1;
+}
+[data-theme="riso"][data-dark] {
+  color-scheme: dark;
+  --bg: oklch(0.25 0.07 262); --surface: oklch(0.29 0.07 262); --surface-2: oklch(0.33 0.07 262); --border: oklch(0.43 0.07 262);
+  --text: oklch(0.94 0.05 95); --text-2: oklch(0.84 0.05 95); --text-3: oklch(0.79 0.05 95);
+  --accent: oklch(0.72 0.22 0); --accent-hover: oklch(0.76 0.2 0); --accent-press: oklch(0.67 0.22 0); --accent-fg: oklch(0.22 0.08 262);
+  --success: oklch(0.8 0.13 165); --success-soft: oklch(0.34 0.07 180);
+  --danger: oklch(0.78 0.15 15); --danger-soft: oklch(0.35 0.08 15);
+  --ans-1: oklch(0.72 0.21 0);   --on-ans-1: oklch(0.22 0.08 262);
+  --ans-2: oklch(0.88 0.17 100); --on-ans-2: oklch(0.22 0.08 262);
+  --ans-3: oklch(0.7 0.13 262);  --on-ans-3: oklch(0.22 0.08 262);
+  --ans-4: oklch(0.8 0.12 175);  --on-ans-4: oklch(0.22 0.08 262);
+  --mis-1: oklch(0.88 0.17 100); --mis-2: oklch(0.72 0.21 0 / 0.8); --mis-3: oklch(0.8 0.12 175 / 0.8);
+  --focus: oklch(0.88 0.17 100);
+  --tile-bg: oklch(0.3 0.07 262);
+}

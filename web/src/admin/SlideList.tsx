@@ -4,6 +4,7 @@ import { CSS } from '@dnd-kit/utilities';
 import { useState, type ReactNode } from 'react';
 import type { Question } from '../../../shared/quiz.ts';
 import type { ThemeId } from '../../../shared/themes.ts';
+import { themeAttrs } from '../ui/themeLook.ts';
 import type { ValidationIssue } from '../../../shared/validation.ts';
 import { ta } from '../i18n/frAdmin.ts';
 import { Scaled } from './canvas/Scaled.tsx';
@@ -21,9 +22,10 @@ const noop = () => {};
  * of the chosen type. The chosen slide's actions are on its miniature and in a bar that stays at the bottom;
  * deleting always asks first, in that bar.
  */
-export function SlideList({ questions, theme, selected, issues, onSelect, onMove, onAdd, onDuplicate, onDelete, onFold }: {
+export function SlideList({ questions, theme, dark, selected, issues, onSelect, onMove, onAdd, onDuplicate, onDelete, onFold }: {
   questions: Question[];
   theme: ThemeId;
+  dark: boolean;
   selected: number;
   issues: Map<number, ValidationIssue[]>;
   onSelect: (i: number) => void;
@@ -59,7 +61,7 @@ export function SlideList({ questions, theme, selected, issues, onSelect, onMove
         <SortableContext items={ids} strategy={verticalListSortingStrategy}>
           <ol className={s.thumbs}>
             {questions.map((q, i) => (
-              <Thumb key={ids[i]} id={ids[i]!} theme={theme} q={q} index={i} total={questions.length} selected={i === selected} problems={issues.get(i)?.length ?? 0} onSelect={() => { setAsking(false); onSelect(i); }} onDuplicate={() => onDuplicate(i)} onDelete={() => askDelete(i)} />
+              <Thumb key={ids[i]} id={ids[i]!} theme={theme} dark={dark} q={q} index={i} total={questions.length} selected={i === selected} problems={issues.get(i)?.length ?? 0} onSelect={() => { setAsking(false); onSelect(i); }} onDuplicate={() => onDuplicate(i)} onDelete={() => askDelete(i)} />
             ))}
           </ol>
         </SortableContext>
@@ -80,7 +82,7 @@ export function SlideList({ questions, theme, selected, issues, onSelect, onMove
   );
 }
 
-function Thumb({ id, theme, q, index, total, selected, problems, onSelect, onDuplicate, onDelete }: { id: string; theme: ThemeId; q: Question; index: number; total: number; selected: boolean; problems: number; onSelect: () => void; onDuplicate: () => void; onDelete: () => void }) {
+function Thumb({ id, theme, dark, q, index, total, selected, problems, onSelect, onDuplicate, onDelete }: { id: string; theme: ThemeId; dark: boolean; q: Question; index: number; total: number; selected: boolean; problems: number; onSelect: () => void; onDuplicate: () => void; onDelete: () => void }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id });
   const text = (q.type === 'content' ? q.title || q.body : q.question).trim();
   return (
@@ -98,7 +100,7 @@ function Thumb({ id, theme, q, index, total, selected, problems, onSelect, onDup
         {...listeners}
       >
         <Scaled w={1280} h={720} width={THUMB_W}>
-          <div aria-hidden="true" className={s.thumbFrame} data-theme={theme}>
+          <div aria-hidden="true" className={s.thumbFrame} {...themeAttrs(theme, dark)}>
             <TvSlide q={q} index={index} total={total} issues={[]} patch={noop} readOnly />
           </div>
         </Scaled>

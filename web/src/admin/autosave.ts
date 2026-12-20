@@ -1,3 +1,4 @@
+import { DEFAULT_THEME, normalizeThemeId } from '../../../shared/themes.ts';
 import type { Draft } from './editor.ts';
 
 type Clock = { setTimeout(fn: () => void, ms: number): unknown; clearTimeout(handle: unknown): void };
@@ -71,6 +72,9 @@ const isDraft = (v: unknown): v is Draft => {
   return !!d && typeof d.title === 'string' && typeof d.theme === 'string' && Array.isArray(d.questions);
 };
 
+// A draft kept from an older version may name a theme that was renamed since, and has no light/dark choice.
+const revive = (d: Draft): Draft => ({ ...d, theme: normalizeThemeId(d.theme) ?? DEFAULT_THEME, dark: d.dark === true });
+
 /** Unsaved work kept in the browser, per quiz id (`new` for a quiz the server has not seen yet). */
 export function draftStore(storage: Store, now: () => number = Date.now) {
   return {
@@ -84,7 +88,7 @@ export function draftStore(storage: Store, now: () => number = Date.now) {
     load(id: string): LocalDraft | null {
       try {
         const v = JSON.parse(storage.getItem(key(id)) ?? 'null') as Partial<LocalDraft> | null;
-        return v && typeof v.savedAt === 'number' && isDraft(v.draft) ? { draft: v.draft, savedAt: v.savedAt } : null;
+        return v && typeof v.savedAt === 'number' && isDraft(v.draft) ? { draft: revive(v.draft), savedAt: v.savedAt } : null;
       } catch {
         return null;
       }

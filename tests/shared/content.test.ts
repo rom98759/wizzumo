@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { listItems } from '../../shared/content.ts';
 import { validateQuiz } from '../../shared/validation.ts';
 
-const quiz = (slide: Record<string, unknown>) => ({ title: 'T', theme: 'neutre', questions: [{ type: 'content', title: 'Titre', body: 'Texte', ...slide }] });
+const quiz = (slide: Record<string, unknown>) => ({ title: 'T', theme: 'classique', questions: [{ type: 'content', title: 'Titre', body: 'Texte', ...slide }] });
 
 test('a bulleted slide shows one point per non-empty line', () => {
   assert.deepEqual(listItems('Un\n\n  Deux  \nTrois\n'), ['Un', 'Deux', 'Trois']);

@@ -27,7 +27,7 @@ export function slugify(title: string): string {
 export const quizVersion = (quiz: Quiz): string => `"${createHash('sha256').update(JSON.stringify(quiz)).digest('base64url').slice(0, 22)}"`;
 
 /** `first`: the first slide, drawn as the quiz's thumbnail in the list. */
-export type QuizSummary = { id: string; title: string; theme: ThemeId; questionCount: number; types: QuestionType[]; updatedAt: number; first: Question | null };
+export type QuizSummary = { id: string; title: string; theme: ThemeId; dark: boolean; questionCount: number; types: QuestionType[]; updatedAt: number; first: Question | null };
 type SaveResult = { ok: true; quiz: Quiz } | { ok: false; issues: ValidationIssue[] };
 
 export function createQuizStore(dataDir: string, warn: (message: string) => void = console.warn) {
@@ -64,6 +64,7 @@ export function createQuizStore(dataDir: string, warn: (message: string) => void
         id,
         title: q.title,
         theme: q.theme,
+        dark: q.dark,
         questionCount: q.questions.length,
         types: [...new Set(q.questions.map((x) => x.type))],
         updatedAt: fs.statSync(fileOf(id)).mtimeMs,

@@ -82,7 +82,7 @@ export function withCard(q: Question, card: CardId): Question {
 }
 
 export const THEME_GROUPS: readonly { id: 'classic' | 'school' | 'party' | 'night'; themes: readonly ThemeId[] }[] = [
-  { id: 'classic', themes: ['neutre', 'entreprise', 'plateau', 'kermesse', 'copie', 'stickers'] },
+  { id: 'classic', themes: ['classique', 'pastel', 'stade', 'riso', 'sobre', 'copie'] },
   { id: 'school', themes: ['tableau', 'trousse'] },
   { id: 'party', themes: ['noel', 'anniversaire', 'nouvelan', 'halloween'] },
   { id: 'night', themes: ['boite', 'arcade'] },

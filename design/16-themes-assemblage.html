@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Wizzumo · thèmes · assemblage</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Big+Shoulders+Display:wght@700;900&family=Anybody:wdth,wght@125,800;125,900&family=Caveat:wght@700&family=Gochi+Hand&family=Permanent+Marker&family=Manrope:wght@600;800&family=DM+Serif+Display&family=Fredoka:wght@600;700&family=Josefin+Sans:wght@600;700&family=Limelight&family=Grenze+Gotisch:wght@600;800&family=Unbounded:wght@500;800&family=Pixelify+Sans:wght@500;700&family=Lexend:wght@400;600&display=swap">
+<style>
+  :root { --page: oklch(0.97 0.004 80); --ink: oklch(0.22 0.01 60); --ink-2: oklch(0.45 0.01 60); }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--page); color: var(--ink); font: 16px/1.5 "Lexend", system-ui, sans-serif; padding: 48px 64px 64px; width: 1400px; }
+  header { margin-bottom: 32px; max-width: 75ch; }
+  header h1 { font-size: 1.95rem; line-height: 1.15; letter-spacing: -0.02em; }
+  header p { color: var(--ink-2); margin-top: 8px; }
+  h3 { font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-2); margin: 32px 0 12px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px 24px; }
+  .card h2 { font-size: 1rem; display: flex; gap: 8px; align-items: baseline; }
+  .card h2 span { font-weight: 400; font-size: .8rem; color: var(--ink-2); }
+  .card p { font-size: .8rem; color: var(--ink-2); margin-top: 2px; }
+  .card .new { color: oklch(0.5 0.15 40); }
+
+  /* mini TV drawn at 640x360 then zoomed */
+  .tv { zoom: .64; width: 640px; height: 360px; margin-top: 12px; border-radius: 12px; padding: 28px 36px; display: flex; flex-direction: column; gap: 16px;
+        background: var(--bg); color: var(--fg); font-family: var(--font); position: relative; overflow: hidden;
+        box-shadow: 0 1px 2px oklch(0 0 0 / .08), 0 8px 32px oklch(0 0 0 / .1); }
+  .top { display: flex; justify-content: space-between; font-size: 14px; font-weight: var(--w); opacity: .75; text-transform: var(--case, none); letter-spacing: var(--ls, 0); }
+  .q { font-weight: var(--qw); font-size: var(--qs, 30px); line-height: var(--qlh, 1.08); letter-spacing: var(--qls, -0.01em); text-transform: var(--case, none); text-wrap: balance; }
+  .ans { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; flex: 1; align-content: center; }
+  .tile { --c: var(--a1); --on: var(--on1); height: 76px; display: flex; align-items: center; gap: 14px; padding: 0 18px; position: relative;
+          font-weight: var(--w); font-size: var(--ts, 20px); text-transform: var(--case, none); letter-spacing: var(--ls, 0); line-height: 1.05;
+          background: var(--c); color: var(--on); }
+  .n2 { --c: var(--a2); --on: var(--on2); } .n3 { --c: var(--a3); --on: var(--on3); } .n4 { --c: var(--a4); --on: var(--on4); }
+  .shape { width: 20px; height: 20px; flex: none; background: currentColor; }
+  .tri { clip-path: polygon(50% 5%, 100% 95%, 0 95%); } .dia { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); } .cir { border-radius: 50%; }
+  .bar { height: 10px; border-radius: var(--bar-r, 5px); background: var(--track); position: relative; }
+  .bar::after { content: ""; position: absolute; inset: 0 30% 0 0; border-radius: inherit; background: var(--acc); }
+
+  /* the six kit treatments */
+  .k-plein .tile { border-radius: var(--r, 6px); box-shadow: inset 0 -4px 0 oklch(0 0 0 / .15); }
+  .k-galet .tile { border-radius: 999px; padding: 0 26px; box-shadow: inset 0 -7px 0 oklch(0 0 0 / .1), 0 3px 0 oklch(0 0 0 / .08); }
+  .k-bloc .tile { background: var(--tile-bg); color: var(--fg); padding: 0 18px 0 0; border-radius: var(--r, 4px); }
+  .k-bloc .tile .blk { width: 64px; align-self: stretch; display: grid; place-items: center; background: var(--c); color: var(--on); border-radius: var(--r, 4px) 0 0 var(--r, 4px); }
+  .k-encre .tile { border-radius: var(--r, 2px); box-shadow: 6px 5px 0 var(--mis1); }
+  .k-encre .tile.n2 { box-shadow: -5px 6px 0 var(--mis2); } .k-encre .tile.n3 { box-shadow: 5px -5px 0 var(--mis3, var(--mis1)); } .k-encre .tile.n4 { box-shadow: -6px -4px 0 var(--mis2); }
+  .k-cadre .tile { background: transparent; color: var(--fg); box-shadow: inset 0 0 0 var(--bw, 3px) var(--c); border-radius: var(--r, 8px); }
+  .k-cadre .tile .shape { color: var(--c); width: 24px; height: 24px; }
+  .k-etiq .tile { clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px), 0 12px);
+                  box-shadow: inset 0 0 0 5px var(--c), inset 0 0 0 6.5px var(--on), inset 0 0 0 9px var(--c); }
+
+  /* small surface hints (the real decor files stay on top in the app) */
+  .seyes { background-image: linear-gradient(oklch(0.75 0.08 240 / .35) 1px, transparent 1px), linear-gradient(90deg, oklch(0.6 0.2 20 / .5) 1px, transparent 1px);
+           background-size: 100% 18px, 100% 100%; background-position: 0 0, 56px 0; background-repeat: repeat, no-repeat; }
+  .frame { box-shadow: inset 0 0 0 14px oklch(0.48 0.07 60), inset 0 0 0 16px oklch(0.38 0.06 60), 0 8px 32px oklch(0 0 0 / .1); padding: 40px 48px; }
+  .stripes { background-image: repeating-linear-gradient(90deg, transparent 0 62px, oklch(0.84 0.12 92) 62px 64px); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Étape 4 · les 14 thèmes sur le kit</h1>
+  <p>Même diapo partout. Chaque thème = un traitement de tuile du kit, une palette retravaillée et une seule police (titre et tuiles). Les décors actuels (guirlandes, toiles, feux d'artifice…) restent posés par-dessus dans le jeu. La correction ne change pas. Dis-moi ceux qui sont « moches » : je nommerai ce qui cloche et je proposerai 2 variantes.</p>
+</header>
+<div id="root"></div>
+
+<script>
+const T = [
+  ['Classiques'],
+  { id: 'ceramique', name: 'Céramique', tag: 'défaut', note: 'nouveau · remplace Papier & encre', kit: 'galet', font: '"Baloo 2"', w: 800, qw: 800,
+    v: { bg: 'oklch(0.93 0.025 70)', fg: 'oklch(0.34 0.035 50)', acc: 'oklch(0.62 0.1 40)', track: 'oklch(0.87 0.03 70)',
+         a1: 'oklch(0.8 0.085 45)', a2: 'oklch(0.78 0.065 150)', a3: 'oklch(0.85 0.09 90)', a4: 'oklch(0.78 0.06 295)', on: 'oklch(0.3 0.04 50)' } },
+  { id: 'brasserie', name: 'Brasserie', note: 'nouveau · remplace Kermesse', kit: 'plein', font: '"Fraunces"', w: 600, qw: 800, qls: '-0.02em',
+    v: { bg: 'oklch(0.955 0.022 85)', fg: 'oklch(0.3 0.06 160)', acc: 'oklch(0.46 0.15 22)', track: 'oklch(0.88 0.03 85)',
+         a1: 'oklch(0.46 0.15 22)', a2: 'oklch(0.36 0.07 160)', a3: 'oklch(0.72 0.13 80)', a4: 'oklch(0.36 0.08 250)', on: 'oklch(0.97 0.02 85)', on3: 'oklch(0.28 0.05 60)' } },
+  { id: 'stade', name: 'Stade de nuit', note: 'nouveau · remplace Plateau télé', kit: 'bloc', font: '"Big Shoulders Display"', w: 700, qw: 900, qs: '44px', qlh: .95, ts: '26px', caps: 1,
+    v: { bg: 'oklch(0.2 0.035 262)', fg: 'oklch(0.96 0.01 250)', acc: 'oklch(0.83 0.16 78)', track: 'oklch(0.3 0.04 262)', 'tile-bg': 'oklch(0.27 0.04 262)',
+         a1: 'oklch(0.83 0.16 78)', a2: 'oklch(0.78 0.12 210)', a3: 'oklch(0.72 0.17 30)', a4: 'oklch(0.8 0.15 150)', on: 'oklch(0.2 0.035 262)' } },
+  { id: 'riso', name: 'Risographie', note: 'nouveau · remplace Stickers', kit: 'encre', font: '"Anybody"', stretch: 1, w: 800, qw: 900, qs: '26px', ts: '19px', caps: 1,
+    v: { bg: 'oklch(0.95 0.025 95)', fg: 'oklch(0.42 0.17 262)', acc: 'oklch(0.67 0.24 0)', track: 'oklch(0.88 0.05 95)',
+         a1: 'oklch(0.72 0.21 0)', a2: 'oklch(0.88 0.17 100)', a3: 'oklch(0.6 0.15 262)', a4: 'oklch(0.8 0.12 175)', on: 'oklch(0.3 0.15 262)', on3: 'oklch(0.97 0.02 95)',
+         mis1: 'oklch(0.88 0.17 100)', mis2: 'oklch(0.55 0.17 262 / .7)', mis3: 'oklch(0.72 0.21 0 / .7)' } },
+  { id: 'entreprise', name: 'Entreprise', note: 'refait · plein, Manrope partout', kit: 'plein', font: '"Manrope"', w: 600, qw: 800, qls: '-0.025em', r: '8px',
+    v: { bg: 'oklch(0.97 0.006 250)', fg: 'oklch(0.25 0.04 255)', acc: 'oklch(0.5 0.12 200)', track: 'oklch(0.9 0.01 250)',
+         a1: 'oklch(0.42 0.08 255)', a2: 'oklch(0.5 0.1 200)', a3: 'oklch(0.8 0.09 85)', a4: 'oklch(0.52 0.1 25)', on: 'oklch(0.99 0.003 250)', on3: 'oklch(0.25 0.04 255)' } },
+  ['École'],
+  { id: 'copie', name: 'Copie corrigée', note: 'refait · cadre à l\'encre, Caveat partout', kit: 'cadre', font: '"Caveat"', w: 700, qw: 700, qs: '38px', ts: '28px', surf: 'seyes',
+    v: { bg: 'oklch(0.99 0.005 95)', fg: 'oklch(0.35 0.12 265)', acc: 'oklch(0.55 0.21 28)', track: 'oklch(0.92 0.02 95)',
+         a1: 'oklch(0.55 0.21 28)', a2: 'oklch(0.42 0.14 265)', a3: 'oklch(0.72 0.15 115)', a4: 'oklch(0.48 0.12 160)', on: 'oklch(0.99 0.005 95)' } },
+  { id: 'tableau', name: 'Tableau', note: 'refait · cadre à la craie dans un cadre en bois', kit: 'cadre', font: '"Gochi Hand"', w: 400, qw: 400, qs: '34px', ts: '24px', surf: 'frame', bw: '2.5px',
+    v: { bg: 'oklch(0.33 0.045 165)', fg: 'oklch(0.96 0.01 100)', acc: 'oklch(0.9 0.11 95)', track: 'oklch(0.4 0.04 165)',
+         a1: 'oklch(0.85 0.09 20)', a2: 'oklch(0.85 0.08 215)', a3: 'oklch(0.9 0.11 95)', a4: 'oklch(0.85 0.1 150)', on: 'oklch(0.26 0.05 165)' } },
+  { id: 'trousse', name: 'Trousse', note: 'refait · encre décalée au feutre noir', kit: 'encre', font: '"Permanent Marker"', w: 400, qw: 400, qs: '32px', ts: '22px', surf: 'stripes', r: '6px',
+    v: { bg: 'oklch(0.92 0.12 95)', fg: 'oklch(0.22 0.03 60)', acc: 'oklch(0.22 0.03 60)', track: 'oklch(0.85 0.12 92)',
+         a1: 'oklch(0.8 0.11 15)', a2: 'oklch(0.83 0.09 210)', a3: 'oklch(0.98 0.02 95)', a4: 'oklch(0.8 0.12 150)', on: 'oklch(0.22 0.03 60)',
+         mis1: 'oklch(0.22 0.03 60)', mis2: 'oklch(0.22 0.03 60)' } },
+  ['Fêtes'],
+  { id: 'noel', name: 'Noël', note: 'refait · étiquettes de cadeau, DM Serif Display', kit: 'etiq', font: '"DM Serif Display"', w: 400, qw: 400, qs: '33px', qls: '0',
+    v: { bg: 'oklch(0.29 0.08 22)', fg: 'oklch(0.96 0.02 85)', acc: 'oklch(0.8 0.12 85)', track: 'oklch(0.36 0.08 22)',
+         a1: 'oklch(0.5 0.15 25)', a2: 'oklch(0.4 0.09 158)', a3: 'oklch(0.95 0.02 85)', a4: 'oklch(0.78 0.12 82)', on: 'oklch(0.96 0.02 85)', on3: 'oklch(0.29 0.08 22)', on4: 'oklch(0.29 0.08 22)' } },
+  { id: 'anniversaire', name: 'Anniversaire', note: 'refait · galets en ballons, Fredoka', kit: 'galet', font: '"Fredoka"', w: 600, qw: 700,
+    v: { bg: 'oklch(0.97 0.025 90)', fg: 'oklch(0.3 0.09 300)', acc: 'oklch(0.58 0.2 350)', track: 'oklch(0.91 0.03 90)',
+         a1: 'oklch(0.72 0.15 20)', a2: 'oklch(0.8 0.1 210)', a3: 'oklch(0.9 0.13 95)', a4: 'oklch(0.72 0.13 330)', on: 'oklch(0.25 0.07 300)' } },
+  { id: 'nouvelan', name: 'Nouvel An', note: 'refait · cadre doré, Josefin Sans en capitales', kit: 'cadre', font: '"Josefin Sans"', w: 600, qw: 700, qs: '30px', ts: '18px', caps: 1, ls: '.06em', qls: '.02em', r: '0', bw: '1.5px',
+    v: { bg: 'oklch(0.18 0.05 265)', fg: 'oklch(0.95 0.03 88)', acc: 'oklch(0.84 0.12 85)', track: 'oklch(0.25 0.05 265)',
+         a1: 'oklch(0.84 0.12 85)', a2: 'oklch(0.75 0.07 200)', a3: 'oklch(0.72 0.1 20)', a4: 'oklch(0.76 0.08 310)', on: 'oklch(0.18 0.05 265)' } },
+  { id: 'halloween', name: 'Halloween', note: 'refait · étiquettes d\'apothicaire, Grenze Gotisch', kit: 'etiq', font: '"Grenze Gotisch"', w: 600, qw: 800, qs: '36px', ts: '24px',
+    v: { bg: 'oklch(0.19 0.05 300)', fg: 'oklch(0.94 0.03 85)', acc: 'oklch(0.74 0.17 55)', track: 'oklch(0.26 0.05 300)',
+         a1: 'oklch(0.72 0.17 55)', a2: 'oklch(0.45 0.15 305)', a3: 'oklch(0.78 0.17 135)', a4: 'oklch(0.36 0.08 300)', on: 'oklch(0.19 0.05 300)', on2: 'oklch(0.95 0.02 85)', on4: 'oklch(0.95 0.02 85)' } },
+  ['Soirée'],
+  { id: 'boite', name: 'Boîte de nuit', note: 'refait · cadre néon sans halo, Unbounded', kit: 'cadre', font: '"Unbounded"', w: 500, qw: 800, qs: '26px', ts: '16px', qls: '-0.03em', r: '14px', bw: '2.5px',
+    v: { bg: 'oklch(0.16 0.04 295)', fg: 'oklch(0.96 0.01 300)', acc: 'oklch(0.76 0.2 340)', track: 'oklch(0.23 0.05 295)',
+         a1: 'oklch(0.74 0.2 345)', a2: 'oklch(0.83 0.13 205)', a3: 'oklch(0.89 0.16 100)', a4: 'oklch(0.66 0.18 295)', on: 'oklch(0.16 0.04 295)' } },
+  { id: 'arcade', name: 'Salle d\'arcade', note: 'refait · bloc, Pixelify Sans (plus lisible)', kit: 'bloc', font: '"Pixelify Sans"', w: 500, qw: 700, qs: '30px', ts: '20px', r: '0', bar: '0',
+    v: { bg: 'oklch(0.14 0.02 280)', fg: 'oklch(0.92 0.17 145)', acc: 'oklch(0.7 0.26 340)', track: 'oklch(0.22 0.03 280)', 'tile-bg': 'oklch(0.2 0.03 280)',
+         a1: 'oklch(0.7 0.26 340)', a2: 'oklch(0.85 0.14 205)', a3: 'oklch(0.9 0.19 105)', a4: 'oklch(0.75 0.18 145)', on: 'oklch(0.14 0.02 280)' } },
+];
+const A = [['tri', "L'étudiant en partiel"], ['dia', 'Le chat de ta tante'], ['cir', 'Le dauphin'], ['sq', 'Le koala']];
+const root = document.getElementById('root');
+let grid;
+for (const t of T) {
+  if (Array.isArray(t)) { const h = document.createElement('h3'); h.textContent = t[0]; root.append(h); grid = document.createElement('div'); grid.className = 'grid'; root.append(grid); continue; }
+  const v = { ...t.v, on1: t.v.on, on2: t.v.on2 ?? t.v.on, on3: t.v.on3 ?? t.v.on, on4: t.v.on4 ?? t.v.on };
+  const style = Object.entries(v).map(([k, x]) => `--${k}:${x}`).join(';') +
+    `;--font:${t.font};--w:${t.w};--qw:${t.qw}` + (t.qs ? `;--qs:${t.qs}` : '') + (t.qlh ? `;--qlh:${t.qlh}` : '') + (t.ts ? `;--ts:${t.ts}` : '') +
+    (t.caps ? ';--case:uppercase' : '') + (t.ls ? `;--ls:${t.ls}` : '') + (t.qls ? `;--qls:${t.qls}` : '') + (t.r ? `;--r:${t.r}` : '') +
+    (t.bw ? `;--bw:${t.bw}` : '') + (t.bar ? `;--bar-r:${t.bar}` : '') + (t.stretch ? ';font-stretch:125%' : '');
+  const tiles = A.map(([s, txt], i) => {
+    const shape = `<i class="shape ${s === 'sq' ? '' : s}"></i>`;
+    return `<div class="tile n${i + 1}">${t.kit === 'bloc' ? `<span class="blk">${shape}</span>` : shape}${txt}</div>`;
+  }).join('');
+  const card = document.createElement('section'); card.className = 'card';
+  card.innerHTML = `<h2>${t.name}${t.tag ? ` <span>${t.tag}</span>` : ''}</h2><p class="${t.note.startsWith('nouveau') ? 'new' : ''}">${t.note}</p>
+    <div class="tv k-${t.kit} ${t.surf ?? ''}" style='${style}'><div class="top"><span>Question 2 / 10</span><span>7 / 12 ont répondu</span></div>
+    <div class="q">Quel animal dort jusqu'à 22 heures par jour ?</div><div class="ans">${tiles}</div><div class="bar"></div></div>`;
+  grid.append(card);
+}
+</script>
+</body>
+</html>

@@ -37,7 +37,8 @@ test('create slugs and dedupes ids', () => {
   assert.deepEqual(summary, {
     id: a.quiz.id,
     title: 'Soirée Crêpes & Quiz !',
-    theme: 'neutre',
+    theme: 'classique',
+    dark: false,
     questionCount: 1,
     types: ['quiz'],
   });

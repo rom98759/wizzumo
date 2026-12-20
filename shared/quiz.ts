@@ -71,6 +71,8 @@ export type Quiz = {
   id: string;
   title: string;
   theme: ThemeId;
+  /** the theme's dark palette in game (TV and phones); light by default */
+  dark: boolean;
   questions: Question[];
 };
 

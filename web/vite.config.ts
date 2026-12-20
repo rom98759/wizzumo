@@ -6,7 +6,13 @@ const server = 'http://localhost:3000';
 export default defineConfig({
   root: import.meta.dirname,
   plugins: [react()],
-  build: { outDir: '../public', emptyOutDir: true, manifest: true },
+  build: {
+    outDir: '../public',
+    emptyOutDir: true,
+    manifest: true,
+    // the CSP allows fonts from 'self' only: a tiny font subset must stay a file, never a data: URL
+    assetsInlineLimit: (file) => (/\.woff2?$/.test(file) ? false : undefined),
+  },
   server: {
     proxy: {
       '/api': server,

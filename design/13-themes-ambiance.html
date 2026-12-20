@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Wizzumo · thèmes · 1 ambiance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Hanken+Grotesk:wght@500;800;900&family=Anybody:wdth,wght@125,800;125,900&family=Big+Shoulders+Display:wght@700;900&family=Baloo+2:wght@600;800&family=Unbounded:wght@500;800&family=Lexend:wght@400;600&display=swap">
+<style>
+  :root { --page: oklch(0.97 0.004 80); --ink: oklch(0.22 0.01 60); --ink-2: oklch(0.45 0.01 60); }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--page); color: var(--ink); font: 16px/1.5 "Lexend", system-ui, sans-serif; padding: 48px 64px 64px; width: 1400px; }
+  header { margin-bottom: 32px; max-width: 70ch; }
+  header h1 { font-size: 1.95rem; line-height: 1.15; letter-spacing: -0.02em; }
+  header p { color: var(--ink-2); margin-top: 8px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px 32px; }
+  .card h2 { font-size: 1.25rem; display: flex; align-items: baseline; gap: 12px; }
+  .card h2 span { font-size: 0.9rem; font-weight: 400; color: var(--ink-2); }
+  .warn { font-size: 0.8rem; color: oklch(0.5 0.15 40); margin-top: 4px; }
+  .meta { display: flex; gap: 16px; align-items: center; margin-top: 12px; font-size: 0.85rem; color: var(--ink-2); }
+  .sw { display: flex; gap: 4px; }
+  .sw i { width: 24px; height: 24px; border-radius: 4px; display: block; box-shadow: inset 0 0 0 1px oklch(0 0 0 / 0.12); }
+  .ref { margin-top: 4px; font-size: 0.85rem; color: var(--ink-2); }
+
+  /* --- mini TV, 16:9, drawn at 640x360 --- */
+  .tv { width: 640px; height: 360px; margin-top: 12px; position: relative; overflow: hidden; border-radius: 8px;
+        padding: 24px 32px; display: flex; flex-direction: column; gap: 14px;
+        background: var(--bg); color: var(--fg); box-shadow: 0 1px 2px oklch(0 0 0 / .08), 0 6px 24px oklch(0 0 0 / .08); }
+  .tv .top { display: flex; justify-content: space-between; font-size: 12px; opacity: .8; }
+  .tv .q { font-size: 26px; line-height: 1.12; text-wrap: balance; }
+  .tv .ans { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; flex: 1; }
+  .tv .a { display: flex; align-items: center; gap: 12px; padding: 0 16px; font-size: 17px; }
+  .tv .bar { height: 8px; border-radius: 4px; background: var(--track); position: relative; }
+  .tv .bar::after { content: ""; position: absolute; inset: 0 32% 0 0; border-radius: inherit; background: var(--acc); }
+  .shape { width: 18px; height: 18px; flex: none; background: currentColor; }
+  .tri { clip-path: polygon(50% 5%, 100% 95%, 0 95%); }
+  .dia { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+  .cir { border-radius: 50%; }
+
+  /* 1 Brasserie */
+  .t1 { --bg: oklch(0.955 0.022 85); --fg: oklch(0.3 0.06 160); --acc: oklch(0.46 0.15 22); --track: oklch(0.88 0.03 85); }
+  .t1 .q { font-family: "Fraunces", serif; font-weight: 800; letter-spacing: -0.02em; }
+  .t1 .a { font-family: "Fraunces", serif; font-weight: 600; border-radius: 6px; color: oklch(0.97 0.02 85); }
+  .t1 .a:nth-child(1) { background: oklch(0.46 0.15 22); }
+  .t1 .a:nth-child(2) { background: oklch(0.36 0.07 160); }
+  .t1 .a:nth-child(3) { background: oklch(0.72 0.13 80); color: oklch(0.28 0.05 60); }
+  .t1 .a:nth-child(4) { background: oklch(0.36 0.08 250); }
+
+  /* 2 Affiche */
+  .t2 { --bg: oklch(0.965 0.003 90); --fg: oklch(0.16 0 0); --acc: oklch(0.6 0.23 28); --track: oklch(0.88 0 0); }
+  .t2 .q { font-family: "Hanken Grotesk", sans-serif; font-weight: 900; font-size: 34px; letter-spacing: -0.035em; line-height: 1; }
+  .t2 .top b { color: var(--acc); }
+  .t2 .ans { gap: 0; border-top: 3px solid var(--fg); }
+  .t2 .a { font-family: "Hanken Grotesk", sans-serif; font-weight: 800; border-bottom: 3px solid var(--fg); padding: 0 8px; }
+  .t2 .a:nth-child(odd) { border-right: 3px solid var(--fg); }
+  .t2 .a .shape { width: 22px; height: 22px; }
+  .t2 .a:nth-child(1) .shape { color: var(--acc); }
+
+  /* 3 Riso */
+  .t3 { --bg: oklch(0.95 0.025 95); --fg: oklch(0.42 0.17 262); --acc: oklch(0.67 0.24 0); --track: oklch(0.88 0.05 95); }
+  .t3 .q { font-family: "Anybody", sans-serif; font-stretch: 125%; font-weight: 900; font-size: 23px; text-transform: uppercase; color: var(--fg);
+           text-shadow: 3px 2px 0 oklch(0.67 0.24 0 / .55); }
+  .t3 .a { font-family: "Anybody", sans-serif; font-stretch: 125%; font-weight: 800; font-size: 15px; border-radius: 2px; mix-blend-mode: multiply; }
+  .t3 .a:nth-child(1) { background: oklch(0.72 0.21 0); box-shadow: 5px 4px 0 oklch(0.88 0.17 100); color: oklch(0.3 0.15 262); }
+  .t3 .a:nth-child(2) { background: oklch(0.88 0.17 100); box-shadow: -4px 5px 0 oklch(0.55 0.17 262 / .7); color: oklch(0.3 0.15 262); }
+  .t3 .a:nth-child(3) { background: oklch(0.6 0.15 262); box-shadow: 4px -4px 0 oklch(0.72 0.21 0 / .7); color: oklch(0.97 0.02 95); }
+  .t3 .a:nth-child(4) { background: oklch(0.8 0.12 175); box-shadow: -5px -3px 0 oklch(0.72 0.21 0 / .6); color: oklch(0.3 0.15 262); }
+
+  /* 4 Stade de nuit */
+  .t4 { --bg: oklch(0.2 0.035 262); --fg: oklch(0.96 0.01 250); --acc: oklch(0.83 0.16 78); --track: oklch(0.3 0.04 262); }
+  .t4 .q { font-family: "Big Shoulders Display", sans-serif; font-weight: 900; font-size: 40px; text-transform: uppercase; line-height: .95; letter-spacing: .005em; }
+  .t4 .top { font-family: "Big Shoulders Display", sans-serif; font-weight: 700; font-size: 15px; letter-spacing: .08em; text-transform: uppercase; color: var(--acc); opacity: 1; }
+  .t4 .a { font-family: "Big Shoulders Display", sans-serif; font-weight: 700; font-size: 22px; text-transform: uppercase; letter-spacing: .02em;
+           background: oklch(0.27 0.04 262); padding: 0; overflow: hidden; border-radius: 4px; }
+  .t4 .a .blk { width: 52px; align-self: stretch; display: grid; place-items: center; color: oklch(0.2 0.035 262); }
+  .t4 .a:nth-child(1) .blk { background: oklch(0.83 0.16 78); }
+  .t4 .a:nth-child(2) .blk { background: oklch(0.78 0.12 210); }
+  .t4 .a:nth-child(3) .blk { background: oklch(0.72 0.17 30); }
+  .t4 .a:nth-child(4) .blk { background: oklch(0.8 0.15 150); }
+
+  /* 5 Céramique */
+  .t5 { --bg: oklch(0.93 0.025 70); --fg: oklch(0.34 0.035 50); --acc: oklch(0.62 0.1 40); --track: oklch(0.87 0.03 70); }
+  .t5 .q { font-family: "Baloo 2", sans-serif; font-weight: 800; font-size: 28px; line-height: 1.05; }
+  .t5 .a { font-family: "Baloo 2", sans-serif; font-weight: 800; font-size: 18px; border-radius: 999px; padding: 0 20px;
+           box-shadow: inset 0 -5px 0 oklch(0 0 0 / .1), 0 2px 0 oklch(0.34 0.035 50 / .1); }
+  .t5 .a:nth-child(1) { background: oklch(0.8 0.085 45); }
+  .t5 .a:nth-child(2) { background: oklch(0.78 0.065 150); }
+  .t5 .a:nth-child(3) { background: oklch(0.85 0.09 90); }
+  .t5 .a:nth-child(4) { background: oklch(0.78 0.06 295); }
+
+  /* 6 Typo brute */
+  .t6 { --bg: oklch(0.93 0.2 122); --fg: oklch(0.17 0.02 130); --acc: oklch(0.17 0.02 130); --track: oklch(0.83 0.18 122); }
+  .t6 .q { font-family: "Unbounded", sans-serif; font-weight: 800; font-size: 30px; line-height: 1.02; letter-spacing: -0.03em; }
+  .t6 .ans { grid-template-columns: 1fr; gap: 0; }
+  .t6 .a { font-family: "Unbounded", sans-serif; font-weight: 500; font-size: 16px; border-top: 2px solid var(--fg); padding: 0; gap: 16px; }
+  .t6 .a b { font-weight: 800; width: 24px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Étape 1 · ambiance des thèmes</h1>
+  <p>Six directions très différentes, chacune sur une vraie diapo TV. Garde, jette ou mélange : « 1 et 4 », « 3 mais moins criard »…</p>
+</header>
+
+<div class="grid">
+
+<section class="card">
+  <h2>1 · Brasserie <span>chaleureux, adulte, un peu chic</span></h2>
+  <div class="tv t1">
+    <div class="top"><span>Question 2 / 10</span><span>7 / 12 ont répondu</span></div>
+    <div class="q">Quel animal dort jusqu'à 22 heures par jour ?</div>
+    <div class="ans">
+      <div class="a"><i class="shape tri"></i>L'étudiant en partiel</div>
+      <div class="a"><i class="shape dia"></i>Le chat de ta tante</div>
+      <div class="a"><i class="shape cir"></i>Le dauphin</div>
+      <div class="a"><i class="shape"></i>Le koala</div>
+    </div>
+    <div class="bar"></div>
+  </div>
+  <div class="meta"><div class="sw"><i style="background:oklch(0.955 0.022 85)"></i><i style="background:oklch(0.3 0.06 160)"></i><i style="background:oklch(0.46 0.15 22)"></i></div>Fraunces (serif à caractère)</div>
+  <p class="ref">Ardoise d'un bistrot, nappe crème, vert sapin et bordeaux : le quiz du jeudi soir au comptoir.</p>
+</section>
+
+<section class="card">
+  <h2>2 · Affiche <span>net, graphique, sûr de lui</span></h2>
+  <div class="tv t2">
+    <div class="top"><span><b>●</b> Question 2 / 10</span><span>7 / 12 ont répondu</span></div>
+    <div class="q">Quel animal dort jusqu'à 22 heures par jour ?</div>
+    <div class="ans">
+      <div class="a"><i class="shape tri"></i>L'étudiant en partiel</div>
+      <div class="a"><i class="shape dia"></i>Le chat de ta tante</div>
+      <div class="a"><i class="shape cir"></i>Le dauphin</div>
+      <div class="a"><i class="shape"></i>Le koala</div>
+    </div>
+    <div class="bar"></div>
+  </div>
+  <div class="meta"><div class="sw"><i style="background:oklch(0.965 0.003 90)"></i><i style="background:oklch(0.16 0 0)"></i><i style="background:oklch(0.6 0.23 28)"></i></div>Hanken Grotesk Black</div>
+  <p class="ref">Affiche suisse, noir sur papier, un seul rouge. Les réponses se reconnaissent par la forme, pas par la couleur.</p>
+  <p class="warn">⚠ plus de couleur par réponse : volontaire, à toi de dire si ça te manque.</p>
+</section>
+
+<section class="card">
+  <h2>3 · Risographie <span>imprimé, joyeux, un peu fou</span></h2>
+  <div class="tv t3">
+    <div class="top"><span>Question 2 / 10</span><span>7 / 12 ont répondu</span></div>
+    <div class="q">Quel animal dort jusqu'à 22 heures par jour ?</div>
+    <div class="ans">
+      <div class="a"><i class="shape tri"></i>L'étudiant en partiel</div>
+      <div class="a"><i class="shape dia"></i>Le chat de ta tante</div>
+      <div class="a"><i class="shape cir"></i>Le dauphin</div>
+      <div class="a"><i class="shape"></i>Le koala</div>
+    </div>
+    <div class="bar"></div>
+  </div>
+  <div class="meta"><div class="sw"><i style="background:oklch(0.95 0.025 95)"></i><i style="background:oklch(0.67 0.24 0)"></i><i style="background:oklch(0.42 0.17 262)"></i></div>Anybody large, capitales</div>
+  <p class="ref">Fanzine imprimé en risographie : rose fluo, bleu, jaune, encres qui se chevauchent et ne tombent jamais pile.</p>
+  <p class="warn">⚠ couleurs décalées façon impression ratée : volontaire.</p>
+</section>
+
+<section class="card">
+  <h2>4 · Stade de nuit <span>tendu, sportif, lisible de très loin</span></h2>
+  <div class="tv t4">
+    <div class="top"><span>Question 2 / 10</span><span>7 / 12 ont répondu</span></div>
+    <div class="q">Quel animal dort jusqu'à 22 heures par jour ?</div>
+    <div class="ans">
+      <div class="a"><span class="blk"><i class="shape tri"></i></span>L'étudiant en partiel</div>
+      <div class="a"><span class="blk"><i class="shape dia"></i></span>Le chat de ta tante</div>
+      <div class="a"><span class="blk"><i class="shape cir"></i></span>Le dauphin</div>
+      <div class="a"><span class="blk"><i class="shape"></i></span>Le koala</div>
+    </div>
+    <div class="bar"></div>
+  </div>
+  <div class="meta"><div class="sw"><i style="background:oklch(0.2 0.035 262)"></i><i style="background:oklch(0.96 0.01 250)"></i><i style="background:oklch(0.83 0.16 78)"></i></div>Big Shoulders Display (condensée)</div>
+  <p class="ref">Tableau d'affichage d'un stade, un soir de match : bleu nuit, lettres hautes et serrées, ambre des projecteurs.</p>
+</section>
+
+<section class="card">
+  <h2>5 · Céramique <span>doux, rond, rassurant (famille)</span></h2>
+  <div class="tv t5">
+    <div class="top"><span>Question 2 / 10</span><span>7 / 12 ont répondu</span></div>
+    <div class="q">Quel animal dort jusqu'à 22 heures par jour ?</div>
+    <div class="ans">
+      <div class="a"><i class="shape tri"></i>L'étudiant en partiel</div>
+      <div class="a"><i class="shape dia"></i>Le chat de ta tante</div>
+      <div class="a"><i class="shape cir"></i>Le dauphin</div>
+      <div class="a"><i class="shape"></i>Le koala</div>
+    </div>
+    <div class="bar"></div>
+  </div>
+  <div class="meta"><div class="sw"><i style="background:oklch(0.93 0.025 70)"></i><i style="background:oklch(0.78 0.065 150)"></i><i style="background:oklch(0.8 0.085 45)"></i></div>Baloo 2 (ronde)</div>
+  <p class="ref">Bols en grès émaillé : sable, sauge, pêche, lilas. Tuiles en galets, aucune couleur criarde.</p>
+</section>
+
+<section class="card">
+  <h2>6 · Typo brute <span>audacieux, polarisant</span></h2>
+  <div class="tv t6">
+    <div class="top"><span>Question 2 / 10</span><span>7 / 12 ont répondu</span></div>
+    <div class="q">Quel animal dort jusqu'à 22 heures par jour ?</div>
+    <div class="ans">
+      <div class="a"><b>▲</b>L'étudiant en partiel</div>
+      <div class="a"><b>◆</b>Le chat de ta tante</div>
+      <div class="a"><b>●</b>Le dauphin</div>
+      <div class="a"><b>■</b>Le koala</div>
+    </div>
+    <div class="bar"></div>
+  </div>
+  <div class="meta"><div class="sw"><i style="background:oklch(0.93 0.2 122)"></i><i style="background:oklch(0.17 0.02 130)"></i><i style="background:oklch(0.99 0 0)"></i></div>Unbounded (large, géométrique)</div>
+  <p class="ref">Couverture de magazine : un seul vert acide, du noir, et c'est la typo qui fait tout. Pas de tuiles du tout.</p>
+  <p class="warn">⚠ pas de tuiles colorées ni de couleur par réponse : volontaire, c'est le pari.</p>
+</section>
+
+</div>
+</body>
+</html>

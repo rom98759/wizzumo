@@ -82,6 +82,7 @@ type HostCommon = {
   code: string;
   quizTitle: string;
   theme: ThemeId;
+  dark: boolean;
   mode: GameMode;
   shuffleQuestions: boolean;
   muted: boolean;
@@ -153,7 +154,7 @@ export type ResultsTarget = 'podium' | 'grid' | number;
 export type RosterEntry = { id: string; name: string; avatar: string; status: 'waiting' | 'right' | 'partial' | 'wrong' | 'voted'; elapsedMs: number | null; answer: AnswerShown | null };
 export type RemoteView = HostView & { live: Reveal | PollReveal | null; roster: RosterEntry[] | null };
 
-type PlayerCommon = { code: string; quizTitle: string; theme: ThemeId; mode: GameMode; me: PlayerEntry; paused: boolean; reactions: boolean };
+type PlayerCommon = { code: string; quizTitle: string; theme: ThemeId; dark: boolean; mode: GameMode; me: PlayerEntry; paused: boolean; reactions: boolean };
 
 export type PlayerView = PlayerCommon &
   (

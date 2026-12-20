@@ -6,7 +6,7 @@ import { changeType, describeIssue, playState, editorHistoryReducer, editorReduc
 import { initHistory } from '../../web/src/admin/history.ts';
 
 const TYPES: QuestionType[] = ['quiz', 'true_false', 'poll', 'content', 'slider', 'open', 'order'];
-const draft = (questions: Question[]): Draft => ({ title: 'Test', theme: 'neutre', questions });
+const draft = (questions: Question[]): Draft => ({ title: 'Test', theme: 'classique', dark: false, questions });
 const issuesOf = (q: Question) => {
   const r = validateQuiz(draft([q]));
   return r.ok ? [] : r.issues.map((i) => i.path);

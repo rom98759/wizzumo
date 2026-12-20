@@ -8,6 +8,8 @@ import { api } from '../net/api.ts';
 import type { AdminPage } from '../router.ts';
 import { ModeToggle } from '../ui/ModeToggle.tsx';
 import { useThemeStyles } from '../ui/useTheme.ts';
+import { themeAttrs } from '../ui/themeLook.ts';
+import { DEFAULT_THEME } from '../../../shared/themes.ts';
 import { describeIssue, editorHistoryReducer, fieldError, issueId, forServer, isBlankSlide, issuesBySlide, newQuestion, playState, visibleIssues, type Draft, type EditorAction } from './editor.ts';
 import { initHistory } from './history.ts';
 import { MediaField, MediaPicker, withPicked } from './MediaPicker.tsx';
@@ -32,7 +34,7 @@ import { LaunchDialog } from '../ui/LaunchDialog.tsx';
 import { startGame } from '../ui/openGame.ts';
 import { listShuffle } from './canvas/model.ts';
 
-const blank = (): Draft => ({ title: '', theme: 'neutre', questions: [newQuestion('quiz')] });
+const blank = (): Draft => ({ title: '', theme: DEFAULT_THEME, dark: false, questions: [newQuestion('quiz')] });
 // The preview is laid out at these sizes, the same as a 1280×720 TV and a common phone.
 const TV = { w: 1280, h: 720 };
 const PHONE = { w: 390, h: 780 };
@@ -227,6 +229,7 @@ export function Editor({ id, go }: { id: string | null; go: (page: AdminPage, re
           <SlideList
             questions={draft.questions}
             theme={draft.theme}
+            dark={draft.dark}
             selected={selected}
             issues={pristine ? new Map() : grouped.slides}
             onSelect={(index) => dispatch({ type: 'select', index })}
@@ -244,7 +247,7 @@ export function Editor({ id, go }: { id: string | null; go: (page: AdminPage, re
         )}
         <main className={s.stage}>
           {q && themeReady && (
-            <div className={s.stageSlide} data-theme={draft.theme}>
+            <div className={s.stageSlide} {...themeAttrs(draft.theme, draft.dark)}>
               {view === 'tv' ? (
                 <Scaled w={TV.w} h={TV.h}>
                   <TvSlide key={selected} q={q} index={selected} total={draft.questions.length} issues={shown} patch={patch} onImage={() => setPicking(true)} />
@@ -307,7 +310,7 @@ export function Editor({ id, go }: { id: string | null; go: (page: AdminPage, re
               />
             )}
             {sidePref.tool === 'themes' && q && (
-              <ThemePanel q={q} index={selected} total={draft.questions.length} theme={draft.theme} width={panelWidth} onTheme={(value) => dispatch({ type: 'theme', value })} />
+              <ThemePanel q={q} index={selected} total={draft.questions.length} theme={draft.theme} dark={draft.dark} width={panelWidth} onTheme={(value) => dispatch({ type: 'theme', value })} onDark={(value) => dispatch({ type: 'dark', value })} />
             )}
             {sidePref.tool === 'issues' &&
               (issues.length === 0 ? (

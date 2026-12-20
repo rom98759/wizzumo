@@ -22,6 +22,9 @@ export function validateQuiz(raw: unknown): { ok: true; quiz: QuizInput } | { ok
     else r.fail('theme', 'Thème inconnu.');
   }
 
+  if (raw.dark !== undefined && raw.dark !== null && typeof raw.dark !== 'boolean') r.fail('dark', 'Clair ou sombre : true ou false.');
+  const dark = raw.dark === true;
+
   const questions: Question[] = [];
   if (!Array.isArray(raw.questions) || raw.questions.length === 0) {
     r.fail('questions', 'Le quiz doit contenir au moins une question.');
@@ -45,5 +48,5 @@ export function validateQuiz(raw: unknown): { ok: true; quiz: QuizInput } | { ok
   }
 
   if (issues.length > 0) return { ok: false, issues };
-  return { ok: true, quiz: { title, theme, questions } };
+  return { ok: true, quiz: { title, theme, dark, questions } };
 }
