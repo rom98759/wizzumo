@@ -194,10 +194,15 @@ async function main() {
     tabs.push(tv);
     await tv.size(1280, 720);
     await tv.go(`${base}/host`);
-    const launched = await tv.eval<boolean>(
-      `(() => { const card = [...document.querySelectorAll('li, article')].find((x) => x.textContent.includes(${JSON.stringify(QUIZ_TITLE)}) && x.querySelector('button')); card?.querySelector('button')?.click(); return !!card; })()`,
-    );
-    if (!launched) fail('quiz de démo introuvable sur /host');
+    // the quiz list arrives after the page: wait for the card instead of looking once
+    let launched = false;
+    for (const until = Date.now() + 15_000; !launched && Date.now() < until; ) {
+      launched = await tv.eval<boolean>(
+        `(() => { const card = [...document.querySelectorAll('li, article')].find((x) => x.textContent.includes(${JSON.stringify(QUIZ_TITLE)}) && x.querySelector('button')); card?.querySelector('button')?.click(); return !!card; })()`,
+      );
+      if (!launched) await sleep(250);
+    }
+    if (!launched) fail(`quiz de démo introuvable sur /host ; la page montre : ${(await tv.eval<string>('document.body.innerText')).slice(0, 300)}`);
     await sleep(400);
     await tv.shot('tv-launch-dialog');
     // the launch dialog: keep the default options

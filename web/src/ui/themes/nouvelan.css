@@ -1,28 +1,36 @@
-/* Nouvel An — midnight blue and gold, fireworks, Art déco gold-framed answers. */
+/* Nouvel An — Art déco cards: deep jewel tiles with a gold double border, fireworks and glitter. */
 @import '@fontsource/limelight/latin-400.css';
 
 [data-theme="nouvelan"] {
-  color-scheme: dark;
-  --bg: oklch(0.18 0.06 265); --surface: oklch(0.23 0.06 265); --surface-2: oklch(0.28 0.06 265); --border: oklch(0.5 0.08 85);
-  --text: oklch(0.97 0.02 90); --text-2: oklch(0.87 0.05 85); --text-3: oklch(0.82 0.05 85);
-  --accent: oklch(0.85 0.13 85); --accent-hover: oklch(0.89 0.12 85); --accent-press: oklch(0.8 0.13 85); --accent-fg: oklch(0.18 0.06 265);
-  --success: oklch(0.82 0.16 150); --success-soft: oklch(0.3 0.07 160);
-  --danger: oklch(0.85 0.11 25); --danger-soft: oklch(0.3 0.08 20);
-  --ans-1: oklch(0.3 0.08 265); --on-ans-1: oklch(0.9 0.11 85);
-  --ans-2: oklch(0.32 0.12 15); --on-ans-2: oklch(0.9 0.11 85);
-  --ans-3: oklch(0.32 0.09 160); --on-ans-3: oklch(0.9 0.11 85);
-  --ans-4: oklch(0.34 0.13 305); --on-ans-4: oklch(0.9 0.11 85);
-  --focus: oklch(0.88 0.12 85);
+  color-scheme: light;
+  --bg: oklch(0.95 0.02 85); --surface: oklch(0.92 0.025 85); --surface-2: oklch(0.88 0.03 85); --border: oklch(0.78 0.04 85);
+  --text: oklch(0.2 0.04 265); --text-2: oklch(0.34 0.04 265); --text-3: oklch(0.4 0.04 265);
+  --accent: oklch(0.52 0.11 75); --accent-hover: oklch(0.48 0.11 75); --accent-press: oklch(0.44 0.1 75); --accent-fg: oklch(0.99 0.01 85);
+  --success: oklch(0.45 0.12 150); --success-soft: oklch(0.91 0.05 150);
+  --danger: oklch(0.5 0.18 25); --danger-soft: oklch(0.94 0.03 25);
+  --ans-1: oklch(0.3 0.08 265);  --on-ans-1: oklch(0.88 0.11 85);
+  --ans-2: oklch(0.34 0.12 15);  --on-ans-2: oklch(0.88 0.11 85);
+  --ans-3: oklch(0.34 0.09 160); --on-ans-3: oklch(0.88 0.11 85);
+  --ans-4: oklch(0.36 0.12 305); --on-ans-4: oklch(0.88 0.11 85);
+  --focus: oklch(0.45 0.14 260);
   --font-display: "Limelight", var(--font);
-  --display-scale: 0.7;
+  --font-tile: var(--font-display);
+  --display-scale: 0.9;
   --note-scale: 0.85;
-  --tile-radius: 0;
-  --tile-border: 2px solid oklch(0.85 0.13 85);
-  --tile-shadow: 0 0 0 3px var(--bg), 0 0 0 4.5px oklch(0.85 0.13 85 / 0.7);
   --page-image: url('./decor/e-champagne.svg'), url('./decor/e-clock.svg'), url('./decor/nouvelan-burst-a.svg'), url('./decor/nouvelan-burst-b.svg'), url('./decor/nouvelan-glitter.svg');
   --page-size: calc(44px * var(--decor-zoom, 1)) auto, calc(44px * var(--decor-zoom, 1)) auto, calc(100px * var(--decor-zoom, 1)) auto, calc(100px * var(--decor-zoom, 1)) auto, calc(240px * var(--decor-zoom, 1)) auto;
   --page-position: left calc(6px * var(--decor-zoom, 1)) bottom calc(120px * var(--decor-zoom, 1)), right calc(6px * var(--decor-zoom, 1)) bottom calc(120px * var(--decor-zoom, 1)), left calc(-30px * var(--decor-zoom, 1)) top calc(-30px * var(--decor-zoom, 1)), right calc(-30px * var(--decor-zoom, 1)) top calc(-30px * var(--decor-zoom, 1)), 0 0;
   --page-repeat: no-repeat, no-repeat, no-repeat, no-repeat, repeat;
+}
+[data-theme="nouvelan"][data-dark] {
+  color-scheme: dark;
+  --bg: oklch(0.15 0.03 265); --surface: oklch(0.2 0.035 265); --surface-2: oklch(0.25 0.04 265); --border: oklch(0.5 0.08 85);
+  --text: oklch(0.9 0.1 85); --text-2: oklch(0.83 0.08 85); --text-3: oklch(0.79 0.07 85);
+  --accent: oklch(0.85 0.12 85); --accent-hover: oklch(0.89 0.11 85); --accent-press: oklch(0.8 0.12 85); --accent-fg: oklch(0.15 0.03 265);
+  --success: oklch(0.82 0.16 150); --success-soft: oklch(0.3 0.07 160);
+  --danger: oklch(0.85 0.11 25); --danger-soft: oklch(0.3 0.08 20);
+  --ans-1: oklch(0.32 0.08 265);
+  --focus: oklch(0.88 0.12 85);
 }
 /* phones keep the decor to a quiet band: the footer and the forms sit on the page itself */
 @media (max-width: 700px) {

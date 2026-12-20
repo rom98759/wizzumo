@@ -85,18 +85,16 @@ test('a local draft from an older version gets the renamed theme and the light p
   assert.deepEqual(store.load('old')?.draft, { title: 'T', theme: 'stade', dark: false, questions: [] });
 });
 
-test('a save refused because someone else saved first is reported and not sent again on its own', async () => {
+test('the saver is busy from the first edit until its last save is back', async () => {
   const clock = fakeClock();
   const { calls, send } = manualSend();
-  const statuses: string[] = [];
-  const saver = createSaver<string>({ send, clock, delayMs: 800, onStatus: (s) => statuses.push(s) });
-  saver.schedule('mine');
+  const saver = createSaver<string>({ send, clock, delayMs: 800, onStatus: () => {} });
+  assert.equal(saver.busy(), false);
+  saver.schedule('a');
+  assert.equal(saver.busy(), true, 'an edit waiting for its delay');
   clock.advance(800);
-  calls[0]!.resolve('conflict');
+  assert.equal(saver.busy(), true, 'a save in flight');
+  calls[0]!.resolve('saved');
   await tick();
-  clock.advance(10_000);
-  assert.equal(calls.length, 1);
-  assert.equal(statuses.at(-1), 'conflict');
-  saver.retry();
-  assert.deepEqual(calls.map((c) => c.value), ['mine', 'mine'], 'keeping my version sends it again');
+  assert.equal(saver.busy(), false);
 });

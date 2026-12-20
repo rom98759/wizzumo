@@ -1,29 +1,41 @@
-/* Noël — red and fir green, a string of lights, falling snow, answers as wrapped gifts. */
-@import '@fontsource/mountains-of-christmas/latin-700.css';
+/* Noël — light: gift tags on Christmas red; dark: wrapped presents on fir green. Lights and falling snow on both. */
+@import '@fontsource/dm-serif-display/latin-400.css';
+@import '@fontsource/abril-fatface/latin-400.css';
 
 [data-theme="noel"] {
   color-scheme: dark;
-  --bg: oklch(0.3 0.09 25); --surface: oklch(0.35 0.09 25); --surface-2: oklch(0.4 0.09 25); --border: oklch(0.55 0.08 25);
-  --text: oklch(0.98 0.01 90); --text-2: oklch(0.9 0.03 80); --text-3: oklch(0.85 0.03 80);
-  --accent: oklch(0.93 0.03 90); --accent-hover: oklch(0.97 0.02 90); --accent-press: oklch(0.88 0.03 90); --accent-fg: oklch(0.3 0.09 25);
-  --success: oklch(0.82 0.16 150); --success-soft: oklch(0.36 0.08 160);
-  --danger: oklch(0.86 0.1 25); --danger-soft: oklch(0.34 0.09 20);
-  --ans-1: oklch(0.5 0.15 25); --on-ans-1: oklch(0.98 0.01 90);
-  --ans-2: oklch(0.42 0.11 155); --on-ans-2: oklch(0.98 0.01 90);
-  --ans-3: oklch(0.97 0.01 90); --on-ans-3: oklch(0.3 0.09 25);
-  --ans-4: oklch(0.76 0.13 85); --on-ans-4: oklch(0.3 0.09 25);
-  --focus: oklch(0.86 0.14 85);
-  --font-display: "Mountains of Christmas", var(--font);
-  --display-scale: 1.0;
-  --ch-fix: 1.5;
-  --tile-radius: 8px;
-  --tile-shadow: 0 4px 0 oklch(0 0 0 / 0.35);
-  --tile-image: linear-gradient(90deg, transparent 78%, oklch(0.84 0.14 85) 78% 86%, transparent 86%);
-  --tile-end: 24%;
+  --bg: oklch(0.29 0.08 22); --surface: oklch(0.33 0.08 22); --surface-2: oklch(0.37 0.08 22); --border: oklch(0.5 0.07 22);
+  --text: oklch(0.96 0.02 85); --text-2: oklch(0.88 0.03 80); --text-3: oklch(0.83 0.03 80);
+  --accent: oklch(0.8 0.12 85); --accent-hover: oklch(0.84 0.11 85); --accent-press: oklch(0.76 0.12 85); --accent-fg: oklch(0.29 0.08 22);
+  --success: oklch(0.82 0.15 150); --success-soft: oklch(0.36 0.08 160);
+  --danger: oklch(0.86 0.1 25); --danger-soft: oklch(0.36 0.09 20);
+  --ans-1: oklch(0.5 0.15 25);   --on-ans-1: oklch(0.96 0.02 85);
+  --ans-2: oklch(0.42 0.09 158); --on-ans-2: oklch(0.96 0.02 85);
+  --ans-3: oklch(0.95 0.02 85);  --on-ans-3: oklch(0.29 0.08 22);
+  --ans-4: oklch(0.78 0.12 82);  --on-ans-4: oklch(0.29 0.08 22);
+  --focus: oklch(0.86 0.12 85);
+  --ribbon: oklch(0.8 0.13 85);
+  --font-display: "DM Serif Display", var(--font);
+  --font-tile: var(--font-display);
+  --tile-scale: 1.1;
   --page-image: url('./decor/e-snowman.svg'), url('./decor/e-tree.svg'), url('./decor/noel-lights.svg'), url('./decor/noel-snow.svg');
   --page-size: calc(44px * var(--decor-zoom, 1)) auto, calc(44px * var(--decor-zoom, 1)) auto, calc(240px * var(--decor-zoom, 1)) auto, calc(200px * var(--decor-zoom, 1)) auto;
   --page-position: left calc(6px * var(--decor-zoom, 1)) bottom calc(120px * var(--decor-zoom, 1)), right calc(6px * var(--decor-zoom, 1)) bottom calc(120px * var(--decor-zoom, 1)), 0 0, 0 0;
   --page-repeat: no-repeat, no-repeat, repeat-x, repeat;
+}
+[data-theme="noel"][data-dark] {
+  --bg: oklch(0.27 0.06 158); --surface: oklch(0.31 0.06 158); --surface-2: oklch(0.35 0.06 158); --border: oklch(0.47 0.06 158);
+  --text: oklch(0.96 0.02 85); --text-2: oklch(0.86 0.03 85); --text-3: oklch(0.8 0.03 85);
+  --accent: oklch(0.8 0.13 85); --accent-hover: oklch(0.84 0.12 85); --accent-press: oklch(0.76 0.13 85); --accent-fg: oklch(0.27 0.06 158);
+  --success: oklch(0.82 0.15 150); --success-soft: oklch(0.35 0.07 155);
+  --danger: oklch(0.84 0.11 25); --danger-soft: oklch(0.35 0.08 20);
+  --ans-1: oklch(0.5 0.17 25);   --on-ans-1: oklch(0.97 0.02 85);
+  --ans-2: oklch(0.95 0.02 85);  --on-ans-2: oklch(0.27 0.06 158);
+  --ans-3: oklch(0.4 0.12 20);   --on-ans-3: oklch(0.97 0.02 85);
+  --ans-4: oklch(0.48 0.1 250);  --on-ans-4: oklch(0.97 0.02 85);
+  --focus: oklch(0.86 0.12 85);
+  --font-display: "Abril Fatface", var(--font);
+  --tile-scale: 1;
 }
 /* phones keep the decor to a quiet band: the footer and the forms sit on the page itself */
 @media (max-width: 700px) {
