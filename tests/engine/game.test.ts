@@ -421,6 +421,22 @@ test('in teams, a late player goes to the smallest team', () => {
   assert.deepEqual(sizes(), [2, 2]);
 });
 
+test('accept all lets every waiting request in at once', () => {
+  const { game, join } = setup(makeQuiz([Q.quiz(), Q.quiz()]));
+  join('Alice');
+  game.next();
+  const ids = ['A1', 'A2', 'A3'].map((name) => {
+    const r = game.addPlayer({ name, avatar: '🐶', color: '#00ff00' });
+    assert.ok(r.ok);
+    return r.playerId;
+  });
+  assert.equal(game.admitAll(), 3);
+  assert.deepEqual(game.remoteView().admission.requests, []);
+  assert.equal(game.admitAll(), 0);
+  while (game.phase !== 'answering' || game.questionIndex !== 1) game.next();
+  for (const id of ids) assert.ok(game.getPlayer(id));
+});
+
 test('join beyond maxPlayers is refused', () => {
   const { game, join } = setup(allTypesQuiz(), { maxPlayers: 2 });
   join('A');

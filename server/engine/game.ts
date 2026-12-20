@@ -415,6 +415,16 @@ export class Game {
     return true;
   }
 
+  /** Every waiting request accepted at once; returns how many there were. */
+  admitAll(): number {
+    const waiting = [...this.requests.values()].filter((r) => !r.accepted);
+    if (waiting.length === 0) return 0;
+    for (const r of waiting) r.accepted = true;
+    this.admitAccepted();
+    this.notify('hosts');
+    return waiting.length;
+  }
+
   setAutoAdmit(on: boolean): void {
     if (this.autoAdmitOn === on) return;
     this.autoAdmitOn = on;

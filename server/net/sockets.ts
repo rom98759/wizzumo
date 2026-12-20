@@ -420,6 +420,7 @@ export function attachSockets(io: IO, deps: SocketDeps): { closeAll(): void; end
         return OK;
       }),
     );
+    on('host:admit:all', control((room) => ({ ok: true, count: room.game.admitAll() })));
     on(
       'host:avatar:reset',
       control((room, p) => (room.game.resetAvatar(str(p.playerId)) ? OK : fail('unknown'))),

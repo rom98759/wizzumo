@@ -204,6 +204,7 @@ export type ClientToServer = {
   'host:settings': (p: { mode?: GameMode; shuffleQuestions?: boolean; muted?: boolean; music?: boolean; reactions?: boolean; leaderboard?: boolean; autoAdvance?: number; authors?: boolean; autoAdmit?: boolean; lateScore?: LateScore }) => void;
   /** let a player who asked during the game in, or not */
   'host:admit': (p: { requestId: string; accept: boolean }, ack: Ack<Empty>) => void;
+  'host:admit:all': (p: Empty, ack: Ack<{ count: number }>) => void;
   /** next track, if `from` is still the one playing (the TV sends it when a track ends) */
   'host:music:skip': (p: { from: number }) => void;
   'host:team:create': (p: { name?: string; color?: string }) => void;
