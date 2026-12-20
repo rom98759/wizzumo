@@ -62,7 +62,11 @@ function sameToken(a: string, b: string): boolean {
 }
 
 const HOST_UPDATE_MS = 250;
-const REQUESTS_PER_MIN = 6;
+// Limits count per phone first (its `device` id): a whole room often shares one wifi, so one public ip.
+// The ip limits only stop scripts, which can make up a new phone id each time.
+const REQUESTS_PER_PHONE = 3;
+const REQUESTS_PER_IP = 30;
+const WRONG_CODES_PER_IP = 20;
 // short names a waiting TV shows, without look-alike characters (0/O, 1/I)
 const SCREEN_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
@@ -73,12 +77,14 @@ export type Screens = { list(): ScreenSummary[]; launch(label: string, p: Record
 
 export function attachSockets(io: IO, deps: SocketDeps): { closeAll(): void; endRoom(code: string): boolean; screens: Screens } {
   const { registry, clock } = deps;
-  const joinFailures = createRateLimiter(JOIN_FAILURES_PER_MIN, 60_000, clock);
+  const joinFailures = createRateLimiter(WRONG_CODES_PER_IP, 60_000, clock);
   // a reaction is a little burst on the TV: a few per player per moment, the rest is noise
   const reactionLimit = createRateLimiter(REACTIONS_PER_BURST, REACTION_WINDOW_MS, clock);
   const profileLimit = createRateLimiter(PROFILE_PER_BURST, PROFILE_WINDOW_MS, clock);
+  const phoneFailures = createRateLimiter(JOIN_FAILURES_PER_MIN, 60_000, clock);
   // asking to join a running game: enough for a group arriving together, not for a loop
-  const requestLimit = createRateLimiter(REQUESTS_PER_MIN, 60_000, clock);
+  const requestsPerPhone = createRateLimiter(REQUESTS_PER_PHONE, 60_000, clock);
+  const requestsPerIp = createRateLimiter(REQUESTS_PER_IP, 60_000, clock);
   const pending = new Map<string, { all: boolean; hosts: boolean; players: Set<string> }>();
 
   // ---- broadcasting: changes are coalesced per room and flushed once per tick ----
@@ -275,7 +281,12 @@ export function attachSockets(io: IO, deps: SocketDeps): { closeAll(): void; end
   };
 
   /** Unknown codes are counted per IP to make guessing a running game's code slow. */
-  const unknownCode = (socket: KSocket) => (joinFailures.hit(clientIp(socket.handshake.address, socket.handshake.headers['x-forwarded-for'], deps.cfg.trustProxy)) ? fail('code') : fail('rate'));
+  const ipOf = (socket: KSocket) => clientIp(socket.handshake.address, socket.handshake.headers['x-forwarded-for'], deps.cfg.trustProxy);
+  const unknownCode = (socket: KSocket, device: string) => {
+    const byIp = joinFailures.hit(ipOf(socket));
+    const byPhone = !device || phoneFailures.hit(device);
+    return byIp && byPhone ? fail('code') : fail('rate');
+  };
 
   // ---- events ----
 
@@ -462,9 +473,14 @@ export function attachSockets(io: IO, deps: SocketDeps): { closeAll(): void; end
 
     on('player:join', (p) => {
       const room = registry.get(str(p.code));
-      if (!room) return unknownCode(socket);
-      if (room.game.phase !== 'lobby' && !requestLimit.hit(`${room.code}:${clientIp(socket.handshake.address, socket.handshake.headers['x-forwarded-for'], deps.cfg.trustProxy)}`)) return fail('rate');
-      const r = room.game.addPlayer({ name: str(p.name), avatar: str(p.avatar), color: str(p.color), device: str(p.device) });
+      const device = str(p.device).slice(0, 64);
+      if (!room) return unknownCode(socket, device);
+      if (room.game.phase !== 'lobby' && !room.game.takesSeatBack(str(p.name))) {
+        const byIp = requestsPerIp.hit(`${room.code}:${ipOf(socket)}`);
+        const byPhone = !device || requestsPerPhone.hit(`${room.code}:${device}`);
+        if (!byIp || !byPhone) return fail('rate');
+      }
+      const r = room.game.addPlayer({ name: str(p.name), avatar: str(p.avatar), color: str(p.color), device });
       if (!r.ok) return fail(r.error);
       attachPlayer(socket, room, r.playerId);
       return { ok: true, playerId: r.playerId, token: r.token, ...(r.pending ? { pending: true as const } : {}) };
@@ -472,7 +488,7 @@ export function attachSockets(io: IO, deps: SocketDeps): { closeAll(): void; end
 
     on('player:attach', (p) => {
       const room = registry.get(str(p.code));
-      if (!room) return unknownCode(socket);
+      if (!room) return unknownCode(socket, '');
       const playerId = str(p.playerId);
       if (!room.game.reconnectPlayer(playerId, str(p.token))) return fail('session');
       attachPlayer(socket, room, playerId);

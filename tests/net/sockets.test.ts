@@ -233,13 +233,20 @@ test('host end and kick close the right sockets', async (t) => {
   assert.equal(await until(() => player.closedWith), 'hostLeft');
 });
 
-test('wrong codes are rate limited per ip', async (t) => {
+test('wrong codes are limited per phone, and more loosely per ip (a whole room shares one wifi)', async (t) => {
   const b = await boot();
   t.after(b.close);
   const c = await b.client();
-  const join = () => call(c, 'player:join', { code: '000000', name: 'X', avatar: '🐱', color: '#ff0000' });
-  for (let i = 0; i < 6; i++) assert.deepEqual(await join(), { ok: false, error: 'code' });
-  assert.deepEqual(await join(), { ok: false, error: 'rate' });
+  const join = (device?: string) => call(c, 'player:join', { code: '000000', name: 'X', avatar: '🐱', color: '#ff0000', device });
+  for (let i = 0; i < 6; i++) assert.deepEqual(await join('phone-a'), { ok: false, error: 'code' });
+  assert.deepEqual(await join('phone-a'), { ok: false, error: 'rate' });
+  // other phones on the same wifi still get their typos answered
+  for (let i = 0; i < 6; i++) assert.deepEqual(await join(`phone-${i}`), { ok: false, error: 'code' });
+  // without a phone id only the ip limit holds: 20 a minute
+  const left = [];
+  for (let i = 0; i < 10; i++) left.push((await join()).error);
+  assert.deepEqual(left.slice(0, 6), Array(6).fill('code'));
+  assert.equal(left.at(-1), 'rate');
 });
 
 test('malformed payloads are answered, not crashed on', async (t) => {
@@ -631,18 +638,30 @@ test('a request still waiting when the podium comes is closed', async (t) => {
   await until(() => late.closedWith === 'late');
 });
 
-test('requests to join a running game are limited per minute', async (t) => {
+test('requests to join a running game: 3 a minute per phone, many for one wifi, none counted to take a seat back', async (t) => {
   const b = await boot();
   t.after(b.close);
-  const { host, player, created } = await hostWithPlayer(b);
+  const { host, player, created, joined } = await hostWithPlayer(b);
   host.emit('host:next', { expected: 'lobby' });
   await viewIn(player, 'answering');
-  const results = [];
-  for (let i = 0; i < 7; i++) {
-    const c = await b.client();
-    results.push((await call(c, 'player:join', { code: created.code, name: `L${i}`, avatar: '🐶', color: '#00ff00' })).ok);
+  const ask = async (name: string, device: string) => call(await b.client(), 'player:join', { code: created.code, name, avatar: '🐶', color: '#00ff00', device });
+  // one phone cancelling and asking again and again
+  const same = [];
+  for (let i = 0; i < 4; i++) same.push((await ask(`S${i}`, 'troll')).ok);
+  assert.deepEqual(same, [true, true, true, false]);
+  // a group arriving together on the same wifi
+  for (let i = 0; i < 12; i++) assert.equal((await ask(`G${i}`, `guest-${i}`)).ok, true);
+  // coming back to one's own seat is never limited
+  // the latest TV view, not an older one: Alice must be gone right now before she comes back
+  const gone = () => until(() => (lastView(host) as HostView).players.some((p) => p.id === joined.playerId && !p.connected));
+  await call(player, 'player:leave', {});
+  for (let i = 0; i < 4; i++) {
+    await gone();
+    const phone = await b.client();
+    const back = await call(phone, 'player:join', { code: created.code, name: 'Alice', avatar: '🐶', color: '#00ff00', device: 'troll' });
+    assert.equal(back.playerId, joined.playerId);
+    phone.disconnect();
   }
-  assert.deepEqual(results, [true, true, true, true, true, true, false]);
 });
 
 test('the remote accepts every request in one go', async (t) => {
