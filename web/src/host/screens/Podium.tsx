@@ -3,6 +3,7 @@ import type { HostView } from '../../../../shared/protocol.ts';
 import { formatPoints } from '../../i18n/format.ts';
 import { awardLine, t } from '../../i18n/fr.ts';
 import { Avatar } from '../../ui/Avatar.tsx';
+import { FIT, fitLevel } from '../../ui/fit.ts';
 import { nameOf } from './Fact.tsx';
 import { Confetti } from '../Confetti.tsx';
 import s from './screens.module.css';
@@ -32,7 +33,7 @@ export function Podium({ view }: { view: PodiumView }) {
           return (
             <div key={spot.id} className={s.step} data-winner={place === 0} style={{ animationDelay: `${DELAY[place]}ms`, '--d': `${DELAY[place]}ms` } as CSSProperties}>
               <span className={s.stepWho}>{spot.avatar ? <Avatar emoji={spot.avatar} size="xl" color={spot.color} /> : <span className={s.teamDotBig} style={{ background: spot.color }} aria-hidden="true" />}</span>
-              <span className={s.nm}>{spot.name}</span>
+              <span className={s.nm} data-fit={fitLevel(spot.name, FIT.podiumName)}>{spot.name}</span>
               <span className={s.stepPts}>{t.pts(formatPoints(spot.score))}</span>
               <div className={`${s.block} ${BLOCK[place]}`}>{spot.rank}</div>
             </div>

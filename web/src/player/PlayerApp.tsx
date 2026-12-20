@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { formatSeconds } from '../i18n/format.ts';
 import type { PlayerEntry, PlayerView, Progress } from '../../../shared/protocol.ts';
 import { t } from '../i18n/fr.ts';
 import { connect, emitAck } from '../net/client.ts';
 import { createSession } from '../net/session.ts';
 import { useRoom } from '../net/useRoom.ts';
+import { useResume } from '../net/useResume.ts';
 import { Answer } from './Answer.tsx';
 import { loadPrefs, savePrefs } from './answer.ts';
 import { Join } from './Join.tsx';
@@ -16,6 +17,7 @@ import { Leaderboard, Podium } from './Standing.tsx';
 import s from './player.module.css';
 import { ModeToggle } from '../ui/ModeToggle.tsx';
 import { useTheme } from '../ui/useTheme.ts';
+import { useWakeLock } from '../ui/useWakeLock.ts';
 import { screenAnnouncement, screenKey } from '../ui/screen.ts';
 import { useScreenChange } from '../ui/useScreenChange.ts';
 import { useOnline } from '../ui/useOnline.ts';
@@ -25,8 +27,12 @@ import { revealDelayFor } from '../host/reveal.ts';
 
 const session = createSession(sessionStorage);
 
+// Outside React: a render React throws away (a lazy screen still loading) would open a second socket.
+let shared: ReturnType<typeof connect> | null = null;
+const playerSocket = () => (shared ??= connect());
+
 export default function PlayerApp({ initialCode }: { initialCode: string | null }) {
-  const socket = useMemo(connect, []);
+  const socket = playerSocket();
   // without a code in the link (back button, home page), the last game this phone joined
   const [lastCode] = useState(() => initialCode ?? recentGame(localStorage, Date.now()));
   const [code, setCode] = useState<string | null>(() => (lastCode && session.loadPlayer(lastCode) ? lastCode : null));
@@ -52,6 +58,8 @@ export default function PlayerApp({ initialCode }: { initialCode: string | null 
   // the socket notices a dead network only after its ping timeout; the browser knows at once
   const online = useOnline();
   useTheme(room.view?.theme, room.view?.dark);
+  useResume(socket);
+  useWakeLock(!!room.view && room.view.phase !== 'podium');
 
   // `forget` once the game is over; a quit keeps the code, since it may have been a wrong tap
   const leave = (forget = false) => {

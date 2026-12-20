@@ -10,6 +10,7 @@ export const FIT = {
   number: [5, 7, 9],
   resultsQuestion: [45, 90, 140],
   resultsAnswer: [20, 40, 80],
+  podiumName: [10, 14, 17],
 } as const;
 
 export function fitLevel(text: string | number, limits: readonly number[]): number {
