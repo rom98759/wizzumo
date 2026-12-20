@@ -588,3 +588,59 @@ test('a player asks to join mid-game, the remote lets them in at the next screen
   assert.deepEqual(await call(host, 'host:admit', { requestId: no.playerId, accept: false }), { ok: true });
   await until(() => troll.closedWith === 'refused');
 });
+
+test('the TV shows the requests only while no remote is connected', async (t) => {
+  const b = await boot();
+  t.after(b.close);
+  const { host, player, created } = await hostWithPlayer(b);
+  host.emit('host:next', { expected: 'lobby' });
+  await viewIn(player, 'answering');
+  const late = await b.client();
+  const asked = await call(late, 'player:join', { code: created.code, name: 'Zoé', avatar: '🐶', color: '#00ff00', device: 'd-1' });
+  assert.equal(asked.pending, true);
+  await until(() => host.views.findLast((v) => 'requests' in v && v.requests.length === 1));
+  const remote = await b.client();
+  await call(remote, 'host:attach', { code: created.code, hostToken: created.hostToken, role: 'remote' });
+  await until(() => (lastView(host) as HostView).requests.length === 0);
+  remote.disconnect();
+  await until(() => (lastView(host) as HostView).requests.length === 1);
+  assert.deepEqual(await call(host, 'host:admit', { requestId: asked.playerId, accept: false }), { ok: true });
+  await until(() => late.closedWith === 'refused');
+  const again = await b.client();
+  assert.deepEqual(await call(again, 'player:join', { code: created.code, name: 'Zoé bis', avatar: '🐶', color: '#00ff00', device: 'd-1' }), { ok: false, error: 'refused' });
+});
+
+test('a request still waiting when the podium comes is closed', async (t) => {
+  const b = await boot();
+  t.after(b.close);
+  const { host, player, created } = await hostWithPlayer(b);
+  host.emit('host:next', { expected: 'lobby' });
+  await viewIn(player, 'answering');
+  await call(player, 'player:answer', { questionIndex: 0, answer: { choices: [0] } });
+  await viewIn(host, 'reveal');
+  host.emit('host:next', { expected: 'reveal' });
+  await viewIn(host, 'leaderboard');
+  host.emit('host:next', { expected: 'leaderboard' });
+  await until(() => player.views.findLast((v) => v.phase === 'answering' && v.progress.index === 1));
+  const late = await b.client();
+  assert.equal((await call(late, 'player:join', { code: created.code, name: 'Zoé', avatar: '🐶', color: '#00ff00' })).pending, true);
+  await call(player, 'player:answer', { questionIndex: 1, answer: { choices: [0] } });
+  await until(() => host.views.findLast((v) => v.phase === 'reveal' && v.progress.index === 1));
+  host.emit('host:next', { expected: 'reveal' });
+  await viewIn(host, 'podium');
+  await until(() => late.closedWith === 'late');
+});
+
+test('requests to join a running game are limited per minute', async (t) => {
+  const b = await boot();
+  t.after(b.close);
+  const { host, player, created } = await hostWithPlayer(b);
+  host.emit('host:next', { expected: 'lobby' });
+  await viewIn(player, 'answering');
+  const results = [];
+  for (let i = 0; i < 7; i++) {
+    const c = await b.client();
+    results.push((await call(c, 'player:join', { code: created.code, name: `L${i}`, avatar: '🐶', color: '#00ff00' })).ok);
+  }
+  assert.deepEqual(results, [true, true, true, true, true, true, false]);
+});

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { AVATARS, PLAYER_COLORS, joinErrorField, recentGame, rememberGame, normalizeCode, startingProfile, validateJoin } from '../../web/src/player/join.ts';
+import { AVATARS, PLAYER_COLORS, deviceId, joinErrorField, recentGame, rememberGame, normalizeCode, startingProfile, validateJoin } from '../../web/src/player/join.ts';
 import { isDressed } from '../../shared/dressed.ts';
 
 test('normalizeCode keeps the first six digits', () => {
@@ -57,4 +57,14 @@ test('the last game code is offered back for a few hours only', () => {
   assert.equal(recentGame(store, 1_000 + 7 * 3600_000), null);
   store.setItem('kl:last', '{oops');
   assert.equal(recentGame(store, 0), null);
+});
+
+test('the device id is made once, then kept', () => {
+  const store = memory();
+  const a = deviceId(store, () => 'abcdefgh-1234');
+  assert.equal(a, 'abcdefgh-1234');
+  assert.equal(deviceId(store, () => 'other-id-5678'), 'abcdefgh-1234');
+  store.setItem('kl:device', '<bad>');
+  assert.equal(deviceId(store, () => 'fresh-id-9999'), 'fresh-id-9999');
+  assert.equal(joinErrorField('refused').field, 'form');
 });

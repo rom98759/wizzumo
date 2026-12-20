@@ -1,5 +1,6 @@
 import type { ContentSlide, Question, Quiz } from '../../shared/quiz.ts';
 import type {
+  Admission,
   Award,
   Fact,
   GameMode,
@@ -32,6 +33,8 @@ const PODIUM_TOP = 3;
 
 /** Read-only state a view is built from; entry lists are memoized by the game between changes. */
 export type ViewSource = {
+  /** requests to join shown on the TV: empty while a remote handles them */
+  requests: Admission['requests'];
   code: string;
   quiz: Quiz;
   mode: GameMode;
@@ -231,6 +234,7 @@ export function buildHostView(s: ViewSource): HostView {
     autoNext: s.autoNext,
     authors: s.showAuthors,
     paused: s.paused,
+    requests: s.requests,
     players: s.entries(),
     teams: s.mode === 'teams' ? s.teamEntries() : [],
     nextQuestion: s.phase === 'podium' ? null : preview(s.questions[s.index + 1]),

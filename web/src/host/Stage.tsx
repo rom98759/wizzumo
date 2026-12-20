@@ -4,6 +4,7 @@ import { t } from '../i18n/fr.ts';
 import { toggleFullscreen } from './fullscreen.ts';
 import { SoundIcon } from '../ui/SoundIcon.tsx';
 import { EndGame } from './EndGame.tsx';
+import { JoinRequests } from './JoinRequests.tsx';
 import { MusicControls } from './MusicControls.tsx';
 import { isIdeaRound, nextLabel } from './keys.ts';
 import { Content } from './screens/Content.tsx';
@@ -37,6 +38,7 @@ export function Stage({ view, socket, audible }: { view: InGame; socket: KClient
       <p className="sr-only" role="status">{live}</p>
       {/* reading and answering are one screen: a clip keeps playing when the answers open */}
       <Screen view={view} key={`${view.phase === 'answering' ? 'reading' : view.phase}-${key}`} onResults={(show) => socket.emit('host:results', { show })} />
+      <JoinRequests requests={view.requests} socket={socket} />
       <div className={s.stageBar}>
         {/* during a question these float over the countdown, out of sight while the mouse rests */}
         <div className={s.barTools} data-hidden={hide}>

@@ -11,6 +11,8 @@ export type Room = {
   quizTitle: string;
   /** socket ids attached as screen or remote */
   controllers: Set<string>;
+  /** the controllers that are remotes: while there is one, the TV leaves join requests to it */
+  remotes: Set<string>;
   /** playerId -> the one socket currently speaking for that player */
   playerSockets: Map<string, string>;
   join: { base: string; certain: boolean } | null;
@@ -58,6 +60,7 @@ export function createRoomRegistry(deps: { clock: Clock; random?: () => number; 
       quizId: quiz.id,
       quizTitle: quiz.title,
       controllers: new Set(),
+      remotes: new Set(),
       playerSockets: new Map(),
       join: null,
       detectedJoin: null,

@@ -99,6 +99,8 @@ type HostCommon = {
   /** the authors of the brainstorm ideas are shown with the ranking (the remote decides) */
   authors: boolean;
   paused: boolean;
+  /** players asking to come in, for the TV only when no remote is connected (the remote has `admission`) */
+  requests: Admission['requests'];
   players: PlayerEntry[];
   teams: TeamEntry[];
   nextQuestion: PublicQuestion | ContentSlide | null;
@@ -171,7 +173,7 @@ export type PlayerView = PlayerCommon &
     | { phase: 'podium'; top: PlayerEntry[]; myAwards: Award[]; teams: TeamEntry[] }
   );
 
-export type CloseReason = 'hostLeft' | 'kicked' | 'expired' | 'refused';
+export type CloseReason = 'hostLeft' | 'kicked' | 'expired' | 'refused' | 'late';
 
 export type ServerToClient = {
   view: (v: HostView | PlayerView) => void;
@@ -215,7 +217,7 @@ export type ClientToServer = {
   'host:resume': () => void;
   'host:end': () => void;
   /** `pending`: the game has started, the phone waits for the remote to let it in */
-  'player:join': (p: { code: string; name: string; avatar: string; color: string }, ack: Ack<{ playerId: string; token: string; pending?: true }>) => void;
+  'player:join': (p: { code: string; name: string; avatar: string; color: string; device?: string }, ack: Ack<{ playerId: string; token: string; pending?: true }>) => void;
   'player:attach': (p: { code: string; playerId: string; token: string }, ack: Ack<{ pending?: true }>) => void;
   /** In the lobby the seat is freed; once the game has started the player keeps their score, shown as gone. */
   'player:leave': (p: Empty, ack: Ack<Empty>) => void;

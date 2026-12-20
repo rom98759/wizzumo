@@ -86,6 +86,7 @@ export function previewSteps(quiz: Pick<Quiz, 'title' | 'theme' | 'dark' | 'ques
     autoNext: null,
     authors: false,
     paused: false,
+    requests: [],
     players: [],
     teams: [],
     nextQuestion: null,
