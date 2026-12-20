@@ -176,6 +176,8 @@ Source : `design/04-assemblage.html`. Les autres thèmes redéfinissent les mêm
   rose / bleu / jaune en haut ; refusé A1 gris clair). Anniversaire en deux thèmes : **Anniversaire** (V1 ballons) et **Surprise** (V2 confettis).
   Liste finale (16) : Classique (défaut), Pastel, Stade de nuit, Risographie, Sobre · Copie corrigée, Tableau, Trousse · Noël, Anniversaire,
   Surprise, Nouvel An, Halloween · Disco, Arcade, Pixel.
+  Clair / sombre en jeu (2026-12-20) : **choisi avec le thème du quiz** dans l'éditeur (Clair / Sombre, aperçu immédiat), enregistré
+  dans le quiz, clair par défaut ; TV et téléphones suivent ce choix. Le bouton soleil/lune reste pour l'interface seulement.
 
 ## Refusé (ne pas reproposer)
 - Mini classement à côté de la question / de la correction (2026-11-28) : « écran séparé ».
