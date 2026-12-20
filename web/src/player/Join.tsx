@@ -14,7 +14,7 @@ export function Join({ socket, initialCode, notice, onJoined }: {
   socket: KClient;
   initialCode: string | null;
   notice: string | null;
-  onJoined: (code: string, playerId: string, token: string) => void;
+  onJoined: (code: string, playerId: string, token: string, pending: boolean) => void;
 }) {
   const [code, setCode] = useState(normalizeCode(initialCode ?? ''));
   const [name, setName] = useState(() => localStorage.getItem('kl:name') ?? '');
@@ -38,7 +38,7 @@ export function Join({ socket, initialCode, notice, onJoined }: {
     localStorage.setItem('kl:name', name.trim());
     localStorage.setItem('kl:avatar', look.avatar);
     localStorage.setItem('kl:color', look.color);
-    onJoined(code, r.playerId, r.token);
+    onJoined(code, r.playerId, r.token, r.pending === true);
   }
 
   if (drawing) {

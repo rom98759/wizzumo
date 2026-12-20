@@ -157,7 +157,7 @@ export function attachSockets(io: IO, deps: SocketDeps): { closeAll(): void; end
   function close(code: string, reason: CloseReason): void {
     const room = registry.get(code);
     if (!room) return;
-    const rooms = [ctlRoom(code), ...room.game.playerIds().map((id) => playerRoom(code, id))];
+    const rooms = [ctlRoom(code), ...[...room.game.playerIds(), ...room.game.requestIds()].map((id) => playerRoom(code, id))];
     io.to(rooms).emit('closed', { reason });
     io.in(rooms).socketsLeave(rooms);
     registry.destroy(code);
@@ -273,6 +273,8 @@ export function attachSockets(io: IO, deps: SocketDeps): { closeAll(): void; end
     if (typeof p.leaderboard === 'boolean') room.game.setShowLeaderboard(p.leaderboard);
     if (typeof p.autoAdvance === 'number') room.game.setAutoAdvance(p.autoAdvance);
     if (typeof p.authors === 'boolean') room.game.setShowAuthors(p.authors);
+    if (typeof p.autoAdmit === 'boolean') room.game.setAutoAdmit(p.autoAdmit);
+    if (p.lateScore === 'zero' || p.lateScore === 'last') room.game.setLateScore(p.lateScore);
   }
 
   // ---- TV screens waiting for a game ----
@@ -387,6 +389,20 @@ export function attachSockets(io: IO, deps: SocketDeps): { closeAll(): void; end
       control((room, p) => room.game.shuffleTeams(typeof p.count === 'number' && Number.isInteger(p.count) ? p.count : undefined)),
     );
     on(
+      'host:admit',
+      control((room, p) => {
+        const id = str(p.requestId);
+        if (!room.game.admit(id, p.accept === true)) return fail('unknown');
+        if (p.accept !== true) {
+          const seat = playerRoom(room.code, id);
+          io.to(seat).emit('closed', { reason: 'refused' });
+          io.in(seat).socketsLeave(seat);
+          room.playerSockets.delete(id);
+        }
+        return OK;
+      }),
+    );
+    on(
       'host:avatar:reset',
       control((room, p) => (room.game.resetAvatar(str(p.playerId)) ? OK : fail('unknown'))),
     );
@@ -431,7 +447,7 @@ export function attachSockets(io: IO, deps: SocketDeps): { closeAll(): void; end
       const r = room.game.addPlayer({ name: str(p.name), avatar: str(p.avatar), color: str(p.color) });
       if (!r.ok) return fail(r.error);
       attachPlayer(socket, room, r.playerId);
-      return { ok: true, playerId: r.playerId, token: r.token };
+      return { ok: true, playerId: r.playerId, token: r.token, ...(r.pending ? { pending: true as const } : {}) };
     });
 
     on('player:attach', (p) => {
@@ -440,6 +456,7 @@ export function attachSockets(io: IO, deps: SocketDeps): { closeAll(): void; end
       const playerId = str(p.playerId);
       if (!room.game.reconnectPlayer(playerId, str(p.token))) return fail('session');
       attachPlayer(socket, room, playerId);
+      if (room.game.isPending(playerId)) return { ok: true, pending: true as const };
       const v = room.game.playerView(playerId);
       if (v) socket.emit('view', v);
     });
@@ -471,8 +488,9 @@ export function attachSockets(io: IO, deps: SocketDeps): { closeAll(): void; end
       const ctx = playing(socket);
       if (!ctx) return fail('role');
       const { room, playerId } = ctx;
+      const waiting = room.game.isPending(playerId);
       release(socket);
-      if (room.game.phase === 'lobby') room.game.kick(playerId);
+      if (room.game.phase === 'lobby' || waiting) room.game.kick(playerId);
       return OK;
     });
 

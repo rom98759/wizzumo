@@ -556,3 +556,35 @@ test('a player who left mid-game gets their seat back by joining with the same n
   assert.equal(v.me.name, 'Alice');
   assert.equal((await call(player, 'player:attach', { code: created.code, playerId: joined.playerId, token: joined.token })).ok, false);
 });
+
+test('a player asks to join mid-game, the remote lets them in at the next screen or turns them away', async (t) => {
+  const b = await boot();
+  t.after(b.close);
+  const { host, player, created } = await hostWithPlayer(b);
+  const remote = await b.client();
+  assert.equal((await call(remote, 'host:attach', { code: created.code, hostToken: created.hostToken, role: 'remote' })).ok, true);
+  host.emit('host:next', { expected: 'lobby' });
+  await viewIn(player, 'answering');
+
+  const late = await b.client();
+  const asked = await call(late, 'player:join', { code: created.code, name: 'Zoé', avatar: '🐶', color: '#00ff00' });
+  assert.equal(asked.ok, true, JSON.stringify(asked));
+  assert.equal(asked.pending, true);
+  const seen = await until(() => remote.views.findLast((v) => 'admission' in v && (v as any).admission.requests.length === 1));
+  assert.equal((seen as any).admission.requests[0].name, 'Zoé');
+  assert.deepEqual(await call(late, 'player:attach', { code: created.code, playerId: asked.playerId, token: asked.token }), { ok: true, pending: true });
+  assert.deepEqual(await call(remote, 'host:admit', { requestId: asked.playerId, accept: true }), { ok: true });
+  assert.deepEqual(await call(remote, 'host:admit', { requestId: asked.playerId, accept: true }), { ok: false, error: 'unknown' });
+  assert.equal(late.views.length, 0);
+  await call(player, 'player:answer', { questionIndex: 0, answer: { choices: [0] } });
+  await viewIn(host, 'reveal');
+  host.emit('host:next', { expected: 'reveal' });
+  const v = (await viewIn(late, 'leaderboard')) as PlayerView;
+  assert.equal(v.me.name, 'Zoé');
+
+  const troll = await b.client();
+  const no = await call(troll, 'player:join', { code: created.code, name: 'Troll', avatar: '🐸', color: '#00ff00' });
+  assert.equal(no.pending, true);
+  assert.deepEqual(await call(host, 'host:admit', { requestId: no.playerId, accept: false }), { ok: true });
+  await until(() => troll.closedWith === 'refused');
+});

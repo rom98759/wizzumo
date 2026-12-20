@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { Answer, ContentSlide, Question, Quiz } from '../../shared/quiz.ts';
-import type { Award, Fact, GameMode, HostView, Phase, RemoteView, PlayerEntry, PlayerView, PollReveal, Reveal, ResultsTarget, TeamEntry, GameResults, ArchivedResults } from '../../shared/protocol.ts';
+import type { Admission, Award, Fact, GameMode, HostView, LateScore, Phase, RemoteView, PlayerEntry, PlayerView, PollReveal, Reveal, ResultsTarget, TeamEntry, GameResults, ArchivedResults } from '../../shared/protocol.ts';
 import { LIMITS } from '../../shared/validation.ts';
 import { accuracy, answeredElapsedMs, isScored, points } from '../../shared/scoring.ts';
 import { isOnScale } from '../../shared/scale.ts';
@@ -36,6 +36,9 @@ export type GameOptions = {
 };
 
 export type AnswerableQuestion = Exclude<Question, ContentSlide>;
+
+/** Someone who asked to join after the start; `accepted` ones wait for the current question to end. */
+type JoinRequest = { id: string; token: string; name: string; avatar: string; color: string; accepted: boolean; connected: boolean; graceTimer: unknown };
 
 export type PlayerState = {
   id: string;
@@ -123,6 +126,9 @@ export class Game {
   protected musicAt = 0;
   protected showLeaderboard = true;
   protected readonly players = new Map<string, PlayerState>();
+  protected readonly requests = new Map<string, JoinRequest>();
+  protected autoAdmitOn = false;
+  protected lateScore: LateScore = 'last';
   protected open: OpenQuestion | null = null;
   protected readonly answers = new Map<string, AnswerRecord>();
   protected results = new Map<string, QuestionResult>();
@@ -308,14 +314,15 @@ export class Game {
   // ---- players ----
 
   addPlayer(input: { name: string; avatar: string; color: string }):
-    | { ok: true; playerId: string; token: string; resumed?: true }
+    | { ok: true; playerId: string; token: string; resumed?: true; pending?: true }
     | { ok: false; error: JoinError } {
     const back = this.disconnectedNamed(input.name);
     if (back) return this.reclaim(back);
-    if (this._phase !== 'lobby') return { ok: false, error: 'started' };
-    if (this.players.size >= this.maxPlayers) return { ok: false, error: 'full' };
-    const name = sanitizeName(input.name, [...this.players.values()].map((p) => p.name));
+    if (this._phase === 'podium') return { ok: false, error: 'started' };
+    if (this.players.size + this.requests.size >= this.maxPlayers) return { ok: false, error: 'full' };
+    const name = sanitizeName(input.name, [...this.players.values(), ...this.requests.values()].map((p) => p.name));
     if (!name) return { ok: false, error: 'name' };
+    if (this._phase !== 'lobby') return this.request({ name, avatar: sanitizeAvatar(input.avatar), color: sanitizeColor(input.color) });
 
     const player: PlayerState = {
       id: randomUUID(),
@@ -366,6 +373,82 @@ export class Game {
     return true;
   }
 
+  // ---- joining after the start ----
+
+  private request(who: { name: string; avatar: string; color: string }): { ok: true; playerId: string; token: string; pending: true } {
+    const r: JoinRequest = { id: randomUUID(), token: randomUUID(), ...who, accepted: this.autoAdmitOn, connected: true, graceTimer: null };
+    this.requests.set(r.id, r);
+    if (r.accepted) this.admitAccepted();
+    this.notify('hosts');
+    return { ok: true, playerId: r.id, token: r.token, pending: true };
+  }
+
+  isPending(id: string): boolean {
+    return this.requests.has(id);
+  }
+
+  requestIds(): string[] {
+    return [...this.requests.keys()];
+  }
+
+  /** The remote's answer to a request; false if there is no such request (left, already answered). */
+  admit(requestId: string, accept: boolean): boolean {
+    const r = this.requests.get(requestId);
+    if (!r || r.accepted) return false;
+    if (accept) {
+      r.accepted = true;
+      this.admitAccepted();
+    } else {
+      this.dropRequest(r);
+    }
+    this.notify('hosts');
+    return true;
+  }
+
+  setAutoAdmit(on: boolean): void {
+    if (this.autoAdmitOn === on) return;
+    this.autoAdmitOn = on;
+    if (on) {
+      for (const r of this.requests.values()) r.accepted = true;
+      this.admitAccepted();
+    }
+    this.notify('hosts');
+  }
+
+  setLateScore(score: LateScore): void {
+    if (this.lateScore === score) return;
+    this.lateScore = score;
+    this.notify('hosts');
+  }
+
+  private dropRequest(r: JoinRequest): void {
+    if (r.graceTimer !== null) this.clock.clearTimeout(r.graceTimer);
+    this.requests.delete(r.id);
+  }
+
+  /**
+   * Accepted requests become players, but never in the middle of a question (or its correction, which
+   * they did not see): they wait for the next screen between questions.
+   */
+  private admitAccepted(betweenSlides = false): void {
+    if (!betweenSlides && (this._phase === 'reading' || this._phase === 'answering' || this._phase === 'reveal')) return;
+    const ready = [...this.requests.values()].filter((r) => r.accepted);
+    if (ready.length === 0) return;
+    const scores = [...this.players.values()].map((p) => p.score);
+    const start = this.lateScore === 'last' && scores.length > 0 ? Math.min(...scores) : 0;
+    for (const r of ready) {
+      this.dropRequest(r);
+      const rank = 1 + [...this.players.values()].filter((p) => p.score > start).length;
+      this.players.set(r.id, {
+        id: r.id, token: r.token, name: r.name, avatar: r.avatar, color: r.color,
+        teamId: null, score: start, lastGain: 0, streak: 0, bestStreak: 0, missStreak: 0,
+        connected: r.connected, graceTimer: null, rank, prevRank: 0, correctTimesMs: [], pollMajorityVotes: 0,
+      });
+    }
+    if (this._mode === 'teams') this.placeUnassignedPlayers();
+    this.notify('all');
+  }
+
   /** A phone that lost its session (back button, closed tab, other device) gets in again by typing the same name. */
   private disconnectedNamed(raw: string): PlayerState | null {
     const name = sanitizeName(raw, [])?.toLocaleLowerCase();
@@ -385,6 +468,14 @@ export class Game {
   }
 
   reconnectPlayer(playerId: string, token: string): boolean {
+    const r = this.requests.get(playerId);
+    if (r) {
+      if (r.token !== token) return false;
+      if (r.graceTimer !== null) this.clock.clearTimeout(r.graceTimer);
+      r.graceTimer = null;
+      r.connected = true;
+      return true;
+    }
     const p = this.players.get(playerId);
     if (!p || p.token !== token) return false;
     if (p.graceTimer !== null) this.clock.clearTimeout(p.graceTimer);
@@ -395,6 +486,15 @@ export class Game {
   }
 
   disconnectPlayer(playerId: string): void {
+    const r = this.requests.get(playerId);
+    if (r) {
+      r.connected = false;
+      r.graceTimer = this.clock.setTimeout(() => {
+        this.dropRequest(r);
+        this.notify('hosts');
+      }, this.graceMs);
+      return;
+    }
     const p = this.players.get(playerId);
     if (!p || !p.connected) return;
     p.connected = false;
@@ -406,6 +506,12 @@ export class Game {
   }
 
   kick(playerId: string): boolean {
+    const r = this.requests.get(playerId);
+    if (r) {
+      this.dropRequest(r);
+      this.notify('hosts');
+      return true;
+    }
     return this.removePlayer(playerId);
   }
 
@@ -459,7 +565,12 @@ export class Game {
     // the remote always sees who had which idea, and keeps seeing the tally after the reveal (it picks what the TV shows)
     const brainstorm = this._phase === 'reveal' && this.open?.question.type === 'brainstorm';
     const live = running || brainstorm ? computeReveal({ ...source, showAuthors: true }) : null;
-    return { ...this.hostView(), live, roster: running || this._phase === 'reveal' ? liveRoster(source) : null };
+    const admission: Admission = {
+      auto: this.autoAdmitOn,
+      lateScore: this.lateScore,
+      requests: [...this.requests.values()].filter((r) => !r.accepted).map(({ id, name, avatar, color }) => ({ id, name, avatar, color })),
+    };
+    return { ...this.hostView(), live, roster: running || this._phase === 'reveal' ? liveRoster(source) : null, admission };
   }
 
   playerView(playerId: string): PlayerView | null {
@@ -710,6 +821,8 @@ export class Game {
     this.stage = 'ideas';
     this.ideas = [];
     this.votes.clear();
+    // the next slide is not shown yet: players accepted meanwhile come in now
+    this.admitAccepted(true);
     const q = this.questions[i];
     this.display = q ? this.displayPermutation(q) : null;
     if (!q) {
@@ -945,6 +1058,7 @@ export class Game {
   protected enter(phase: Phase, timer?: { ms: number; fn: () => void }): void {
     this.clearTimer();
     this._phase = phase;
+    if (phase === 'leaderboard') this.admitAccepted();
     if (timer) this.startTimer(timer.ms, timer.fn);
     else this.startAuto();
     this.notify('all');
