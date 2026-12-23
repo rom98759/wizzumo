@@ -3,7 +3,6 @@ import { formatSeconds } from './format.ts';
 
 /** Every UI string lives here so the app can be translated later. */
 export const t = {
-  appName: 'Wizzumo',
   notFound: { title: 'Page introuvable', body: "Cette adresse ne mène nulle part. Pour jouer, ouvre la page d'accueil.", action: "Aller à l'accueil" },
   loading: 'Chargement…',
   pages: {
@@ -187,13 +186,10 @@ export const t = {
     sendVotes: (n: number) => (n > 1 ? `Valider mes ${n} votes` : 'Valider mon vote'),
     voteLead: 'Touche les idées que tu préfères',
     nothingToVote: 'Il n’y a rien à voter pour toi : les idées sont toutes de toi.',
-    ideasSent: (n: number) => (n > 1 ? `${n} idées envoyées` : 'Idée envoyée'),
     votesSent: (n: number) => (n > 1 ? `${n} votes envoyés` : 'Vote envoyé'),
     validate: 'Valider',
     validateMany: (n: number) => (n === 0 ? 'Choisis au moins une réponse' : n === 1 ? 'Valider 1 réponse' : `Valider ${n} réponses`),
     validateOrder: 'Valider cet ordre',
-    shapesOnly: 'Juste les formes',
-    showText: 'Afficher les réponses écrites',
     timeLeft: 'Temps restant',
     sliderLabel: 'Ta réponse',
     minus: (step: string) => `−\u00a0${step}`,
@@ -321,10 +317,8 @@ export const t = {
     voted: (n: number, total: number) => `${n} / ${total} ont voté`,
     wallEmpty: 'Les idées vont apparaître ici.',
     noIdeas: 'Aucune idée cette fois.',
-    tooFewIdeas: 'Pas assez d’idées pour voter.',
     ideaVotes: (n: number) => `${n} voix`,
     ideaBy: (names: string) => `par ${names}`,
-    bestIdea: 'L’idée préférée',
     onPhone: 'sur ton téléphone',
     noPoints: 'Sans points',
     pinDistance: (d: number, unit: 'km' | '%') => (unit === 'km' ? `${d} km` : `${d} %`),
@@ -396,7 +390,6 @@ export const t = {
     players: (n: number) => `${n} joueur${n > 1 ? 's' : ''}`,
     moreNames: (n: number) => `+ ${n}`,
     opinion: { poll: 'Sondage', cloud: 'Nuage de mots', scale: 'Échelle', brainstorm: 'Remue-méninges', pin: 'Épingle d’avis' } as Record<string, string>,
-    ideasCount: (n: number) => (n <= 1 ? `${n} idée` : `${n} idées`),
     seeWho: 'Qui a répondu quoi',
     seeTally: 'Voir le résultat',
     answeredLong: 'ont répondu',
@@ -449,7 +442,6 @@ export const t = {
     pinsLive: (n: number) => (n <= 1 ? `${n} épingle, les plus proches` : `${n} épingles, les plus proches`),
     cloudWords: (n: number) => (n <= 1 ? `${n} mot` : `${n} mots différents`),
     ideasLive: (n: number) => (n <= 1 ? `${n} idée sur le mur` : `${n} idées sur le mur`),
-    voteRound: 'Tour de vote',
     ideaRound: 'Tour des idées',
     skipToVote: 'Passer au vote',
     authorsShow: 'Montrer les auteurs',

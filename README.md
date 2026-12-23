@@ -32,7 +32,7 @@ français uniquement.
   vidéos, sons et YouTube, import/export JSON.
 - **Historique** : chaque partie jouée se revoit dans `/admin` (qui a eu juste ou faux à chaque question,
   réponses regroupées, suivre un joueur).
-- **14 thèmes** (Plateau télé, Copie corrigée, Noël, Halloween, Arcade…) avec leurs couleurs, police et décor ;
+- **16 thèmes** (Plateau télé, Copie corrigée, Noël, Halloween, Arcade…) avec leurs couleurs, police et décor ;
   musique de fond CC0.
 - **Quiz écrits par une IA** (Claude Code, Claude Desktop…) grâce au serveur MCP de `mcp/`.
 
@@ -124,7 +124,7 @@ Ensuite : « Crée un quiz de 10 questions sur les années 90, types variés, to
 
 ```bash
 nvm use 24 && npm install
-npm test && npm run check   # 477 tests (moteur, API, sockets, 100 bots) + types
+npm test && npm run check   # plus de 500 tests (moteur, API, sockets, 100 bots) + types
 npm run dev:web             # front Vite, avec `npm start` à côté pour le serveur
 npm run e2e                 # vraie partie : Chrome headless TV + téléphone + bots, captures dans e2e-shots/
 npm run sim -- --players 300 [--teams]
