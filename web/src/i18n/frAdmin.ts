@@ -15,6 +15,8 @@ export const ta = {
     quizzesTitle: 'Mes quiz',
     newQuiz: 'Nouveau quiz',
     import: 'Importer un fichier',
+    dropHere: 'Dépose les fichiers JSON pour les importer',
+    importedMany: (n: number) => `${n} quiz importés.`,
     empty: 'Aucun quiz pour l’instant. Crée le premier avec « Nouveau quiz », ou importe un fichier JSON exporté d’une autre installation.',
     play: 'Jouer',
     edit: 'Modifier',
@@ -96,6 +98,7 @@ export const ta = {
   },
   played: {
     back: '← Historique',
+    openQuiz: 'Ouvrir le quiz dans l’éditeur',
     meta: (when: string, mode: string, players: number) => `${when} · ${mode} · ${players} joueur${players > 1 ? 's' : ''}`,
     toc: (n: number) => `${n} question${n > 1 ? 's' : ''}`,
     tocLabel: 'Questions de la partie',

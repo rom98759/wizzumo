@@ -20,6 +20,9 @@
 .navLink[aria-current='page'] { color: var(--text); box-shadow: inset 0 -3px 0 var(--accent); border-radius: 0; }
 
 .page { width: 100%; max-width: 64rem; margin: 0 auto; padding: var(--space-7) var(--space-6); display: grid; gap: var(--space-5); align-content: start; }
+/* a JSON file held over the page: the whole page takes it */
+.page[data-dropping='true'] { outline: 3px dashed var(--accent); outline-offset: calc(-1 * var(--space-3)); border-radius: var(--radius-lg); }
+.dropHint { position: fixed; inset: auto 0 var(--space-6); margin: 0 auto; width: fit-content; z-index: 10; padding: var(--space-3) var(--space-5); border-radius: var(--radius-pill); background: var(--text); color: var(--bg); font-weight: 700; pointer-events: none; }
 .pageHead { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
 .h1 { font-size: var(--step-3); font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; margin-right: auto; }
 .actions { display: flex; gap: var(--space-3); }

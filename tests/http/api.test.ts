@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { gzipSync } from 'node:zlib';
 import type { AddressInfo } from 'node:net';
 import { createApp, type AppDeps } from '../../server/http/app.ts';
 import { createAuth } from '../../server/http/auth.ts';
@@ -382,4 +383,39 @@ test('folders need the admin cookie', async (t) => {
   const s = await start({ adminPassword: 'sapin-2026' });
   t.after(s.close);
   assert.equal((await s.call('PUT', '/api/quizzes/x/folder', { folder: 'A' })).status, 401);
+});
+
+test('built files: sent compressed when the browser accepts it, hashed ones kept for good', async (t) => {
+  const webDir = tempDir('web');
+  fs.mkdirSync(path.join(webDir, 'assets'));
+  fs.mkdirSync(path.join(webDir, 'maps'));
+  const js = 'console.log("salut");'.repeat(50);
+  fs.writeFileSync(path.join(webDir, 'index.html'), '<!doctype html><title>KL</title>');
+  fs.writeFileSync(path.join(webDir, 'assets/app-1a2b.js'), js);
+  fs.writeFileSync(path.join(webDir, 'assets/app-1a2b.js.gz'), gzipSync(js));
+  fs.writeFileSync(path.join(webDir, 'assets/plain-3c4d.css'), 'a{}');
+  fs.writeFileSync(path.join(webDir, 'maps/france.svg'), '<svg/>');
+  const s = await start({ webDir });
+  t.after(s.close);
+
+  const zipped = await s.call('GET', '/assets/app-1a2b.js', undefined, { 'accept-encoding': 'gzip' });
+  assert.equal(zipped.headers.get('content-encoding'), 'gzip');
+  assert.match(zipped.headers.get('content-type') ?? '', /javascript/);
+  assert.match(zipped.headers.get('cache-control') ?? '', /immutable/);
+  assert.match(zipped.headers.get('vary') ?? '', /Accept-Encoding/i);
+  assert.equal(zipped.headers.get('x-content-type-options'), 'nosniff');
+  assert.equal(await zipped.text(), js);
+
+  const raw = await s.call('GET', '/assets/app-1a2b.js', undefined, { 'accept-encoding': 'identity' });
+  assert.equal(raw.headers.get('content-encoding'), null);
+  assert.equal(await raw.text(), js);
+  // no compressed copy: the file itself, and it can still be cached
+  const css = await s.call('GET', '/assets/plain-3c4d.css', undefined, { 'accept-encoding': 'gzip' });
+  assert.equal(css.headers.get('content-encoding'), null);
+  assert.match(css.headers.get('cache-control') ?? '', /immutable/);
+  // names that never change must not be kept for good, and the page itself is always checked
+  assert.equal((await s.call('GET', '/maps/france.svg')).headers.get('cache-control'), 'public, max-age=86400');
+  assert.equal((await s.call('GET', '/')).headers.get('cache-control'), 'public, max-age=0');
+  assert.equal((await s.call('GET', '/assets/absent.js', undefined, { 'accept-encoding': 'gzip' })).status, 404);
+  assert.equal((await s.call('GET', '/assets/..%2f..%2fpackage.js')).status, 404);
 });
