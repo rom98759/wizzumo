@@ -26,6 +26,10 @@
 .empty { color: var(--text-2); max-width: 60ch; padding: var(--space-7) 0; }
 
 .listTools { display: grid; grid-template-columns: minmax(0, 1fr) 14rem; gap: var(--space-3); max-width: 40rem; }
+.folders { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.folder { max-width: 100%; }
+.folder[aria-pressed='true'] { background: var(--text); color: var(--bg); border-color: var(--text); }
+.folderCount { font-weight: 500; opacity: 0.75; }
 .quizRows { list-style: none; padding: 0; display: grid; gap: var(--space-2); }
 .quizRow { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-4); padding: var(--space-3) var(--space-5) var(--space-3) var(--space-3); background: var(--surface); border-radius: var(--radius-lg); }
 /* the first slide, in the quiz's theme: every row the same height whatever the title */

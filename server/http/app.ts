@@ -6,6 +6,7 @@ import express, { type ErrorRequestHandler, type Request, type Response } from '
 import multer from 'multer';
 import type { Config } from '../config.ts';
 import { quizVersion, type QuizStore } from '../store/quizStore.ts';
+import { cleanFolder } from '../../shared/folders.ts';
 import type { HistoryStore } from '../store/historyStore.ts';
 import type { Auth } from './auth.ts';
 import type { RoomSummary } from '../net/rooms.ts';
@@ -180,6 +181,13 @@ export function createApp({ cfg, quizzes, history, auth, rooms, endRoom, screens
     if (!r) return void res.status(404).json({ error: 'not_found' });
     if (!r.ok) return void res.status(400).json({ issues: r.issues });
     res.setHeader('ETag', quizVersion(r.quiz)).json(r.quiz);
+  });
+  app.put('/api/quizzes/:id/folder', admin, (req, res) => {
+    const raw: unknown = req.body?.folder;
+    const folder = cleanFolder(raw);
+    if (raw !== null && !folder) return void res.status(400).json({ error: 'folder' });
+    if (!quizzes.setFolder(param(req), folder)) return void res.status(404).json({ error: 'not_found' });
+    res.status(204).end();
   });
   app.delete('/api/quizzes/:id', admin, (req, res) => {
     if (!quizzes.remove(param(req))) return void res.status(404).json({ error: 'not_found' });

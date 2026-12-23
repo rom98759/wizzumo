@@ -4,6 +4,8 @@ import path from 'node:path';
 import type { Question, QuestionType, Quiz } from '../../shared/quiz.ts';
 import type { ThemeId } from '../../shared/themes.ts';
 import { validateQuiz, type ValidationIssue } from '../../shared/validation.ts';
+import { cleanFolder } from '../../shared/folders.ts';
+import { answerKey } from '../../shared/text.ts';
 import { readJson, writeJsonAtomic } from './atomic.ts';
 
 const ID_RE = /^[a-z0-9-]{1,60}$/;
@@ -27,7 +29,7 @@ export function slugify(title: string): string {
 export const quizVersion = (quiz: Quiz): string => `"${createHash('sha256').update(JSON.stringify(quiz)).digest('base64url').slice(0, 22)}"`;
 
 /** `first`: the first slide, drawn as the quiz's thumbnail in the list. */
-export type QuizSummary = { id: string; title: string; theme: ThemeId; dark: boolean; questionCount: number; types: QuestionType[]; updatedAt: number; first: Question | null };
+export type QuizSummary = { id: string; title: string; theme: ThemeId; dark: boolean; questionCount: number; types: QuestionType[]; updatedAt: number; first: Question | null; folder: string | null };
 type SaveResult = { ok: true; quiz: Quiz } | { ok: false; issues: ValidationIssue[] };
 
 export function createQuizStore(dataDir: string, warn: (message: string) => void = console.warn) {
@@ -36,6 +38,33 @@ export function createQuizStore(dataDir: string, warn: (message: string) => void
   const reported = new Set<string>();
   fs.mkdirSync(dir, { recursive: true });
   const fileOf = (id: string) => path.join(dir, `${id}.json`);
+  // Folders only sort the list: outside the quiz files, moving a quiz neither changes its version
+  // (an editor open on it would see a conflict) nor its date, and exports stay free of them.
+  const foldersFile = path.join(dataDir, 'folders.json');
+
+  function folders(): Map<string, string> {
+    const raw = readJson(foldersFile);
+    const out = new Map<string, string>();
+    if (!raw || typeof raw !== 'object') return out;
+    for (const [id, v] of Object.entries(raw)) {
+      const name = cleanFolder(v);
+      if (name) out.set(id, name);
+    }
+    return out;
+  }
+
+  /** null takes the quiz out of its folder; false when the quiz does not exist. */
+  function setFolder(id: string, name: string | null): boolean {
+    if (!isValidId(id) || !fs.existsSync(fileOf(id))) return false;
+    const all = folders();
+    const clean = cleanFolder(name);
+    // "soiree" joins the existing "Soirée" instead of making a twin
+    const same = clean && [...all.values()].find((f) => answerKey(f) === answerKey(clean));
+    if (clean) all.set(id, same || clean);
+    else all.delete(id);
+    writeJsonAtomic(foldersFile, Object.fromEntries(all));
+    return true;
+  }
 
   function get(id: string): Quiz | null {
     if (!isValidId(id)) return null;
@@ -51,6 +80,7 @@ export function createQuizStore(dataDir: string, warn: (message: string) => void
       .filter(isValidId)
       .sort();
     const out: QuizSummary[] = [];
+    const inFolder = folders();
     for (const id of ids) {
       const q = get(id);
       if (!q) {
@@ -69,6 +99,7 @@ export function createQuizStore(dataDir: string, warn: (message: string) => void
         types: [...new Set(q.questions.map((x) => x.type))],
         updatedAt: fs.statSync(fileOf(id)).mtimeMs,
         first: q.questions[0] ?? null,
+        folder: inFolder.get(id) ?? null,
       });
     }
     return out;
@@ -94,6 +125,7 @@ export function createQuizStore(dataDir: string, warn: (message: string) => void
 
   function remove(id: string): boolean {
     if (!isValidId(id) || !fs.existsSync(fileOf(id))) return false;
+    if (folders().has(id)) setFolder(id, null);
     fs.rmSync(fileOf(id));
     return true;
   }
@@ -109,7 +141,7 @@ export function createQuizStore(dataDir: string, warn: (message: string) => void
     return usage;
   }
 
-  return { list, get, create, update, remove, mediaUsage };
+  return { list, get, create, update, remove, setFolder, mediaUsage };
 }
 
 export type QuizStore = ReturnType<typeof createQuizStore>;

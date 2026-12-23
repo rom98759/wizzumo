@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { copyTitle, findQuizzes, IMPORT_MAX_BYTES, importError, issueLines, modifiedLabel } from '../../web/src/admin/quizzes.ts';
+import { copyTitle, findQuizzes, foldersOf, inFolder, IMPORT_MAX_BYTES, importError, issueLines, modifiedLabel } from '../../web/src/admin/quizzes.ts';
 
 test('issue lines name the place of each problem in plain french', () => {
   assert.deepEqual(
@@ -74,4 +74,21 @@ test('modifiedLabel: hour today and yesterday, day and month this year, the year
   assert.equal(modifiedLabel(new Date(2026, 11, 5, 23, 59).getTime(), now), 'Modifié hier à 23:59');
   assert.equal(modifiedLabel(new Date(2026, 2, 14, 12, 0).getTime(), now), 'Modifié le 14 mars');
   assert.equal(modifiedLabel(new Date(2025, 11, 31, 12, 0).getTime(), now), 'Modifié le 31 déc. 2025');
+});
+
+test('folders: listed by name with their count, and used as a filter', () => {
+  const list = [
+    { id: 'a', folder: 'Noël' },
+    { id: 'b', folder: null },
+    { id: 'c', folder: 'école' },
+    { id: 'd', folder: 'Noël' },
+  ];
+  assert.deepEqual(foldersOf(list), [{ name: 'école', count: 1 }, { name: 'Noël', count: 2 }]);
+  assert.deepEqual(inFolder(list, null).map((q) => q.id), ['a', 'b', 'c', 'd']);
+  assert.deepEqual(inFolder(list, 'Noël').map((q) => q.id), ['a', 'd']);
+  // '' = the quizzes that are in no folder
+  assert.deepEqual(inFolder(list, '').map((q) => q.id), ['b']);
+  // a folder emptied since then shows everything rather than an empty page
+  assert.deepEqual(inFolder(list, 'Disparu').map((q) => q.id), ['a', 'b', 'c', 'd']);
+  assert.deepEqual(inFolder(list.slice(0, 1), '').map((q) => q.id), ['a']);
 });

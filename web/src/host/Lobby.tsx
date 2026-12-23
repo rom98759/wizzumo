@@ -77,9 +77,12 @@ export function Lobby({ view, join, socket, onJoinInfo, onNext, audible }: {
 
       <div className={s.lobbyBar}>
         <div className={s.tools}>
-          {/* teams can still be chosen once the game is open, as long as it has not started */}
-          <button className={`btn btn-secondary btn-sm ${s.teamsToggle}`} type="button" aria-pressed={view.mode === 'teams'} title={t.lobby.teamsHelp} onClick={() => socket.emit('host:settings', { mode: view.mode === 'teams' ? 'solo' : 'teams' })}>
+          {/* teams and order can still be chosen once the game is open, as long as it has not started */}
+          <button className={`btn btn-secondary btn-sm ${s.toggle}`} type="button" aria-pressed={view.mode === 'teams'} title={t.lobby.teamsHelp} onClick={() => socket.emit('host:settings', { mode: view.mode === 'teams' ? 'solo' : 'teams' })}>
             {t.lobby.teamsOn}
+          </button>
+          <button className={`btn btn-secondary btn-sm ${s.toggle}`} type="button" aria-pressed={view.shuffleQuestions} title={`${t.launch.shuffle}. ${t.launch.shuffleHelp}`} onClick={() => socket.emit('host:settings', { shuffleQuestions: !view.shuffleQuestions })}>
+            {t.lobby.shuffleOn}
           </button>
           <button
             className={`btn btn-ghost btn-icon ${s.gear}`}

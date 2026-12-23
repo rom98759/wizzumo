@@ -4,16 +4,19 @@ import { ta } from '../i18n/frAdmin.ts';
 import { api, type QuizSummary } from '../net/api.ts';
 import type { AdminPage } from '../router.ts';
 import { SelectField, TextField } from './form.tsx';
-import { copyTitle, findQuizzes, IMPORT_MAX_BYTES, importError, issueLines, modifiedLabel, type QuizSort } from './quizzes.ts';
+import { copyTitle, findQuizzes, foldersOf, inFolder, IMPORT_MAX_BYTES, importError, issueLines, modifiedLabel, type QuizSort } from './quizzes.ts';
 import s from './admin.module.css';
 import { LaunchDialog } from '../ui/LaunchDialog.tsx';
 import { startGame } from '../ui/openGame.ts';
+import { FolderDialog } from './FolderDialog.tsx';
 import { Preview } from './Preview.tsx';
 import type { Quiz } from '../../../shared/quiz.ts';
 import { Scaled } from './canvas/Scaled.tsx';
 import { TvSlide } from './canvas/TvSlide.tsx';
 import { useThemeStyles } from '../ui/useTheme.ts';
 import { themeAttrs } from '../ui/themeLook.ts';
+
+const FOLDER_KEY = 'kl:folder';
 
 type State = { kind: 'loading' } | { kind: 'error' } | { kind: 'ready'; quizzes: QuizSummary[] };
 type Notice = { kind: 'ok'; text: string } | { kind: 'error'; text: string; lines?: string[] };
@@ -28,11 +31,20 @@ export function QuizList({ go }: { go: (page: AdminPage) => void }) {
   const [launching, setLaunching] = useState<QuizSummary | null>(null);
   const [previewing, setPreviewing] = useState<Quiz | null>(null);
   const [sort, setSort] = useState<QuizSort>('recent');
-
-  const load = () => {
-    void api.quizzes().then((r) => setState(r.ok ? { kind: 'ready', quizzes: r.data } : { kind: 'error' }));
+  const [filing, setFiling] = useState<QuizSummary | null>(null);
+  // kept for the tab: coming back from the editor lands in the same folder
+  const [folder, setFolderState] = useState<string | null>(() => sessionStorage.getItem(FOLDER_KEY));
+  const setFolder = (f: string | null) => {
+    setFolderState(f);
+    if (f === null) sessionStorage.removeItem(FOLDER_KEY);
+    else sessionStorage.setItem(FOLDER_KEY, f);
   };
-  useEffect(load, []);
+
+  const all = state.kind === 'ready' ? state.quizzes : [];
+  const load = () => {
+    return api.quizzes().then((r) => setState(r.ok ? { kind: 'ready', quizzes: r.data } : { kind: 'error' }));
+  };
+  useEffect(() => void load(), []);
 
   // The confirm replaces the row's buttons: keep the focus on the row instead of losing it to the page.
   const lastConfirm = useRef<string | null>(null);
@@ -60,7 +72,7 @@ export function QuizList({ go }: { go: (page: AdminPage) => void }) {
     setBusy(null);
     if (r.ok) {
       setNotice({ kind: 'ok', text: ta.admin.imported(r.data.title) });
-      return load();
+      return void load();
     }
     setNotice({ kind: 'error', text: ta.admin.importFailed(f.name), lines: r.issues ? issueLines(r.issues) : [importError(r.status)] });
   };
@@ -77,10 +89,12 @@ export function QuizList({ go }: { go: (page: AdminPage) => void }) {
     setBusy(id);
     const r = await api.quiz(id);
     const copy = r.ok ? await api.createQuiz({ ...r.data, id: undefined, title: copyTitle(r.data.title) }) : r;
+    const home = all.find((q) => q.id === id)?.folder;
+    if (copy.ok && home) await api.setFolder(copy.data.id, home);
     setBusy(null);
     if (!copy.ok) return setNotice({ kind: 'error', text: ta.admin.actionFailed });
     setNotice({ kind: 'ok', text: ta.admin.duplicated(copy.data.title) });
-    load();
+    void load();
   };
 
   const remove = async (id: string) => {
@@ -89,7 +103,16 @@ export function QuizList({ go }: { go: (page: AdminPage) => void }) {
     setBusy(null);
     setConfirmId(null);
     if (!r.ok) return setNotice({ kind: 'error', text: ta.admin.actionFailed });
-    load();
+    void load();
+  };
+
+  const moveTo = async (quiz: QuizSummary, to: string | null): Promise<string | null> => {
+    const r = await api.setFolder(quiz.id, to);
+    if (!r.ok) return ta.admin.actionFailed;
+    await load();
+    setFiling(null);
+    setNotice({ kind: 'ok', text: to ? ta.folders.moved(quiz.title, to) : ta.folders.removed(quiz.title) });
+    return null;
   };
 
   const actions = (
@@ -100,7 +123,11 @@ export function QuizList({ go }: { go: (page: AdminPage) => void }) {
     </div>
   );
 
-  const shown = state.kind === 'ready' ? findQuizzes(state.quizzes, query, sort) : [];
+  const folders = foldersOf(all);
+  const scoped = inFolder(all, folder);
+  // the folder left empty shows every quiz: the pressed filter must say so
+  const active = scoped === all ? null : folder;
+  const shown = findQuizzes(scoped, query, sort);
 
   return (
     <main className={s.page}>
@@ -140,7 +167,21 @@ export function QuizList({ go }: { go: (page: AdminPage) => void }) {
           />
         </div>
       )}
-      {shown.length === 0 && query.trim() !== '' && <p className={s.muted} role="status">{ta.admin.noMatch(query.trim())}</p>}
+      {folders.length > 0 && (
+        <div className={s.folders} role="group" aria-label={ta.folders.filter}>
+          <FolderPill label={ta.folders.all} count={all.length} on={active === null} onClick={() => setFolder(null)} />
+          {folders.map((f) => <FolderPill key={f.name} label={f.name} count={f.count} on={active === f.name} onClick={() => setFolder(f.name)} />)}
+          {all.some((q) => q.folder === null) && <FolderPill label={ta.folders.none} count={all.filter((q) => q.folder === null).length} on={active === ''} onClick={() => setFolder('')} />}
+        </div>
+      )}
+      {shown.length === 0 && query.trim() !== '' && (
+        <div className={s.stack}>
+          <p className={s.muted} role="status">{ta.admin.noMatch(query.trim())}</p>
+          {active !== null && findQuizzes(all, query, sort).length > 0 && (
+            <button className="btn btn-secondary btn-sm" type="button" onClick={() => setFolder(null)}>{ta.folders.searchAll}</button>
+          )}
+        </div>
+      )}
       {shown.length > 0 && (
         <ul className={s.quizRows}>
           {shown.map((q) => (
@@ -158,7 +199,7 @@ export function QuizList({ go }: { go: (page: AdminPage) => void }) {
                 >
                   {q.title}
                 </a>
-                <span className={`${s.muted} num`}>{t.picker.count(q.questionCount)} · {modifiedLabel(q.updatedAt)}</span>
+                <span className={`${s.muted} num`}>{t.picker.count(q.questionCount)} · {modifiedLabel(q.updatedAt)}{q.folder && active === null ? ` · ${q.folder}` : ''}</span>
               </div>
               {confirmId === q.id ? (
                 <div className={s.rowActions} role="group" aria-label={ta.admin.deleteAsk(q.title)}>
@@ -175,6 +216,7 @@ export function QuizList({ go }: { go: (page: AdminPage) => void }) {
                     {(close) => (
                       <>
                         <button className={s.menuItem} type="button" role="menuitem" aria-busy={busy === q.id} onClick={() => { close(); void duplicate(q.id); }}>{ta.admin.duplicate}</button>
+                        <button className={s.menuItem} type="button" role="menuitem" onClick={() => { close(); setFiling(q); }}>{ta.folders.move}</button>
                         <a className={s.menuItem} role="menuitem" href={api.exportUrl(q.id)} download onClick={close}>{ta.admin.export}</a>
                         <button className={s.menuItem} type="button" role="menuitem" data-danger onClick={() => { close(); setConfirmId(q.id); }}>{ta.admin.delete}</button>
                       </>
@@ -187,8 +229,17 @@ export function QuizList({ go }: { go: (page: AdminPage) => void }) {
         </ul>
       )}
       {previewing && <Preview quiz={previewing} start={0} onClose={() => setPreviewing(null)} />}
+      {filing && <FolderDialog quizTitle={filing.title} current={filing.folder} folders={folders.map((f) => f.name)} onPick={(to) => moveTo(filing, to)} onClose={() => setFiling(null)} />}
       {launching && <LaunchDialog quizTitle={launching.title} offerScreens onLaunch={async (o, join, screen) => { const error = await startGame(launching.id, o, join, screen); if (!error) setLaunching(null); return error; }} onClose={() => setLaunching(null)} />}
     </main>
+  );
+}
+
+function FolderPill({ label, count, on, onClick }: { label: string; count: number; on: boolean; onClick: () => void }) {
+  return (
+    <button className={`btn btn-secondary btn-sm ${s.folder}`} type="button" aria-pressed={on} onClick={onClick}>
+      {label} <span className={`${s.folderCount} num`}>{count}</span>
+    </button>
   );
 }
 

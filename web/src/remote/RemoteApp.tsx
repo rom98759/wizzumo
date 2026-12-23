@@ -134,6 +134,12 @@ function Controls({ view, connected, socket }: { view: HostView; connected: bool
               </>
             )}
           </div>
+          {view.phase === 'lobby' && (
+            <label className={s.switch}>
+              <input type="checkbox" checked={view.shuffleQuestions} onChange={(e) => socket.emit('host:settings', { shuffleQuestions: e.target.checked })} />
+              {t.launch.shuffle}
+            </label>
+          )}
           <label className={s.switch}>
             <input type="checkbox" checked={view.reactions} onChange={(e) => socket.emit('host:settings', { reactions: e.target.checked })} />
             {t.reactions.setting}
