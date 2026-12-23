@@ -9,6 +9,7 @@ import { ta } from '../i18n/frAdmin.ts';
 import { api, type HistoryEntry } from '../net/api.ts';
 import type { AdminPage } from '../router.ts';
 import { Avatar } from '../ui/Avatar.tsx';
+import { adminPath } from './nav.ts';
 import { answerGroups, opinionBars, successRate } from './played.ts';
 import s from './played.module.css';
 
@@ -74,10 +75,17 @@ export function PlayedGame({ id, go }: { id: string; go: (page: AdminPage) => vo
       </main>
     );
   }
-  return <Ready entry={state.entry} results={state.results} back={back} />;
+  return <Ready entry={state.entry} results={state.results} back={back} go={go} />;
 }
 
-function Ready({ entry, results, back }: { entry: HistoryEntry; results: ArchivedResults | null; back: ReactNode }) {
+function Ready({ entry, results, back, go }: { entry: HistoryEntry; results: ArchivedResults | null; back: ReactNode; go: (page: AdminPage) => void }) {
+  // the quiz may have been deleted since the game: no link to a missing page
+  const [exists, setExists] = useState(false);
+  useEffect(() => {
+    let live = true;
+    void api.quiz(entry.quizId).then((r) => live && setExists(r.ok));
+    return () => void (live = false);
+  }, [entry.quizId]);
   const [follow, setFollow] = useState<string | null>(null);
   const [current, setCurrent] = useState(0);
   const main = useRef<HTMLElement>(null);
@@ -102,6 +110,11 @@ function Ready({ entry, results, back }: { entry: HistoryEntry; results: Archive
       {back}
       <h1 className={s.h1}>{entry.quizTitle}</h1>
       <p className={s.meta}>{ta.played.meta(when(entry.playedAt), mode.toLowerCase(), entry.players.length)}</p>
+      {exists && (
+        <a className={s.quizLink} href={adminPath({ view: 'edit', id: entry.quizId })} onClick={(e) => { e.preventDefault(); go({ view: 'edit', id: entry.quizId }); }}>
+          {ta.played.openQuiz}
+        </a>
+      )}
     </>
   );
   if (!results) {

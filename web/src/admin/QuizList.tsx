@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type DragEvent, type ReactNode } from 'react';
 import { t } from '../i18n/fr.ts';
 import { ta } from '../i18n/frAdmin.ts';
 import { api, type QuizSummary } from '../net/api.ts';
@@ -55,26 +55,52 @@ export function QuizList({ go }: { go: (page: AdminPage) => void }) {
     lastConfirm.current = confirmId;
   }, [confirmId]);
 
-  const importFile = async (e: ChangeEvent<HTMLInputElement>) => {
-    const f = e.target.files?.[0];
-    e.target.value = '';
-    if (!f) return;
-    setNotice(null);
-    if (f.size > IMPORT_MAX_BYTES) return setNotice({ kind: 'error', text: ta.admin.importFailed(f.name), lines: [ta.admin.importTooBig] });
+  /** The imported title, or what to show when the file is refused. */
+  const importOne = async (f: File): Promise<string | Extract<Notice, { kind: 'error' }>> => {
+    const refused = (lines: string[]) => ({ kind: 'error' as const, text: ta.admin.importFailed(f.name), lines });
+    if (f.size > IMPORT_MAX_BYTES) return refused([ta.admin.importTooBig]);
     let data: unknown;
     try {
       data = JSON.parse(await f.text());
     } catch {
-      return setNotice({ kind: 'error', text: ta.admin.importNotJson(f.name) });
+      return { kind: 'error', text: ta.admin.importNotJson(f.name) };
     }
-    setBusy('import');
     const r = await api.importQuiz(data);
-    setBusy(null);
-    if (r.ok) {
-      setNotice({ kind: 'ok', text: ta.admin.imported(r.data.title) });
-      return void load();
+    return r.ok ? r.data.title : refused(r.issues ? issueLines(r.issues) : [importError(r.status)]);
+  };
+  const importFiles = async (files: File[]) => {
+    if (files.length === 0) return;
+    setNotice(null);
+    setBusy('import');
+    const titles: string[] = [];
+    let error: Notice | null = null;
+    for (const f of files) {
+      const r = await importOne(f);
+      if (typeof r === 'string') titles.push(r);
+      else error ??= r;
     }
-    setNotice({ kind: 'error', text: ta.admin.importFailed(f.name), lines: r.issues ? issueLines(r.issues) : [importError(r.status)] });
+    setBusy(null);
+    setNotice(error ?? { kind: 'ok', text: titles.length === 1 ? ta.admin.imported(titles[0]!) : ta.admin.importedMany(titles.length) });
+    if (titles.length > 0) void load();
+  };
+  const [dropping, setDropping] = useState(false);
+  const hasFiles = (e: DragEvent) => e.dataTransfer.types.includes('Files');
+  const drop = {
+    onDragOver: (e: DragEvent) => {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      setDropping(true);
+    },
+    // fires for every child crossed too: only leaving the page area counts
+    onDragLeave: (e: DragEvent) => {
+      if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDropping(false);
+    },
+    onDrop: (e: DragEvent) => {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      setDropping(false);
+      void importFiles([...e.dataTransfer.files]);
+    },
   };
 
   const preview = async (id: string) => {
@@ -117,7 +143,7 @@ export function QuizList({ go }: { go: (page: AdminPage) => void }) {
 
   const actions = (
     <div className={s.actions}>
-      <input ref={file} type="file" accept="application/json,.json" hidden onChange={(e) => void importFile(e)} />
+      <input ref={file} type="file" accept="application/json,.json" multiple hidden onChange={(e) => { const files = [...(e.target.files ?? [])]; e.target.value = ''; void importFiles(files); }} />
       <button className="btn btn-secondary" type="button" aria-busy={busy === 'import'} onClick={() => file.current?.click()}>{ta.admin.import}</button>
       <button className="btn btn-primary" type="button" onClick={() => go({ view: 'new' })}>{ta.admin.newQuiz}</button>
     </div>
@@ -130,7 +156,8 @@ export function QuizList({ go }: { go: (page: AdminPage) => void }) {
   const shown = findQuizzes(scoped, query, sort);
 
   return (
-    <main className={s.page}>
+    <main className={s.page} data-dropping={dropping} {...drop}>
+      {dropping && <p className={s.dropHint}>{ta.admin.dropHere}</p>}
       <div className={s.pageHead}>
         <h1 className={s.h1} tabIndex={-1}>{ta.admin.quizzesTitle}</h1>
         {actions}

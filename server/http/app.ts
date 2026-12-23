@@ -11,6 +11,7 @@ import type { HistoryStore } from '../store/historyStore.ts';
 import type { Auth } from './auth.ts';
 import type { RoomSummary } from '../net/rooms.ts';
 import type { Screens } from '../net/sockets.ts';
+import { webFiles } from './static.ts';
 import { createRateLimiter } from './rateLimit.ts';
 import { isLanHost, joinSuggestion, lanBase } from './joinUrl.ts';
 
@@ -275,7 +276,7 @@ export function createApp({ cfg, quizzes, history, auth, rooms, endRoom, screens
   // ---- web app ----
   const indexHtml = path.join(cfg.webDir, 'index.html');
   if (fs.existsSync(indexHtml)) {
-    app.use(express.static(cfg.webDir, { index: 'index.html' }));
+    app.use(webFiles(cfg.webDir));
     app.get(SPA_ROUTES, (_req, res) => res.sendFile(indexHtml));
   }
 
