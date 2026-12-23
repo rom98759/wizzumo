@@ -68,8 +68,8 @@
 }
 /* settings, sound and full screen: small, side by side, out of the way */
 .tools { position: relative; display: flex; align-items: center; gap: var(--space-1); margin-right: auto; }
-/* pressed = the game is in teams: the same dark fill as a chosen pill */
-.teamsToggle[aria-pressed='true'] { background: var(--text); color: var(--bg); border-color: var(--text); }
+/* pressed = option on: the same dark fill as a chosen pill */
+.toggle[aria-pressed='true'] { background: var(--text); color: var(--bg); border-color: var(--text); }
 .gear { position: relative; }
 /* the track title, for a few seconds after it starts */
 .nowPlaying {

@@ -102,6 +102,7 @@ export const t = {
   lobby: {
     teamsOn: 'En équipes',
     teamsHelp: 'Passer la partie en équipes (ou revenir en solo) avant de la lancer',
+    shuffleOn: 'Dans le désordre',
     qrAlt: 'QR code pour rejoindre la partie',
     qrShape: 'Forme du QR code',
     qrShapes: { square: 'Carrés', rounded: 'Arrondis', dots: 'Points' } as Record<string, string>,

@@ -30,6 +30,7 @@ français uniquement.
 - **Joueurs** : un personnage déguisé (25 animaux et monstres, chapeaux, accessoires) ou un dessin au doigt.
 - **Éditeur** façon Google Slides (`/admin`) : tu écris sur la vraie diapo, aperçu TV ou téléphone, images,
   vidéos, sons et YouTube, import/export JSON.
+- **Dossiers** : range les quiz de « Mes quiz » par soirée, thème ou classe, et filtre d'un clic.
 - **Historique** : chaque partie jouée se revoit dans `/admin` (qui a eu juste ou faux à chaque question,
   réponses regroupées, suivre un joueur).
 - **16 thèmes** (Plateau télé, Copie corrigée, Noël, Halloween, Arcade…) avec leurs couleurs, police et décor ;

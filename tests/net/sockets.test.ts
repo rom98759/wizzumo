@@ -415,6 +415,22 @@ test('the options chosen before launching apply to the new game', async (t) => {
   assert.equal(v.mode, 'teams');
 });
 
+test('the question order can still be changed in the lobby, not once the game runs', async (t) => {
+  const b = await boot();
+  t.after(b.close);
+  const { host } = await hostWithPlayer(b);
+  const last = () => host.views.at(-1) as HostView;
+  host.emit('host:settings', { shuffleQuestions: true });
+  assert.ok(await until(() => last().shuffleQuestions));
+  host.emit('host:settings', { shuffleQuestions: false });
+  assert.ok(await until(() => !last().shuffleQuestions));
+  host.emit('host:next', { expected: 'lobby' });
+  assert.ok(await until(() => last().phase !== 'lobby'));
+  host.emit('host:settings', { shuffleQuestions: true, reactions: false });
+  assert.ok(await until(() => !last().reactions));
+  assert.equal(last().shuffleQuestions, false);
+});
+
 test('only the remote receives the votes live; the TV screen waits for the reveal', async (t) => {
   const b = await boot();
   t.after(b.close);

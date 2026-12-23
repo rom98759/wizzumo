@@ -361,3 +361,25 @@ test('the proposed address uses the port the server really listens on', async (t
   const r = (await (await s.call('GET', '/api/network')).json()) as { candidates: string[] };
   for (const c of r.candidates) assert.doesNotMatch(c, /:0$/);
 });
+
+test('a quiz is put in a folder, and taken out', async (t) => {
+  const s = await start({ adminPassword: null });
+  t.after(s.close);
+  const { id } = (await (await s.call('POST', '/api/quizzes', quiz)).json()) as { id: string };
+  const folder = async () => ((await (await s.call('GET', '/api/quizzes')).json()) as { folder: string | null }[])[0]!.folder;
+  assert.equal((await s.call('PUT', `/api/quizzes/${id}/folder`, { folder: 'Famille' })).status, 204);
+  assert.equal(await folder(), 'Famille');
+  for (const bad of [{}, { folder: 3 }, { folder: '   ' }, { folder: 'x'.repeat(41) }]) {
+    assert.equal((await s.call('PUT', `/api/quizzes/${id}/folder`, bad)).status, 400);
+  }
+  assert.equal(await folder(), 'Famille');
+  assert.equal((await s.call('PUT', '/api/quizzes/absent/folder', { folder: 'Famille' })).status, 404);
+  assert.equal((await s.call('PUT', `/api/quizzes/${id}/folder`, { folder: null })).status, 204);
+  assert.equal(await folder(), null);
+});
+
+test('folders need the admin cookie', async (t) => {
+  const s = await start({ adminPassword: 'sapin-2026' });
+  t.after(s.close);
+  assert.equal((await s.call('PUT', '/api/quizzes/x/folder', { folder: 'A' })).status, 401);
+});

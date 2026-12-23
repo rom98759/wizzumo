@@ -3,7 +3,7 @@ import type { ThemeId } from '../../../shared/themes.ts';
 import type { ValidationIssue } from '../../../shared/validation.ts';
 import type { ArchivedResults } from '../../../shared/protocol.ts';
 
-export type QuizSummary = { id: string; title: string; theme: ThemeId; dark: boolean; questionCount: number; types: QuestionType[]; updatedAt: number; first: Question | null };
+export type QuizSummary = { id: string; title: string; theme: ThemeId; dark: boolean; questionCount: number; types: QuestionType[]; updatedAt: number; first: Question | null; folder: string | null };
 export type SessionInfo = { authRequired: boolean; authenticated: boolean };
 export type MediaItem = { url: string; type: 'image' | 'video' | 'audio'; uploadedAt: number; usedBy: string[] };
 export type LiveGame = { code: string; quizTitle: string; phase: string; players: number; remotePath: string };
@@ -62,6 +62,7 @@ export const api = {
     return request<Quiz>(q(id), init);
   },
   deleteQuiz: (id: string) => request<void>(q(id), { method: 'DELETE' }),
+  setFolder: (id: string, folder: string | null) => request<void>(`${q(id)}/folder`, json('PUT', { folder })),
   exportUrl: (id: string) => `${q(id)}/export`,
   media: () => request<MediaItem[]>('/api/media'),
   upload: (file: File) => {

@@ -58,6 +58,21 @@ export function findQuizzes<Q extends { title: string; updatedAt: number }>(list
   return found.sort(sort === 'recent' ? (a, b) => b.updatedAt - a.updatedAt : (a, b) => a.title.localeCompare(b.title, 'fr', { sensitivity: 'base' }));
 }
 
+type InFolder = { folder: string | null };
+
+export function foldersOf(list: readonly InFolder[]): { name: string; count: number }[] {
+  const counts = new Map<string, number>();
+  for (const { folder } of list) if (folder) counts.set(folder, (counts.get(folder) ?? 0) + 1);
+  return [...counts].map(([name, count]) => ({ name, count })).sort((a, b) => a.name.localeCompare(b.name, 'fr', { sensitivity: 'base' }));
+}
+
+/** `folder`: null = every quiz, '' = those in no folder. A choice that matches nothing any more shows everything. */
+export function inFolder<Q extends InFolder>(list: Q[], folder: string | null): Q[] {
+  if (folder === null) return list;
+  const found = list.filter((q) => (q.folder ?? '') === folder);
+  return found.length > 0 ? found : list;
+}
+
 const TIME = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit' });
 const DAY = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long' });
 const DAY_YEAR = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });

@@ -41,6 +41,7 @@ test('create slugs and dedupes ids', () => {
     dark: false,
     questionCount: 1,
     types: ['quiz'],
+    folder: null,
   });
 });
 
@@ -147,4 +148,46 @@ test('a photo used as the board of a pin question counts as used, so it cannot b
   const r = store.create({ title: 'Épingles', questions: [{ type: 'pin', question: 'Où est Céline ?', board: { kind: 'image', url: '/uploads/scene.jpg', ratio: 1.5 }, target: { x: 0.2, y: 0.3 } }] });
   assert.ok(r.ok);
   assert.deepEqual(store.mediaUsage().get('/uploads/scene.jpg'), ['Épingles']);
+});
+
+test('folders: kept beside the quizzes, never inside them', () => {
+  const dir = tmp();
+  const store = createQuizStore(dir);
+  const a = store.create(raw('Un'));
+  const b = store.create(raw('Deux'));
+  assert.ok(a.ok && b.ok);
+  const file = path.join(dir, 'quizzes', `${a.quiz.id}.json`);
+  const before = { text: fs.readFileSync(file, 'utf8'), at: store.list().find((q) => q.id === a.quiz.id)!.updatedAt };
+  const folderOf = (id: string, s = store) => s.list().find((q) => q.id === id)?.folder;
+
+  assert.equal(store.setFolder(a.quiz.id, '  Soirée   Noël '), true);
+  assert.equal(folderOf(a.quiz.id), 'Soirée Noël');
+  assert.equal(folderOf(b.quiz.id), null);
+  // moving a quiz is not editing it: same file, same "modified" date
+  assert.equal(fs.readFileSync(file, 'utf8'), before.text);
+  assert.equal(store.list().find((q) => q.id === a.quiz.id)!.updatedAt, before.at);
+  // the same name typed another way is the same folder
+  store.setFolder(b.quiz.id, 'soiree noel');
+  assert.equal(folderOf(b.quiz.id), 'Soirée Noël');
+  // still there after a restart
+  assert.equal(folderOf(a.quiz.id, createQuizStore(dir)), 'Soirée Noël');
+
+  store.setFolder(a.quiz.id, null);
+  assert.equal(folderOf(a.quiz.id), null);
+  assert.equal(store.setFolder('absent', 'X'), false);
+  // a deleted quiz does not leave its folder to the next quiz with that id
+  store.remove(b.quiz.id);
+  store.create(raw('Deux'));
+  assert.equal(folderOf(b.quiz.id), null);
+});
+
+test('folders: a damaged file is ignored', () => {
+  const dir = tmp();
+  const store = createQuizStore(dir);
+  const a = store.create(raw('Un'));
+  assert.ok(a.ok);
+  for (const bad of ['{', '[]', 'null', '{"un":3}', '{"un":""}']) {
+    fs.writeFileSync(path.join(dir, 'folders.json'), bad);
+    assert.equal(store.list()[0]!.folder, null, bad);
+  }
 });
