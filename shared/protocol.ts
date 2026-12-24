@@ -176,6 +176,8 @@ export type PlayerView = PlayerCommon &
 export type CloseReason = 'hostLeft' | 'kicked' | 'expired' | 'refused' | 'late';
 
 export type ServerToClient = {
+  /** the players' address changed: remotes only (it carries the host token) */
+  join: (j: JoinInfo) => void;
   view: (v: HostView | PlayerView) => void;
   /** a phone launched a quiz on this waiting TV */
   'screen:launched': (p: JoinInfo & { code: string; hostToken: string }) => void;

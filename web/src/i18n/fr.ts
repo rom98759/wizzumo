@@ -451,6 +451,8 @@ export const t = {
     perfectOrder: (n: number) => (n <= 1 ? `${n} ordre parfait` : `${n} ordres parfaits`),
     liveStandings: 'Classement',
     more: 'Réglages',
+    joinTitle: 'Rejoindre la partie',
+    joinAsks: 'La partie est lancée : sa demande s’affichera sur cette page, à toi de l’accepter.',
     mute: 'Couper le son',
     unmute: 'Remettre le son',
     requests: (n: number) => (n <= 1 ? 'Veut rejoindre la partie' : `${n} veulent rejoindre la partie`),

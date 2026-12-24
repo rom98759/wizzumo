@@ -8,7 +8,7 @@ import { Field } from '../ui/Field.tsx';
 import { nextLabel } from './keys.ts';
 import s from './host.module.css';
 import { TeamsPanel } from './TeamsPanel.tsx';
-import { rememberJoinBase } from './joinBase.ts';
+import { displayUrl, rememberJoinBase, spacedCode } from './joinBase.ts';
 import { toggleFullscreen } from './fullscreen.ts';
 import { SoundIcon } from '../ui/SoundIcon.tsx';
 import { EndGame } from './EndGame.tsx';
@@ -17,9 +17,6 @@ import { QrCode } from './QrCode.tsx';
 import { QR_SHAPES, QR_SHAPE_KEY, savedQrShape, type QrShape } from './qr.ts';
 
 type LobbyView = Extract<HostView, { phase: 'lobby' }>;
-
-const spacedCode = (code: string) => `${code.slice(0, 3)} ${code.slice(3)}`;
-const displayUrl = (url: string) => url.replace(/^https?:\/\//, '').replace(/\/\?code=\d+$/, '');
 
 export function Lobby({ view, join, socket, onJoinInfo, onNext, audible }: {
   view: LobbyView;

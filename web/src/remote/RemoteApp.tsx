@@ -1,12 +1,14 @@
 import { AUTO_ADVANCE_S } from '../../../shared/auto.ts';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { SoundIcon } from '../ui/SoundIcon.tsx';
 import { SkipIcon } from '../ui/MusicIcon.tsx';
 import { currentTrack } from '../audio/music.ts';
-import type { HostView, RemoteView, ResultsTarget } from '../../../shared/protocol.ts';
+import type { HostView, JoinInfo, RemoteView, ResultsTarget } from '../../../shared/protocol.ts';
 import { resultsShown, stepResults } from '../host/results.ts';
 import { RemoteResults } from './RemoteResults.tsx';
 import { Requests } from './Requests.tsx';
+import { JoinCode } from './JoinCode.tsx';
+import { spacedCode } from '../host/joinBase.ts';
 import { LivePanel } from './LivePanel.tsx';
 import { hostAction, isIdeaRound, nextLabel } from '../host/keys.ts';
 import { t } from '../i18n/fr.ts';
@@ -36,11 +38,18 @@ export default function RemoteApp({ code, token }: { code: string | null; token:
   const creds = useRemoteCredentials(code, token);
   const socket = useMemo(connect, []);
   const [expired, setExpired] = useState(!creds);
+  const [join, setJoin] = useState<JoinInfo | null>(null);
+  // the players' address corrected on the TV after this phone attached
+  useEffect(() => {
+    socket.on('join', setJoin);
+    return () => void socket.off('join', setJoin);
+  }, [socket]);
 
   const attach = useCallback(() => {
     if (!creds) return;
     void emitAck(socket, 'host:attach', { code: creds.code, hostToken: creds.hostToken, role: 'remote' }).then((r) => {
-      if (r.ok || r.error === 'timeout') return;
+      if (r.ok) return setJoin(r);
+      if (r.error === 'timeout') return;
       session.clearRemote();
       setExpired(true);
     });
@@ -52,7 +61,7 @@ export default function RemoteApp({ code, token }: { code: string | null; token:
   if (live.closed) return <Message title={t.remote.closed} hint={t.remote.closedHint} />;
   const view = live.view;
   if (!view) return <Message title={t.loading} />;
-  return <Controls view={view} connected={live.connected} socket={socket} />;
+  return <Controls view={view} connected={live.connected} socket={socket} join={join} />;
 }
 
 function Message({ title, hint }: { title: string; hint?: string }) {
@@ -65,7 +74,7 @@ function Message({ title, hint }: { title: string; hint?: string }) {
   );
 }
 
-function Controls({ view, connected, socket }: { view: HostView; connected: boolean; socket: ReturnType<typeof connect> }) {
+function Controls({ view, connected, socket, join }: { join: JoinInfo | null; view: HostView; connected: boolean; socket: ReturnType<typeof connect> }) {
   const [confirmEnd, setConfirmEnd] = useState(false);
   const running = view.phase === 'reading' || view.phase === 'answering';
   // Same rules as the TV keyboard: no start with an empty lobby, nothing after the podium.
@@ -81,7 +90,7 @@ function Controls({ view, connected, socket }: { view: HostView; connected: bool
   const shownNow = view.phase === 'podium' ? resultsShown(view.results) : 'podium';
   const show = (target: ResultsTarget) => socket.emit('host:results', { show: target });
   const track = currentTrack(view);
-  const code = view.code.replace(/(\d{3})(\d{3})/, '$1 $2');
+  const code = spacedCode(view.code);
 
   return (
     <main className={s.remote}>
@@ -120,6 +129,7 @@ function Controls({ view, connected, socket }: { view: HostView; connected: bool
         )}
         <details className={s.more}>
           <summary>{t.remote.more}</summary>
+          {view.phase !== 'podium' && <JoinCode code={view.code} join={join} asks={view.phase !== 'lobby' && !!admission && !admission.auto} />}
           <div className={s.musicRow}>
             <label className={s.switch}>
               <input type="checkbox" checked={view.music.on} onChange={(e) => socket.emit('host:settings', { music: e.target.checked })} />

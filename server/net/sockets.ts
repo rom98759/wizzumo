@@ -394,14 +394,16 @@ export function attachSockets(io: IO, deps: SocketDeps): { closeAll(): void; end
       const room = controlled(socket);
       if (!room) return fail('role');
       // an empty address goes back to the detected one
-      if (str(p.base).trim() === '') {
-        room.join = room.detectedJoin;
-        return { ok: true, ...(await joinInfo(room)) };
+      if (str(p.base).trim() === '') room.join = room.detectedJoin;
+      else {
+        const base = parseJoinBase(str(p.base));
+        if (!base) return fail('url');
+        room.join = { base, certain: true };
       }
-      const base = parseJoinBase(str(p.base));
-      if (!base) return fail('url');
-      room.join = { base, certain: true };
-      return { ok: true, ...(await joinInfo(room)) };
+      const info = await joinInfo(room);
+      // the remotes show the code and address too
+      io.to(remoteRoom(room.code)).emit('join', info);
+      return { ok: true, ...info };
     });
 
     on(
