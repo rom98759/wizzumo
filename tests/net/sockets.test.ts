@@ -159,6 +159,22 @@ test('remote controller receives host views and can advance', async (t) => {
   assert.equal(lastView(host)?.phase, 'answering');
 });
 
+test('an address corrected on the TV reaches the remote, never the players', async (t) => {
+  const b = await boot();
+  t.after(b.close);
+  const { host, player, created } = await hostWithPlayer(b);
+  const remote = await b.client();
+  await call(remote, 'host:attach', { code: created.code, hostToken: created.hostToken, role: 'remote' });
+  const got: { joinUrl: string }[] = [];
+  let leaked = false;
+  remote.on('join', (j: { joinUrl: string }) => got.push(j));
+  player.on('join', () => (leaked = true));
+  assert.equal((await call(host, 'host:setJoinBase', { base: 'http://192.168.1.20:3000' })).ok, true);
+  assert.ok(await until(() => got.length === 1));
+  assert.equal(got[0]!.joinUrl, `http://192.168.1.20:3000/?code=${created.code}`);
+  assert.equal(leaked, false);
+});
+
 test('player attach resumes with current view', async (t) => {
   const b = await boot();
   t.after(b.close);

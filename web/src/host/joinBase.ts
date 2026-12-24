@@ -18,3 +18,7 @@ export function rememberJoinBase(storage: Store, base: string | null): void {
     // storage disabled: the correction still applies to this game
   }
 }
+
+export const spacedCode = (code: string) => `${code.slice(0, 3)} ${code.slice(3)}`;
+/** The address as someone types it: no protocol, no code (typed on the page itself). */
+export const displayUrl = (url: string) => url.replace(/^https?:\/\//, '').replace(/\/\?code=\d+$/, '');

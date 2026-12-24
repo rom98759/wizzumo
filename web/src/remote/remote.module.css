@@ -25,6 +25,10 @@
 .more summary { cursor: pointer; color: var(--text-2); font-weight: 700; min-height: 44px; display: flex; align-items: center; }
 .more[open] { gap: var(--space-3); }
 
+.joinCard { display: grid; justify-items: center; gap: var(--space-2); padding: var(--space-4); border-radius: var(--radius-lg); background: var(--surface); text-align: center; }
+.joinCode { font-family: var(--font-display); font-size: var(--step-5); font-weight: 800; line-height: 1; letter-spacing: 0.04em; white-space: nowrap; }
+.joinUrl { font-weight: 700; overflow-wrap: anywhere; }
+
 /* live answers */
 .answered { position: relative; overflow: hidden; padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--surface); font-weight: 700; isolation: isolate; }
 .answeredBar { position: absolute; inset: 0; z-index: -1; background: var(--success-soft); transform-origin: left; transform: scaleX(var(--p)); transition: transform var(--dur-base) var(--ease-out); }
